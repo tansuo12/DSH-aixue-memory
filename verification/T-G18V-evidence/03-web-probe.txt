@@ -1,0 +1,16 @@
+## web probe 2026-12-20T20:53:22+08:00
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory
+404
+exit=0
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/tree/trae/agent-dfb1bbdcad79679a
+404
+exit=0
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/tree/trae/agent-4b1b6e0bee5dec50
+404
+exit=0
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/tree/trae/agent-Fel7W2
+404
+exit=0
++ curl -sS -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/tansuo12/DSH-aixue-memory/trae/agent-dfb1bbdcad79679a/governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md
+404
+exit=0

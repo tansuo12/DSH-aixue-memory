@@ -1,0 +1,141 @@
++ PATH includes pinned cargo: /tmp/tg18v/rust/cargo/bin/cargo (cargo 1.100.1 (3acc79c0c 2026-11-05))
++ python3 scripts/check-deps.py
+TARGET=x86_64-unknown-linux-gnu
+workspace_members=8
+workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 8/8)
+workspace_internal_runtime_edges=13 (dao-ipc-protocol->dao-core, dao-memory->dao-config, dao-memory->dao-core, dao-memory->dao-substrate, dao-migrate->dao-core, dao-plugin-sidecar->dao-config, dao-plugin-sidecar->dao-core, dao-plugin-sidecar->dao-ipc-protocol, dao-plugin-sidecar->dao-memory, dao-standalone->dao-core, dao-standalone->dao-ipc-protocol, dao-standalone->dao-memory, dao-standalone->dao-plugin-sidecar)
+
+[tier1:hard_budget]
+tier1_scope=normal runtime edges (dep_kinds.kind==null), target-filtered to x86_64-unknown-linux-gnu, unique external crates
+tier1_purpose=DECISION BASIS for direct<=10/14 and transitive<=60
+tier1_direct_runtime_dependencies=3 (limit=10) PASS
+  tier1-direct: rusqlite 0.44.0 license=MIT rust-version=1.89.0
+  tier1-direct: serde_json 1.0.157 license=MIT OR Apache-2.0 rust-version=1.71
+  tier1-direct: unicode-normalization 0.1.25 license=MIT OR Apache-2.0 rust-version=1.36
+tier1_external_total=16 (limit=60) PASS
+  tier1-transitive: bitflags 2.13.2 license=MIT OR Apache-2.0 rust-version=1.56.0
+  tier1-transitive: fallible-iterator 0.3.0 license=MIT/Apache-2.0 rust-version=None
+  tier1-transitive: fallible-streaming-iterator 0.1.9 license=MIT/Apache-2.0 rust-version=None
+  tier1-transitive: foldhash 0.2.0 license=Zlib rust-version=1.60
+  tier1-transitive: hashbrown 0.17.2 license=MIT OR Apache-2.0 rust-version=1.85.0
+  tier1-transitive: hashlink 0.12.3 license=MIT OR Apache-2.0 rust-version=1.85
+  tier1-transitive: itoa 1.0.19 license=MIT OR Apache-2.0 rust-version=1.68
+  tier1-transitive: libsqlite3-sys 0.41.0 license=MIT rust-version=1.88.0
+  tier1-transitive: memchr 2.8.4 license=Unlicense OR MIT rust-version=1.61
+  tier1-transitive: serde_core 1.0.230 license=MIT OR Apache-2.0 rust-version=1.71
+  tier1-transitive: smallvec 1.16.7 license=MIT OR Apache-2.0 rust-version=None
+  tier1-transitive: tinyvec 1.13.3 license=Zlib OR Apache-2.0 OR MIT rust-version=None
+  tier1-transitive: zmij 1.0.23 license=MIT rust-version=1.71
+tier1_RESULT=PASS
+
+[tier2:lock_audit]
+tier2_scope=Cargo.lock all external packages (all targets, includes build-only and non-target crates)
+tier2_purpose=license/supply-chain coverage and cross-check; NOT the budget decision basis
+tier2_external_total=60 (limit=60 conservative reference) PASS
+  tier2-lock: bitflags 2.13.2 license=MIT OR Apache-2.0 rust-version=1.56.0
+  tier2-lock: cc 1.15.0 license=MIT OR Apache-2.0 rust-version=1.65.0
+  tier2-lock: cfg-if 1.0.5 license=None rust-version=None
+  tier2-lock: core-foundation 0.10.1 license=None rust-version=None
+  tier2-lock: core-foundation-sys 0.8.7 license=None rust-version=None
+  tier2-lock: fallible-iterator 0.3.0 license=MIT/Apache-2.0 rust-version=None
+  tier2-lock: fallible-streaming-iterator 0.1.9 license=MIT/Apache-2.0 rust-version=None
+  tier2-lock: find-msvc-tools 0.1.18 license=MIT OR Apache-2.0 rust-version=1.65.0
+  tier2-lock: foldhash 0.2.0 license=Zlib rust-version=1.60
+  tier2-lock: getrandom 0.2.17 license=None rust-version=None
+  tier2-lock: hashbrown 0.17.2 license=MIT OR Apache-2.0 rust-version=1.85.0
+  tier2-lock: hashlink 0.12.3 license=MIT OR Apache-2.0 rust-version=1.85
+  tier2-lock: itoa 1.0.19 license=MIT OR Apache-2.0 rust-version=1.68
+  tier2-lock: libc 0.2.192 license=None rust-version=None
+  tier2-lock: libsqlite3-sys 0.41.0 license=MIT rust-version=1.88.0
+  tier2-lock: memchr 2.8.4 license=Unlicense OR MIT rust-version=1.61
+  tier2-lock: once_cell 1.21.4 license=None rust-version=None
+  tier2-lock: openssl-probe 0.2.2 license=None rust-version=None
+  tier2-lock: pkg-config 0.3.34 license=MIT OR Apache-2.0 rust-version=1.63
+  tier2-lock: proc-macro2 1.0.107 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: quote 1.0.47 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: ring 0.17.14 license=None rust-version=None
+  tier2-lock: rsqlite-vfs 0.2.0 license=MIT rust-version=1.81.0
+  tier2-lock: rusqlite 0.44.0 license=MIT rust-version=1.89.0
+  tier2-lock: rustls 0.23.49 license=None rust-version=None
+  tier2-lock: rustls-native-certs 0.8.4 license=None rust-version=None
+  tier2-lock: rustls-pki-types 1.16.0 license=None rust-version=None
+  tier2-lock: rustls-webpki 0.103.17 license=None rust-version=None
+  tier2-lock: schannel 0.1.31 license=None rust-version=None
+  tier2-lock: security-framework 3.7.0 license=None rust-version=None
+  tier2-lock: security-framework-sys 2.17.0 license=None rust-version=None
+  tier2-lock: serde 1.0.230 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: serde_core 1.0.230 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: serde_derive 1.0.230 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: serde_json 1.0.157 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: shlex 2.0.1 license=MIT OR Apache-2.0 rust-version=1.46.0
+  tier2-lock: smallvec 1.16.7 license=MIT OR Apache-2.0 rust-version=None
+  tier2-lock: sqlite-wasm-rs 0.7.1 license=MIT rust-version=1.81.0
+  tier2-lock: subtle 2.6.1 license=None rust-version=None
+  tier2-lock: syn 3.0.10 license=MIT OR Apache-2.0 rust-version=1.71
+  tier2-lock: thiserror 2.0.21 license=MIT OR Apache-2.0 rust-version=1.77
+  tier2-lock: thiserror-impl 2.0.21 license=MIT OR Apache-2.0 rust-version=1.77
+  tier2-lock: tinyvec 1.13.3 license=Zlib OR Apache-2.0 OR MIT rust-version=None
+  tier2-lock: unicode-ident 1.0.27 license=(MIT OR Apache-2.0) AND Unicode-3.0 rust-version=1.71
+  tier2-lock: unicode-normalization 0.1.25 license=MIT OR Apache-2.0 rust-version=1.36
+  tier2-lock: untrusted 0.9.0 license=None rust-version=None
+  tier2-lock: vcpkg 0.2.15 license=MIT/Apache-2.0 rust-version=None
+  tier2-lock: wasi 0.11.1+wasi-snapshot-preview1 license=None rust-version=None
+  tier2-lock: windows-sys 0.52.0 license=None rust-version=None
+  tier2-lock: windows-targets 0.52.6 license=None rust-version=None
+  tier2-lock: windows_aarch64_gnullvm 0.52.6 license=None rust-version=None
+  tier2-lock: windows_aarch64_msvc 0.52.6 license=None rust-version=None
+  tier2-lock: windows_i686_gnu 0.52.6 license=None rust-version=None
+  tier2-lock: windows_i686_gnullvm 0.52.6 license=None rust-version=None
+  tier2-lock: windows_i686_msvc 0.52.6 license=None rust-version=None
+  tier2-lock: windows_x86_64_gnu 0.52.6 license=None rust-version=None
+  tier2-lock: windows_x86_64_gnullvm 0.52.6 license=None rust-version=None
+  tier2-lock: windows_x86_64_msvc 0.52.6 license=None rust-version=None
+  tier2-lock: zeroize 1.9.2 license=None rust-version=None
+  tier2-lock: zmij 1.0.23 license=MIT rust-version=1.71
+tier2_RESULT=PASS
+
+[tier3:actual_build]
+tier3_scope=cargo tree --workspace --locked --edges normal --target x86_64-unknown-linux-gnu, unique external crates actually built for target
+tier3_purpose=actual compilation cross-check for TARGET; should match tier1
+tier3_external_total=16 (limit=60) PASS
+  tier3-built: bitflags 2.13.2
+  tier3-built: fallible-iterator 0.3.0
+  tier3-built: fallible-streaming-iterator 0.1.9
+  tier3-built: foldhash 0.2.0
+  tier3-built: hashbrown 0.17.2
+  tier3-built: hashlink 0.12.3
+  tier3-built: itoa 1.0.19
+  tier3-built: libsqlite3-sys 0.41.0
+  tier3-built: memchr 2.8.4
+  tier3-built: rusqlite 0.44.0
+  tier3-built: serde_core 1.0.230
+  tier3-built: serde_json 1.0.157
+  tier3-built: smallvec 1.16.7
+  tier3-built: tinyvec 1.13.3
+  tier3-built: unicode-normalization 0.1.25
+  tier3-built: zmij 1.0.23
+tier3_crosscheck_vs_tier1=MATCH PASS
+tier3_RESULT=PASS
+
+forbidden_dependencies=none (tokio/sqlx/napi/napi-derive) PASS
+dependency_rust_version_compat=OK (all 60 lockfile external dependencies rust-version <= 1.100.1) PASS
+external_license_inventory=see docs/rust-rewrite/workspace-skeleton.md (license list pending user confirmation)
+RESULT=PASS
+exit=0
++ bash scripts/check-unsafe.sh
+bash: warning: setlocale: LC_ALL: cannot change locale (zh_CN.UTF-8): No such file or directory
+crates_checked=8
+forbid_unsafe_code=OK (8/8 crate roots)
+unsafe_token_occurrences=0
+platform_exception_path=see docs/rust-rewrite/workspace-skeleton.md
+RESULT=PASS
+exit=0
++ python3 scripts/check-spdx-headers.py
+spdx_header_gate=START
+scan_scope=crates/**/*.rs,scripts/**/*.py,scripts/**/*.sh
+excluded=tests/fixtures/,target/
+header_lines=first 5
+scanned_files=187
+spdx_header_files=OK (187/187)
+RESULT=PASS
+exit=0

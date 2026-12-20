@@ -1,0 +1,35 @@
++ date -Is
+2026-12-20T20:53:18+08:00
++ pwd
+/workspace/DSH-aixue-memory-9b8s2pq0
++ git status --porcelain=v1 -b
+## trae/agent-93822c03671c96fc
+?? verification/T-G18V-evidence/
++ git rev-parse HEAD
+6be44566bb9477b7ea39241e0722de756df6cfe6
++ git branch -a -vv
+  main                        6be4456 [origin/main] T-I00: Rust 基线（workspace + ledger + memory + tools + MCP + sidecar + standalone）
+* trae/agent-93822c03671c96fc 6be4456 T-I00: Rust 基线（workspace + ledger + memory + tools + MCP + sidecar + standalone）
+  remotes/origin/HEAD         -> origin/main
+  remotes/origin/main         6be4456 T-I00: Rust 基线（workspace + ledger + memory + tools + MCP + sidecar + standalone）
++ git for-each-ref --format='%(refname) %(objectname)'
+refs/heads/main 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/heads/trae/agent-93822c03671c96fc 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/remotes/origin/HEAD 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/remotes/origin/main 6be44566bb9477b7ea39241e0722de756df6cfe6
++ git remote -v
+origin	https://github.com/tansuo12/DSH-aixue-memory.git (fetch)
+origin	https://github.com/tansuo12/DSH-aixue-memory.git (push)
++ git log --all --oneline --decorate -5
+6be4456 (grafted, HEAD -> trae/agent-93822c03671c96fc, origin/main, origin/HEAD, main) T-I00: Rust 基线（workspace + ledger + memory + tools + MCP + sidecar + standalone）
++ git config --get-regexp 'remote\..*\.fetch|credential|url\.'
+remote.origin.fetch +refs/heads/main:refs/remotes/origin/main
++ git count-objects -v
+count: 0
+size: 0
+in-pack: 356
+packs: 1
+size-pack: 1518
+prune-packable: 0
+garbage: 0
+size-garbage: 0

@@ -1,0 +1,34 @@
+## branch probe 2026-12-20T20:53:19+08:00
++ git ls-remote origin refs/heads/trae/agent-dfb1bbdcad79679a
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ git cat-file -t 78a681f
+fatal: Not a valid object name 78a681f
+exit=128
++ git ls-remote origin refs/heads/trae/agent-4b1b6e0bee5dec50
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ git cat-file -t 06d6f1c
+fatal: Not a valid object name 06d6f1c
+exit=128
++ git ls-remote origin refs/heads/trae/agent-Fel7W2
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ git cat-file -t a67e91c
+fatal: Not a valid object name a67e91c
+exit=128
++ git ls-remote origin refs/heads/main
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ git cat-file -t 6be4456
+commit
+exit=0
++ GIT_TERMINAL_PROMPT=0 git fetch origin refs/heads/trae/agent-dfb1bbdcad79679a
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ GIT_TERMINAL_PROMPT=0 git fetch origin refs/heads/trae/agent-4b1b6e0bee5dec50
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
++ GIT_TERMINAL_PROMPT=0 git fetch origin refs/heads/trae/agent-Fel7W2
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128

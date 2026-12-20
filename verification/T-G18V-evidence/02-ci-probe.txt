@@ -1,0 +1,28 @@
+## CI probe 2026-12-20T20:53:20+08:00
++ gh auth status
+You are not logged into any GitHub hosts. To log in, run: gh auth login
+exit=1
++ gh run view 50618365638 --repo tansuo12/DSH-aixue-memory
+gh: To use GitHub CLI in automation, set the GH_TOKEN environment variable.
+exit=4
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/actions/runs/50618365638
+404
+exit=0
++ gh run view 50620086689 --repo tansuo12/DSH-aixue-memory
+gh: To use GitHub CLI in automation, set the GH_TOKEN environment variable.
+exit=4
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/actions/runs/50620086689
+404
+exit=0
++ gh run view 50621197194 --repo tansuo12/DSH-aixue-memory
+gh: To use GitHub CLI in automation, set the GH_TOKEN environment variable.
+exit=4
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/actions/runs/50621197194
+404
+exit=0
++ gh run view 50622078598 --repo tansuo12/DSH-aixue-memory
+gh: To use GitHub CLI in automation, set the GH_TOKEN environment variable.
+exit=4
++ curl -sS -o /dev/null -w '%{http_code}' https://github.com/tansuo12/DSH-aixue-memory/actions/runs/50622078598
+404
+exit=0
