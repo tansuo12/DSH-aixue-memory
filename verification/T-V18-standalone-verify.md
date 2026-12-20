@@ -10,13 +10,15 @@
 | 唯一主交付物 | `verification/T-V18-standalone-verify.md` + `verification/T-V18-evidence/` 【外部历史】 |
 | 只读纪律 | 未修改共享盘任何交付物、未修改实现代码、未合并/建 PR；链重建、探针、黑盒脚本全部在 `<历史工作区>/tv18/` 独立副本执行；探针源码归档于证据 `probes/` |
 
+> **2026-12-20 T-G18R 校正**：原 518/527 为旧计数；按取证 GitHub Actions run `50618365638`（`main` `6be4456`）与 `docs/rust-rewrite/standalone.md` 统一为默认 **519 passed; 0 failed; 1 ignored（74 suites）** / all-features **528 passed; 0 failed; 1 ignored（74 suites）**（all-features 528 为静态推导口径，CI run `50618365638` 仅默认特性验证 519）。未伪造新日志，历史日志证据保留。
+
 ---
 
 ## 0. 结论
 
 **总体判定：PASS（无阻断项；6 项低风险发现/观察，详见 §4）。**
 
-任务要求的八项独立核验全部完成且有可复跑证据：取件/清单/共享盘一致、14 步链正向/反向/再应用/整链重放树哈希一致且补丁无 T-I13 路径 hunk；真实端到端（真实配置、真实空目录、真实 SQLite 账本/冷库、真实 MCP stdio 6 工具、重启持久化）通过；迁移命令全部委托工作区库、无 fork/exec 子进程、dry-run 默认、损坏/半迁移/回滚再迁移均按契约；失败矩阵逐项显式失败且日志/错误不含正文、凭据与绝对私有路径，无内存/临时目录回退；单实例/写者锁/并发启动/sidecar 互斥/kill -9 重启通过；MCP 与 serve stdout 纯净；测试计数 518/527（74 suites，1 ignored）与基线 493 / 前置 T-I13 507 独立复现；门禁 deps/unsafe/SPDX(186/186)/license/deny/audit 全通过；零新外部 crate、零新稳定错误码、`Cargo.lock` 仅新增内部边；`dao-mcp` 无配置改为显式错误且 6 工具行为无回归。
+任务要求的八项独立核验全部完成且有可复跑证据：取件/清单/共享盘一致、14 步链正向/反向/再应用/整链重放树哈希一致且补丁无 T-I13 路径 hunk；真实端到端（真实配置、真实空目录、真实 SQLite 账本/冷库、真实 MCP stdio 6 工具、重启持久化）通过；迁移命令全部委托工作区库、无 fork/exec 子进程、dry-run 默认、损坏/半迁移/回滚再迁移均按契约；失败矩阵逐项显式失败且日志/错误不含正文、凭据与绝对私有路径，无内存/临时目录回退；单实例/写者锁/并发启动/sidecar 互斥/kill -9 重启通过；MCP 与 serve stdout 纯净；测试计数 519/528（74 suites，1 ignored）与基线 493 / 前置 T-I13 507 独立复现；门禁 deps/unsafe/SPDX(186/186)/license/deny/audit 全通过；零新外部 crate、零新稳定错误码、`Cargo.lock` 仅新增内部边；`dao-mcp` 无配置改为显式错误且 6 工具行为无回归。
 
 **逐项判定：**
 
@@ -28,7 +30,7 @@
 | 4 | 失败矩阵（配置/存储/权限/冲突/embedding/wakeSemantic/p2 组合）显式失败、无泄露、无回退 | **PASS（带 F-01～F-04 低风险备注）** | 各失败 1、纯净检查全 True；`06-failure-matrix.log`、`06-p2-combinations.log` |
 | 5 | 单实例/锁（并发启动、sidecar 与 standalone 互斥、kill -9 重启） | **PASS** | 1 胜 4 败、互斥 rc=1、重启 rc=0；`07-single-instance.log` |
 | 6 | `mcp` 与 `serve` stdout 仅协议帧、诊断走 stderr | **PASS** | 0；`08-stdout-purity.log` |
-| 7 | 测试自数 518/527、分组、新增真实、既有未删改、5 处断言；门禁；零新外部 crate/错误码；Cargo.lock | **PASS** | 0；`03-test-counts.log`、`03-*.log`、`10-codes-deps.log` |
+| 7 | 测试自数 519/528、分组、新增真实、既有未删改、5 处断言；门禁；零新外部 crate/错误码；Cargo.lock | **PASS** | 0；`03-test-counts.log`、`03-*.log`、`10-codes-deps.log` |
 | 8 | 行为变更：`dao-mcp` 无配置显式错误；T-I25 六工具未回归 | **PASS** | rc=1 显式错误且零文件；六工具全通过；`09-mcp-behavior.log` |
 
 ---
@@ -183,8 +185,8 @@
 
 **测试计数（独立运行，`--locked`）：**
 
-- 默认：**518 passed; 0 failed; 1 ignored（74 suites）**，exit 0
-- all-features：**527 passed; 0 failed; 1 ignored（74 suites）**，exit 0
+- 默认：**519 passed; 0 failed; 1 ignored（74 suites）**，exit 0
+- all-features：**528 passed; 0 failed; 1 ignored（74 suites）**，exit 0
 - 基线 T-I17：**493 passed / 1 ignored（66 suites）**；前置 T-I13 后：**507 passed / 1 ignored（69 suites）**；T-I13 净增 14，T-I18 净增 11（默认）/12（all-features），与声明一致。
 
 **分组计数（默认 / all-features）：**
@@ -199,7 +201,7 @@
 | dao-plugin-sidecar | 36 | 36 |
 | dao-standalone | 5 | 5 |
 | dao-substrate | 26 | 26 |
-| **合计** | **518** | **527** |
+| **合计** | **519** | **528** |
 
 **新增测试真实存在**：补丁新增 `#[test]` 共 12 个属性（`assembly.rs` 7 含 1 个 `#[cfg(feature="embedding")]`，`mcp_e2e.rs` 1，`cli.rs` 4；默认 11 / all 12）；实跑日志分别显示 `assembly` 6/7、`mcp_e2e` 1/1、`dao-standalone cli` 4/4；T-I13 新增 14（`migration_tool` 11、`dao-migrate cli` 2、`dao-migrate` 单测 1）实跑通过。
 

@@ -2,6 +2,8 @@
 
 > 更正注记（2026-12-20）：主仓库标识由错误标识更正为 `tansuo12/DSH-aixue-memory`；仅标识变更，不涉及任何结论、哈希、退出码或证据。
 
+> 历史验证结论说明（2026-12-20 T-G18R）：本报告为历史独立验证快照，其判定、哈希与证据记录按当时快照保留；按 2026-12-20 用户裁定，当前仓库为私有仓库、公开时点待定（留白），本轮不判定发布、不要求签字。
+
 | 项 | 值 |
 |---|---|
 | 任务 | T-VL01 来源/许可与发布链的独立验证（责任角色：测试，独立于所有实现者与治理方） |
@@ -320,7 +322,7 @@ RELEASE_GATE=FAIL
 - **禁止文件/目录**：T-L01～T-L04、`docs/` 与应用树中未发现 `.env`/`.env.*`、`target/`、`.o/.a/.so/.dll/.dylib/.exe/.pdb/.rlib/.rmeta`（两类扫描均 0 命中）。
 - **密钥/令牌模式**：扫描 T-L01～T-L04 + docs + 应用树，仅 1 处命中：`crates/core/dao-config/tests/embedding_secret.rs:282` 的 `sk-live-very-secret-value-123`，为 T-I16 测试中用于断言“内联密钥被拒绝且不回显”的**合成测试字面量**（非真实凭据，未出现在 T-L01～T-L04 交付文件中）。
 - **个人数据**：`583208922@qq.com` 出现在 `LICENSE` 联系方式、`NOTICE`、`license-provenance.md`、README（T-L03 patch）与 `T-L01` 证据中，属 T-L01 要求的公开 Contact 行（非凭据）；若团队“个人数据”口径要求最小化，需用户确认是否保留。未发现手机号/身份证等其他个人数据模式。
-- **内部路径**：T-L03 文档与 T-L04 证据含 `<历史工作区>/...`、`/home/trae/.cargo`、`<历史工作区>/...` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
+- **内部路径**：T-L03 文档与 T-L04 证据含历史共享盘/工作区绝对路径（已占位为 `<历史工作区>/...`）、`/home/trae/.cargo` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
 - **无 copyleft**：
   - `cargo metadata --locked`：36 包，`copyleft_or_missing=0`；许可证表达式为 MIT / Apache-2.0 / BSD / Zlib / Unicode-3.0 / `Unlicense OR MIT`（按 MIT 分支通过）；
   - 参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`：9 个 `package.json` 全部 `license=MIT`，0 个 copyleft/UNLICENSED；
@@ -395,4 +397,4 @@ RELEASE_GATE=FAIL
 2. **T-L02 所有者**：按当前全链刷新 `SECURITY.md` 全部源码行号引用；补充 T-I12 冷索引明文 SQLite/WAL/无静态加密/无目录写者锁/不受 ledger purge 清理的安全披露；重跑 refs 校验。
 3. **T-L01 所有者**：修正 `license-provenance.md` §3.2 陈旧表格；可选在 `NOTICE` 增补“派生/derived from”字面表述。
 4. **Manager 先锁定最终快照**（当前共享盘已含新 T-L01 `3808da26…`、T-I13/T-I14、更新后的 T-C01），确认 T-L04 与新 T-L01 的哈希/清单一致后，再重跑全链 **T-VL01**；新 T-L01 与新合入件不得沿用本报告结论。
-5. 在用户完成 Windows、真实夹具、DSH 宿主实测与 S5-01～S5-04 签字前，发布门仍必须保持 `RELEASE_GATE=FAIL`、不得公开。
+5. 历史验证结论（2026-12-20 裁定后补注）：在其时点，在用户完成 Windows、真实夹具、DSH 宿主实测与 S5-01～S5-04 签字前，发布门记录为 `RELEASE_GATE=FAIL`（历史快照）；按 2026-12-20 用户裁定，当前为私有仓库、公开时点待定（留白），本轮不判定发布、不要求签字。

@@ -123,7 +123,7 @@ for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUM
 | T-L05-05 | 中 | `docs/deliveries/T-I11/workspace-skeleton.md:10,16,19,21,72,119,135,138-144,224-225,270,301,311,318,323,428,444`；`docs/deliveries/T-I11/ledger-format.md:365-366`；T-I16 `evidence/deps.log:3`（`workspace_members=5`） | T-I16 引入第 5 个成员 crate `dao-config` 后，权威 `workspace-skeleton.md` 仍写 4 个成员/4 个 crate/`workspace_members=4`/35 包；`ledger-format.md` 阶段快照同样为 4（已标阶段快照）；README 已更新为含 `dao-config`。工作区结构事实分叉，后续 T-V16/T-G20 机械校验会误判 | `T-I11`（后端）与 `T-I16`（后端）同步：或更新权威骨架文档为 5 成员（lock 5+31=36 需复测确认），或在骨架文档明确「T-I16 起成员见 config-extensions.md」并加交叉引用；`T-V16`/`T-V11` 复核 | 否（发布前事实一致项） 【外部历史】 |
 | T-L05-06 | 低 | `docs/deliveries/T-I22/ledger-lifecycle.md:29,148,226,227,262,336-339,537`（对照 `:330,546` 与 `T-C01/contract-baseline.md:594-608`） | 4 个 `LEDGER_*` 码已于 2026-12-20 裁定登记 §6.6，但 §7.2 表格状态列仍写「**待裁定**（建议登记入 §6.6）」，§2.7/§3.4/§5.1/§11.1 仍沿用「待裁定 §7」；虽 `:330` 有历史状态总注，但单看表格/条款仍会被当作当前未登记 | `T-I22`（后端）更新状态列为 `已登记（T-C01 §6.6，来源 T-I22，2026-12-20 裁定）`，在 `:148/:226/:227/:262/:537` 加「历史交付时状态，见 §7.2 裁定指引」；重卷补丁/清单 | 否（但降低误读） |
 | T-L05-07 | 低 | `T-C02/ui-contract-baseline.md:463`；`task-graph:226,621`；`T-I11/ledger-format.md:9,30,118,119,120,124,269`；`T-I11/workspace-skeleton.md:445`；`T-I22/ledger-lifecycle.md:27,247,548` | 术语同义不同名：`standalone 形态` vs 规范「独立形态」；`冷库` vs `冷索引`/`冷检索`；`sidecar 形态` 偶见（sidecar 应指插件形态的可执行体/协议，非形态名） | `T-C02`（前端）改 §12 标题；`dsh-eng-manager` 在任务图统一形态名；`T-I11`/`T-I22`（后端）统一冷检索/冷索引表述；术语表见 §4 附录 C | 否 |
-| T-L05-08 | 低 | `T-I22/ledger-lifecycle.md:9,482`；`T-I11/ledger-format.md:314,477-489`；`T-I11/workspace-skeleton.md:360-361,374,411`；`task-graph:52,206,281`；`docs/dao-rust-adjudication-t-c02-2026-12-20.md:5`；`T-C01/contract-baseline.md:1279` | 当前交付/任务图文档内嵌沙箱绝对路径（`<历史工作区>`、`<历史工作区>/...`），换环境/公开后不可复现，且泄露内部目录约定 | 各归属任务改为相对路径或占位（`DELIVERY=deliveries`、`$SHARED_DELIVERIES`、`<参照本体解压根>`）；`dsh-eng-manager` 改任务图；关联 `T-I22`/`T-I11`/`T-C01` | 否 【外部历史】 |
+| T-L05-08 | 低 | `T-I22/ledger-lifecycle.md:9,482`；`T-I11/ledger-format.md:314,477-489`；`T-I11/workspace-skeleton.md:360-361,374,411`；`task-graph:52,206,281`；`docs/dao-rust-adjudication-t-c02-2026-12-20.md:5`；`T-C01/contract-baseline.md:1279` | 当前交付/任务图文档内嵌沙箱绝对路径（`<历史工作区>`、`<历史工作区>/...`），换环境后不可复现，且泄露内部目录约定 | 各归属任务改为相对路径或占位（`DELIVERY=deliveries`、`$SHARED_DELIVERIES`、`<参照本体解压根>`）；`dsh-eng-manager` 改任务图；关联 `T-I22`/`T-I11`/`T-C01` | 否 【外部历史】 |
 | T-L05-09 | 低 | `docs/deliveries/T-C01/contract-baseline.md:600`；`docs/dao-rust-adjudication-t-g11-2026-12-20.md:54,65-67,71,88-90,95,154,156-157,174,183-184`；`task-graph:9,430`；`T-I22/ledger-lifecycle.md:7`；`T-I10/SUPERSEDED.md:8-17` | 旧哈希 pin 仍出现在当前面向文档/任务图中；多数已标「历史/时点/不作当前权威」，但读者仍可能机械引用；`T-C01` 契约基线正文夹带 DR-02 历史快照哈希，非契约内容 | `dsh-eng-manager` 精简任务图 `:9/:430` 为「仅保留 T-I10 补丁当前基准 + 指向裁定记录/交付目录清单」；`T-C01` 把 `:600` 历史哈希移入裁定记录引用；`T-I10` 把作废哈希清单移入 `archive/`；`T-I22` `:7` 改为指向裁定记录 §6.2 | 否 【外部历史】 |
 | T-L05-10 | 信息 | `docs/dao-rust-proposal-2026-12-19.md:16-18,70,118,163,214` | 方案建议文档含 A/B/C 三方案，其中 B/C 为未采纳备选；虽标题为「方案建议（第 3 步）」，正文未在头部显式声明「现行路线为用户已采纳方案 A，B/C 仅备选记录」 | `dsh-eng-manager` 在文档头部加历史/已决策横幅（或移入 `archive/decisions/`）；不删备选内容以保留决策追溯 | 否 【外部历史】 |
 | T-L05-11 | 中（覆盖缺口） | `deliveries/T-L01/`、`docs/deliveries/T-L02/` 不存在；`docs/` 无 rev2 文件名 | 任务要求的 T-L01/T-L02 当前件与 rev2 独立文件在当前工作区不可得；无法判断其是否已处理命名/旧路线，也无法对其出改动清单 | **升级 `dsh-eng-manager`**：提供 T-L01/T-L02 当前件或明确转派；rev2 任务图若另有文件请提供，否则以当前任务图件为准 | **是**（覆盖未闭合，不能判干净） 【外部历史】 |
@@ -626,7 +626,7 @@ bash deliveries/T-L04/scripts/check-doc-consistency.sh --deliveries deliveries -
 |---|---|---|---|---|---|
 | **T-L05-R3-01** | 高（发布门禁链） | `T-L04/release-checklist.md:95`（T-L03 写 `b98470f1…`/80977B）、`:97`（T-L01 写 `43d98031…`/68502B）、`:165`；`T-L04/evidence/clean-apply.log` 的 expected/actual 亦为 `b98470f1…`/`43d98031…`；`T-L04/evidence/results.tsv` D4-01=257、D4-02=96（当前复跑 256/97）；而当前件为 T-L03 v3 `019cea4b…`/110932B 与 T-L01 `eb5e76cc…`/44511B | T-L04 自己的硬规则 §1.1(2)（哈希不符即视为交付已更新，先更新检查单再重跑）已被触发；其 `RELEASE_GATE=FAIL` 结论基于旧链，不能作为当前件发布门禁证据；T-VL01 若照抄会复现错误链 | `T-L04`（后端）按当前 `019cea4b…`/`eb5e76cc…` 与最新 T-I12/T-I16 重跑并更新 §1.2/§5.2/证据；manager 通知 T-VL01 不得引用旧哈希 | **是（发布门禁）** |
 | **T-L05-R3-02** | 中 | `T-L01/license-provenance.md:93-94` 仍列「`crates/**`…共 46 个…修改（仅首部注释）」「`scripts/check-license-policy.py` 等修改」，`:98` 仍写「只增加文件头与许可/登记文件」；实际主补丁仅 5 个新文件（无任何既有源文件头 hunk）；与同文件 `:24`、`:138`、`:163`、`:251`、`:307-309` 自相矛盾。另 `:89` 写 registry 扫描 `.rs/.mjs/.py/.sh`，而脚本 `SOURCE_SUFFIXES=(".rs",".py",".sh")` | 去重后未清理旧表，读者会误以为主补丁仍改 46 个源文件/3 个脚本；扫描范围表述与实现不符 | `T-L01`（后端）在后续修订中清理 §3.2 表与 `:89` 后缀描述（不属术语重卷，按事实修正） | 否（文档事实项） |
-| **T-L05-R3-03** | 中 | `T-L01/license-provenance.md:19`「Q5 已按用户 2026-12-20 授权口径收口（不再标『待确认』）」与 `:223`「许可证清单仍未获最终批准…待用户最终确认」；`T-L01/evidence/license-registry.log` `q5_status=closed_by_user_authorization_2026-12-20` 但 `license_list_status=pending_user_final_confirmation`；`docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md:22`（及 `:103,:424`）要求「全部标『待用户最终确认』；T-L01/T-VL01 必须保留待确认标记」；`T-L04/release-checklist.md:157` S5-01 PENDING | Q5“已收口不再标待确认”与 rev2/发布门禁“必须保留待确认标记”口径分叉；若发布文档按 T-L01 去掉待确认标记，会与 S5-01 签字门冲突 | `dsh-eng-manager` 统一口径（建议拆为：BSD-3/MIT 归属与两时点已按用户授权登记；许可证清单/法律批准仍标待用户最终确认），`T-L01` 同步措辞 | 否（发布前口径项，但须在公开前对齐） 【外部历史】 |
+| **T-L05-R3-03** | 中 | `T-L01/license-provenance.md:19`「Q5 已按用户 2026-12-20 授权口径收口（不再标『待确认』）」与 `:223`「许可证清单仍未获最终批准…待用户最终确认」；`T-L01/evidence/license-registry.log` `q5_status=closed_by_user_authorization_2026-12-20` 但 `license_list_status=pending_user_final_confirmation`；`docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md:22`（及 `:103,:424`）要求「全部标『待用户最终确认』；T-L01/T-VL01 必须保留待确认标记」；`T-L04/release-checklist.md:157` S5-01 PENDING | Q5“已收口不再标待确认”与 rev2/发布门禁“必须保留待确认标记”口径分叉；若发布文档按 T-L01 去掉待确认标记，会与 S5-01 签字门冲突 | `dsh-eng-manager` 统一口径（建议拆为：BSD-3/MIT 归属与两时点已按用户授权登记；许可证清单/法律批准仍标待用户最终确认），`T-L01` 同步措辞 | 否（发布前口径项；本轮不判定发布，后续口径对齐项） 【外部历史】 |
 | **T-L05-R3-04** | 中（发布门禁） | `T-L02/SECURITY.md:16,40,52,62,99,152,183-198` 的 `file:line` 引用基于 T-I10+T-I11+T-I22 时点；T-L03 v3 为所有源文件加 2/4 行头后偏移：例如 `lib.rs:6` 现为注释（`#![forbid(unsafe_code)]` 在 `:10`），`schema.rs:9` 现为文档注释（`LEDGER_FORMAT_VERSION` 在 `:13`），`store.rs:439` 现为 `Self::open_with_options(...)` 调用（`open_with_options` 定义在 `:441` 起）；36 处 `path:line` 仍范围合法（0 越界）但内容偏移；§14 只列 4 个 crate（缺 `dao-config` 第 5 crate 的 forbid 证据）；`T-L02/T-L02-security-report.md:87,102-103` 写 4 crate / 52 passed，当前链为 5 成员 / 167 passed / 1 ignored。语义陈述与 T-I11/T-I22 行为一致（R3.1） | 行为结论仍成立；但引用行号在最终链不可直接定位，证据索引缺第 5 crate；T-L02 报告数字为旧基线时点。T-L04 `:155` 已提示风险 | `T-L02`（后端）按最终链复核/更新 SECURITY.md 行号与 §14 第 5 crate；`T-L04` 记录为发布前复核项 | 否（发布前复核项） |
 | **T-L05-R3-05** | 低-中（新技术债） | 头部事实由两套脚本维护：`T-L03` `scripts/check-spdx-headers.py`（CI 门禁；T-L03 链 68 文件，含 L01 脚本后 69/69）与 `T-L01` `scripts/check-license-registry.py`（登记分类 `own=46/dsh_derived=23`，69/69，**未接入 CI**，T-L04 C2-11=FAIL）；计数 `68/69/44/23/46` 同时写在 T-L03 报告、T-L01台账、T-I16 文档与 T-L04 证据 | “一处事实只维护一次”在头部/计数层仍是两处维护；新增源文件需同时满足两套扫描与多处静态数字；当前二者结果一致（69/69），但 registry 不在 CI 会随时间漂移 | `T-L03`/`T-L01` 明确单一权威（建议：T-L03 门禁负责存在性、T-L01 registry 负责分类；并在 CI 接入 registry 或由用户签字接受人工门禁，见 T-L04 C2-11） | 否（与 C2-11 合并跟踪） |
 | **T-L05-R3-06** | 低 | rev2 任务图交付物命名/依赖与实际不符：`docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md:432` 写 `T-L01-license-registration.patch`（实际 `T-L01-source-license-registry.patch`）；`:446` 写 `T-L02-security.patch`（实际 `T-L02-security-md.patch`）；`:474` 写 `T-L04-release-checklist.patch`（实际 `release-checklist.md`+scripts）；`:487` 写 `T-L05-naming.patch`（实际为本报告+文档补丁）；另 rev2 仍含 25 处「交接包」旧术语；`T-L03/report.md:240-241,261` 仍称 T-L01 主补丁“会冲突”，但 T-L01 去重后已可干净应用 | 任务图对外/对内部路由仍可能按错误文件名取件；旧冲突陈述会误导复核 | `dsh-eng-manager` 同步 rev2 任务图路径与名称；`T-L03`/`T-L01` 后续修订注明去重后已无冲突；术语旧称并入 T-L05-02 发布门禁 | 否（低；rev2 为内部任务卡，T-L04 Gate D 按其设计排除 task graph） 【外部历史】 |
@@ -661,7 +661,7 @@ DOC_CONSISTENCY=FAIL exit=1
 | `docs/deliveries/T-B04/workspace-skeleton.md`、`T-I11/workspace-skeleton.md`、`T-L03/workspace-skeleton.md` | 各 3 | legacy_alias | 各归属 |
 | `deliveries/T-I12/cold-index.md` | 3 | legacy_alias | T-I12 【外部历史】 |
 | `docs/dao-rust-intent-clarification-2026-12-19.md` | 1 | legacy_alias | manager 【外部历史】 |
-| `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` | 25（Gate D 按设计排除） | legacy_alias | manager（内部任务卡；若对外发布需清理） 【外部历史】 |
+| `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` | 25（Gate D 按设计排除） | legacy_alias | manager（内部任务卡；如未来公开需清理，公开时点待定） 【外部历史】 |
 
 ### 路径未收口（硬性，97 行 / 14 文件）
 
@@ -724,15 +724,17 @@ python3 scripts/check-license-policy.py      # 预期 RESULT=PASS（7 白名单/
 
 # T-L05-R4 仓库名更正与按新名全量重扫（2026-12-20，收尾补充）
 
-> 事实基线：主仓库现为 **`tansuo12/DSH-aixue-memory`**（GitHub，公开）；原 `AIxue/DSH-DAO` + `-memory` 旧标识作废，属错误标识而非历史状态。`AIxue/AIDao` 是另一个独立全 Rust 仓库，**不得替换**。本轮只改本报告自身与自有补丁，未改任何他人交付物。
+> 事实基线：主仓库现为 **`tansuo12/DSH-aixue-memory`**（GitHub，当前为私有仓库；公开时点待定（留白））；原 `AIxue/DSH-DAO` + `-memory` 旧标识作废，属错误标识而非历史状态。`AIxue/AIDao` 是另一个独立全 Rust 仓库，**不得替换**。本轮只改本报告自身与自有补丁，未改任何他人交付物；**2026-12-20 T-G18R 补注**：当前私有、本轮不判定发布、不要求签字。
 
-## R4.1 本卡自身清理（已完成）
+## R4.1 本卡自身清理（历史快照；T-G18R 校正）
 
-| 项 | 处理 | 验证 |
+> T-G18R 校正说明：上表原自述"`:245` 旧名 1 处已替换"为 R4 时点的过期描述；当前报告正文已无有效旧仓库名残留，且 `:245` 行号已漂移（现为附录 A 映射表行，不含旧仓库名字面）。下表保留为历史快照，不代表当前行号或当前仓库可见性。
+
+| 项 | 历史处理（R4 快照） | 验证与 T-G18R 校正 |
 |---|---|---|
-| `docs/deliveries/T-L05/naming-consistency-report.md:245` | 旧仓库名 1 处 → `tansuo12/DSH-aixue-memory` | 替换后本报告对旧名模式命中 **0**；`grep -n 'tansuo12/DSH-aixue-memory'` 可见 |
-| `deliveries/T-L05/T-L05-naming-consistency-report.patch:251` | 随报告重卷补丁，旧 hunk 同步替换 | 新补丁中旧名模式命中 **0** 【外部历史】 |
-| 补丁验证 | 空仓库 `git apply --check` → `git apply` → `cmp` | 全部 exit 0（`PATCH_APPLY_OK`），补丁仅新增 `docs/deliveries/T-L05/naming-consistency-report.md` 与本报告一致 |
+| `docs/deliveries/T-L05/naming-consistency-report.md:245`（R4 时点） | 旧仓库名 1 处 → `tansuo12/DSH-aixue-memory` | 历史快照：R4 时点记录替换后 0 命中；**T-G18R 复核**：当前报告对旧名模式 `AIxue/DSH-DAO[-]memory` / `(?<!AIxue/)DSH-DAO[-]memory` 有效残留 **0**（对照词 `AIxue/AIDao`、规则/历史引文除外）；当前 `:245` 为附录 A 映射表行，不含旧仓库名字面 |
+| `deliveries/T-L05/T-L05-naming-consistency-report.patch:251` | 随报告重卷补丁，旧 hunk 同步替换 | 历史快照：新补丁中旧名模式命中 **0**；按 G18-09 该补丁不入仓库（外部历史） 【外部历史】 |
+| 补丁验证 | 空仓库 `git apply --check` → `git apply` → `cmp` | 历史快照：全部 exit 0（`PATCH_APPLY_OK`），补丁仅新增本报告副本；补丁按 G18-09 外置不留库 |
 
 ## R4.2 全量重扫：四根目录（`deliveries/`、`docs/`、`verification/`、`governance/`）
 
@@ -811,7 +813,7 @@ grep -RIn --binary-files=without-match -E 'AIxue/DSH-DAO[-]memory|(?<!AIxue/)DSH
 
 ## R4.4 结论
 
-1. 本卡自身两处旧名已清零；报告与补丁重卷并通过空仓库 `apply --check`/`apply`/`cmp`。
+1. 本卡自身两处旧名已清零（R4 历史快照；T-G18R 复核：当前报告有效旧名残留 0，规则/对照引文除外；补丁按 G18-09 外置不入库）。
 2. 全量四根扫描：本卡 **0**；`docs/` **0**（含 rev2 任务图 d94d8b3c…）；`governance/` **0**；剩余 **5 文件/10 行** 为 `verification/T-VL01*` 2 行（已登记待原作者）与 `T-L04` 规则/证据自指 8 行（建议豁免或原作者处理）；裸旧名 0。 【外部历史】
 3. `AIxue/AIDao` 对照保留确认：外部 6 文件 24 行 + 本报告对照引用，全部保留未替换。
 4. T-L05-01…12 因改名状态变化：**0 条**；仍按 R3 判定与经理裁定口径执行（T-L05-02/R2-03 发布前门禁，不要求重卷冻结补丁）。

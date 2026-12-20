@@ -7,8 +7,8 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 唯一主交付物 | `deliveries/T-L01/T-L01-source-license-registry.patch`（可干净应用补丁 + 手工步骤） 【外部历史】 |
 | 基线起点 | 最终发布链 `T-I10 → T-I11 → T-I22 → T-I12（f67907e8…）→ T-I16 修订件（e03ba31f…）→ T-L03 v4（8ea044d5…）→ T-I14（650d533f…）→ T-I15（aa9692e6…）→ T-I23（74e18c59…）→ T-I24（11ecf0a9…）→ T-I25（a7af5c40…）→ T-I17（fc7b31e5…）→ T-I13（aafc214c…）→ T-I18（106a489e…）`；T-B04 不再作为发布链步骤，许可证策略与脚本由 T-L03 承接；源文件 SPDX 头由 T-L03 v4 门禁/一次性补齐提供，T-L01 只登记与核验（详见 §4.2、§10） |
-| 仓库状态 | `tansuo12/DSH-aixue-memory` 公开、接入中；根仓库只读、不合并；按补丁 + 手工步骤交付 |
-| 状态声明 | **未获法律批准，当前不可公开**；本文件是工程来源与许可登记，不构成法律意见；**两时点取证与 NOTICE 已收口；许可证白名单/拒绝族仍待用户最终确认（T-L04 签字 PENDING）** |
+| 仓库状态 | `tansuo12/DSH-aixue-memory` 当前为私有仓库，接入中；公开时点待定（留白）；根仓库只读、不合并；按补丁 + 手工步骤交付 |
+| 状态声明 | **未获法律批准；当前为私有仓库（公开时点待定）；T-L04 本轮不要求签字/不做发布判定**；本文件是工程来源与许可登记，不构成法律意见；**两时点取证与 NOTICE 已收口；许可证白名单/拒绝族仍待用户最终确认** |
 
 ---
 
@@ -21,11 +21,11 @@
      - **MIT 时点**：参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`（sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`，2026-12-19），9 个 TS 参照包均 `license: MIT`；本项目自有代码自首个提交起 MIT；官方公开基线 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` 与 `dsh-v0.3.0-rc.4`（`22a53e17f6b4c38096bfa655da76c46f2f9887b3`）的 `LICENSE` 亦为 MIT，版权行 `Copyright (c) 2026 DeepSeek`。
      - **BSD-3 时点**：DSH 官方 LICENSE 历史中最后一个 BSD-3 提交为 `b67e81ac97647270b3002d78532baf3a5b68cbc3`（提交日期 `2026-06-10T22:58:56+08:00`），该提交 `LICENSE` 为 BSD 3-Clause License，版权行原文 `Copyright (c) 2026, DeepSeek`；随后 `c905c4694e317eff1f529f0fed047c2ce202d11a`（`2026-08-13T13:07:24+08:00`，“Adopt MIT for DSH packages”）改为 MIT。BSD-3 全文与版权行已落地到 `licenses/DSH-BSD-3-Clause.txt`。
      - NOTICE 与两份 license 全文已按上述两时点事实落地。
-   - **许可证清单（未收口，仍待用户最终确认）**：`deny.toml` 白名单/拒绝族按 rev2 保留 T-L01/T-VL01 的「待用户最终确认」标记；T-L04 签字为 PENDING；本任务不代替用户批准，也不构成法律意见。
+   - **许可证清单（未收口，仍待用户最终确认）**：`deny.toml` 白名单/拒绝族按 rev2 保留 T-L01/T-VL01 的「待用户最终确认」标记；T-L04 本轮不要求签字/不做发布判定（历史 PENDING 留档外置）；本任务不代替用户批准，也不构成法律意见。
 4. **NOTICE**：根目录 `NOTICE` 已写清 DSH 派生关系、MIT 与 BSD-3 两个时点、第三方/借鉴署名，并明确不隶属、不主张官方认可或官方背书（not affiliated with, endorsed by, or sponsored by）。
 5. **三处审计**：借鉴清单、版权头、依赖清单逐项结果见 §4；未决项见 §5。借鉴清单与直接依赖中未发现 GPL/AGPL/无许可证代码；无清理动作；传递 npm 依赖等未核项已逐条列明。
 6. **头归属与 manifest 补齐**：源文件 SPDX/版权头事实由 T-L03 v4 的 `check-spdx-headers.py` 动态门禁与一次性补齐统一维护（T-L01 不复制该职责、不维护第二套头计数，主补丁已删除全部既有源文件头 hunk）；manifest 不在 T-L03 扫描范围，由补充补丁 `T-L01-manifest-headers.patch` 覆盖当前链仍缺头的 manifest（根 `Cargo.toml`、`crates/core/dao-core/Cargo.toml`、`crates/bins/dao-migrate/Cargo.toml`、`rust-toolchain.toml`），其余 manifest 头由各交付自带；T-L01 的 `check-license-registry.py` 收敛为 provenance 分类 + 派生声明核验；逐项见 §4.2。
-7. **不得宣称**：本任务未获法律批准，且当前不可公开；`cargo check`/`cargo test` 通过只代表工程校验，不等同法律或发布批准。
+7. **不得宣称**：本任务未获法律批准；当前为私有仓库（公开时点待定），T-L04 本轮不要求签字/不做发布判定；`cargo check`/`cargo test` 通过只代表工程校验，不等同法律或发布批准。
 
 ---
 
@@ -166,7 +166,7 @@ modification, are permitted provided that the following conditions are met:
 
 - 当前最终链的 `Cargo.toml`/`Cargo.lock` 依赖图由 `python3 scripts/check-license-policy.py` 实测：工作区成员 8 个（`dao-core`、`dao-config`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`、`dao-migrate`）；依赖图全部包（`all_package_licenses_allowed=OK (68 packages)`）与 `cargo deny --all-features check licenses` 采集的 43 个 crate 全部通过 T-L03 的 MIT 兼容宽松白名单（MIT/Apache-2.0/BSD-2-Clause/BSD-3-Clause/ISC/Zlib/Unicode-3.0），未发现 GPL/AGPL/无许可证。
 - 完整逐包名称/版本/许可证表达式与判定以 `evidence/license-policy.log` 为准（单一事实源，本台账不再维护第二套包清单）；脚本退出码 0，`RESULT=PASS`，`pending_user_confirmation=true`。 【外部历史】
-- 许可证清单/拒绝族状态仍「待用户最终确认」（T-L04 签字 PENDING）；本任务不改 `deny.toml`。
+- 许可证清单/拒绝族状态仍「待用户最终确认」（T-L04 本轮不要求签字/不做发布判定；历史 PENDING 留档外置）；本任务不改 `deny.toml`。
 
 #### C-2 TS 参照包依赖（参照本体 `package.json`，仅参照，不进入 Rust 构建）
 
@@ -185,7 +185,7 @@ modification, are permitted provided that the following conditions are met:
 ## 5. 未决项与风险（逐条）
 
 1. **许可证清单仍未获最终批准**：`deny.toml` 的白名单与 Rust 依赖许可结论沿用 T-L03（承接 T-B04 策略）的「待用户最终确认」；本任务不代替用户批准，也不构成法律意见。
-2. **不可公开**：本轮仅完成来源与许可工程登记；未获法律审查/批准，不得宣称已获法律批准或已可公开。
+2. **当前为私有仓库（公开时点待定）**：本轮仅完成来源与许可工程登记；未获法律审查/批准；T-L04 本轮不要求签字/不做发布判定，不得宣称已获法律批准。
 3. **参照本体源提交不可达**：`f021872327827989da576a8d7e58def98444ec55` 在官方公开仓库不可达（既有证据：`git fetch` exit 128 `not our ref`、commit 页 404）；本台账只引用参照本体自述与文件内容，不编造其官方元数据，也无法独立核验其上游归属。
 4. **TS 参照包无 lockfile**：参照本体未包含 `pnpm-lock.yaml`/根 `package.json`，参照本体的 npm 传递依赖许可证与 `vitest` 归属未能逐项核验；如需完整依赖审计，需用户补充 lockfile 或待相关 TS 代码纳入可审计源后复核。
 5. **参照本体文件级版权头缺失**：9 个参照包仅在 `package.json` 声明 MIT，源码无逐文件版权头；参照本体为只读输入，未修改；本项目 Rust 实现头由 T-L03 v4 门禁/补齐提供，T-L01 仅登记核验。
