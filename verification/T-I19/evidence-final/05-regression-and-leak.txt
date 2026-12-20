@@ -1,0 +1,75 @@
+## 回归测试与脱敏复核 2026-12-20T22:30:33+08:00
+--- new/regression adapter tests executed
+test adapter::config_bridge::tests::defaults_match_contract ... ok
+test adapter::config_bridge::tests::sidecar_args_include_watch_stdin_and_transport ... ok
+test adapter::lifecycle::tests::invalid_transitions_are_rejected ... ok
+test adapter::lifecycle::tests::yield_policy_matches_contract ... ok
+test adapter::remote_bridge::tests::bridge_method_filter_excludes_lifecycle_methods ... ok
+test adapter::remote_bridge::tests::envelopes_keep_both_layers ... ok
+test adapter_applies_starts_reports_status_and_stops_cleanly ... ok
+test adapter_invalid_sidecar_config_fails_start_with_input_invalid ... ok
+test adapter_options_from_bridged_carry_limits_and_memory_switches ... ok
+test adapter_p2_timer_runs_only_when_enabled_and_due ... ok
+test adapter_remote_call_returns_panel_unavailable_before_start_and_after_degrade ... ok
+test adapter_restarts_after_crash_then_degrades_when_restarts_exhausted ... ok
+test adapter_second_instance_conflict_maps_to_memory_conflict_without_paths ... ok
+test adapter_start_failure_degrades_and_missing_binary_is_reported_safely ... ok
+test adapter_yields_pre_step_recall_to_substrate_agent_but_keeps_tools_and_pointer ... ok
+test apply_is_non_blocking_and_reapply_after_stop_is_allowed ... ok
+test bridge_applies_contract_defaults_and_emits_loadable_strict_json ... ok
+test bridge_handles_uninitialized_transport_failure_and_malformed_envelope ... ok
+test bridge_migrates_v0_flat_configuration ... ok
+test bridge_reads_explicit_limits_through_plugin_alias ... ok
+test bridge_rejects_non_positive_limits_with_field_path ... ok
+test bridge_rejects_protocol_mismatch_and_version_rejection ... ok
+test bridge_rejects_wrong_type_and_strict_json_violations ... ok
+test capability_guard_and_session_seams_are_wired ... ok
+test degrade_recover_and_fail_paths_are_explicit ... ok
+test degrade_while_yielding_recovers_back_to_yielding ... ok
+test invalid_transitions_return_errors ... ok
+test normalized_strict_json_is_accepted_by_real_sidecar ... ok
+test p2_background_timer_respects_enablement_and_interval ... ok
+test startup_categories_use_safe_labels ... ok
+test supervisor_starts_initializes_and_stops_with_empty_stdout ... ok
+test tool_host_gate_matrix_and_registration ... ok
+test tool_host_p2_maintenance_runner_only_called_when_due ... ok
+test write_strict_json_tightens_existing_wider_permissions ... ok
+test yield_owner_resolution_matches_full_form_contract ... ok
+test yield_to_substrate_agent_keeps_tools_and_pointer_and_resume_restores_recall ... ok
+--- existing sidecar suites
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- leak scan local test log
+8:## trae/agent-i19-plugin-adapter...origin/trae/agent-i19-plugin-adapter
+1217:## trae/agent-i19-plugin-adapter...origin/trae/agent-i19-plugin-adapter
+--- production adapter literals scan
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:290:        config.socket_path = Some("/tmp/x.sock".into());
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:291:        config.lock_file = "/tmp/x.lock".into();
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:300:        assert!(text.contains(&"/tmp/x.sock".to_owned()));
+--- leak assertions in tests
+crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs:176:    assert!(!error.to_string().contains("sk-secret-value"));
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:54:    let private_path = dir.display().to_string();
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:55:    assert!(exit.stderr_tail.iter().all(|line| !line.contains(&private_path)));

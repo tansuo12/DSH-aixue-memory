@@ -1,0 +1,120 @@
+## OBS-I19-01/02 修复与范围核对 2026-12-20T22:29:46+08:00
++ fix commit
+commit=1e3709dc241e59e5e3dc265dadebf43e7dd7ea4e
+parents=fb2815c8f222c43757c8f4b41f94f562ac7e4596
+author=DSH-DAO Backend
+date=Sun Dec 20 22:27:41 2026 +0800
+subject=fix(adapter): 收紧已存在配置权限并清理尾部空行（OBS-I19-01/02）
++ fb2815c..HEAD stat
+ .../src/adapter/config_bridge.rs                   |  8 ++++-
+ .../adapters/dao-plugin-sidecar/src/adapter/mod.rs |  1 -
+ .../dao-plugin-sidecar/src/adapter/supervisor.rs   |  2 --
+ .../tests/adapter_config_bridge.rs                 | 39 ++++++++++++++++++++++
+ docs/deliveries/T-I19/T-I19-impl-report.md         | 30 ++++++++++++-----
+ 5 files changed, 68 insertions(+), 12 deletions(-)
++ OBS-I19-01 source diff
+diff --git a/crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs b/crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs
+index 899180a..2a2911b 100644
+--- a/crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs
++++ b/crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs
+@@ -215,7 +215,13 @@ impl BridgedConfig {
+         let mut file = options.open(path)?;
+         file.write_all(&bytes)?;
+         file.write_all(b"\n")?;
+-        file.flush()
++        file.flush()?;
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
++        }
++        Ok(())
+     }
+ }
+ 
++ OBS-I19-01 test diff
+diff --git a/crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs b/crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs
+index 2d5c1b4..f5762b7 100644
+--- a/crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs
++++ b/crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs
+@@ -40,6 +40,45 @@ fn bridge_applies_contract_defaults_and_emits_loadable_strict_json() {
+     let _ = std::fs::remove_dir_all(&dir);
+ }
+ 
++#[cfg(unix)]
++#[test]
++fn write_strict_json_tightens_existing_wider_permissions() {
++    use std::os::unix::fs::PermissionsExt;
++
++    let dir = temp_dir("bridge-perms");
++    let bridged = BridgedConfig::from_value(base_config_value()).unwrap();
++    let out = dir.join("normalized.json");
++    std::fs::write(&out, b"{}").unwrap();
++    std::fs::set_permissions(&out, std::fs::Permissions::from_mode(0o666)).unwrap();
++    assert_eq!(
++        std::fs::metadata(&out).unwrap().permissions().mode() & 0o777,
++        0o666
++    );
++
++    bridged.write_strict_json(&out).unwrap();
++    assert_eq!(
++        std::fs::metadata(&out).unwrap().permissions().mode() & 0o777,
++        0o600
++    );
++    let reloaded = load_config_file(&out).unwrap();
++    assert_eq!(
++        reloaded
++            .document
++            .plugin("client-ui-dao-memory")
++            .unwrap()
++            .get_i64("maxCandidates"),
++        Some(20)
++    );
++
++    let fresh = dir.join("fresh.json");
++    bridged.write_strict_json(&fresh).unwrap();
++    assert_eq!(
++        std::fs::metadata(&fresh).unwrap().permissions().mode() & 0o777,
++        0o600
++    );
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
+ #[test]
+ fn bridge_reads_explicit_limits_through_plugin_alias() {
+     let input = json!({
++ OBS-I19-02 source diff (mod/supervisor tail)
+diff --git a/crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs b/crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs
+index 974c349..6a4ae0d 100644
+--- a/crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs
++++ b/crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs
+@@ -556,4 +556,3 @@ fn validate_panel_limits(limits: &PanelLimits) -> Result<(), ConfigError> {
+     }
+     Ok(())
+ }
+-
+diff --git a/crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs b/crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs
+index 74a3a02..db1e525 100644
+--- a/crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs
++++ b/crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs
+@@ -402,5 +402,3 @@ impl Drop for SidecarSupervisor {
+         let _ = self.kill_child_now();
+     }
+ }
+-
+-
++ git diff --check origin/main...HEAD
+diff_check_exit=0
++ scope invariants
+changed_files=14
+ .../dao-plugin-sidecar/tests/adapter_tools.rs      | 295 +++++++++++
+ docs/deliveries/T-I19/T-I19-impl-report.md         | 234 +++++++++
+ 14 files changed, 3819 insertions(+)
+merge_commits=0
+base_ancestor=0
+head_in_main=1
+Cargo/lock/toolchain/deny files=0
+dao-ipc-protocol diff bytes=0
+existing sidecar src changes (excl adapter/lib.rs)=0
+other changes outside adapter/tests/report/lib.rs=0
+SIDECAR_METHODS_count 22
