@@ -1,0 +1,154 @@
+## T-I19 代码与测试覆盖审计 2026-12-20T22:24:01+08:00
+=== API surface (adapter/mod.rs pub fn)
+175:    pub fn new(sidecar_binary: PathBuf, sidecar_config: SidecarConfig) -> Self {
+232:    pub fn new(options: AdapterOptions) -> Result<Self, AdapterError> {
+294:    pub fn apply(&mut self) -> Result<(), AdapterError> {
+300:    pub fn start(&mut self) -> Result<(), AdapterError> {
+328:    pub fn yield_recall(&mut self) -> Result<bool, AdapterError> {
+333:    pub fn resume_recall(&mut self) -> Result<bool, AdapterError> {
+337:    pub fn set_recall_owner(&mut self, owner: RecallOwner) -> Result<bool, AdapterError> {
+360:    pub fn degrade(&mut self, reason: DegradeReason) -> Result<(), AdapterError> {
+367:    pub fn recover(&mut self) -> Result<(), AdapterError> {
+377:    pub fn poll(&mut self, now_ms: u64) -> AdapterTick {
+446:    pub fn remote_call(&mut self, method: &str, params: Option<Value>) -> RemoteResponse {
+486:    pub fn stop(&mut self) -> Result<(), AdapterError> {
+507:    pub fn status(&self) -> Value {
+=== BridgedConfig API + 4 key defaults/validation
+22:pub const UI_PLUGIN_NAME: &str = "client-ui-dao-memory";
+32:pub struct PanelLimits {
+42:            max_candidates: 20,
+43:            max_memories: 500,
+44:            max_backfill_facets: 20,
+45:            review_alert_threshold: 5,
+53:        let plugin = document.plugin(UI_PLUGIN_NAME);
+81:fn read_limit(
+86:    let path = format!("plugins.{UI_PLUGIN_NAME}.{key}");
+97:                    "must be a positive integer",
+150:            .entry(UI_PLUGIN_NAME.to_owned())
+=== life cycle states/transitions
+13:pub enum LifecycleState {
+14:    Created,
+15:    Starting,
+16:    Running,
+17:    Yielding,
+18:    Degraded,
+19:    Stopping,
+20:    Stopped,
+21:    Failed,
+27:            Self::Created => "created",
+28:            Self::Starting => "starting",
+29:            Self::Running => "running",
+30:            Self::Yielding => "yielding",
+31:            Self::Degraded => "degraded",
+32:            Self::Stopping => "stopping",
+33:            Self::Stopped => "stopped",
+34:            Self::Failed => "failed",
+39:        matches!(self, Self::Running | Self::Yielding)
+107:    Degraded { reason: DegradeReason },
+110:    Stopped,
+111:    Failed { category: &'static str },
+146:            state: LifecycleState::Created,
+171:    /// 应用插件：`Created`/`Stopped` → `Starting`，立即返回（不等待 sidecar 启动）。
+172:    pub fn apply(&mut self) -> Result<(), LifecycleError> {
+174:            LifecycleState::Created | LifecycleState::Stopped => {
+175:                self.state = LifecycleState::Starting;
+183:    /// sidecar 已就绪并完成 `initialize`：`Starting` → `Running`/`Yielding`。
+184:    pub fn mark_running(&mut self) -> Result<(), LifecycleError> {
+185:        if self.state != LifecycleState::Starting {
+190:            self.state = LifecycleState::Yielding;
+195:            self.state = LifecycleState::Running;
+200:    /// 切换召回归属；在 `Running`/`Yielding` 下立即触发让出或恢复事件。
+201:    pub fn set_recall_owner(&mut self, owner: RecallOwner) -> Result<bool, LifecycleError> {
+206:            LifecycleState::Running | LifecycleState::Yielding => {
+210:                        self.state = LifecycleState::Yielding;
+=== supervisor startup/PID/stop/kill/watch-stdin
+7://! - 持有子进程 stdin 管道（`--watch-stdin`）并在停止/丢弃时关闭，配合
+206:    /// 校验配置并构造监督器；强制启用 `--watch-stdin` 并在未指定时绑定当前父 PID。
+212:        config.watch_stdin = true;
+214:            config.parent_pid = Some(std::process::id());
+250:    pub fn start(&mut self) -> Result<RemoteBridge, AdapterError> {
+271:                match bridge.initialize() {
+274:                        let expected_pid = self.pid();
+275:                        let actual_pid = bridge
+276:                            .call("status/get", Some(json!({})))
+281:                        if expected_pid.is_some() && expected_pid == actual_pid {
+363:    pub fn stop_child(&mut self, timeout_ms: u64) -> Option<ChildExit> {
+391:    pub fn kill_child_now(&mut self) -> Option<ChildExit> {
+400:impl Drop for SidecarSupervisor {
+=== remote bridge allowlist/envelopes
+15:use dao_ipc_protocol::{PROTOCOL_NAME, PROTOCOL_VERSION, SIDECAR_METHODS};
+24:pub const CODE_PANEL_UNAVAILABLE: &str = "MEMORY_PANEL_UNAVAILABLE";
+25:pub const CODE_INPUT_INVALID: &str = "MEMORY_INPUT_INVALID";
+73:    pub fn to_remote_result_json(&self) -> Value {
+84:    pub fn to_panel_json(&self) -> Value {
+185:            .get("protocolVersion")
+189:        if protocol != PROTOCOL_NAME || protocol_version != PROTOCOL_VERSION {
+191:                expected: PROTOCOL_VERSION,
+216:    pub fn is_bridge_method(method: &str) -> bool {
+217:        SIDECAR_METHODS.contains(&method)
+227:            return RemoteResponse::failure(CODE_PANEL_UNAVAILABLE, None, "bridge is not initialized");
+231:                CODE_INPUT_INVALID,
+240:                    CODE_PANEL_UNAVAILABLE,
+263:                Some(-32602) => CODE_INPUT_INVALID.to_owned(),
+264:                _ => CODE_PANEL_UNAVAILABLE.to_owned(),
+273:            CODE_PANEL_UNAVAILABLE,
+311:        assert_eq!(ok.to_remote_result_json(), json!({"ok": true, "value": {"pong": true}}));
+312:        assert_eq!(ok.to_panel_json(), json!({"ok": true, "value": {"pong": true}}));
+315:            failure.to_remote_result_json(),
+319:            failure.to_panel_json(),
+=== tool host/P2
+66:pub struct P2BackgroundTimer {
+96:    pub fn poll(&mut self, now_ms: u64) -> bool {
+125:pub struct ToolHost {
+132:    pub fn from_config(
+137:        let registry = MemoryToolRegistry::from_config(config, store, seams.into_dependencies())?;
+146:    pub fn exposed_names(&self) -> Vec<String> {
+155:    pub fn register_into<R: HostToolRegistrar>(&self, registrar: &mut R) -> usize {
+204:    pub fn poll_p2_maintenance(&mut self, now_ms: u64, runner: &mut dyn FnMut() -> bool) -> bool {
+=== adapter test functions executed
+test adapter::config_bridge::tests::defaults_match_contract ... ok
+test adapter::lifecycle::tests::invalid_transitions_are_rejected ... ok
+test adapter::lifecycle::tests::yield_policy_matches_contract ... ok
+test adapter::config_bridge::tests::sidecar_args_include_watch_stdin_and_transport ... ok
+test adapter::remote_bridge::tests::bridge_method_filter_excludes_lifecycle_methods ... ok
+test adapter::remote_bridge::tests::envelopes_keep_both_layers ... ok
+test bridge_migrates_v0_flat_configuration ... ok
+test bridge_reads_explicit_limits_through_plugin_alias ... ok
+test bridge_rejects_wrong_type_and_strict_json_violations ... ok
+test bridge_rejects_non_positive_limits_with_field_path ... ok
+test bridge_applies_contract_defaults_and_emits_loadable_strict_json ... ok
+test adapter_options_from_bridged_carry_limits_and_memory_switches ... ok
+test normalized_strict_json_is_accepted_by_real_sidecar ... ok
+test degrade_recover_and_fail_paths_are_explicit ... ok
+test apply_is_non_blocking_and_reapply_after_stop_is_allowed ... ok
+test degrade_while_yielding_recovers_back_to_yielding ... ok
+test invalid_transitions_return_errors ... ok
+test yield_owner_resolution_matches_full_form_contract ... ok
+test yield_to_substrate_agent_keeps_tools_and_pointer_and_resume_restores_recall ... ok
+test bridge_rejects_protocol_mismatch_and_version_rejection ... ok
+test bridge_handles_uninitialized_transport_failure_and_malformed_envelope ... ok
+test adapter_remote_call_returns_panel_unavailable_before_start_and_after_degrade ... ok
+test adapter_invalid_sidecar_config_fails_start_with_input_invalid ... ok
+test adapter_applies_starts_reports_status_and_stops_cleanly ... ok
+test adapter_start_failure_degrades_and_missing_binary_is_reported_safely ... ok
+test adapter_second_instance_conflict_maps_to_memory_conflict_without_paths ... ok
+test startup_categories_use_safe_labels ... ok
+test adapter_restarts_after_crash_then_degrades_when_restarts_exhausted ... ok
+test adapter_p2_timer_runs_only_when_enabled_and_due ... ok
+test supervisor_starts_initializes_and_stops_with_empty_stdout ... ok
+test adapter_yields_pre_step_recall_to_substrate_agent_but_keeps_tools_and_pointer ... ok
+test p2_background_timer_respects_enablement_and_interval ... ok
+test capability_guard_and_session_seams_are_wired ... ok
+test tool_host_p2_maintenance_runner_only_called_when_due ... ok
+test tool_host_gate_matrix_and_registration ... ok
+=== leak scan: production adapter strings
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:284:        config.socket_path = Some("/tmp/x.sock".into());
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:285:        config.lock_file = "/tmp/x.lock".into();
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:294:        assert!(text.contains(&"/tmp/x.sock".to_owned()));
+=== leak scan: local test log
+8:## trae/agent-i19-plugin-adapter...origin/trae/agent-i19-plugin-adapter
+1276:## trae/agent-i19-plugin-adapter...origin/trae/agent-i19-plugin-adapter
+=== leak assertions in tests
+crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs:137:    assert!(!error.to_string().contains("sk-secret-value"));
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:54:    let private_path = dir.display().to_string();
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:55:    assert!(exit.stderr_tail.iter().all(|line| !line.contains(&private_path)));

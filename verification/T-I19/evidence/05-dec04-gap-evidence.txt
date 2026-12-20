@@ -1,0 +1,15 @@
+## DEC-04 / 宿主壳边界核对 2026-12-20T22:24:13+08:00
+--- branch non-Rust/TS deliverables
+(no TS/JS/npm/config files in branch diff)
+--- dsh-plugin-adapter locations in repo
+docs/rust-rewrite/workspace-skeleton.md:118:| 非 Rust（既有 TS） | DSH 仓库内 `dsh-plugin-adapter` 与 `client-ui-dao-memory` | 插件薄适配层与 React UI 保持 TypeScript；不在本 Rust workspace | T-I19 插件适配、T-I20 UI RPC 适配、T-I21 双形态联调；不新增运行时 npm 依赖 |
+--- report gap disclosure
+12:| 结论 | 适配层 Rust 侧实现与自检通过：全工作区 `79 suites / 556 passed / 0 failed / 1 ignored`（基线 74/519，净增 5 suites/37 tests）；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` PASS；**未合并 main、未推 PR 前不构成独立验证，真实 DSH 宿主/TS 壳未接入** |
+46:- 不在本仓库新增 TypeScript 包或运行时 npm 依赖；DSH 仓库内 `dsh-plugin-adapter` Cordis/TS 壳未交付（见 §4 DEC-04）。
+90:| 官方对照面（`dsh-official-baseline.md`，HEAD `9e7a095…`） | 本适配层为宿主无关 Rust 核心，不调用 DSH TS 宿主 API（无 `AgentRegistry.register` 等漂移风险）；真实官方 UI/MCP 对照未运行 | §5 未覆盖项 |
+100:| DEC-04（代码/交付仓库位置） | 本任务派单明确要求在本仓库功能分支以 `cargo test` 验证，故在 `dao-plugin-sidecar::adapter` 交付宿主无关 Rust 适配核心（增量、无 TS/npm 依赖）；DSH 仓库内 Cordis/TS 壳未在本分支交付，列为未覆盖项 |
+183:## 6. 未覆盖项与风险
+185:1. **真实 DSH 宿主/Cordis TS 壳未接**：本分支交付宿主无关 Rust 适配核心；DSH 仓库内 `dsh-plugin-adapter` TS 包（Cordis `apply`/`dispose`、`ctx.tools.register`、`sessionQuery` 真实宿主实现、`agent/pre-step` 事件接线）不在本仓库，未实现、未实测。
+--- package.json / TS source in branch?
+--- top-level dirs
+crates/ docs/ fixtures/ governance/ licenses/ scripts/ verification/ 

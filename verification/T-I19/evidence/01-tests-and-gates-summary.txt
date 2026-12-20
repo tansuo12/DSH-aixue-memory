@@ -1,0 +1,64 @@
+## T-I19 本地独立测试与门禁 2026-12-20T22:23:49+08:00
++ toolchain
++ parsed results
+suites=79 passed=556 failed=0 ignored=1
+check_warnings=0 check_errors=0
+CHECK_EXIT=0
+TEST_EXIT=0
+DEPS_EXIT=0
+UNSAFE_EXIT=0
+SPDX_EXIT=0
+--- new sidecar suites
+tests/adapter_config_bridge.rs  running=7 passed=7 failed=0 ignored=0
+tests/adapter_lifecycle.rs  running=7 passed=7 failed=0 ignored=0
+tests/adapter_remote_bridge.rs  running=4 passed=4 failed=0 ignored=0
+tests/adapter_supervisor.rs  running=9 passed=9 failed=0 ignored=0
+tests/adapter_tools.rs  running=4 passed=4 failed=0 ignored=0
++ rustc/cargo/active toolchain from local log
++ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ rustup show active-toolchain
+1.100.1-x86_64-unknown-linux-gnu (overridden by '/tmp/ti19-repo/rust-toolchain.toml')
++ gates raw tail
++ python3 scripts/check-deps.py
+TARGET=x86_64-unknown-linux-gnu
+workspace_members=8
+workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 8/8)
+workspace_internal_runtime_edges=13 (dao-ipc-protocol->dao-core, dao-memory->dao-config, dao-memory->dao-core, dao-memory->dao-substrate, dao-migrate->dao-core, dao-plugin-sidecar->dao-config, dao-plugin-sidecar->dao-core, dao-plugin-sidecar->dao-ipc-protocol, dao-plugin-sidecar->dao-memory, dao-standalone->dao-core, dao-standalone->dao-ipc-protocol, dao-standalone->dao-memory, dao-standalone->dao-plugin-sidecar)
+
+[tier1:hard_budget]
+tier1_scope=normal runtime edges (dep_kinds.kind==null), target-filtered to x86_64-unknown-linux-gnu, unique external crates
+tier1_purpose=DECISION BASIS for direct<=10/14 and transitive<=60
+tier1_direct_runtime_dependencies=3 (limit=10) PASS
+  tier1-direct: rusqlite 0.44.0 license=MIT rust-version=1.89.0
+  tier1-direct: serde_json 1.0.157 license=MIT OR Apache-2.0 rust-version=1.71
+  tier1-direct: unicode-normalization 0.1.25 license=MIT OR Apache-2.0 rust-version=1.36
+tier1_external_total=16 (limit=60) PASS
+  tier1-transitive: bitflags 2.13.2 license=MIT OR Apache-2.0 rust-version=1.56.0
+  tier1-transitive: fallible-iterator 0.3.0 license=MIT/Apache-2.0 rust-version=None
+  tier1-transitive: fallible-streaming-iterator 0.1.9 license=MIT/Apache-2.0 rust-version=None
+  tier1-transitive: foldhash 0.2.0 license=Zlib rust-version=1.60
+  tier1-transitive: hashbrown 0.17.2 license=MIT OR Apache-2.0 rust-version=1.85.0
+  tier1-transitive: hashlink 0.12.3 license=MIT OR Apache-2.0 rust-version=1.85
+  tier1-transitive: itoa 1.0.19 license=MIT OR Apache-2.0 rust-version=1.68
++ bash scripts/check-unsafe.sh
+bash: warning: setlocale: LC_ALL: cannot change locale (zh_CN.UTF-8): No such file or directory
+crates_checked=8
+forbid_unsafe_code=OK (8/8 crate roots)
+unsafe_token_occurrences=0
+platform_exception_path=see docs/rust-rewrite/workspace-skeleton.md
+RESULT=PASS
+UNSAFE_EXIT=0
++ python3 scripts/check-spdx-headers.py
++ python3 scripts/check-spdx-headers.py
+spdx_header_gate=START
+scan_scope=crates/**/*.rs,scripts/**/*.py,scripts/**/*.sh
+excluded=tests/fixtures/,target/
+header_lines=first 5
+scanned_files=199
+spdx_header_files=OK (199/199)
++ after status
++ git status --porcelain=v1 -b (after)
+## trae/agent-i19-plugin-adapter...origin/trae/agent-i19-plugin-adapter

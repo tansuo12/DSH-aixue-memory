@@ -1,0 +1,90 @@
+## T-I19 范围、祖先、依赖与协议清单核对 2026-12-20T22:23:53+08:00
++ rev-parse HEAD/origin/main
+fb2815c8f222c43757c8f4b41f94f562ac7e4596
+cc336336d8bcb0636edce60260898868243b2b6e
++ log
+fb2815c (HEAD -> trae/agent-i19-plugin-adapter, origin/trae/agent-i19-plugin-adapter, origin/HEAD) feat(adapter): 实现 T-I19 DSH 插件适配薄层
+cc33633 (origin/main) docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）
+0a401db docs: 补充 T-G18R 官方 DSH 对照面修正报告
++ diff --stat origin/main...HEAD
+ .../src/adapter/config_bridge.rs                   | 296 +++++++++++
+ .../dao-plugin-sidecar/src/adapter/lifecycle.rs    | 347 +++++++++++++
+ .../adapters/dao-plugin-sidecar/src/adapter/mod.rs | 559 +++++++++++++++++++++
+ .../src/adapter/remote_bridge.rs                   | 333 ++++++++++++
+ .../dao-plugin-sidecar/src/adapter/supervisor.rs   | 406 +++++++++++++++
+ .../dao-plugin-sidecar/src/adapter/tools.rs        | 212 ++++++++
+ crates/adapters/dao-plugin-sidecar/src/lib.rs      |   1 +
+ .../tests/adapter_config_bridge.rs                 | 214 ++++++++
+ .../dao-plugin-sidecar/tests/adapter_lifecycle.rs  | 155 ++++++
+ .../tests/adapter_remote_bridge.rs                 | 280 +++++++++++
+ .../dao-plugin-sidecar/tests/adapter_supervisor.rs | 322 ++++++++++++
+ .../tests/adapter_support/mod.rs                   | 123 +++++
+ .../dao-plugin-sidecar/tests/adapter_tools.rs      | 295 +++++++++++
+ docs/deliveries/T-I19/T-I19-impl-report.md         | 220 ++++++++
+ 14 files changed, 3763 insertions(+)
++ diff --name-status origin/main...HEAD
+A	crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/lifecycle.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/remote_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/tools.rs
+M	crates/adapters/dao-plugin-sidecar/src/lib.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_lifecycle.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_remote_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_support/mod.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_tools.rs
+A	docs/deliveries/T-I19/T-I19-impl-report.md
++ merge-base/ancestry
+cc336336d8bcb0636edce60260898868243b2b6e
+merge_commits=0
+base_ancestor_exit=0
+head_in_main_exit=1
++ unchanged guarded files check
+Cargo/lock/toolchain/deny diff files=0
+dao-ipc-protocol src diff bytes=0
+existing sidecar src changed (excl adapter/* and lib.rs)=0
+other changed files outside adapter/tests/report/lib.rs=0
++ lib.rs diff
+diff --git a/crates/adapters/dao-plugin-sidecar/src/lib.rs b/crates/adapters/dao-plugin-sidecar/src/lib.rs
+index 340fc4c..c309024 100644
+--- a/crates/adapters/dao-plugin-sidecar/src/lib.rs
++++ b/crates/adapters/dao-plugin-sidecar/src/lib.rs
+@@ -8,6 +8,7 @@
+ //! 协议方法、错误码、上限、令牌与威胁模型见 `docs/rust-rewrite/sidecar-ipc.md`。
+ #![forbid(unsafe_code)]
+ 
++pub mod adapter;
+ pub mod auth;
+ pub mod client;
+ pub mod config;
++ SIDECAR_METHODS count and list
+count 22 ['initialize', 'ping', 'shutdown', 'status/get', 'config/get', 'capability/issue', 'recall/assemble_context', 'recall/awaken', 'tools/list', 'tools/call', 'admin/capability/grant', 'admin/capability/revoke', 'admin/capability/release', 'admin/capability/list', 'admin/capability/check', 'admin/p2/status', 'write_facet', 'assemble_context', 'awaken', 'check_capability', '$/cancelRequest', 'notifications/initialized']
++ protocol version
+47:pub const PROTOCOL_NAME: &str = "dsh-dao-sidecar";
+49:pub const PROTOCOL_VERSION: &str = "1.0";
+51:pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 1] = [PROTOCOL_VERSION];
+53:pub const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
+57:    SUPPORTED_PROTOCOL_VERSIONS
++ git diff --check
+crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs:559: new blank line at EOF.
+crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs:405: new blank line at EOF.
+diff_check_exit=2
++ changed-files.txt comparison
+changed-files match
++ helper import usage
+crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs:8:use dao_plugin_sidecar::adapter::{AdapterOptions, BridgedConfig, PanelLimits};
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:6:use dao_plugin_sidecar::adapter::{
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:101:    assert!(history.contains(&dao_plugin_sidecar::adapter::LifecycleEvent::Applied));
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:102:    assert!(history.contains(&dao_plugin_sidecar::adapter::LifecycleEvent::Started));
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:103:    assert!(history.contains(&dao_plugin_sidecar::adapter::LifecycleEvent::StopRequested));
+crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs:104:    assert!(history.contains(&dao_plugin_sidecar::adapter::LifecycleEvent::Stopped));
+crates/adapters/dao-plugin-sidecar/tests/adapter_tools.rs:17:use dao_plugin_sidecar::adapter::{
+crates/adapters/dao-plugin-sidecar/tests/adapter_support/mod.rs:10:use dao_plugin_sidecar::adapter::{AdapterOptions, AdapterTick, PluginAdapter, SupervisorPolicy};
+crates/adapters/dao-plugin-sidecar/tests/adapter_remote_bridge.rs:6:use dao_plugin_sidecar::adapter::{PluginAdapter, RemoteBridge, SidecarSupervisor, SupervisorPolicy};
+crates/adapters/dao-plugin-sidecar/tests/adapter_remote_bridge.rs:110:        Some(dao_plugin_sidecar::adapter::DegradeReason::SidecarRestartExhausted)
+crates/adapters/dao-plugin-sidecar/tests/adapter_remote_bridge.rs:170:    use dao_plugin_sidecar::adapter::AdapterError;
+crates/adapters/dao-plugin-sidecar/tests/adapter_lifecycle.rs:4:use dao_plugin_sidecar::adapter::{
+docs/deliveries/T-I19/T-I19-impl-report.md:55:模块入口：`dao_plugin_sidecar::adapter`。

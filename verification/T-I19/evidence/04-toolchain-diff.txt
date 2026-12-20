@@ -1,0 +1,74 @@
+## T-I19 工具链差异记录 2026-12-20T22:24:07+08:00
+--- 输入包 environment.log
+date_utc=2026-12-20T14:18:38Z
+uname=Linux team-10-5fpss 6.18.5 #1 SMP Wed Jan 28 20:01:07 UTC 2026 x86_64 GNU/Linux
+rustc=rustc 1.96.0 (ac68faa20 2026-05-25)
+cargo=cargo 1.96.0 (30a34c682 2026-05-25)
+toolchain_override=RUSTUP_TOOLCHAIN=stable
+cc_wrapper=CC_x86_64_unknown_linux_gnu=/tmp/zig-cc/bin/cc (python3 -m ziglang cc)
+ar_wrapper=AR_x86_64_unknown_linux_gnu=/tmp/zig-cc/bin/ar (python3 -m ziglang ar)
+repo_head=fb2815c8f222c43757c8f4b41f94f562ac7e4596
+repo_main=cc336336d8bcb0636edce60260898868243b2b6e
+repo_branch=trae/agent-i19-plugin-adapter
+repo_status_porcelain=0 files
+pinned_toolchain_in_repo=# SPDX-License-Identifier: MIT # Copyright (c) 2026 DSH-DAO [toolchain] channel = "1.100.1" profile = "minimal" 
+--- 输入包 TOOLCHAIN-NOTES.txt
+T-I19 offline verification package — toolchain and environment notes
+
+1. Repository-pinned toolchain
+   - rust-toolchain.toml: channel = "1.100.1", profile = "minimal"
+   - All member crates declare rust-version = "1.100.1", edition = "2024".
+   - These files were NOT modified by T-I19 (git diff main...HEAD contains no Cargo.toml,
+     Cargo.lock, rust-toolchain.toml or deny.toml changes).
+
+2. Toolchain actually used to produce cargo-check.log and cargo-test.log
+   - rustc 1.96.0 (ac68faa20 2026-05-25)
+   - cargo 1.96.0 (30a34c682 2026-05-25)
+   - Override: RUSTUP_TOOLCHAIN=stable (the sandbox had no preinstalled Rust toolchain;
+     rustup download of 1.100.1 returned HTTP 404 from the configured mirror).
+   - Commands used:
+       cargo check --ignore-rust-version --workspace --all-targets --locked
+       cargo test  --ignore-rust-version --workspace --locked
+     `--ignore-rust-version` was required only because cargo 1.96.0 is older than the
+     repository's pinned rust-version 1.100.1; it does not change test selection.
+   - Therefore: results are valid evidence under rustc/cargo 1.96.0 + --ignore-rust-version,
+     NOT a run on the pinned 1.100.1 toolchain. Independent verification/CI on the pinned
+     1.100.1 toolchain is still required and should use the commands in the delivery report
+     without --ignore-rust-version.
+
+3. Native compiler wrapper (environment-only, not written into the repository)
+   - The sandbox had no system gcc/cc. For rusqlite/libsqlite3-sys bundled C compilation:
+       CC_x86_64_unknown_linux_gnu=/tmp/zig-cc/bin/cc   (python3 -m ziglang cc)
+       AR_x86_64_unknown_linux_gnu=/tmp/zig-cc/bin/ar   (python3 -m ziglang ar)
+   - Zig/clang version reported by wrapper: clang version 21.1.0 (ziglang 0.16.0).
+
+4. Other environment facts
+   - Linux x86_64 (uname recorded in environment.log); NO_COLOR=1; CARGO_TERM_COLOR=never.
+   - cargo-deny and cargo-audit were not installed in the sandbox. The three required
+     gates for this task (check-deps.py, check-unsafe.sh, check-spdx-headers.py) were run
+     and are included in this package. check-license-policy.py was not included as a
+     required log because it invokes `cargo deny`; its own package-expression check
+     reported 68/68 allowed, but the script exits non-zero when cargo-deny is absent.
+
+5. Reproducibility pointers
+   - environment.log: rustc/cargo versions, git HEAD/main/branch, clean working tree.
+   - exit-codes.txt: exact commands and exit codes for logs in this package.
+   - bundle-verify.log: git bundle list-heads/verify and offline clone test.
+--- 输入包 cargo-test.log 摘要
+provided suites=79 passed=556 failed=0 ignored=1
+--- 本环境实际工具链
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+1.100.1-x86_64-unknown-linux-gnu (overridden by '/tmp/ti19-repo/rust-toolchain.toml')
+--- 本环境命令（未用 --ignore-rust-version）
++ cargo check --workspace --all-targets --locked
++ cargo test --workspace --locked
++ python3 scripts/check-deps.py
++ bash scripts/check-unsafe.sh
++ python3 scripts/check-spdx-headers.py
+--- 本环境结果
+CHECK_EXIT=0
+TEST_EXIT=0
+DEPS_EXIT=0
+UNSAFE_EXIT=0
+SPDX_EXIT=0
