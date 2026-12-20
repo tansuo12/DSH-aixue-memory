@@ -40,6 +40,45 @@ fn bridge_applies_contract_defaults_and_emits_loadable_strict_json() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[cfg(unix)]
+#[test]
+fn write_strict_json_tightens_existing_wider_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = temp_dir("bridge-perms");
+    let bridged = BridgedConfig::from_value(base_config_value()).unwrap();
+    let out = dir.join("normalized.json");
+    std::fs::write(&out, b"{}").unwrap();
+    std::fs::set_permissions(&out, std::fs::Permissions::from_mode(0o666)).unwrap();
+    assert_eq!(
+        std::fs::metadata(&out).unwrap().permissions().mode() & 0o777,
+        0o666
+    );
+
+    bridged.write_strict_json(&out).unwrap();
+    assert_eq!(
+        std::fs::metadata(&out).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    let reloaded = load_config_file(&out).unwrap();
+    assert_eq!(
+        reloaded
+            .document
+            .plugin("client-ui-dao-memory")
+            .unwrap()
+            .get_i64("maxCandidates"),
+        Some(20)
+    );
+
+    let fresh = dir.join("fresh.json");
+    bridged.write_strict_json(&fresh).unwrap();
+    assert_eq!(
+        std::fs::metadata(&fresh).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn bridge_reads_explicit_limits_through_plugin_alias() {
     let input = json!({

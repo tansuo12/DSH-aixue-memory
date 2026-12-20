@@ -402,5 +402,3 @@ impl Drop for SidecarSupervisor {
         let _ = self.kill_child_now();
     }
 }
-
-

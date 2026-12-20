@@ -556,4 +556,3 @@ fn validate_panel_limits(limits: &PanelLimits) -> Result<(), ConfigError> {
     }
     Ok(())
 }
-

@@ -9,7 +9,7 @@
 | 基线说明 | 派单写基线 `main 6be4456`，本沙箱浅克隆 `main` 实际为 `cc33633`（`docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`），且 `6be4456` 对象不存在；未改 `main`，仅从实际 `main` 新建功能分支 |
 | 唯一主交付物 | 功能分支 `trae/agent-i19-plugin-adapter`（代码、测试与本报告） |
 | 变更性质 | 增量：新增 `dao-plugin-sidecar::adapter` 模块与 5 组测试；仅修改 `src/lib.rs` 增加 `pub mod adapter;`；未改既有业务逻辑/协议/依赖/锁文件 |
-| 结论 | 适配层 Rust 侧实现与自检通过：全工作区 `79 suites / 556 passed / 0 failed / 1 ignored`（基线 74/519，净增 5 suites/37 tests）；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` PASS；**未合并 main、未推 PR 前不构成独立验证，真实 DSH 宿主/TS 壳未接入** |
+| 结论 | 适配层 Rust 侧实现与自检通过：全工作区 `79 suites / 557 passed / 0 failed / 1 ignored`（基线 74/519，净增 5 suites/38 tests）；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` PASS；已按独立验证观察项修复 OBS-I19-01/02；**未合并 main，真实 DSH 宿主/TS 壳未接入** |
 
 ---
 
@@ -34,7 +34,7 @@
 | 文件 | 用例数 | 覆盖 |
 |---|---:|---|
 | `adapter_lifecycle.rs` | 7 | `apply` 非阻塞/重启应用、让出/恢复、降级/恢复/失败路径、非法迁移、降级码词汇 |
-| `adapter_config_bridge.rs` | 7 | 4 键默认值与显式值/别名归一、非正整数与类型错误定位、严格 JSON 拒绝注释与内联凭据、v0 迁移、规范化 JSON 经真实 sidecar 加载 |
+| `adapter_config_bridge.rs` | 8 | 4 键默认值与显式值/别名归一、非正整数与类型错误定位、严格 JSON 拒绝注释与内联凭据、v0 迁移、规范化 JSON 经真实 sidecar 加载、已存在宽权限文件被收紧为 `0600` |
 | `adapter_supervisor.rs` | 9 | 真实 sidecar 启动/`initialize 1.0`/stdout 空/优雅停止清理、崩溃重启与重启耗尽降级、缺失可执行体、双实例冲突、非法配置、召回让出、P2 定时器与遥测/P2 降级状态 |
 | `adapter_remote_bridge.rs` | 4 | 真实 sidecar 方法调用与领域错误码、UI 方法本地拒绝、两层信封、未启动/降级拒绝、假服务协议版本不匹配/版本拒绝/未初始化/传输中断/畸形信封 |
 | `adapter_tools.rs` | 4 | 门控矩阵（0/7/7/12）、P2 禁用零副作用、能力守卫 `enforced`、session 冷搜索/trace 接缝、P2 定时器与维护执行器 |
@@ -79,7 +79,7 @@
 | T-C01 §0.1 双形态/无新稳定码/许可 | 不新增稳定错误码；复用既有 `MEMORY_*`/`CONFIG_*`；MIT SPDX 头 | `AdapterError::code`、`check-spdx-headers.py` |
 | T-C01 §2 9 服务与全形态让出 | `substratePresent && scope == "agent"` → `Yielding`，保留工具与 pointer，停止宿主 pre-step 召回注入 | `lifecycle.rs`、`adapter_supervisor::adapter_yields...` |
 | T-C01 §3.1 / tools-registry §2.1 门控 | `ToolHost` 复用 `MemoryToolRegistry`：`toolsEnabled=false`→0，`p2Enabled=false`→7，`p2ExpansionTools=false`→7，全开→12；P2 禁用不触碰状态文件 | `adapter_tools::tool_host_gate_matrix...` |
-| T-C01 §5.5 / T-C02 §5 四键与常量 | `PanelLimits` 默认 20/500/20/5，正整数校验，字段路径 `plugins.client-ui-dao-memory.<key>`，`dao-memory-ui` 别名归一 | `adapter_config_bridge` 7 用例 |
+| T-C01 §5.5 / T-C02 §5 四键与常量 | `PanelLimits` 默认 20/500/20/5，正整数校验，字段路径 `plugins.client-ui-dao-memory.<key>`，`dao-memory-ui` 别名归一 | `adapter_config_bridge` 8 用例 |
 | T-C02 §2 C2/C4 版本化 RPC/scope/错误码 | 复用 `protocolVersion:"1.0"` 与 `error.data.code`；桥不实现 UI scope（浏览器不传 scope 由 T-I20 Host Remote 负责） | `remote_bridge.rs` |
 | T-C02 §10 错误码映射 | 只复用既有码；降级码 `MEMORY_PANEL_UNAVAILABLE` / `MEMORY_TELEMETRY_DISABLED` / `MEMORY_DISABLED` | `lifecycle.rs`、`status()` |
 | T-C02 §12 解耦点 | 适配层不依赖 Cordis/React；`apply` 非阻塞；Remote 桥传输无关；P2 定时器与工具接缝由宿主注入 | `mod.rs`、`tools.rs` |
@@ -124,12 +124,15 @@ exit=0，0 warning
 
 cargo test --ignore-rust-version --workspace --locked
 exit=0
-suites=79 passed=556 failed=0 ignored=1
-（基线 main cc33633：74 suites / 519 passed / 0 failed / 1 ignored；净增 5 suites / 37 tests）
+suites=79 passed=557 failed=0 ignored=1
+（基线 main cc33633：74 suites / 519 passed / 0 failed / 1 ignored；净增 5 suites / 38 tests）
+
+git diff --check main...HEAD
+exit=0（无尾随空白/EOF 多余空行）
 
 cargo test --ignore-rust-version -p dao-plugin-sidecar --locked
 lib 16 passed（基线 10，+6）
-adapter_config_bridge 7 passed
+adapter_config_bridge 8 passed
 adapter_lifecycle 7 passed
 adapter_remote_bridge 4 passed
 adapter_supervisor 9 passed
@@ -164,7 +167,18 @@ RESULT=PASS
 - 错误路径：双实例冲突 `MEMORY_CONFLICT`（无路径泄露）、非法配置 `MEMORY_INPUT_INVALID`、协议版本不匹配/版本拒绝/未初始化/传输中断/畸形信封、严格 JSON 注释/内联凭据拒绝、非法 4 键值与类型、能力守卫拒绝、无 Session trace 固定文本。
 - 配置桥：规范化严格 JSON 经真实 sidecar 加载（`config.loaded=true`、`configVersion=1`）。
 
-### 5.4 复跑命令
+### 5.4 独立验证观察项修复（OBS-I19-01 / OBS-I19-02）
+
+独立验证反馈：上一 tip `fb2815c` 在固定 `1.100.1` 复跑 PASS（79 suites / 556 passed / 0 failed / 1 ignored；三项门禁 PASS；22 方法边界与双层信封、配置、12 工具门控通过）。本次仅修复两个低危观察项，范围不变：
+
+| 编号 | 修复 | 回归证据 |
+|---|---|---|
+| OBS-I19-01 | `BridgedConfig::write_strict_json` 在写入并 `flush` 后，Unix 上显式调用 `file.set_permissions(0o600)`，使已存在的宽权限目标文件也被收紧（此前 `OpenOptionsExt::mode(0600)` 仅对新建文件生效） | `adapter_config_bridge::write_strict_json_tightens_existing_wider_permissions`：预建 `0666` 文件 → 写入后断言 `0600` 且可重新严格加载；新建文件同样断言 `0600` |
+| OBS-I19-02 | 清除 `adapter/mod.rs` 与 `adapter/supervisor.rs` 文件尾多余空行（并统一所有新增 adapter 源文件仅保留单个结尾换行） | `git diff --check main...HEAD` exit 0 |
+
+修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 557 passed / 0 failed / 1 ignored；三项门禁 PASS；新 tip 在固定 `1.100.1` 上的复跑待独立验证执行。
+
+### 5.5 复跑命令
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -188,7 +202,7 @@ python3 scripts/check-spdx-headers.py
 4. **P2 维护执行依赖宿主**：`P2BackgroundTimer` 与 `ToolHost::poll_p2_maintenance` 只做调度/到期通知；实际 `run_p2_maintenance` 需宿主注入执行器（未改 `dao-memory` 的 `p2_gate()` 接口）。
 5. **传输覆盖**：真实 sidecar 集成测试覆盖 Unix socket；`RemoteBridge::connect_tcp_with_token_file` 与监督器 TCP 启动路径已实现但未加真实 TCP 集成用例（T-I17 `tcp_auth` 既有测试保持通过）。
 6. **平台/环境**：Windows x64 未实测（`--watch-stdin` 孤儿回收依赖管道关闭，`--parent-pid` 仅 Linux）；真实 embedding/Node ≥24.9/DSH 宿主环境未具备。
-7. **工具链与门禁**：本沙箱未在 `1.100.1` 上验证；`cargo-deny`/`cargo-audit` 未运行（未新增依赖，`Cargo.lock` 未改）；独立验证（T-V19）与治理复核（T-G19）待执行，本报告不构成独立验证或“可用”声明。
+7. **工具链与门禁**：本沙箱未在 `1.100.1` 上验证（上一 tip 的独立验证已由验证方在固定 `1.100.1` 复跑 PASS；修复 OBS 后的新 tip 待复跑）；`cargo-deny`/`cargo-audit` 未运行（未新增依赖，`Cargo.lock` 未改）；独立验证（T-V19）与治理复核（T-G19）待执行，本报告不构成独立验证或“可用”声明。
 
 ---
 
