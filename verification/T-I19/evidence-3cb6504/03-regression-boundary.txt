@@ -1,0 +1,45 @@
+## 回归/边界/报告声称 vs 事实 2026-12-20T22:47:14+08:00
+--- report claims
+12:| 结论 | 适配层 Rust 侧实现与自检通过：全工作区 `79 suites / 559 passed / 0 failed / 1 ignored`（基线 74/519，净增 5 suites/40 tests）；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` PASS；已按独立验证观察项修复 OBS-I19-01/02，并按治理复核 T-I19G-01～08 修正文档/死代码/重复定义；**未合并 main，真实 DSH 宿主/TS 壳未接入** |
+41:| `src/adapter/*` 内联单测 | 6 | 让出判定、非法迁移、4 键默认与 schema 单源、参数映射、两层信封、18/22 方法过滤 |
+129:suites=79 passed=559 failed=0 ignored=1
+130:（基线 main cc33633：74 suites / 519 passed / 0 failed / 1 ignored；净增 5 suites / 40 tests）
+176:独立验证反馈（共享输入 `T-I19-verification-report.md`）【外部历史】：上一 tip `fb2815c` 在固定 `1.100.1` 复跑 PASS（79 suites / 556 passed / 0 failed / 1 ignored；三项门禁 PASS；22 方法声明 / 18 方法桥白名单边界与双层信封、配置、12 工具门控通过）。本次仅修复两个低危观察项，范围不变：
+183:OBS 修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 557 passed / 0 failed / 1 ignored；三项门禁 PASS；随后治理复核修复后为 79 suites / 559 passed（见 §5.5）。
+200:治理修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 559 passed / 0 failed / 1 ignored；`git diff --check main...HEAD` exit 0；三项门禁 PASS；本 tip 在固定 `1.100.1` 上的复跑与治理全量重扫待执行。
+--- actual new tests from log
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- protected diffs
+--- SIDECAR_METHODS
+count= 22
+--- merge/main
+merges=0
+head_in_main=1
+main_ancestor=0
+--- changed files count
+14
+ 14 files changed, 3988 insertions(+)

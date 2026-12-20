@@ -1,0 +1,31 @@
+suites=79 passed=559 failed=0 ignored=1
+compiler_warnings=0
+CHECK_EXIT=0
+TEST_EXIT=0
+DEPS_EXIT=0
+UNSAFE_EXIT=0
+SPDX_EXIT=0
+tests/adapter_config_bridge.rs  running=9 passed=9 failed=0 ignored=0
+tests/adapter_lifecycle.rs  running=7 passed=7 failed=0 ignored=0
+tests/adapter_remote_bridge.rs  running=4 passed=4 failed=0 ignored=0
+tests/adapter_supervisor.rs  running=10 passed=10 failed=0 ignored=0
+tests/adapter_tools.rs  running=4 passed=4 failed=0 ignored=0
+--- gates
+workspace_members=8
+workspace_internal_runtime_edges=13 (dao-ipc-protocol->dao-core, dao-memory->dao-config, dao-memory->dao-core, dao-memory->dao-substrate, dao-migrate->dao-core, dao-plugin-sidecar->dao-config, dao-plugin-sidecar->dao-core, dao-plugin-sidecar->dao-ipc-protocol, dao-plugin-sidecar->dao-memory, dao-standalone->dao-core, dao-standalone->dao-ipc-protocol, dao-standalone->dao-memory, dao-standalone->dao-plugin-sidecar)
+tier1_direct_runtime_dependencies=3 (limit=10) PASS
+tier1_external_total=16 (limit=60) PASS
+tier2_external_total=60 (limit=60 conservative reference) PASS
+tier3_external_total=16 (limit=60) PASS
+tier3_crosscheck_vs_tier1=MATCH PASS
+crates_checked=8
+forbid_unsafe_code=OK (8/8 crate roots)
+unsafe_token_occurrences=0
+scanned_files=199
+spdx_header_files=OK (199/199)
+RESULT=PASS
+--- toolchain
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+1.100.1-x86_64-unknown-linux-gnu (overridden by '/tmp/i19-3cb/rust-toolchain.toml')
+--- all warning lines

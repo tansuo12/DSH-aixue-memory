@@ -1,0 +1,87 @@
+## T-I19G-01..08 独立核对 2026-12-20T22:47:12+08:00
+--- G-01
+commit
+6be44566bb9477b7ea39241e0722de756df6cfe6 T-I00: Rust 基线（workspace + ledger + memory + tools + MCP + sidecar + standalone）
+ancestor_main=0
+distance=10
+| 基线说明 | 派单写基线 `main 6be4456`；实现沙箱为浅克隆，本地 `main` 实际为 `cc33633`（`docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`）。`6be4456` 在实现沙箱浅克隆内不可见，但在最终完整 bundle/main 历史中存在且为 `cc33633` 祖先（距 main 10 提交，`git merge-base --is-ancestor` 成立）；分支基于实际 `main` `cc33633` 新建，未改 `main` |
+--- G-02 old term scan in branch diff (expect 0)
+(0 hits)
+--- G-02 current term lines
+104:| DEC-06（`docs/deliveries/T-C01/contract-baseline.md` 权威副本 / 历史非官方 TS 包快照缺失）【外部历史】 | 未使用历史非官方 TS 包快照（9 个 TS 包）；以本工作区实际契约为输入并记录实测 sha256：`docs/deliveries/T-C01/contract-baseline.md` `98d21b2e…`、`docs/deliveries/T-C02/ui-contract-baseline.md` `679b1386…`、`docs/rust-rewrite/sidecar-ipc.md` `0744b53a…`、`docs/rust-rewrite/standalone.md` `df4f9bc8…`、`docs/rust-rewrite/tools-registry.md` `cfefdaa7…`（与共享输入差距分析记录哈希不同，属基线 `cc33633` 文档更新；未自行改写契约） |
+192:| T-I19G-02 | 报告术语改为现行规范“历史非官方 TS 包快照（9 个 TS 包）”，清除已废止旧术语 | 本报告 §4 DEC-06 |
+--- G-03 18/22
+212:    pub fn is_bridge_method(method: &str) -> bool {
+213-        SIDECAR_METHODS.contains(&method)
+214-            && !matches!(
+215-                method,
+216-                "initialize" | "shutdown" | "$/cancelRequest" | "notifications/initialized"
+217-            )
+218-    }
+219-
+220-    /// 调用一个已允许的 sidecar 方法；传输失败与协议错误统一转为稳定拒绝码。
+321:    fn bridge_method_filter_excludes_lifecycle_methods() {
+322-        assert!(RemoteBridge::is_bridge_method("ping"));
+323-        assert!(RemoteBridge::is_bridge_method("status/get"));
+324-        assert!(RemoteBridge::is_bridge_method("tools/list"));
+325-        assert!(!RemoteBridge::is_bridge_method("initialize"));
+326-        assert!(!RemoteBridge::is_bridge_method("shutdown"));
+327-        assert!(!RemoteBridge::is_bridge_method("$/cancelRequest"));
+328-        assert!(!RemoteBridge::is_bridge_method("notifications/initialized"));
+329-        assert!(!RemoteBridge::is_bridge_method("daoMemoryPanel.list"));
+330-        let allowed = SIDECAR_METHODS
+331-            .iter()
+332-            .filter(|method| RemoteBridge::is_bridge_method(method))
+333-            .count();
+334-        assert_eq!(allowed, 18, "bridge allowlist is 22 sidecar methods minus 4 lifecycle methods");
+335-    }
+336-}
+--- G-04 markers
+7
+82:| `docs/deliveries/T-C01/contract-baseline.md` §5.5 / `docs/deliveries/T-C02/ui-contract-baseline.md` §5 四键与常量 | `PanelLimits` 默认 20/500/20/5 与范围校验取自 `dao-config` schema 单一来源，字段路径 `plugins.client-ui-dao-memory.<key>`，`dao-memory-ui` 别名归一 | `adapter_config_bridge` 9 用例 |
+83:| `docs/deliveries/T-C02/ui-contract-baseline.md` §2 C2/C4 版本化 RPC/scope/错误码 | 复用 `protocolVersion:"1.0"` 与 `error.data.code`；桥不实现 UI scope（浏览器不传 scope 由 T-I20 Host Remote 负责） | `remote_bridge.rs` |
+84:| `docs/deliveries/T-C02/ui-contract-baseline.md` §10 错误码映射 | 只复用既有码；降级码 `MEMORY_PANEL_UNAVAILABLE` / `MEMORY_TELEMETRY_DISABLED` / `MEMORY_DISABLED` | `lifecycle.rs`、`status()` |
+85:| `docs/deliveries/T-C02/ui-contract-baseline.md` §12 解耦点 | 适配层不依赖 Cordis/React；`apply` 非阻塞；Remote 桥传输无关；P2 定时器与工具接缝由宿主注入 | `mod.rs`、`tools.rs` |
+104:| DEC-06（`docs/deliveries/T-C01/contract-baseline.md` 权威副本 / 历史非官方 TS 包快照缺失）【外部历史】 | 未使用历史非官方 TS 包快照（9 个 TS 包）；以本工作区实际契约为输入并记录实测 sha256：`docs/deliveries/T-C01/contract-baseline.md` `98d21b2e…`、`docs/deliveries/T-C02/ui-contract-baseline.md` `679b1386…`、`docs/rust-rewrite/sidecar-ipc.md` `0744b53a…`、`docs/rust-rewrite/standalone.md` `df4f9bc8…`、`docs/rust-rewrite/tools-registry.md` `cfefdaa7…`（与共享输入差距分析记录哈希不同，属基线 `cc33633` 文档更新；未自行改写契约） |
+--- G-05
+(0 hits)
+--- G-06
+fn is_running: 0
+fn config(: 0
+is_child_running: 0
+p2_timer_mut: 0
+set_read_timeout: 0
+wait_until: 0
+--- G-06 helper usages
+temp_dir=25
+sidecar_bin=4
+base_config_value=15
+write_config=14
+sidecar_config=5
+adapter_options=12
+poll_until=3
+new_started_adapter=8
+--- G-07
+375:    pub fn fail(&mut self, category: &'static str) -> Result<(), AdapterError> {
+376-        self.lifecycle.fail(category)?;
+377-        self.remote = None;
+378-        self.next_restart_at_ms = None;
+379-        self.p2_timer.disable();
+380-        let _ = self.supervisor.kill_child_now();
+381-        Ok(())
+382-    }
+383-
+384-    /// 监督轮询：检测退出、按退避重启或降级、推进 P2 后台定时器。
+385-    pub fn poll(&mut self, now_ms: u64) -> AdapterTick {
+312:fn adapter_facade_fail_enters_failed_and_poll_is_terminal() {
+--- G-08
+17:use dao_config::plugins::CLIENT_UI_DAO_MEMORY_FIELDS;
+52:fn schema_default(key: &str) -> Result<u32, ConfigError> {
+73:fn validate_limit(key: &str, value: u32) -> Result<u32, ConfigError> {
+105:        Self::schema_defaults().expect("dao-config client-ui-dao-memory defaults are valid")
+111:    pub fn schema_defaults() -> Result<Self, ConfigError> {
+crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs:351:    fn defaults_match_contract_and_dao_config_schema() {
+crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs:194:fn sidecar_args_match_parser_flags_and_round_trip() {
+(validate_panel_limits removed)
+--- diff-check
+diff_check_exit=0
