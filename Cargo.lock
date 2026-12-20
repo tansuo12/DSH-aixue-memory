@@ -119,7 +119,6 @@ version = "0.1.0"
 dependencies = [
  "dao-config",
  "dao-core",
- "dao-ipc-protocol",
  "dao-memory",
  "serde_json",
 ]

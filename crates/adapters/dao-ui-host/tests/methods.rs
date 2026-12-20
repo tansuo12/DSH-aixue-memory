@@ -27,6 +27,7 @@ use dao_ui_host::constants::{
     CHANGE_REASON_REJECT_MANY,
 };
 use dao_ui_host::host::UiHost;
+use dao_ui_host::version::UiRpcRequest;
 use dao_ui_host::wire::EmbeddingTestResult;
 use serde_json::{Value, json};
 
@@ -1398,4 +1399,48 @@ fn parameter_order_and_consent_strict_true() {
     // aliases parameter order: swapped handles find no rows.
     let swapped = invoke(&mut host, "aliases", &[json!("color"), json!("desk")]);
     assert_eq!(swapped, json!({"ok": true, "value": []}));
+}
+
+
+#[test]
+fn versioned_rpc_keeps_methods_parameters_and_envelopes() {
+    let (mut host, _ledger) = seeded_host(UiPanelConfig::default());
+    let plain = host.invoke("list", &[]);
+    let request = UiRpcRequest::from_json(&json!({
+        "method": "list",
+        "params": [],
+        "protocolVersion": "1.0",
+        "apiVersion": "1.0"
+    }))
+    .unwrap();
+    assert_eq!(host.invoke_rpc(&request), plain);
+    let missing_version = json!({"method": "list", "params": []});
+    assert_eq!(host.invoke_rpc_json(&missing_version), plain);
+    let mismatch = host.invoke_rpc_json(&json!({
+        "method": "list",
+        "params": [],
+        "protocolVersion": "2.0",
+        "apiVersion": "1.0"
+    }));
+    assert_eq!(
+        mismatch,
+        json!({"ok": false, "code": "MEMORY_INPUT_INVALID"})
+    );
+    let api_mismatch = host.invoke_rpc_json(&json!({
+        "method": "list",
+        "params": [],
+        "protocolVersion": "1.0",
+        "apiVersion": "9.9"
+    }));
+    assert_eq!(
+        api_mismatch,
+        json!({"ok": false, "code": "MEMORY_INPUT_INVALID"})
+    );
+    // 双层信封形状不变：外层仍为 {ok,value}/{ok,error:{code}}。
+    assert_eq!(
+        host.invoke_remote("list", &[]),
+        json!({"ok": true, "value": plain})
+    );
+    // 30 方法顺序/参数个数不变。
+    assert_eq!(dao_ui_host::constants::UI_METHODS.len(), 30);
 }

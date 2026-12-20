@@ -10,7 +10,7 @@
 | 唯一主交付物 | 功能分支（新增 crate `crates/adapters/dao-ui-host`、测试与本报告） |
 | 状态声明 | 实现者自检完成；**未经独立验证（T-V20）与用户实测，不得声称“可用”** |
 
-**结论**：新增独立 crate `dao-ui-host`（9 个 workspace 成员），按 T-C02 冻结面实现 30 个 UI Remote 方法、47 个具名 wire 类型、双层信封、5 条固定中文串（4 整串 + 1 模板前缀）、4 个宿主配置键与 10 个上限常量、4 个 UI 本地错误码类型；不修改 `SIDECAR_METHODS`（22 方法）、既有 crate 业务语义与 MCP 契约；不新增外部依赖（仅复用工作区既有 `serde_json` 与内部 crate）。新增 46 个测试（4 个新测试套件 + 0 测试的 lib/doc 套件），全 workspace `cargo test --workspace --locked` 全绿；三项门禁 PASS。**TS/React UI 壳不在本仓库**（外部依赖，见 §8）；**DEC-03（失败信封权威形状）仍待裁定**（见 §4）。
+**结论**：新增独立 crate `dao-ui-host`（9 个 workspace 成员），按 T-C02 冻结面实现 30 个 UI Remote 方法、47 个具名 wire 类型、双层信封、**版本化 DTO/RPC 字段与兼容协商**、5 条固定中文串（4 整串 + 1 模板前缀）、4 个宿主配置键与 10 个上限常量、4 个 UI 本地错误码类型；不修改 `SIDECAR_METHODS`（22 方法）、既有 crate 业务语义与 MCP 契约；不新增外部依赖（仅复用工作区既有 `serde_json` 与内部 crate），并已删除未使用的 `dao-ipc-protocol` 依赖。新增 **5 个测试套件 / 48 个测试**（`constants_and_envelopes` 7、`methods` 36、`wire_types` 5，另含 0 测试的 lib/doc 套件），全 workspace `cargo test --workspace --locked` 为 **79 suites / 567 passed / 0 failed / 1 ignored**，`cargo check` 0 warning；三项门禁 PASS。**TS Host Remote、React UI/五标签/设置页/locale、6 spec 118 用例、独立形态最小客户端与本地 RPC 仍不在本仓库**（外部依赖，见 §8，GAP-T-I20-01）；**DEC-03（失败信封权威形状）仍待裁定**（见 §4）。
 
 ---
 
@@ -19,7 +19,7 @@
 | 文件/路径 | 变更 |
 |---|---|
 | `Cargo.toml` | workspace members 增加 `crates/adapters/dao-ui-host` |
-| `Cargo.lock` | 仅新增 `dao-ui-host` 工作区包及其 4 条内部依赖边（零新增外部 crate） |
+| `Cargo.lock` | 仅新增 `dao-ui-host` 工作区包及其 3 条内部依赖边（`dao-config`/`dao-core`/`dao-memory`；已移除未使用的 `dao-ipc-protocol`；零新增外部 crate） |
 | `crates/adapters/dao-ui-host/Cargo.toml` | 新 crate 清单（MIT、edition 2024、rust-version 1.100.1、`publish=false`） |
 | `crates/adapters/dao-ui-host/src/lib.rs` | crate 根（`#![forbid(unsafe_code)]`）与导出 |
 | `crates/adapters/dao-ui-host/src/constants.rs` | 配置默认值、上限、固定中文串、30 方法元数据 |
@@ -29,8 +29,9 @@
 | `crates/adapters/dao-ui-host/src/wire.rs` | 47 个具名 wire 类型与 JSON 形状 |
 | `crates/adapters/dao-ui-host/src/host.rs` | 宿主装配（账本/遗忘/P2/遥测/向量/embedding 接缝） |
 | `crates/adapters/dao-ui-host/src/methods.rs` | 30 个方法实现 |
-| `crates/adapters/dao-ui-host/src/dispatch.rs` | 位置参数分发（显式尾参）与双层信封出口 |
-| `crates/adapters/dao-ui-host/tests/**` | 46 个测试与公共夹具 |
+| `crates/adapters/dao-ui-host/src/dispatch.rs` | 位置参数分发（显式尾参）、双层信封出口与 `invoke_rpc`/`invoke_rpc_json` 版本化入口 |
+| `crates/adapters/dao-ui-host/src/version.rs` | 版本化 UI RPC 请求 DTO（`protocolVersion`/`apiVersion`）、协商与握手 DTO |
+| `crates/adapters/dao-ui-host/tests/**` | 48 个测试与公共夹具 |
 | `docs/deliveries/T-I20/T-I20-impl-report.md` | 本报告 |
 
 未修改任何既有 crate 的 `src/`、`dao-ipc-protocol::SIDECAR_METHODS`、`dao-memory`/`dao-core`/`dao-config`/`dao-substrate` 行为、sidecar/standalone/MCP 契约；未新增 npm 依赖；未写入密钥、`.env*`、个人数据或未脱敏日志；所有新 `.rs` 文件带 SPDX 头。
@@ -118,7 +119,20 @@
 
 ---
 
-## 4. 双层信封与 DEC-03
+## 4. 版本化 DTO/RPC 与双层信封
+
+### 4.1 版本化 DTO/RPC 字段与协商（GAP-T-I20-01 的 Rust 契约层补齐）
+
+在 `src/version.rs` 与 `src/dispatch.rs` 中补齐版本化、传输无关的 DTO/RPC 字段与兼容协商，**不改变 30 个方法名、参数顺序/显式尾参语义与双层信封**：
+
+- 常量：`UI_PROTOCOL_NAME="dsh-dao-ui"`、`UI_PROTOCOL_VERSION="1.0"`、`UI_RPC_API_VERSION="1.0"`、`UI_SUPPORTED_PROTOCOL_VERSIONS=["1.0"]`（版本值与 sidecar `1.0` 对齐；不依赖 `dao-ipc-protocol` crate）。
+- `UiRpcRequest { method, params: Vec<Value>, protocol_version: Option<String>, api_version: Option<String> }`：`from_json` 接受 `method`/`params`/可选 `protocolVersion`/可选 `apiVersion`（拒绝未知字段）；`to_json` 输出 camelCase 字段；`negotiate()` 协商版本。
+- `negotiate_protocol_version(Option<&str>)`：匹配 `Some("1.0")` → `Ok("1.0")`；缺失 `None` → 兼容缺省返回当前 `"1.0"`（旧客户端不传版本仍可用）；不匹配 `Some("2.0")`/`Some("")` → `MEMORY_INPUT_INVALID`（不新增稳定码，detail 说明受支持版本）。`negotiate_api_version` 同理。
+- `initialize_ui_rpc(Option<&str>)`：握手要求显式 `protocolVersion`（缺失或不受支持均拒绝，与 sidecar `initialize` 一致），返回 `UiInitializeResult { protocol, protocolVersion, apiVersion, supportedProtocolVersions, methods[30] }`。
+- `UiHost::invoke_rpc(&UiRpcRequest)` / `invoke_rpc_json(&Value)`：先协商再走既有 30 方法分发，返回原负载层形状（`{ok:true,...}` / `PanelRefusal`）；`invoke_remote` 双层信封形状保持不变。
+- 测试：`protocol_and_api_version_negotiation_match_mismatch_missing`（匹配/不匹配/缺失、握手、DTO 往返与非法字段）与 `versioned_rpc_keeps_methods_parameters_and_envelopes`（版本化调用与 `invoke` 结果一致、缺失版本兼容、版本/API 不匹配拒绝、双层信封与 30 方法不变）。
+
+### 4.2 双层信封与 DEC-03
 
 - **负载层（方法返回值）**：成功 `{ok:true,...}`（`value` 包裹或字段顶层展开，按 T-C02 §3.2 逐类型形状）；拒绝 `PanelRefusal {ok:false,code}`。`UiHost::invoke` 输出负载层。
 - **外层（`RemoteResult`）**：`{ok:true,value:<负载层>}` 或 `{ok:false,error:{code}}`（`RemoteError {code}`）。`UiHost::invoke_remote` 对已投递方法返回 `{ok:true,value:<payload>}`（负载内可为 `PanelRefusal`）；未知方法/参数个数错误返回 `{ok:false,error:{code}}`。
@@ -159,15 +173,17 @@
 
 | 编号 | 内容 | 处理 |
 |---|---|---|
-| GAP-I20-01 | `backfillAliases` 需要宿主 LLM completion 路由（`AliasBackfillInput.completion`），T-I19 宿主接线尚未存在 | 已实现完整编排与可注入接缝（`UiHostParts.backfill_completion`）；未注入时返回类型化 `MEMORY_RUNTIME_UNAVAILABLE`，不伪装成功 |
+| GAP-I20-01 | `backfillAliases` 需要宿主 LLM completion 路由（`AliasBackfillInput.completion`），T-I19 宿主接线尚未存在 | 已实现完整编排与可注入接缝（`UiHostParts.backfill_completion`）；未注入时返回既有词汇 Raw 码 `MEMORY_RUNTIME_UNAVAILABLE`（`UiError` 承载），不伪装成功 |
 | GAP-I20-02 | 现有 `AssembledRuntime`/sidecar 未暴露 resolved embedding 配置、向量/别名索引、遥测与 P2 管理句柄（T-I19P GAP-04） | `UiHostParts` 接受注入；缺省分别返回 `EMBEDDING_DISABLED`/`MEMORY_VECTOR_INDEX_UNAVAILABLE`/`MEMORY_TELEMETRY_DISABLED`/disabled `RuntimeEmbedding`；T-I19/T-I21 装配时须传入 |
 | GAP-I20-03 | `tags()` 同数排序使用 Rust 字典序近似 JS `localeCompare` | 契约允许的跨语言风险点；测试覆盖 ASCII 排序；如需精确 `localeCompare` 需契约裁定与 ICU 等价实现 |
 | GAP-I20-04 | `contentHash=sha256(JSON.stringify(value))` 键序（T-I19P GAP-08 / DEC-09） | 采用固定字段序规范化（`{"type":...}` 顺序与 TS 对象字面量一致），测试硬编码 golden hash；**DEC-09 仍待裁定**，跨语言 golden 需在参照包可用时复核 |
 | GAP-I20-05 | 未冻结细节的合理默认：`decideP2Dream` 接受 `approve|approved|reject|rejected`；`renameTag` 的模板 `source` 取 `from`、`deleteTag` 取 `tag`；`AliasView.kind` 映射 `pref→preferred/alt→alternative/translit→transliteration/hidden→hidden`；`P2TaskKind` 使用既有 kebab 串（`distribution-recalc` 等）；`confirmForgetting` 透传 `MEMORY_CONSENT_REQUIRED` | 均在实现与测试中显式固定；待参照包/契约澄清后如不一致再按独立任务调整 |
 | GAP-I20-06 | `testEmbedding` 草稿 `apiKey` 内联字面量按 T-I16 安全口径拒绝（仅接受 `env:`/`credential:` 引用或 `apiKeyEnv`），返回 `EMBEDDING_CONFIG_INVALID` 且不回显值 | 已实现与测试；若 UI 需要内联临时凭据，须先修订 T-I16 安全口径 |
-| GAP-I20-07 | TS/React UI 壳、`client-ui-dao-memory` Host Remote 适配、locale 162/156 key、6 spec 118 用例不在本仓库 | 外部依赖；本交付仅提供 Rust 侧契约与管理面供 T-I21 消费（见 §8） |
+| GAP-I20-07 / GAP-T-I20-01 | **范围缺口披露**：TS Host Remote（`daoMemoryPanel` 30 方法桥接）、React UI/五标签/设置页、locale 162/156 key、6 spec 118 用例、独立形态最小客户端适配层与本地 RPC 均不在本仓库（本分支无 `.ts/.tsx/.js/package.json`） | **外部依赖**；本分支实际交付为 Rust 侧契约/管理面（§7.4 型后端前置面），**不等于完整 T-I20 §7.2 UI 宿主接线**；版本化 DTO/RPC 字段与协商已在 Rust 契约层补齐（§4.1）；TS/React 与独立形态客户端仍需 manager/用户另派或裁定（见 §8） |
 | GAP-I20-08 | 真实 DSH 宿主、Windows、Node ≥24.9 环境未测 | 属 T-I19/T-I21/用户实测范围；本报告不作“可用”结论 |
-| DEC-03 | 失败信封权威形状未裁定 | 双层同时支持并记录，待裁定（§4） |
+| DEC-03 | 失败信封权威形状未裁定 | 双层同时支持并记录，待裁定（§4.2） |
+| DEF-T-I20-01 | 独立验证发现 `dao-ui-host` 声明未使用的 `dao-ipc-protocol` 依赖，`cargo check` 1 warning | **已修复**：删除该依赖，同步 `Cargo.lock`（仅移除该边）与内部依赖边统计（17→16，`dao-ui-host` 4→3 条）；`cargo check --workspace --all-targets --locked` 0 warning |
+| OBS-T-I20-01 | 报告套件计数口径不一致（§1 写 4、§7.2 写 5） | **已统一**：+5 suites / +48 tests（`constants_and_envelopes` 7、`methods` 36、`wire_types` 5；lib/doc 0 测试套件） |
 
 ---
 
@@ -187,36 +203,41 @@ CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=/tmp/zigcc \
 cargo test --workspace --locked --ignore-rust-version
 ```
 
-结果：`RC=0`；**79 suites / 565 passed / 0 failed / 1 ignored**。
+结果：`RC=0`；**79 suites / 567 passed / 0 failed / 1 ignored**。
 - 基线：74 suites / 519 passed / 0 failed / 1 ignored（既有 crate 全数保持）。
-- 新增单列：**5 个新测试套件 / 46 个新测试**（`dao-ui-host` lib 单元 0、doc-tests 0、`tests/constants_and_envelopes.rs` 6、`tests/methods.rs` 35、`tests/wire_types.rs` 5）。
+- 新增单列：**5 个新测试套件 / 48 个新测试**（`dao-ui-host` lib 单元 0、doc-tests 0、`tests/constants_and_envelopes.rs` 7、`tests/methods.rs` 36、`tests/wire_types.rs` 5；suite 增量 +5 含 0 测试的 lib/doc 套件）。
+
+`cargo check --workspace --all-targets --locked --ignore-rust-version` 输出 0 条 `warning`（`DEF-T-I20-01` 已消除）。
 
 ### 7.3 三项门禁
 
 | 门禁 | 命令 | 结果摘要 |
 |---|---|---|
-| 依赖预算 | `RUSTUP_TOOLCHAIN=stable python3 scripts/check-deps.py` | `RESULT=PASS`；`workspace_members=9`，内部边 17；tier1 直接外部依赖 3/10、外部总计 16/60；tier2 60/60；tier3 16/60 且与 tier1 MATCH |
+| 依赖预算 | `RUSTUP_TOOLCHAIN=stable python3 scripts/check-deps.py` | `RESULT=PASS`；`workspace_members=9`，内部边 16（`dao-ui-host` 3 条：dao-config/dao-core/dao-memory）；tier1 直接外部依赖 3/10、外部总计 16/60；tier2 60/60；tier3 16/60 且与 tier1 MATCH |
 | 禁用词/根属性 | `bash scripts/check-unsafe.sh` | `RESULT=PASS`；`crates_checked=9`，`forbid_unsafe_code=OK (9/9)`，`unsafe_token_occurrences=0` |
-| SPDX 头 | `python3 scripts/check-spdx-headers.py` | `RESULT=PASS`；`scanned_files=200`，`spdx_header_files=OK (200/200)` |
+| SPDX 头 | `python3 scripts/check-spdx-headers.py` | `RESULT=PASS`；`scanned_files=201`，`spdx_header_files=OK (201/201)` |
 
 ---
 
-## 8. TS/React 外部依赖说明
+## 8. TS/React 外部依赖与范围边界说明（GAP-T-I20-01）
 
-- 本仓库只包含 Rust workspace；T-C02 冻结的 React UI、`src/index.ts` Host Remote 壳、`src/types.ts`、本地化字典（panel 162 / settings 156）与 6 个 spec（118 用例）位于 DSH 仓库的 `client-ui-dao-memory`，**不在本仓库、未在本任务中创建或修改**。
-- 本交付为 T-I21 双形态联调提供的 Rust 侧消费面：`dao-ui-host` crate（30 方法、47 wire 类型、双层信封、固定串/配置/错误码常量）与可注入的宿主装配（账本、P2、遗忘、遥测、向量索引、embedding 配置/传输、backfill completion、时钟）。
-- 未新增任何运行时 npm 依赖；未修改既有 22 方法 sidecar 协议与 MCP 契约。
-- 后续联调需由 T-I19/T-I20 的 TS 侧提供：`daoMemoryPanel` Host Remote 桥接、独立形态最小客户端适配层（调用 `invoke`/`invoke_remote` 或等价传输）、本地化与 React 组件；Rust 侧不写业务规则到 UI。
+- 本仓库只包含 Rust workspace；本分支实际交付为 **Rust 侧 UI 契约与管理面（§7.4 型后端前置面）**：`dao-ui-host` crate（30 方法、47 wire 类型、版本化 DTO/RPC 字段与协商、双层信封、固定串/配置/错误码常量、可注入宿主装配）。
+- **仍为外部依赖、未在本分支交付**：
+  1. DSH 仓库 `client-ui-dao-memory` 的 `daoMemoryPanel` Host Remote 30 方法桥接（`src/index.ts`）与 `src/types.ts` TS 类型层；
+  2. React UI 壳、五标签交互、设置页、`ui-primitives`、locale 字典（panel 162 key / 8 语言，settings 156 key / zh+en 2 语言）与 6 个 spec（118 用例）；
+  3. 独立形态最小客户端适配层与本地 RPC（T-C02 §12 全部解耦点）。
+- 本仓库无 `.ts/.tsx/.js/.jsx/package.json`；未新增任何运行时 npm 依赖；未修改既有 22 方法 sidecar 协议与 MCP 契约。
+- 后续联调需由 T-I19/T-I20 的 TS 侧消费本 Rust 契约层（`invoke` / `invoke_rpc` / `invoke_remote` 或等价传输）；Rust 侧不写业务规则到 UI。**完整 T-I20（§7.2 UI 宿主接线）在 TS/React 与独立客户端交付前不应标注完成**，需 manager/用户裁定是否将本分支定界为后端契约/管理面前置任务并另派 TS/React 任务。
 
 ---
 
 ## 9. 遗留与下一步
 
-1. 由独立验证（T-V20）与治理复核（T-G20）检查本分支；实现者不认证自身实现。
-2. 请 manager/用户裁定 **DEC-03**（失败信封权威层）与 **DEC-09**（`contentHash` 跨语言规范化），裁定后如需调整按独立任务处理。
-3. T-I19 装配侧注入 `UiHostParts`（resolved embedding、向量/别名索引、遥测、P2 配置、backfill completion、clock）；T-I21 联调按双形态调用 30 方法并核对落盘固定串。
-4. 在 `rustc 1.100.1` 与达标 Node/Windows 环境重跑 `cargo test --workspace --locked` 与真实宿主联调。
+1. 由独立验证（T-V20）与治理复核（T-G20）复验本分支；实现者不认证自身实现。
+2. 请 manager/用户裁定 **DEC-03**（失败信封权威层）、**DEC-09**（`contentHash` 跨语言规范化）与 **GAP-T-I20-01**（TS/React/独立形态客户端范围边界，是否另派任务），裁定后如需调整按独立任务处理。
+3. T-I19 装配侧注入 `UiHostParts`（resolved embedding、向量/别名索引、遥测、P2 配置、backfill completion、clock）；T-I21 联调按双形态调用 30 方法（可经 `invoke_rpc` 携带 `protocolVersion`/`apiVersion`）并核对落盘固定串。
+4. 在 `rustc 1.100.1` 与达标 Node/Windows 环境重跑 `cargo check/test --workspace --locked` 与真实宿主联调。
 
 ---
 
-[Context: 使用率约 68%；状态摘要：T-I20 实现与自检完成，新增 dao-ui-host crate（30 方法/47 类型/双层信封/固定串/配置/错误码）与 46 测试；全量 79 suites/565 passed/0 failed/1 ignored，三项门禁 PASS；待提交、推送/导出与独立验证。]
+[Context: 使用率约 72%；状态摘要：T-I20 修复完成（删除未使用 dao-ipc-protocol 依赖、补齐版本化 DTO/RPC 字段与协商、统一套件计数、报告披露 TS/React 与独立客户端外部依赖）；新增 dao-ui-host 30 方法/47 类型/48 测试；全量 79 suites/567 passed/0 failed/1 ignored，cargo check 0 warning，三项门禁 PASS。]

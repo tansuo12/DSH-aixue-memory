@@ -14,6 +14,10 @@ use dao_ui_host::constants::{
 use dao_ui_host::envelope::RemoteResult;
 use dao_ui_host::error::UiLocalErrorCode;
 use dao_ui_host::wire::PanelRefusal;
+use dao_ui_host::version::{
+    UI_PROTOCOL_VERSION, UI_RPC_API_VERSION, UiRpcRequest, initialize_ui_rpc,
+    negotiate_api_version, negotiate_protocol_version,
+};
 use serde_json::json;
 
 #[test]
@@ -200,4 +204,64 @@ fn envelope_layers_support_both_failure_shapes() {
         RemoteResult::ok(json!({"ok": true})).to_json(),
         json!({"ok": true, "value": {"ok": true}})
     );
+}
+
+
+#[test]
+fn protocol_and_api_version_negotiation_match_mismatch_missing() {
+    assert_eq!(negotiate_protocol_version(Some("1.0")).unwrap(), "1.0");
+    assert_eq!(negotiate_protocol_version(Some(UI_PROTOCOL_VERSION)).unwrap(), "1.0");
+    assert_eq!(negotiate_protocol_version(None).unwrap(), "1.0");
+    let mismatch = negotiate_protocol_version(Some("2.0")).unwrap_err();
+    assert_eq!(mismatch.code_str(), "MEMORY_INPUT_INVALID");
+    assert!(mismatch.detail().contains("protocolVersion"));
+    assert_eq!(
+        negotiate_protocol_version(Some("")).unwrap_err().code_str(),
+        "MEMORY_INPUT_INVALID"
+    );
+    assert_eq!(negotiate_api_version(Some("1.0")).unwrap(), "1.0");
+    assert_eq!(negotiate_api_version(Some(UI_RPC_API_VERSION)).unwrap(), "1.0");
+    assert_eq!(negotiate_api_version(None).unwrap(), "1.0");
+    assert_eq!(
+        negotiate_api_version(Some("2.0")).unwrap_err().code_str(),
+        "MEMORY_INPUT_INVALID"
+    );
+
+    let initialized = initialize_ui_rpc(Some("1.0")).unwrap().to_json();
+    assert_eq!(initialized["protocol"], json!("dsh-dao-ui"));
+    assert_eq!(initialized["protocolVersion"], json!("1.0"));
+    assert_eq!(initialized["apiVersion"], json!("1.0"));
+    assert_eq!(initialized["supportedProtocolVersions"], json!(["1.0"]));
+    assert_eq!(initialized["methods"].as_array().unwrap().len(), 30);
+    assert_eq!(
+        initialize_ui_rpc(None).unwrap_err().detail(),
+        "initialize requires protocolVersion"
+    );
+    assert_eq!(
+        initialize_ui_rpc(Some("2.0")).unwrap_err().code_str(),
+        "MEMORY_INPUT_INVALID"
+    );
+
+    let request = UiRpcRequest::from_json(&json!({
+        "method": "list",
+        "params": [],
+        "protocolVersion": "1.0",
+        "apiVersion": "1.0"
+    }))
+    .unwrap();
+    assert_eq!(request.negotiate().unwrap(), "1.0");
+    assert_eq!(
+        request.to_json(),
+        json!({
+            "method": "list",
+            "params": [],
+            "protocolVersion": "1.0",
+            "apiVersion": "1.0"
+        })
+    );
+    let missing = UiRpcRequest::from_json(&json!({"method": "list", "params": []})).unwrap();
+    assert_eq!(missing.negotiate().unwrap(), "1.0");
+    assert!(UiRpcRequest::from_json(&json!({"method": "", "params": []})).is_err());
+    assert!(UiRpcRequest::from_json(&json!({"method": "list", "params": {}})).is_err());
+    assert!(UiRpcRequest::from_json(&json!({"method": "list", "unknown": true})).is_err());
 }

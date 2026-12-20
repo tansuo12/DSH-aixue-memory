@@ -10,6 +10,7 @@ use crate::config::MAX_SAFE_INTEGER;
 use crate::envelope::RemoteResult;
 use crate::error::{UiError, UiLocalErrorCode};
 use crate::host::UiHost;
+use crate::version::UiRpcRequest;
 use crate::wire::{
     AliasBackfillResult, AliasList, AliasRetireResult, BatchResult, CandidateList, ConfirmResult,
     ForgettingConfirmResult, ForgettingDismissResult, ForgettingProposalList, MemoryDraft,
@@ -105,6 +106,23 @@ impl UiHost {
         }
         let payload = self.invoke(method, params);
         RemoteResult::ok(payload).to_json()
+    }
+
+    /// 版本化 RPC 入口：先协商 `protocolVersion` / `apiVersion`，再调用既有 30 方法分发；
+    /// 返回负载层形状（`{ok:true,...}` / `PanelRefusal`），双层信封与 30 方法签名不变。
+    pub fn invoke_rpc(&mut self, request: &UiRpcRequest) -> Value {
+        match request.negotiate() {
+            Ok(_) => self.invoke(&request.method, &request.params),
+            Err(error) => refusal_json(&error),
+        }
+    }
+
+    /// 版本化 RPC JSON 入口：解析请求 DTO（含可选 `protocolVersion` / `apiVersion`）后分发。
+    pub fn invoke_rpc_json(&mut self, value: &Value) -> Value {
+        match UiRpcRequest::from_json(value) {
+            Ok(request) => self.invoke_rpc(&request),
+            Err(error) => refusal_json(&error),
+        }
     }
 
     fn dispatch(&mut self, method: &str, params: &[Value]) -> Result<Value, UiError> {

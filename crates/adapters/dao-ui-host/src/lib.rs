@@ -15,6 +15,7 @@ pub mod envelope;
 pub mod error;
 pub mod host;
 pub mod methods;
+pub mod version;
 pub mod wire;
 
 pub use config::UiPanelConfig;
@@ -22,6 +23,7 @@ pub use constants::*;
 pub use envelope::{RemoteError, RemoteResult};
 pub use error::{UiError, UiErrorCode, UiLocalErrorCode, UiResult};
 pub use host::{UiHost, UiHostParts};
+pub use version::*;
 pub use wire::*;
 
 /// 当前 crate 名称（骨架/治理自检用）。
