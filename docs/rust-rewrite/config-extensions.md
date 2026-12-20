@@ -218,7 +218,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 
 ## 4. 错误码与定位
 
-`ConfigErrorCode` 共 **24** 个稳定字符串（`crates/core/dao-config/src/error.rs` 的 `as_str()` 为唯一实现源；`ConfigError` 聚合多个问题，`Display` 为 `CODE at path: message`）。下表 24 行逐项列出完整字符串与枚举变体，`tests/error_codes.rs` 对枚举字符串、本表与文档待登记清单做一致性断言：
+`ConfigErrorCode` 共 **24** 个稳定字符串（`crates/core/dao-config/src/error.rs` 的 `as_str()` 为唯一实现源；`ConfigError` 聚合多个问题，`Display` 为 `CODE at path: message`）。下表 24 行逐项列出完整字符串与枚举变体，`tests/error_codes.rs` 对枚举字符串、本表与文档 §4.1 新增稳定码清单做一致性断言：
 
 | # | 错误码（完整字符串） | 枚举变体 | 归属 |
 |---:|---|---|---|
@@ -247,7 +247,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 23 | `EMBEDDING_CONFIG_INVALID` | `EmbeddingConfigInvalid` | 交接包既有稳定码（T-C01 §6.5 #1，同名同义沿袭，不重复登记） |
 | 24 | `EMBEDDING_CREDENTIAL_MISSING` | `EmbeddingCredentialMissing` | 新增稳定码（来源 T-I16） |
 
-### 4.1 待登记清单（23 个新稳定码，来源 T-I16，非旧基线码）
+### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 T-C01 §6.6.2）
 
 > 口径（与 T-C01 §6.6.2 一致）：以下 23 个为**新能力新增稳定码、非旧基线码**，不计入旧 §6.1 的 40 个 `MEMORY_*`，不改动旧 `MEMORY_*` / §6.5 `EMBEDDING_*` 语义；新格式账本的 5 个 `LEDGER_*` 另有 T-I11/T-I22 登记，不在此表。
 >
@@ -281,7 +281,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 22 | `EXTENSION_POINT_UNKNOWN` | 引用未知扩展点或扩展点 id 不存在 | `extensions` | T-I16 | 否 | 新增 |
 | 23 | `EMBEDDING_CREDENTIAL_MISSING` | `enabled=true` 且 provider 非 ollama 时缺少 `apiKey` 引用与 `apiKeyEnv`，或显式 `apiKey` 引用（`env:`/`credential:`）无法解析 | `embedding` | T-I16 | 否 | 对应交接包已有行为 `EMBEDDING_CONFIG_INVALID` 的 API key 缺失/未配置分支（语义拆分，交接包无本码） |
 
-一致性自检：`error.rs` 字符串常量、本文件 §4 完整表/§4.1 待登记表、`tests/error_codes.rs` 字面量断言三处逐项比对一致（24 个码无遗漏、无重复；23 个新码待登记行数 = 23）。
+一致性自检：`error.rs` 字符串常量、本文件 §4 完整表/§4.1 新增稳定码清单、`tests/error_codes.rs` 字面量断言三处逐项比对一致（24 个码无遗漏、无重复；23 个新码行数 = 23）。
 
 所有错误消息只含期望形态与字段路径，不拼接原始值；凭据相关错误不含凭据文本。
 
@@ -423,7 +423,7 @@ let outcome = loaded.document.load_skills()?;     // SkillLoadOutcome
 |---|---|
 | `tests/config_schema.rs` | 字段计数、95 个 dao-memory 默认值对契约夹具、其它插件默认值、非法字段/枚举/范围/步长/未知键/嵌套 scope 路径、`embedding.truncate` 两插件、`toolsEnabled→scope`、多问题聚合 |
 | `tests/config_format.rs` | 严格 JSON 拒绝 YAML/注释/`!!js`/尾逗号/单引号、v0 扁平与包装迁移、显式 v0、v0 扁平未知键迁移后在 `plugins.dao-memory.*` 拒绝、幂等、round-trip、未来版本/非法版本拒绝、别名冲突、v1 夹具全段、两 bundle 模板值、无 JS 标记 |
-| `tests/error_codes.rs` | 24 个稳定错误码字符串常量/枚举/文档完整表与 §4.1 待登记表（23 行）三方一致；新增 `.rs` 源文件 SPDX MIT 与版权头自检 |
+| `tests/error_codes.rs` | 24 个稳定错误码字符串常量/枚举/文档完整表与 §4.1 新增稳定码清单（23 行）三方一致；新增 `.rs` 源文件 SPDX MIT 与版权头自检 |
 | `tests/embedding_secret.rs` | 解析默认值、环境变量优先级/布尔/整数错误定位、4 provider 默认、Qwen 离散维度、env/credential/`apiKeyEnv` 引用、缺失凭据、内联密钥拒绝且不回显、Azure 必填、Debug/脱敏 JSON 不泄露密钥与 URL userinfo/query、递归脱敏、文档解析脱敏 |
 | `tests/strategy_presets.rs` | 37 字段表、balanced 等于 schema 默认、performance 显式优先与 scope 约束、conservative/custom、非法策略/字段 |
 | `tests/persona_skill.rs` | 最小 persona/skill 文档加载与校验、persona 校验/覆写回退、preset 模板与平台禁用、skill 配置校验、目录加载 best-effort 诊断/strict 错误、覆盖、重复 id、未知覆写、禁用开关、确定性 |
@@ -524,10 +524,10 @@ PY
 
 ## 13. T-L05 治理复核修订记录（配置错误码与许可头）
 
-1. **23 个新增稳定错误码待登记清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的交接包行为），与 T-C01 §6.6.2 对齐；`EMBEDDING_CONFIG_INVALID` 为交接包既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
+1. **23 个新增稳定错误码清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的交接包行为），与 T-C01 §6.6.2 对齐（已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2）；`EMBEDDING_CONFIG_INVALID` 为交接包既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
 2. **`EMBEDDING_CREDENTIAL_MISSING` 归属修正**：旧归属表述错误（误把新增码当作交接包既有码沿用），已改为**新增稳定码（来源 T-I16）**；交接包无该码，与任何既有 `MEMORY_*`/`EMBEDDING_*` 不冲突（与 `EMBEDDING_CONFIG_INVALID` 同名近似但语义拆分，其余 9 个 `EMBEDDING_*` 无同名/无语义重叠，详见 §4.1 口径说明）。实现同步调整：`enabled=true` 非 ollama provider 且既无 `apiKey` 引用也无 `apiKeyEnv` 时返回 `EMBEDDING_CREDENTIAL_MISSING`（此前误返回 `EMBEDDING_CONFIG_INVALID`），与 T-C01 §6.6.2 #23 触发条件一致；`tests/embedding_secret.rs::enabled_provider_requires_credential_reference` 同步断言。
 3. **三处一致性核对与修正**（字符串常量 `error.rs` / 文档表格 / 测试断言）：
    - 发现旧 §4 表格把 `CONFIG_FIELD_TYPE`、`CONFIG_FIELD_REQUIRED`、`CONFIG_FIELD_RANGE`、`CONFIG_FIELD_STEP` 缩写为 `TYPE`/`REQUIRED`/`RANGE`/`STEP`（未出现完整字符串），与 `error.rs` 不一致 → 已展开为 24 行完整字符串表（§4）；其余 20 个字符串逐项核对一致；
    - 发现 `EMBEDDING_CONFIG_INVALID`/`EMBEDDING_CREDENTIAL_MISSING` 归属表述错误 → 已修正（见上）；
-   - 原测试未直接断言 `as_str()` 字符串；新增 `tests/error_codes.rs::stable_error_code_strings_match_enum_and_doc` 逐项断言 24 个字符串、枚举 `ALL` 顺序、文档完整表与 §4.1 的 23 行待登记表，并断言文档不再出现旧的错误归属表述。
+   - 原测试未直接断言 `as_str()` 字符串；新增 `tests/error_codes.rs::stable_error_code_strings_match_enum_and_doc` 逐项断言 24 个字符串、枚举 `ALL` 顺序、文档完整表与 §4.1 的 23 行新增稳定码清单，并断言文档不再出现旧的错误归属表述。
 4. **SPDX MIT 与版权头**：所有新增 `.rs`（15 个 `src/*.rs` + 8 个 `tests/*.rs`，共 23 个）与 `Cargo.toml` 首部均含 `SPDX-License-Identifier: MIT` 与 `Copyright (c) 2026 DSH-DAO`；由 `tests/error_codes.rs::new_source_files_carry_spdx_and_copyright_header` 与证据目录 `license-headers.log` 自检。当前基线链未包含 T-L01 的 `scripts/check-license-registry.py`，已用等价扫描自检并保留输出。

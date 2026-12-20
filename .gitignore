@@ -1,2 +1,17 @@
 /target/
 **/target/
+node_modules/
+.env
+.env.*
+*.patch
+evidence/
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+*.rlib
+*.rmeta
+.DS_Store

@@ -26,7 +26,7 @@
 - **不改 T-I11 已冻结的六表结构与基础读写语义**：`roots`/`revisions`/`ingest`/`erasure_rules`/`facet_schemas`/`aliases` 的 DDL、主键/唯一索引/触发器/延迟外键不变；不新增业务表；`ledger_meta` 仍为 `formatVersion=1, domainVersion=12`；`PRAGMA user_version=1` 不变。
 - **不做迁移工具**（T-I13）；不碰 UI、Remote、冷索引/向量索引实现、业务工具。
 - **不新增依赖**：`Cargo.toml`/`Cargo.lock` 不变；仍 direct=3；T-I11 三档口径 tier1（目标过滤 normal 外部）16、tier2（lockfile 外部）31、tier3（Linux x64 实际编译）16（未过滤 metadata normal=26 仅解释差额，不作判定）；无 `tokio`/`sqlx`/`napi`；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
-- **新错误码不静默新增**：4 个不在基线 `40+1` 内的码在 §7 逐条列明并标注“待裁定”；2 个基线码按基线语义实现。
+- **新错误码不静默新增**：4 个不在基线 `40+1` 内的码在 §7 逐条列明并标注“待裁定”（交付时状态；2026-12-20 已裁定并登记于 T-C01 §6.6.1，见 §7.2）；2 个基线码按基线语义实现。
 - **冻结文档说明**：`docs/rust-rewrite/ledger-format.md` 保持 T-I11 冻结基线原样，本补丁不改写其中 §5.2/§5.5/§6.1 的 T-I11 范围表述；T-I22 之后的生命周期能力、错误码扩展与测试计数以本文件 §2–§9 为准。
 - 说明：交接包 TS 方法对越状态调用较宽松（如 `extract`/`stage`/`fail`/`complete` 仅部分检查状态）；本卡按任务要求把“合法迁移”显式化，非法迁移返回 `LEDGER_OUTBOX_TRANSITION_INVALID`，主流程行为与 TS 契约一致（差异见 §2.6）。
 
@@ -145,7 +145,7 @@ reconcile: leased/extracted/candidate
 
 | 场景 | 稳定码 |
 |---|---|
-| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，待裁定 §7） |
+| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 T-C01 §6.6.1） |
 | operationId 不存在（extract/stage/settle/complete/record_dedupe/fail） | `MEMORY_NOT_FOUND` |
 | 空 source/changeReason | `MEMORY_INPUT_INVALID` + `violations=[MISSING_SOURCE, MISSING_CHANGE_REASON]` |
 | 候选非法（aliases>4、长度越界等）、空 extractorVersion、空 stage 列表、>8 候选、`error>512`、负时间/租期 | `MEMORY_INPUT_INVALID` |
@@ -223,8 +223,8 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 |---|---|
 | 内存存在但不在绑定 scope（mark/rollback/purge） | `MEMORY_SCOPE_DENIED`（基线码 #32） |
 | memory 不存在（任意 scope）/ purge 未标记的 active root / 未删除 root | `MEMORY_NOT_FOUND` |
-| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，待裁定 §7） |
-| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，待裁定 §7） |
+| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 T-C01 §6.6.1） |
+| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 T-C01 §6.6.1） |
 | 标记时同一 memory 已被不同 ruleId 标记 | `MEMORY_CONFLICT` |
 | 非 memory 目标规则用于 `mark_erasure`、负时间戳、非法规则字段 | `MEMORY_INPUT_INVALID` |
 | `max_erasure_rules` 超限 | `MEMORY_CAPACITY_EXCEEDED` |
@@ -259,7 +259,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 - 获取时机：`Ledger::open_with_options` 在创建 SQLite `Connection` 与 `initialize` **之前**获取锁；锁 guard 存入 `Ledger.writer_lock`，随 `Ledger` 释放；打开失败（版本不兼容/损坏等）时局部 guard 自动 drop 释放。
 - 获取方式：`std::fs::File::try_lock()`（Rust 1.100.1 标准库稳定 API；Linux 底层 `flock`，Windows 底层 `LockFileEx` 风格字节锁），配合进程内 `Mutex<HashSet<PathBuf>>` 目录登记；遇到占用立即返回 `LEDGER_WRITER_LOCKED`，**不进入 `busy_timeout`/重试睡眠**。
 - 释放：`Drop` 从进程内登记移除并 `unlock`；进程退出/崩溃时 OS 自动释放文件锁；锁文件本身不删除（避免 unlink 竞争，残留空文件不影响下次 `try_lock` 成功）。
-- 稳定码：`LEDGER_WRITER_LOCKED`（新码，待裁定 §7）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
+- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 T-C01 §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
 
 ### 5.2 行为矩阵
 
@@ -316,7 +316,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ---
 
-## 7. 错误码与待裁定清单
+## 7. 错误码与登记清单（交付时待裁定，2026-12-20 已裁定登记）
 
 ### 7.1 基线 `40+1` 内本卡新实现的码（2 个，沿用基线语义，非新码）
 
@@ -333,10 +333,10 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 | # | 稳定字符串 | 枚举变体 | 触发条件 | 状态 |
 |---:|---|---|---|---|
-| 1 | `LEDGER_OUTBOX_TRANSITION_INVALID` | `LedgerOutboxTransitionInvalid` | outbox 操作在非法起始状态执行（如 pending 上 extract/stage/fail/complete、committed 上 extract/stage/fail、dead_lettered 上 fail/complete） | **待裁定**（T-I22 新格式生命周期码；建议登记入 §6.6，来源 T-I22） |
-| 2 | `LEDGER_PURGE_ALREADY_COMPLETED` | `LedgerPurgeAlreadyCompleted` | 已 purge（receipt `purged`/tombstone head）后再次 purge、rollback 或 mark | **待裁定**（同上） |
-| 3 | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE` | `LedgerErasureRollbackUnavailable` | 对未 mark 或 receipt 非 `marked` 的 root 调 rollback | **待裁定**（同上） |
-| 4 | `LEDGER_WRITER_LOCKED` | `LedgerWriterLocked` | 同账本目录已有活动写者（同进程或跨进程），第二个写者被拒绝 | **待裁定**（同上） |
+| 1 | `LEDGER_OUTBOX_TRANSITION_INVALID` | `LedgerOutboxTransitionInvalid` | outbox 操作在非法起始状态执行（如 pending 上 extract/stage/fail/complete、committed 上 extract/stage/fail、dead_lettered 上 fail/complete） | **已登记**（`docs/deliveries/T-C01/contract-baseline.md` §6.6.1；新格式新增，来源 T-I22） |
+| 2 | `LEDGER_PURGE_ALREADY_COMPLETED` | `LedgerPurgeAlreadyCompleted` | 已 purge（receipt `purged`/tombstone head）后再次 purge、rollback 或 mark | **已登记**（同上，§6.6.1） |
+| 3 | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE` | `LedgerErasureRollbackUnavailable` | 对未 mark 或 receipt 非 `marked` 的 root 调 rollback | **已登记**（同上，§6.6.1） |
+| 4 | `LEDGER_WRITER_LOCKED` | `LedgerWriterLocked` | 同账本目录已有活动写者（同进程或跨进程），第二个写者被拒绝 | **已登记**（同上，§6.6.1） |
 
 - `LedgerErrorCode::IMPLEMENTED` 保持 T-I11 的 7 项不变（兼容既有断言）；新增 `LedgerErrorCode::LIFECYCLE_IMPLEMENTED` 列出上述 6 项（2 基线 + 4 新码）。
 - 未实现/未新增其它码；不修改任何既有基线 `MEMORY_*` / `LEDGER_FORMAT_VERSION_UNSUPPORTED` 语义。

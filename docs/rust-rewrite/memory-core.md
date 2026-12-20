@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I14 记忆核心（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…）（均以各 `deliveries/` 当前件为准） |
+| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） |
 | 输入 | 交接包 `packages/experimental/dao-memory`（`wake-event.ts`、`wake-scoring.ts`、`recall.ts`、`cold-block.ts`、`context-zones.ts`、`handoff.ts`、`pointer-section.ts`、`service.ts`、`source.ts`、`visibility.ts`、`wake-telemetry.ts`、`alias-labels.ts`、`alias-write.ts`、`alias-backfill.ts`、`working-memory.ts`、`working-memory-consolidation.ts`、`tool-specs.ts`、`tools.ts`、`p2-tools.ts`、`p2-terminal.ts`、`outbox.ts` 去重逻辑、`duplicate-clusters.ts`）、T-C01 契约基线、T-B02 合成夹具 |
 | 唯一主交付物 | 可干净应用补丁 `T-I14-memory-core.patch`（交付副本 `deliveries/T-I14/T-I14-memory-core.patch`）；本文件 `docs/rust-rewrite/memory-core.md` 为行为/差异/验证说明 |
 | 变更范围（F-02） | **不只新增 crate**：新增 `crates/core/dao-memory/`（依赖 `dao-core`、`dao-config` 与基线已有的 `serde_json`；无新增外部依赖）与 `docs/rust-rewrite/memory-core.md`；并修改根 `Cargo.toml`（+1 行加入 workspace 成员）、`Cargo.lock`（+9 行新增 `dao-memory` 成员条目，无外部包版本变化）、`README.md`（+9/−6，合并 `dao-memory` 说明并保留 T-L03 的 SPDX 头门禁/许可证白名单/CI 门禁段落；F-02 裁定接受该 README 变更） |
@@ -251,9 +251,9 @@ Scanning Cargo.lock for vulnerabilities (37 crate dependencies)
 ### 6.3 依赖、许可与锁文件
 
 - 新 crate `dao-memory` 的运行时依赖：`dao-core`、`dao-config`（工作区内部路径依赖）+ `serde_json = "1.0.157"`（MIT OR Apache-2.0；已在基线链 `Cargo.lock` 中，用于工作记忆/摘要 JSON 与工具参数契约，无需自实现 JSON 解析）。**未新增任何外部 crate 或外部版本**。
-- workspace 直接第三方运行时依赖仍为 3（`rusqlite`、`serde_json`、`unicode-normalization`），tier1/tier3 仍 16，tier2 仍 31；`cargo audit` 扫描包数由 35 变为 37 仅因新增工作区成员 `dao-config`（T-I16 已有）与 `dao-memory`；`cargo deny` 四类通过；许可证白名单按 T-L03 v3 门禁（7 项 SPDX 白名单 + copyleft 拒绝族）校验通过，最终清单仍待用户确认。
+- workspace 直接第三方运行时依赖仍为 3（`rusqlite`、`serde_json`、`unicode-normalization`），tier1/tier3 仍 16，tier2 仍 31（**T-I14 阶段快照；当前 8 成员基线 tier2=60，见 `workspace-skeleton.md` §5**）；`cargo audit` 扫描包数由 35 变为 37 仅因新增工作区成员 `dao-config`（T-I16 已有）与 `dao-memory`；`cargo deny` 四类通过；许可证白名单按 T-L03 门禁（交付时为 v3，v3 已作废；当前为 T-L03 v4；7 项 SPDX 白名单 + copyleft 拒绝族）校验通过，最终清单仍待用户确认。
 - **Cargo.lock 变更**：仅新增 `[[package]] name = "dao-memory"` 条目（依赖 `dao-config`、`dao-core`、`serde_json`），无外部包版本变化；补丁包含该 lock 变更，回滚时随补丁恢复。
-- **README 变更（F-02）**：相对 T-L03 v3 基线 `+9/−6`；保留 T-L03 的 SPDX 头门禁、许可证白名单、负向样例与 CI 门禁段落，并合入 `dao-memory` crate、`memory-core.md` 与任务落点说明。
+- **README 变更（F-02）**：相对 T-L03 基线（交付时为 v3，v3 已作废）`+9/−6`；保留 T-L03 的 SPDX 头门禁、许可证白名单、负向样例与 CI 门禁段落，并合入 `dao-memory` crate、`memory-core.md` 与任务落点说明。
 - 所有新增源文件（含测试）首行均含 `SPDX-License-Identifier: MIT` 与 `Copyright (c) 2026 DSH-DAO`，已通过 T-L03 `scripts/check-spdx-headers.py` 动态门禁（94/94）。
 
 ---
