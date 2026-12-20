@@ -1,0 +1,120 @@
+{
+  "configVersion": 1,
+  "plugins": {
+    "dao-memory": {
+      "strategy": "performance",
+      "topK": 9,
+      "scope": {
+        "tenantId": "tenant-a",
+        "workspaceId": "ws-a",
+        "ownerId": "owner-a"
+      },
+      "embedding": {
+        "enabled": true,
+        "provider": "openai",
+        "apiKey": "env:DAO_TEST_EMBEDDING_KEY",
+        "truncate": "left"
+      }
+    },
+    "dao-memory-store": {
+      "maxAttempts": 5
+    },
+    "dao-memory-cold": {
+      "path": "/tmp/synthetic-cold.sqlite"
+    },
+    "dao-substrate": {
+      "mode": "agent"
+    },
+    "dao-memory-ui": {
+      "maxCandidates": 30
+    },
+    "dao-memory-mcp": {
+      "scope": {
+        "tenantId": "t",
+        "workspaceId": "w",
+        "ownerId": "o"
+      },
+      "embedding": {
+        "enabled": false,
+        "provider": "ollama",
+        "truncate": "left"
+      }
+    },
+    "dao-tier-b-preview": {}
+  },
+  "persona": {
+    "id": "dao",
+    "name": "DAO",
+    "description": "synthetic fixture",
+    "order": 6,
+    "prefix": "You are DAO (fixture).",
+    "tools": [
+      {
+        "id": "time-context",
+        "name": "@deepseek-ai/dsh-time-context"
+      },
+      {
+        "id": "tool-bash",
+        "name": "@deepseek-ai/dsh-tool-bash",
+        "disabled": true
+      },
+      {
+        "id": "tool-fs",
+        "name": "@deepseek-ai/dsh-tool-fs",
+        "config": {
+          "root": "workspace"
+        }
+      }
+    ]
+  },
+  "skills": {
+    "enabled": true,
+    "directories": [],
+    "entries": [
+      {
+        "id": "fixture-skill",
+        "name": "Fixture Skill",
+        "description": "synthetic",
+        "enabled": true,
+        "priority": 10,
+        "tags": [
+          "fixture"
+        ],
+        "metadata": {
+          "origin": "synthetic"
+        },
+        "config": {
+          "mode": "notes"
+        }
+      }
+    ],
+    "overrides": {
+      "fixture-skill": {
+        "priority": 20,
+        "description": "overridden"
+      }
+    },
+    "fallback": "best-effort"
+  },
+  "extensions": [
+    {
+      "id": "fixture-wake",
+      "point": "wake_source",
+      "contractVersion": 1,
+      "priority": 10,
+      "enabled": true,
+      "config": {
+        "kind": "synthetic"
+      }
+    },
+    {
+      "id": "fixture-skill-surface",
+      "point": "skill_catalog",
+      "contractVersion": 1,
+      "priority": 0,
+      "config": {
+        "policy": "declarative"
+      }
+    }
+  ]
+}

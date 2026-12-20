@@ -1,0 +1,159 @@
+{
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "unicode": "17.0",
+  "generatedBy": "crates/core/dao-core/tests/fixtures/generate-cold-number-golden.mjs",
+  "numbers": [
+    {
+      "bits": "0000000000000000",
+      "expected": "0"
+    },
+    {
+      "bits": "8000000000000000",
+      "expected": "0"
+    },
+    {
+      "bits": "3ff0000000000000",
+      "expected": "1"
+    },
+    {
+      "bits": "bff0000000000000",
+      "expected": "-1"
+    },
+    {
+      "bits": "3fb999999999999a",
+      "expected": "0.1"
+    },
+    {
+      "bits": "3ff8000000000000",
+      "expected": "1.5"
+    },
+    {
+      "bits": "3eb0c6f7a0b5ed8d",
+      "expected": "0.000001"
+    },
+    {
+      "bits": "3e7ad7f29abcaf48",
+      "expected": "1e-7"
+    },
+    {
+      "bits": "3ee4f8b588e368f1",
+      "expected": "0.00001"
+    },
+    {
+      "bits": "4415af1d78b58c40",
+      "expected": "100000000000000000000"
+    },
+    {
+      "bits": "444b1ae4d6e2ef50",
+      "expected": "1e+21"
+    },
+    {
+      "bits": "4480f0cf064dd592",
+      "expected": "1e+22"
+    },
+    {
+      "bits": "7e41eb2d66005835",
+      "expected": "1.5e+300"
+    },
+    {
+      "bits": "0000000000000001",
+      "expected": "5e-324"
+    },
+    {
+      "bits": "0000000000000002",
+      "expected": "1e-323"
+    },
+    {
+      "bits": "0010000000000000",
+      "expected": "2.2250738585072014e-308"
+    },
+    {
+      "bits": "7fefffffffffffff",
+      "expected": "1.7976931348623157e+308"
+    },
+    {
+      "bits": "405edccccccccccd",
+      "expected": "123.45"
+    },
+    {
+      "bits": "3ff3c0ca428c59fb",
+      "expected": "1.2345678901234567"
+    },
+    {
+      "bits": "441ac53a7e04bcda",
+      "expected": "123456789012345680000"
+    },
+    {
+      "bits": "433fffffffffffff",
+      "expected": "9007199254740991"
+    },
+    {
+      "bits": "4340000000000000",
+      "expected": "9007199254740992"
+    },
+    {
+      "bits": "be7ad7f29abcaf48",
+      "expected": "-1e-7"
+    },
+    {
+      "bits": "c44b1ae4d6e2ef50",
+      "expected": "-1e+21"
+    }
+  ],
+  "events": [
+    {
+      "name": "extreme-positive-exponent",
+      "eventType": "tool/result",
+      "hasData": true,
+      "data": {
+        "big": 1e+21,
+        "edge": 100000000000000000000,
+        "tiny": 0.000001,
+        "smaller": 1e-7,
+        "huge": 1.5e+300
+      },
+      "hash": "f50e0f483a6264420082103d64d888194a911b8d072cc919ae45fc8463a05389",
+      "canonical": "{\"data\":{\"big\":1e+21,\"edge\":100000000000000000000,\"huge\":1.5e+300,\"smaller\":1e-7,\"tiny\":0.000001},\"type\":\"tool/result\"}"
+    },
+    {
+      "name": "subnormal-and-negative-zero",
+      "eventType": "user/message",
+      "hasData": true,
+      "data": {
+        "subnormal": 5e-324,
+        "negativeZero": 0,
+        "negativeTiny": -1e-7,
+        "negativeHuge": -1e+21
+      },
+      "hash": "5e31931e014969a508092e37825bab8ee2e51495bfed164d2370a41f5d696f5f",
+      "canonical": "{\"data\":{\"negativeHuge\":-1e+21,\"negativeTiny\":-1e-7,\"negativeZero\":0,\"subnormal\":5e-324},\"type\":\"user/message\"}"
+    },
+    {
+      "name": "nested-fullwidth-and-controls",
+      "eventType": "todo/write",
+      "hasData": true,
+      "data": {
+        "z": [
+          1,
+          "two",
+          null,
+          true
+        ],
+        "a": {
+          "m": 2.2250738585072014e-308,
+          "b": "line\nbreak"
+        }
+      },
+      "hash": "6b62b2d6d95855dd92f44ea84b7bd368418183ead512dcd0e21bc37b34cefa76",
+      "canonical": "{\"data\":{\"a\":{\"b\":\"line\\nbreak\",\"m\":2.2250738585072014e-308},\"z\":[1,\"two\",null,true]},\"type\":\"todo/write\"}"
+    },
+    {
+      "name": "undefined-data",
+      "eventType": "turn/start",
+      "hasData": false,
+      "hash": "07e29b323ecac3094ee588a44a8bf62f984980434de5bd4f2d987d71eb241ae5",
+      "canonical": "{\"type\":\"turn/start\"}"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    # 仅 Linux x64 纳入 CI；Windows x64 不纳入 CI，待用户本地实测（见 docs/rust-rewrite/workspace-skeleton.md）。
+    name: linux-x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+
+      - name: Show toolchain
+        run: |
+          rustc --version
+          cargo --version
+          rustup show active-toolchain
+
+      - name: cargo check
+        run: cargo check --workspace --all-targets --locked
+
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      - name: Dependency budget
+        run: python3 scripts/check-deps.py
+
+      - name: Unsafe policy
+        run: bash scripts/check-unsafe.sh
+
+      - name: SPDX header existence gate
+        run: python3 scripts/check-spdx-headers.py
+
+      - name: Install audit tools
+        run: cargo install --locked cargo-deny@0.22.3 cargo-audit@0.23.0
+
+      - name: License policy (SPDX whitelist + copyleft rejection config, all features)
+        run: python3 scripts/check-license-policy.py
+
+      - name: License policy negative proof (copyleft rejected, MIT accepted, optional feature)
+        run: bash scripts/test-license-policy.sh
+
+      - name: cargo-deny (advisories, bans, licenses, sources, all features)
+        run: cargo deny --all-features --log-level info check advisories bans licenses sources
+
+      - name: cargo-audit
+        run: cargo audit

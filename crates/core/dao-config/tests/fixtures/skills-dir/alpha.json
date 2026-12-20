@@ -1,0 +1,17 @@
+{
+  "id": "dir-alpha",
+  "name": "Directory Alpha",
+  "description": "synthetic file skill",
+  "enabled": true,
+  "priority": 5,
+  "tags": [
+    "fixture",
+    "directory"
+  ],
+  "metadata": {
+    "origin": "synthetic"
+  },
+  "config": {
+    "hint": "declarative only"
+  }
+}

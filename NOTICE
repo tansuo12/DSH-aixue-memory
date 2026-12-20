@@ -1,0 +1,51 @@
+DSH-DAO NOTICE
+==============
+
+本文件记录 DSH-DAO（下称“本项目”）的来源、版权与许可登记。本文件是工程来源登记，不构成法律意见，也不代表已获法律批准。
+
+一、本项目自有代码
+本项目自有代码自首个提交起以 MIT 许可证发布，版权行与联系方式见根目录 LICENSE：
+  Copyright (c) 2026 DSH-DAO
+  Contact: aixue.me/583208922@qq.com
+
+二、上游 DSH 来源声明
+本仓库包含基于 DeepSeek Harness（DSH）DAO 记忆插件与相关包的派生部分（derived work），以 Rust 重写实现；相关派生内容保留上游版权与许可声明。来源仓库为：
+  https://github.com/deepseek-ai/deepseek-harness
+官方公开运行基线：
+  commit 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b（2026-12-17T19:31:37+08:00）
+  root version 0.3.0-rc.4
+  latest tag dsh-v0.3.0-rc.4 = 22a53e17f6b4c38096bfa655da76c46f2f9887b3
+参考交接包：dao-rust-handoff-2026-12-19.zip
+  sha256: bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c
+  打包日期：2026-12-19
+  9 个 TS 参照包均声明 license: MIT；其记录的源提交 f0218723… 在公开仓库不可达，未据此编造元数据。
+
+三、DSH 许可时点登记（两个时点）
+1. MIT 时点
+   - 上游：官方公开基线 commit 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b 与 tag dsh-v0.3.0-rc.4（22a53e17f6b4c38096bfa655da76c46f2f9887b3）的 LICENSE 为 MIT License，版权行 `Copyright (c) 2026 DeepSeek`。
+   - 参照包：交接包 dao-rust-handoff-2026-12-19.zip（sha256 bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c，2026-12-19）内 9 个 TS 参照包均声明 license: MIT。
+   - 本项目：自有代码自首个提交起 MIT。
+   - MIT 全文（上游 DSH 版本）：licenses/DSH-MIT.txt。
+2. BSD-3 时点
+   - 依据 DSH 官方 LICENSE 历史（git log --follow -- LICENSE）中最后一个 BSD-3 提交：
+     commit: b67e81ac97647270b3002d78532baf3a5b68cbc3
+     commit date: 2026-06-10T22:58:56+08:00
+     author date: 2026-06-10T22:57:44+08:00
+     subject: Initialize repo with README, AGENTS.md, and CLAUDE.md symlink
+     LICENSE 类型: BSD 3-Clause License
+     LICENSE 原文版权行: Copyright (c) 2026, DeepSeek
+     LICENSE 原文片段: "BSD 3-Clause License" / "Copyright (c) 2026, DeepSeek" / "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:"
+   - 后续 LICENSE 变更：c905c4694e317eff1f529f0fed047c2ce202d11a（2026-08-13T13:07:24+08:00，“Adopt MIT for DSH packages”）将 LICENSE 改为 MIT License。
+   - BSD-3 全文与版权行：licenses/DSH-BSD-3-Clause.txt。
+
+四、第三方与借鉴署名
+1. DSH DAO 参照包（交接包内 9 个 TS 包）：MIT，版权声明见各 package.json；本项目仅将其作为行为与契约参照，保留来源声明。
+2. Cordis、Schemastery 等 DSH 上游 vendor 基础库：MIT，版权行 `Copyright (c) 2021-present Shigma`（vendor/http 为 `Copyright (c) 2020-present Shigma`）；上游仓库与 commit 见 DSH 上游 vendor/README.md；未复制进本 Rust 工作区，仅作为 TS 参照依赖登记署名。
+3. 参照包声明的直接外部依赖：zod（MIT）、@modelcontextprotocol/server（MIT）、@modelcontextprotocol/client（MIT）、react / react-dom（MIT）、clsx（MIT）、@testing-library/react（MIT）；Rust 依赖许可清单见 docs/rust-rewrite/license-provenance.md 与 deny.toml。
+4. 上游 native/system 目录为 BSD 3-Clause（版权行 `Copyright (c) 2026, node-addon-landlock-run contributors`），未进入 DAO 参照包，未被本项目复制或引用；仅作扫描记录，如后续引入须补充登记。
+
+五、非官方背书声明
+本项目为独立项目，不隶属于 DeepSeek 及其 DeepSeek Harness 项目，亦无代理、赞助或官方背书关系（not affiliated with, endorsed by, or sponsored by DeepSeek or the DeepSeek Harness project）。“DeepSeek”“DeepSeek Harness”“DSH”名称仅用于如实标注上游来源；本项目不主张任何官方认可或官方背书。
+
+六、详细登记与审计
+来源与许可登记台账、借鉴清单、版权头审计、依赖清单审计及未决项见 docs/rust-rewrite/license-provenance.md。

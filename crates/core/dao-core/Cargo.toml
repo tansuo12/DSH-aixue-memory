@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+[package]
+name = "dao-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO Rust 重写同步核心基础库（T-I11 新格式账本）"
+publish = false
+
+[dependencies]
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde_json = "1.0.157"
+unicode-normalization = "=0.1.25"

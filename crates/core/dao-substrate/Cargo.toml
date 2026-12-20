@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-substrate"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 基底：纯函数 Frame/四维深度/写门/闭合/遗忘规划与 AgentState open loops（T-I15）"
+publish = false
+
+[dependencies]
+serde_json = "1.0.157"

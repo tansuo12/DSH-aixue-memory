@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+[package]
+name = "dao-migrate"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 一次性旧数据迁移 CLI（T-I13：dry-run/备份/verify/回滚/反向导出）"
+publish = false
+
+[dependencies]
+dao-core = { workspace = true }
+serde_json = "1.0.157"

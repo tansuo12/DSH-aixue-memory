@@ -1,0 +1,67 @@
+# DSH-DAO Rust 工作区依赖与许可证策略（T-I10 建立；T-L03 沿用 T-B04 的 MIT 兼容宽松白名单并接入 CI 门禁；T-L03 F-06 起全特性覆盖可选依赖）
+#
+# 许可证清单与拒绝族待用户最终确认（尚未获最终批准；本文件与审计结果不构成法律批准）。
+# 白名单（MIT 兼容宽松许可证，精确集合，不得随意增删）：
+#   MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0
+# 显式拒绝 copyleft（不在 allow 中，cargo-deny 按白名单默认拒绝）：
+#   GPL-*, LGPL-*, AGPL-*, SSPL-*, EUPL-*, MPL-*, EPL-* 及任何未列入 allow 的许可证。
+# cargo-deny 0.22.3 已移除 [licenses] deny 字段（写入会配置校验失败），因此拒绝语义必须由
+# 白名单默认拒绝 + 拒绝族清单 + 负向样例验证共同保证，不得再写 [licenses] deny。
+# licenses.exceptions 必须保持为空，不得为单个 crate 开口子；
+# scripts/check-license-policy.py 复核 allow 精确集合、拒绝族、exceptions、无 deny 字段与目标图，
+# scripts/test-license-policy.sh 用 GPL/LGPL/AGPL/SSPL 等可控样例验证会被拒绝、MIT 正对照通过。
+# 许可证表达式按 SPDX 语义判定：OR 至少一个分支被允许，AND 所有分支均需被允许
+# （如 memchr 的 "Unlicense OR MIT" 经 MIT 分支通过，Unlicense 本身不加入白名单）。
+# 后续新增第三方依赖前，必须先登记名称/版本/用途/许可证并取得用户最终确认。
+# 目标图按冻结平台矩阵解析依赖图（Linux x64 CI + Windows x64 必含平台）。
+# 除 wasm-only 可选链外，还有 6 个 cfg(any()) 条件边（serde、serde_derive、proc-macro2、quote、syn、unicode-ident）被目标过滤；
+# 以上均不在发布目标内（未覆盖），其许可证清单仍登记于 docs/rust-rewrite/workspace-skeleton.md §6 与 ledger-format.md §7。
+
+[graph]
+# 必须为 true：让 optional feature（如 embedding 的 TLS 链）进入 cargo-deny 图，
+# 防止 GPL 等违规依赖藏在可选 feature 中绕过门禁；verify.sh/CI 同时显式传 --all-features。
+all-features = true
+no-default-features = false
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+
+[advisories]
+ignore = []
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.8
+# 白名单精确集合由 scripts/check-license-policy.py 校验；避免未命中的宽泛白名单条目产生噪音警告
+unused-allowed-license = "allow"
+exceptions = []
+
+[licenses.private]
+ignore = false
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+allow = []
+allow-workspace = true
+deny = [
+    { crate = "tokio", reason = "用户锁定：同步核心，不引入 tokio" },
+    { crate = "sqlx", reason = "用户锁定：使用 rusqlite，不引入 sqlx/ORM" },
+    { crate = "napi", reason = "已选方案 A：不使用 N-API" },
+    { crate = "napi-derive", reason = "已选方案 A：不使用 N-API" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-config"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 配置体系：严格 JSON、schema 校验、版本迁移、persona/skill 与扩展点（T-I16）"
+publish = false
+
+[dependencies]
+serde_json = "1.0.157"

@@ -1,0 +1,9 @@
+{
+  "topK": 7,
+  "strategy": "custom",
+  "embedding": {
+    "provider": "ollama",
+    "model": "nomic-embed-text",
+    "truncate": "right"
+  }
+}

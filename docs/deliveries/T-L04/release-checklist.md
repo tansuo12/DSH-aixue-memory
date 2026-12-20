@@ -1,0 +1,482 @@
+# T-L04 发布前检查单（先私有、后公开）
+
+| 项 | 值 |
+|---|---|
+| 任务 | T-L04 发布前检查单（责任角色：dsh-backend） |
+| 执行日期 | 2026-12-20（Asia/Shanghai） |
+| 唯一主交付物 | `deliveries/T-L04/release-checklist.md`（附 `scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/`） |
+| 当前发布判定 | **FAIL —— 不得公开**（`RELEASE_GATE=FAIL`，一键脚本退出码 **1**） |
+| 口径 | 用户派单正文优先；任务卡原文与派单冲突处按派单正文；术语「9 个 TS 参照包（参照本体）」、路径 `deliveries/<任务>/` |
+| 主仓库 | `tansuo12/DSH-aixue-memory`（公开；原仓库名 `AIxue/DSH-DAO-memory` 已作废；`AIxue/AIDao` 是另一独立仓库，排除在旧名扫描外） |
+| 当前取件快照 | **T-L03 v4 / T-I18 扩展链快照**：T-L03 v4 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562` / 119013B；T-L01 主 `d94866e3f79edfa84ad9cb78ff59f703d73f43fc677643f5774707fa691b4950` / 43609B（5 文件）；T-L01 manifest `da94aedffa0bb7932503b1d7564ce923464bd867c68fec52182cc4956f210ff5` / 1237B（4 manifest）；T-I12 `f67907e8…`；T-I14 `650d533f…`；T-I15 `aa9692e6…`；T-I23 `74e18c59…`；T-I24 `11ecf0a9…`；T-I25 `a7af5c40…`；T-I17 `fc7b31e5…`；T-I13 `aafc214c…`；T-I18 `106a489e…`；T-L02 patch `464c1d5f725920a4e35bac6a384278c3add07c080ede5e2e2eaa1b2b8fad0b29` / SECURITY.md `0d22f0b14e1755e734f2cebaec08c20f9fa5fbc5356de84eba05552a65f87b4a`（v5） |
+| 边界 | 只写 `deliveries/T-L04/` 与共享盘副本；不改他人交付物、不改主仓库、未读/克隆目标仓库、未建分支、未 push/PR、未写密钥/`.env*`/个人数据/构建产物 |
+
+> **冻结说明**：主仓库更名为 `tansuo12/DSH-aixue-memory`；链已延至 T-I18（T-I14/T-I15/T-I23/T-I24/T-I25/T-I17/T-I13/T-I18）；本检查单哈希表、脚本常量与全部证据均按当前件重跑。自此冻结，后续改动需重新开冻结窗口并全链重跑。
+>
+> **T-I23/T-I18 链序提示**：当前 live T-I23 `74e18c59…` 依赖 T-I15 `aa9692e6…`；全特性链当前为 T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24 → T-I25 → T-I17 → T-I13 → T-I18 → T-L02 → T-L01 主/manifest。旧 T-L03 v4 报告中的 66 包/41 gathered 对应旧 T-I23 `29a55f72…`（6 工作区）；当前全特性链实测 **8 成员 / 68 包（8 工作区 + 60 外部）/ 43 gathered**。
+
+> **检查单本身不是证据。** 每条目的证据必须是独立命令的原始输出与退出码，落在 `deliveries/T-L04/evidence/` 或用户实测归档中；不得以本表勾选、实现者自述或“预计通过”替代证据。任何一条 `FAIL` / `PENDING` / `NOT_RUN` / `L2` 未关闭，均不得公开。
+
+## 0. 当前结论与一键复跑
+
+### 0.1 当前判定摘要
+
+本次对当前共享件实跑 `scripts/release-check.sh`（完整输出见 `evidence/release-check.log`，退出码见 `evidence/release-check.exit`，逐项结果见 `evidence/results.tsv`）：
+
+```text
+RELEASE_GATE=FAIL
+EXIT=1
+SUMMARY PASS=20 FAIL=2 NOT_RUN=3 L2=1 PENDING=4 INFO=1
+GATE_LICENSE=PASS
+GATE_CI=FAIL
+GATE_DOCS=FAIL
+GATE_USER=FAIL
+GATE_SIGNOFF=FAIL
+```
+
+| 门 | 当前结果 | 未关闭项 |
+|---|---|---|
+| 门① 来源与许可 | **PASS**（L1-01～L1-08） | 无（白名单/拒绝族仍待用户签字，归 S5-01） |
+| 门② CI 门禁 | **FAIL**（本地自动门禁全 PASS；仅托管 CI 未实跑） | C2-09 托管 GitHub Actions 未实跑；C2-11 已按裁定改为 PASS |
+| 门③ 用户实测 | **FAIL** | U3-01 Windows 未跑、U3-02 真实夹具 L2-受限、U3-03 DSH 宿主未跑 |
+| 文档一致性门 | **FAIL** | 独立复跑 D4-01 术语 **274 行（唯一 271）**、D4-02 路径 **119 行**（38 个 Markdown 文件）；D4-03 advisory 86 行；**D4-04 旧仓库名残留 2 命中（T-L05 文件）**；D4-05 PASS |
+| 发布前签字 | **FAIL** | S5-01 许可证清单、S5-02 Windows 实测、S5-03 公开时点、S5-04 风险披露均 PENDING |
+
+> 两条链范围的实测计数（不得写成单一数字）：
+> - **基线链（5 成员）**：工作区 **5 个成员**，`cargo test` **167 passed / 0 failed / 1 ignored**，`cargo audit` 36 个依赖，`check-spdx-headers.py` 69/69，all-features `license_policy` **36 包（5 工作区 + 31 外部）/ 26 gathered**。
+> - **全特性链（T-I14..T-I18，8 成员）**：工作区 **8 个成员**，默认 `cargo test` **518 passed / 0 failed / 1 ignored**，`cargo audit` 68 个依赖，`check-spdx-headers.py` 187/187，all-features `license_policy` **68 包（8 工作区 + 60 外部）/ 43 gathered**。
+> - 全特性链成员包括 `dao-core`、`dao-config`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`、`dao-migrate`（T-I13）。
+
+### 0.2 一键复跑命令
+
+前置：Linux x86_64；`rustc/cargo 1.100.1`、`cargo-deny 0.22.3`、`cargo-audit 0.23.0`、`python3`、`gcc`/`make`、`git`。`--deliveries` 指向含各任务交付目录的 `deliveries/` 根；`--docs` 指向与其同级的 `docs/`。
+
+```bash
+bash deliveries/T-L04/scripts/release-check.sh \
+  --deliveries /path/to/rust-rewrite/deliveries \
+  --docs /path/to/rust-rewrite/docs \
+  --evidence deliveries/T-L04/evidence \
+  --scope release
+echo "exit=$?"
+# 当前预期：RELEASE_GATE=FAIL，exit=1；仅当所有非 INFO 项 PASS 时 exit=0
+```
+
+脚本会在 `--evidence` 写出：`env-versions.txt`、`baseline-sha256.log`、`clean-apply.log`（含 T-I14 最终链）、`clean-apply-no-ti14.log`（不含 T-I14 链）、`verify.log/.exit`（含 T-I14）、`verify-no-ti14.log/.exit`（不含 T-I14）、`workspace-members-final.log`、`workspace-members-no-ti14.log`、`negative-proof.log/.exit`、`license-policy.log/.exit`、`license-provenance-checks.log`、`license-header-scan.log`、`license-registry.log`、`ci-wiring.log`、`leak-check.log`、`naming-mapping-check.log`、`docs-consistency.log`、`chain-order-probes.log`、`results.tsv`、`release-check.log/.exit`。
+
+### 0.3 判定记号
+
+| 记号 | 含义 | 发布门处置 |
+|---|---|---|
+| PASS | 命令退出码与输出均满足预期，证据已留存 | 可勾选 |
+| FAIL | 断言失败、证据不符或缺失 | **阻断，不得公开** |
+| NOT_RUN | 该步骤在当前环境/任务中未执行 | **阻断，不得公开** |
+| L2 | L2-受限（仅合成夹具/环境受限） | **阻断或由用户按签字项明确处理** |
+| PENDING | 等待用户签字/外部证据 | **阻断，不得公开** |
+| INFO | 诊断/建议项，不单独改变门判定 | 记录并跟踪 Owner |
+
+## 1. 权威应用顺序与链序（T-VL01 复现口径）
+
+### 1.1 两条硬规则
+
+1. **任一步 `git apply --check` 非零，即整体 FAIL**：立即停止，不得跳过、换补丁、改顺序或用 `--fuzz` 掩盖；必须由对应责任角色 rebase 后全链重跑。
+2. **不得按任务编号顺序盲叠**。每步执行前必须核对当前件 SHA-256；哈希不符即视为交付已更新，先更新本检查单再重跑。
+
+```bash
+# 每步固定执行（在空 git 工作树根目录）：
+REL="T-I10/T-I10-workspace-skeleton.patch"
+EXPECT="09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1"
+ACTUAL="$(sha256sum "$DELIVERIES/$REL" | awk '{print $1}')"
+[ "$ACTUAL" = "$EXPECT" ] || { echo "FAIL hash $REL"; exit 1; }
+git apply --check "$DELIVERIES/$REL" || { echo "FAIL check $REL"; exit 1; }
+git apply "$DELIVERIES/$REL" || { echo "FAIL apply $REL"; exit 1; }
+```
+
+### 1.2 权威应用顺序（T-L03 v4 / 全特性链）
+
+**全特性链（T-I14..T-I18）**：按当前 live 件实跑 **全部 check=0 / apply=0**（`evidence/clean-apply.log`，`STRICT_CHAIN_EXIT=0`）；`verify.sh` 默认测试 **518 passed / 0 failed / 1 ignored**，工作区 **8 成员**；all-features `license_policy` **68 包（8 工作区 + 60 外部）/ 43 gathered**。T-I24/T-I25/T-I17/T-I13/T-I18 按既定顺序位于 T-I23 之后、T-L02 之前。
+
+| 步 | 补丁文件（`deliveries/` 下相对路径） | 当前哈希（SHA-256） | 当前状态 | 说明 |
+|---:|---|---|---|---|
+| 1 | `T-I10/T-I10-workspace-skeleton.patch` | `09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1` | 已实测 check/apply=0 | 工作区骨架；20 文件 |
+| 2 | `T-I11/T-I11-sqlite-ledger.patch` | `0e2e678464c159683764e8fe3411fc70eebeb50da728f64bfc13b2c96b580eb5` | 已实测 check/apply=0 | SQLite 账本 |
+| 3 | `T-I22/T-I22-ledger-lifecycle.patch` | `9cc57cd52f7dd33a3d8bcd7a8a7d507278068ceb535617216ed01f248ffb026c` | 已实测 check/apply=0 | 账本生命周期 |
+| 4 | `T-I12/T-I12-cold-index.patch` | `f67907e89e5d109174e3c85ba9095a6391065751bf4c9330e488c551d3b9ae96` | 已实测 check/apply=0 | T-I12 修复版；T-I22 后、T-I16 前（319947B） |
+| 5 | `T-I16/T-I16-config-extensions.patch` | `e03ba31fa7f30b8a9811140d7f6fefeb9327f0875b68c524ae152e04a58dc5b6` | 已实测 check/apply=0 | T-I16 修订后当前件 |
+| 6 | `T-L03/T-L03-ci-gate.patch` | `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562` | 已实测 check/apply=0 | **T-L03 v4**（119013B；F-06 optional feature 全特性图；`check-spdx-headers.py`） |
+| 7 | `T-I14/T-I14-memory-core.patch` | `650d533f86e00a9bf196ee2878ae6ca425507465dd2dbfc96af176d5d0147e1f` | 已实测 check/apply=0 | T-I14 记忆核心（483433B；新增 `dao-memory`） |
+| 8 | `T-I15/T-I15-substrate-p2-forgetting.patch` | `aa9692e67ec697e19a5b07c9fa3289a7d0c3ce65c9ac11dfc0316ef3f4563296` | 已实测 check/apply=0 | T-I15 底物/P2/遗忘（新增 `dao-substrate`） |
+| 9 | `T-I23/T-I23-vectors-embedding.patch` | `74e18c59f68d61b72a9d4f535d7f82fd898022e41f6ea58ad1c009c654ead598` | 已实测 check/apply=0 | T-I23 向量/嵌入（400440B）；依赖 T-I15 |
+| 10 | `T-I24/T-I24-tools-registry.patch` | `11ecf0a91b8d69da03c689114cf64205263f878dee404a44fd293caafa04583c` | 已实测 check/apply=0 | T-I24 12 个模型工具注册/处理器 |
+| 11 | `T-I25/T-I25-mcp-tools.patch` | `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610` | 已实测 check/apply=0 | T-I25 MCP 六工具 |
+| 12 | `T-I17/T-I17-sidecar-ipc.patch` | `fc7b31e5b5dcbe9f59c8a2ea6bb7c5590693c201c08da9df2759245bf2582b9c` | 已实测 check/apply=0 | T-I17 sidecar IPC |
+| 13 | `T-I13/T-I13-migration.patch` | `aafc214c6d33431685d8bfa80bb25fb64cb26d8548a3bbb8aa8871ea79f1a408` | 已实测 check/apply=0 | T-I13 迁移工具；新增 `dao-migrate`（294467B） |
+| 14 | `T-I18/T-I18-standalone.patch` | `106a489e4330db89fdee6eb25c1c020128d3df890aecdbb91a502f585d1ee1ed` | 已实测 check/apply=0 | T-I18 独立形态装配 |
+| 15 | `T-L02/T-L02-security-md.patch` | `464c1d5f725920a4e35bac6a384278c3add07c080ede5e2e2eaa1b2b8fad0b29` | 已实测 check/apply=0 | T-L02 v5；新增 `SECURITY.md`（`0d22f0b1…` / 48851B；补丁 49230B） |
+| 16 | `T-L01/T-L01-source-license-registry.patch` | `d94866e3f79edfa84ad9cb78ff59f703d73f43fc677643f5774707fa691b4950` | 已实测 check/apply=0 | 5 个新文件（NOTICE/两份 license/台账/registry 脚本）；43609B；NOTICE 明确 derived work |
+| 17 | `T-L01/T-L01-manifest-headers.patch` | `da94aedffa0bb7932503b1d7564ce923464bd867c68fec52182cc4956f210ff5` | 已实测 check/apply=0 | 4 个 manifest 各 +2 行头（根/dao-core/dao-migrate/rust-toolchain）；1237B |
+
+**基线链（5 成员）**：同表保留 1～6、15、16（略去 7～14、17；manifest 补充补丁含 `dao-migrate/Cargo.toml`，仅全特性链可应用）；实跑 `check/apply=0`（`evidence/clean-apply-no-ti14.log`），5 成员，`verify.sh` 默认 **167 passed / 1 ignored**（`evidence/verify-no-ti14.log`），all-features `license_policy` **36 包（5+31）/ 26 gathered**。
+
+```bash
+# 全特性链复现（当前件）
+WORK="$(mktemp -d /tmp/tl04-chain.XXXXXX)"
+cd "$WORK" && git init -q
+for rel in \
+  T-I10/T-I10-workspace-skeleton.patch \
+  T-I11/T-I11-sqlite-ledger.patch \
+  T-I22/T-I22-ledger-lifecycle.patch \
+  T-I12/T-I12-cold-index.patch \
+  T-I16/T-I16-config-extensions.patch \
+  T-L03/T-L03-ci-gate.patch \
+  T-I14/T-I14-memory-core.patch \
+  T-I15/T-I15-substrate-p2-forgetting.patch \
+  T-I23/T-I23-vectors-embedding.patch \
+  T-I24/T-I24-tools-registry.patch \
+  T-I25/T-I25-mcp-tools.patch \
+  T-I17/T-I17-sidecar-ipc.patch \
+  T-I13/T-I13-migration.patch \
+  T-I18/T-I18-standalone.patch \
+  T-L02/T-L02-security-md.patch \
+  T-L01/T-L01-source-license-registry.patch \
+  T-L01/T-L01-manifest-headers.patch; do
+  git apply --check "$DELIVERIES/$rel" || { echo "FAIL check $rel"; exit 1; }
+  git apply "$DELIVERIES/$rel" || { echo "FAIL apply $rel"; exit 1; }
+done
+echo "CHAIN_APPLY=PASS"
+```
+
+### 1.3 T-B04 与新链位置（当前裁定）
+
+- **T-B04 不进入最终发布链**。其许可证策略/脚本由 T-L03 v4 承接；T-L01 当前件仍按无 T-B04 的最终链生成。
+- 实测 T-B04 两种插入顺序均失败（`evidence/chain-order-probes.log`）：先 T-B04 后 T-I16 在 `README.md:1` 失败；先 T-I16 后 T-B04 在 `README.md:16` 失败。
+- **扩展链位置**：T-L03 v4 之后依次 T-I14 → T-I15 → T-I23 → T-I24 → T-I25 → T-I17 → T-I13 → T-I18 → T-L02 → T-L01 主 → manifest。T-I23 当前件 `74e18c59…` 依赖 T-I15；不含 T-I15 时失败（`Cargo.lock:48` 等）；T-I13 新增 `dao-migrate` 成员，T-I18 依赖其公开库接口。任何改动此顺序都必须全链重跑。
+
+### 1.4 当前实际验证结果（原始输出位置）
+
+- 干净应用（全特性链）：`evidence/clean-apply.log`（`STRICT_CHAIN_EXIT=0`）。
+- 干净应用（基线链）：`evidence/clean-apply-no-ti14.log`（`BASE_NO_TI14_APPLY_EXIT=0`）。
+- `verify.sh`（全特性链）：`evidence/verify.log`（退出 0，`RESULT=ALL_PASS`）、`evidence/verify.exit`；**8 成员、518 passed / 1 ignored**；SPDX **187/187**；all-features **68/60/43**。
+- `verify.sh`（基线链）：`evidence/verify-no-ti14.log`、`evidence/verify-no-ti14.exit`；5 成员、167 passed / 1 ignored；SPDX 69/69；all-features 36/31/26。
+- 负向证明：`evidence/negative-proof.log`（退出 0，`RESULT=PASS`）、`evidence/negative-proof.exit`；含 optional-feature GPL exit 4 与 optional MIT exit 0。
+- 证据校验：`evidence/baseline-sha256.log`（所有 `SHA256SUMS.txt` 与当前补丁/SECURITY 哈希）。
+
+## 2. 门① 来源与许可（Gate L，未通过即不得公开）
+
+责任角色：来源/许可条目由 `dsh-backend`（T-L01/T-L02）维护，独立验证由 `dsh-test-engineer` 执行，治理复核由 `dsh-consistency-governor` 执行；用户保留最终批准权。
+
+| ID | 检查内容 | 可复制命令（应用后工作树根目录，记 `REPO`） | 预期输出 / 退出码 | 证据路径 | 当前判定 |
+|---|---|---|---|---|---|
+| L1-01 | T-L01/T-L02 交付件与当前件完整 | `sha256sum -c "$DELIVERIES/T-L01/SHA256SUMS.txt"`（在 T-L01 目录）；T-L02 同法；`test -f T-L01-source-license-registry.patch && test -f T-L01-manifest-headers.patch` | 所有行 `OK`，exit 0 | `evidence/baseline-sha256.log`、`evidence/results.tsv` | **PASS** |
+| L1-02 | `LICENSE` / `NOTICE` 落地 | `test -s LICENSE && test -s NOTICE`；`grep -F 'MIT License' LICENSE`；`grep -F 'Copyright (c) 2026 DSH-DAO' LICENSE`；`grep -Eqi 'DSH\|DeepSeek' NOTICE` | 各命令 exit 0；`NOTICE` 含 DSH/DeepSeek 来源 | `evidence/license-provenance-checks.log`、`verify.log` 内 `check-license-registry.py` | **PASS** |
+| L1-03 | BSD-3 全文与版权行 | `test -s licenses/DSH-BSD-3-Clause.txt`；`grep -qiF 'Redistribution and use in source and binary forms' licenses/DSH-BSD-3-Clause.txt`；`grep -qiF 'Neither the name' ...`；`grep -qiF 'THIS SOFTWARE IS PROVIDED BY' ...`；`grep -qiF 'Copyright' ...` | 5 个文件/文本断言 exit 0；文件含 BSD-3 三条款与版权行 | `evidence/license-provenance-checks.log`；`evidence/license-registry.log` | **PASS** |
+| L1-04 | MIT/BSD-3 两时点登记 + 两份许可全文 | `grep -F 'b67e81ac97647270b3002d78532baf3a5b68cbc3' docs/rust-rewrite/license-provenance.md`；`grep -F '2026-06-10' ...`；`grep -F 'c905c469' ...`；`grep -F '2026-08-13' ...`；`grep -qiF 'Permission is hereby granted, free of charge' licenses/DSH-MIT.txt` | 4 个时点/摘要断言 exit 0；MIT 全文与版权行存在；BSD-3 时点为 commit `b67e81ac…`（2026-06-10），MIT 切换 `c905c469…`（2026-08-13） | `evidence/license-provenance-checks.log`、`evidence/license-registry.log` | **PASS** |
+| L1-05 | 派生声明与不主张官方背书 | `grep -Eqi 'derived\|based on\|派生\|衍生\|改编' NOTICE docs/rust-rewrite/license-provenance.md`；`grep -Eqi 'not.*endors\|不主张.*背书\|不代表.*官方\|not affiliated' NOTICE docs/rust-rewrite/license-provenance.md` | 两类断言 exit 0；`NOTICE` 明确 derived work，且不隶属/不主张官方背书 | `evidence/license-provenance-checks.log`、`evidence/verify.log` | **PASS** |
+| L1-06 | 借鉴清单/版权头/依赖清单三处一致 | `python3 scripts/check-spdx-headers.py`；`python3 scripts/check-license-registry.py`；独立扫描 `.rs` 前 5 行含 SPDX+版权头、manifest 前 5 行含 `# SPDX`+版权头；`python3 scripts/check-license-policy.py` | T-L03 v4 头门禁全特性链 `scanned_files=187`、`spdx_header_files=OK (187/187)`（基线链 69/69）；registry `header_existence=reused scripts/check-spdx-headers.py exit=0`、`provenance_classification=own\|dsh_derived`、`dsh_derived_declarations=OK`、`RESULT=PASS`；独立扫描 `.rs` 180/180、manifest 10/10；全特性依赖 68 包 PASS | `evidence/license-registry.log`、`evidence/license-header-scan.log`、`evidence/license-policy.log`、`evidence/verify.log` | **PASS** |
+| L1-07 | 无 GPL/AGPL/无许可证代码 | `python3 scripts/check-license-policy.py`；`bash scripts/test-license-policy.sh`；`cargo deny --all-features --log-level info check advisories bans licenses sources` | `RESULT=PASS` exit 0；7 个 copyleft 负向样例 + optional-feature GPL 负向均 `cargo deny` exit 4、脚本判定 exit 2；MIT 正对照与 optional MIT 正对照 exit 0；deny 四类全 `ok` | `evidence/license-policy.log`、`evidence/negative-proof.log`、`evidence/verify.log` | **PASS** |
+| L1-08 | T-L02 `SECURITY.md`（明文/无静态加密/风险自担/自保建议） | `test -s SECURITY.md`；`sha256sum SECURITY.md`；`grep -Eqi '明文\|plaintext\|Plaintext' SECURITY.md`；`grep -Eqi '没有静态加密\|无静态加密\|not encrypted at rest' SECURITY.md`；`grep -Eqi '风险由使用者自行管理\|风险由使用者自行承担\|user.*responsib' SECURITY.md`；`grep -Eqi 'BitLocker\|LUKS\|FileVault\|umask\|0700\|0600' SECURITY.md` | 各断言 exit 0；当前 `SECURITY.md` SHA-256 `0d22f0b1…`；补丁 `464c1d5f…` 在当前链 `git apply --check` exit 0；报告声明 159 处引用 bad=0（基线为 7 成员链） | `evidence/license-provenance-checks.log`、`evidence/clean-apply.log`、`evidence/verify.log` | **PASS** |
+
+### 2.1 Gate L 补充说明与残余风险
+
+1. **许可证清单与拒绝族仍待用户最终确认**：当前白名单精确 7 项 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`；拒绝族 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*`。T-L01 当前件仍输出 `license_allowlist_status=pending_user_final_confirmation`、`legal_approval=not_claimed`；本检查单不代替法律意见或用户批准。
+2. **“无许可证”负向样例缺口**：`check-license-policy.py` 的包级代码路径会对缺 license 表达式的包报错，但 `test-license-policy.sh` 的负向样例只显式覆盖 7 个 copyleft 及 optional-feature GPL，没有单列“无 license 表达式”临时 crate 样例（T-L05 已记为低优先测试缺口）；不得据此宣称已独立实测“无许可证”负向样例。当前全特性链 68 包 / 基线链 36 包全量扫描均无缺失许可证。
+3. **T-L01 上游依赖边界**：TS 参照包无 `pnpm-lock.yaml`，npm 传递依赖与 `vitest` 归属未逐项核验；交接包源提交 `f0218723…` 在公开仓库不可达，只按交接包自述登记，未编造上游元数据（详见 `deliveries/T-L01/license-provenance.md` §5）。
+4. **SECURITY.md 引用行号时效（部分闭合，遗留需确认）**：T-L02 v5 已按 7 成员冻结链（T-L03 v4 + T-I14 + T-I15 + T-I23）定稿，明确覆盖 7 个 crate 根，159 处引用 `bad=0`；本检查单双链实跑应用通过。**但当前全特性链因 T-I13 新增 `dao-migrate` 已扩展到 8 成员**，`SECURITY.md` 的“7 个 crate 根/行号基线”未覆盖 `dao-migrate`；发布前需由 T-L02/T-L04 责任方确认是否升版（T-L05 可按新链重扫）。
+5. **最终冻结快照**：T-L03 v4（F-06）与 T-L01/T-L02 许可线终改已完成并冻结；本检查单哈希、脚本常量与证据均与文首“当前取件快照”一致，不再保留旧快照作为当前件。任何再改动需重新开冻结窗口并全链重跑。
+
+## 3. 门② CI 门禁（Gate C，未通过即不得公开）
+
+责任角色：CI/门禁实现 `dsh-backend`（T-L03/T-L01），独立验证 `dsh-test-engineer`，治理复核 `dsh-consistency-governor`。
+
+| ID | 检查内容 | 可复制命令 / 预期 | 证据路径 | 当前判定 |
+|---|---|---|---|---|
+| C2-01 | 工具链与审计工具版本 | `rustc --version` -> `rustc 1.100.1`；`cargo --version` -> `cargo 1.100.1`；`cargo deny --version` -> `cargo-deny 0.22.3`；`cargo audit --version` -> `cargo-audit 0.23.0`；`python3`、`gcc`、`make` 可用 | `evidence/env-versions.txt` | **PASS** |
+| C2-02 | **基线链（5 成员）**干净应用（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4→T-L02→T-L01 主；manifest 补丁仅全链可应用） | 空目录逐补丁 `sha256sum` 核对 → `git apply --check` → `git apply`；任一步非零立即 FAIL | `evidence/clean-apply-no-ti14.log`（`BASE_NO_TI14_APPLY_EXIT=0`） | **PASS** |
+| C2-03 | **全特性链（T-I14..T-I18，8 成员）** 干净应用（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4→T-I14→T-I15→T-I23→T-I24→T-I25→T-I17→T-I13→T-I18→T-L02→T-L01 主/补充） | 同上；任一步非零立即 FAIL | `evidence/clean-apply.log`（`STRICT_CHAIN_EXIT=0`） | **PASS** |
+| C2-04 | `scripts/verify.sh` 实跑（**全特性链**） | `export DAO_SYNTHETIC_FIXTURES="$DELIVERIES/T-B02/rust-rewrite-synthetic/synthetic"`；`bash scripts/verify.sh` -> exit 0、`RESULT=ALL_PASS`；**8 成员 / 518 passed / 0 failed / 1 ignored**；7 个 copyleft exit 4 + optional GPL exit 4/MIT exit 0；`check-spdx-headers.py` **187/187** | `evidence/verify.log`、`evidence/verify.exit`、`evidence/workspace-members-final.log` | **PASS** |
+| C2-12 | `scripts/verify.sh` 实跑（**基线链**） | 同命令去掉 T-I14..T-I18 -> exit 0、`RESULT=ALL_PASS`；**5 成员 / 167 passed / 0 failed / 1 ignored**；含 `check-spdx-headers.py` **69/69** | `evidence/verify-no-ti14.log`、`evidence/verify-no-ti14.exit`、`evidence/workspace-members-no-ti14.log` | **PASS** |
+| C2-05 | SPDX 白名单/拒绝族 + 动态头门禁 + **all-features 覆盖** | `python3 scripts/check-license-policy.py`（`graph_all_features=OK (true)`）-> exit 0；基线：`packages_checked=36 (workspace=5 external=31)`、`gathered_crates=26`；当前全特性：`packages_checked=68 (workspace=8 external=60)`、`external_packages=60`、`gathered_crates=43`；白名单精确 7 项、`licenses_exceptions_empty=OK`、`licenses_deny_key_absent=OK`、`all_package_licenses_allowed=OK`、`RESULT=PASS` | `evidence/license-policy.log`、`evidence/license-policy.exit`、`evidence/verify.log`、`evidence/verify-no-ti14.log` | **PASS** |
+| C2-06 | **全特性负向证明**必须真实失败 + 正对照 | `bash scripts/test-license-policy.sh` -> exit 0；`cargo_deny_positive_exit=0`、`licenses ok`；7 个 `cargo_deny_reject_exit=4`；**optional-feature GPL：`cargo_deny_optional_reject_exit=4`**；**optional MIT 正对照：`cargo_deny_optional_positive_exit=0`**；脚本判定 `RESULT=REJECT`/`check_license_policy_reject_exit=2`；`RESULT=PASS` | `evidence/negative-proof.log`、`evidence/negative-proof.exit`、`evidence/verify.log` | **PASS** |
+| C2-07 | `cargo-deny` 四类 + `cargo-audit`（全特性） | `cargo deny --all-features --log-level info check advisories bans licenses sources`；去除 ANSI 后核对 `advisories ok: / bans ok: / licenses ok: / sources ok:`；`cargo audit` 扫描 `Cargo.lock` **68 个依赖（全特性）/ 36 个（基线）**且 exit 0 | `evidence/verify.log`、`evidence/verify.plain.log`、`evidence/verify-no-ti14.log` | **PASS** |
+| C2-08 | CI workflow 接线 | `grep` `.github/workflows/ci.yml` 必须含 `cargo check --workspace --all-targets --locked`、`cargo test --workspace --locked`、`python3 scripts/check-deps.py`、`bash scripts/check-unsafe.sh`、**`python3 scripts/check-spdx-headers.py`**、`python3 scripts/check-license-policy.py`、`bash scripts/test-license-policy.sh`、**`cargo deny --all-features --log-level info check advisories bans licenses sources`**、`cargo audit` | `evidence/ci-wiring.log` | **PASS** |
+| C2-11 | 发布审计分工：CI 跑头门禁；发布脚本执行 provenance 分类 | `python3 scripts/check-license-registry.py`（存在则跑，缺失即 FAIL）-> exit 0、`header_existence=reused scripts/check-spdx-headers.py exit=0`、`provenance_classification=own\|dsh_derived`、`dsh_derived_declarations=OK`、`RESULT=PASS` | `evidence/license-registry.log`、`evidence/results.tsv` | **PASS** |
+| C2-09 | 托管 GitHub Actions 实跑 | 用户放入仓库或 PR 后触发 push/PR；记录 run URL、commit、全部 job 绿、原始日志；无 push/PR 则 NOT_RUN | `evidence/user/hosted-ci/result.txt`（需 `HOSTED_CI_RESULT=PASS`） | **NOT_RUN** |
+| C2-10 | 泄露/构建产物检查 | 对干净应用树与 T-L04 扫描：无 `.env*`、`target/`、`.o/.a/.so/.dll/.dylib/.exe/.pdb/.rlib/.rmeta`；无私有密钥/常见令牌模式；无个人数据 | `evidence/leak-check.log`（`forbidden_files=0 forbidden_dirs=0 secret_pattern_hits=0`） | **PASS** |
+
+### 3.1 Gate C 关键解释
+
+- **`verify.sh` 与测试按链范围标注**：基线链（5 成员）退出 0，**167 passed / 0 failed / 1 ignored**，SPDX 69/69，all-features 36（5+31）/26 gathered，audit 36；全特性链（8 成员）退出 0，**518 passed / 0 failed / 1 ignored**，SPDX 187/187，all-features 68（8+60）/43 gathered，audit 68。Windows x64 侧须另行实测。
+- **C2-05/C2-06 全特性口径**：基线链 **36 包（31 外部、26 gathered）**；当前全特性链（T-I14..T-I18）**68 包（8 工作区 + 60 外部、43 gathered）**；T-I13 新增 `dao-migrate` 成员使工作区 7→8、包数 67→68、gathered 42→43；外部包仍为 60，全部通过许可白名单。可选 feature 路径与 optional GPL exit 4 / optional MIT exit 0 已实测。
+- **C2-11 口径（已按用户裁定）**：**CI 运行 `check-spdx-headers.py` 强制 SPDX/版权头门禁**（T-L03 v4 已接入 `.github/workflows/ci.yml` 与 `verify.sh`）；**provenance 分类（`own`/`dsh_derived` 与派生声明核验）由发布脚本 `release-check.sh` 执行 `check-license-registry.py`**（存在则跑、缺失即 FAIL）；证据见 `evidence/license-registry.log`。
+- **C2-09 仍为 NOT_RUN**：本任务未 push/PR，托管 GitHub Actions 未实跑；本地门禁通过不替代托管 runner 证据。按本表严格规则，门②仍为 FAIL（仅 C2-09）；用户完成托管 CI 后可重跑。
+- **泄露检查范围**：`evidence/leak-check.log` 扫描应用树与 T-L04；`target/` 由验证构建产生且位于临时目录，不进入交付。CI 目前未运行独立泄露脚本；发布前必须保留本地/手工泄露检查证据。
+- **T-L03 v4 非目标图边界**：`cargo deny --all-features` 目标图覆盖 Linux x64 + Windows x64 MSVC；其余外部包由 `check-license-policy.py` 基于 `cargo metadata` 全量判定（全特性 68 包 / 基线 36 包）并已通过；wasm32 链仍不在 deny 目标图（T-L03 已披露）。
+
+## 4. 门③ 用户实测（Gate U，仅列步骤；当前全部未实测）
+
+> **不得声称 Windows、真实旧数据迁移或 DSH 宿主集成已通过。** 当前 Linux 沙箱没有 Windows、真实旧数据与完整 DSH 宿主集成交付；以下只给可复执行步骤与证据归档要求。任何用户实测证据必须由用户本机产生并归档；本检查单不预填通过。
+
+### 4.1 U3-01 Windows x64 本地构建与 `cargo test`（按 T-B05）
+
+- 参考：`deliveries/T-B05/windows-build-test-checklist.md`（**未在 Windows 执行过**；其 `P-04`/B-05 仍按 T-B04/T-I11 旧链书写，执行时必须改用本检查单 §1.2 当前链，含 T-I12/T-I14/T-I15/T-I23/T-I24/T-I25/T-I17/T-I13/T-I18/T-L03 v4/T-L02/T-L01，且 `cargo deny --all-features --log-level info check advisories bans licenses sources`）。
+- 必做阶段：E-01～E-07（OS/工具链/MSVC/Git/行尾/Python/审计工具/长路径）→ P-01～P-05（按 §1.2 逐补丁哈希+`--check`+apply）→ B-01～B-07 → W-01～W-07（路径/大小写/长路径/锁/WAL/保留名等）。
+- 关键命令示例（PowerShell，路径按本机替换）：
+
+```powershell
+rustc --version                         # 预期 rustc 1.100.1
+cargo --version                         # 预期 cargo 1.100.1
+cargo check --workspace --all-targets --locked   # 预期 exit 0
+cargo test --workspace --locked                  # 预期 exit 0，failed=0
+# 全特性链（T-I14..T-I18）：8 成员 / 518 passed / 1 ignored；基线链：5 成员 / 167 passed / 1 ignored
+python scripts/check-deps.py --target x86_64-pc-windows-msvc
+& 'C:\Program Files\Git\bin\bash.exe' scripts/check-unsafe.sh
+python scripts/check-spdx-headers.py
+python scripts/check-license-policy.py
+& 'C:\Program Files\Git\bin\bash.exe' scripts/test-license-policy.sh
+cargo deny --all-features --log-level info check advisories bans licenses sources
+cargo audit
+python scripts/check-license-registry.py
+```
+
+- 预期：B-01～B-07 均按 T-B05 判定为 pass（任何 fail/blocked/not run 不得写 pass）；W-01～W-07 按 T-B05 逐项回填，`results.tsv` 完整；`DAO_SYNTHETIC_FIXTURES` 指向 T-B02 合成夹具目录。未执行项写 `not run`/`blocked`，附原始错误。
+- 证据归档：`deliveries/T-L04/evidence/user/windows/results.tsv`、全部 `.log/.exit`、`result.txt`（仅在全部要求通过后写 `WINDOWS_RESULT=PASS`）。
+- 责任角色：用户执行并签字；`dsh-test-engineer` 负责证据复核/归档（T-V30）。当前 **NOT_RUN**。
+
+### 4.2 U3-02 真实旧数据夹具到位后的迁移/等价复跑（当前 L2-受限）
+
+- 当前只有 T-B02 合成夹具：`deliveries/T-B02/rust-rewrite-synthetic/synthetic/`（95 个文件），真实旧数据夹具未提供；T-I13 迁移工具与 T-I14 记忆核心当前件虽已交付，但**真实旧数据夹具/旧存储布局仍缺失**。**当前所有涉及真实旧数据的迁移/等价结论均标 L2-受限，不得据此宣称真实迁移通过。**
+- 真实夹具到位后的步骤（按 T-B02 `fixtures-manifest.md` §7，真实与合成分离，不覆盖合成目录）：
+  1. 将脱敏后的真实旧数据放入预留目录 `fixtures/rust-rewrite-real/`（保留类别子目录，不写入合成目录）；在真实 `index.json` 记录 `source=real`、来源/日期/脱敏说明。
+  2. 生成独立清单：`cd fixtures/rust-rewrite-real && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256`。
+  3. 按 T-I13/T-I14 当前件约定，以真实目录优先、合成目录仅对照，执行迁移/等价复跑（不得静默混用）；保留迁移前后快照、逐项等价对比、错误码/回滚结果。
+  4. 证据归档：`deliveries/T-L04/evidence/user/real-fixtures/` + `result.txt`（仅在真实迁移/等价复跑通过后写 `REAL_FIXTURES_RESULT=PASS`）。
+- 责任角色：用户提供真实数据与验收；后端（T-I13/T-I14）执行迁移；测试工程师独立复核。当前 **L2（受限）**。
+
+### 4.3 U3-03 DSH 宿主集成实测
+
+- 当前链已含 T-I17 sidecar IPC 与 T-I18 独立形态装配，但真实 DSH 宿主集成/插件接线仍未实测（T-I19/T-I20 等宿主适配不在本发布链），因此当前为 **NOT_RUN**，不得声称 DSH 宿主集成可用。
+- DSH 基线（T-B03 已核实）：官方最新 git `master` = `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`；宿主 `package.json` 要求 Node `^24.22.3 || >=26.13.1`、`pnpm@11.28.5`。执行前先记录宿主版本与 commit。
+- 最低步骤（待宿主适配交付后）：
+  1. 在隔离环境取官方最新并校验 `git rev-parse HEAD` 与 `node --version`、`pnpm --version`；记录宿主依赖安装日志。
+  2. 按 T-I17/T-I19/T-I20 交付说明构建/安装插件或 sidecar，启用 DAO 插件；记录版本/commit 与安装命令退出码。
+  3. 在真实宿主中验证 6 个 MCP 工具（`search/get/object/facets/remember/forget`）、12 个模型工具、scope 隔离、账本落盘/重启恢复；保存宿主日志、工具调用输入/输出摘要与错误场景。
+  4. 证据归档：`deliveries/T-L04/evidence/user/dsh-host/` + `result.txt`（仅全部通过后写 `DSH_HOST_RESULT=PASS`）。
+- 责任角色：用户/宿主集成负责人执行；`dsh-test-engineer` 独立复核。当前 **NOT_RUN**。
+
+## 5. 文档一致性门（Gate D，T-L05-02 并入）
+
+责任角色：文档归属任务的实现角色修改；`dsh-consistency-governor` 只发现不修复；`dsh-eng-manager` 负责跨文档转派与 `docs/` 镜像同步；`dsh-test-engineer`/T-VL01 独立复核。**本任务不修改他人交付物**，只列清单与转派建议。
+
+统一口径：**术语「9 个 TS 参照包（参照本体）」**；**交付路径 `deliveries/<任务>/`**。T-L05-R2 明确冻结件不因术语重卷，但发布门禁仍须闭合。
+
+### 5.1 可复制自检命令
+
+```bash
+DELIVERIES=/path/to/rust-rewrite/deliveries
+DOCS=/path/to/rust-rewrite/docs
+
+# 1) 一键文档一致性扫描（硬性术语/路径 + advisory 可读性）
+bash deliveries/T-L04/scripts/check-doc-consistency.sh \
+  --deliveries "$DELIVERIES" --docs "$DOCS"
+echo "exit=$?"
+
+# 2) 等价的 grep 快速自检（只读；排除 evidence/T-L04/T-L05/任务卡 rev2）
+# 2a. 规范术语硬性异名
+grep -RInP --include='*.md' --exclude-dir=evidence --exclude-dir=T-L04 --exclude-dir=T-L05 \
+  '交接包|9[[:space:]]*个[[:space:]]*DAO[[:space:]]*包|9[[:space:]]*个[[:space:]]*包|9[[:space:]]*包|DAO[[:space:]]*包' \
+  "$DELIVERIES" "$DOCS"
+
+# 2b. “9 个 TS …”非规范写法（规范写法为 9 个 TS 参照包（参照本体））
+grep -RInP --include='*.md' --exclude-dir=evidence --exclude-dir=T-L04 --exclude-dir=T-L05 \
+  '9[[:space:]]*个[[:space:]]*TS[[:space:]]*参照包(?!（参照本体）)|9[[:space:]]*个[[:space:]]*(DAO[[:space:]]*)?TS[[:space:]]*包|9[[:space:]]*个[[:space:]]*TypeScript' \
+  "$DELIVERIES" "$DOCS"
+
+# 2c. 交付路径口径：应只使用 deliveries/<任务>/，禁止内部绝对路径与错误根目录
+grep -RInP --include='*.md' --exclude-dir=evidence --exclude-dir=T-L04 --exclude-dir=T-L05 \
+  '/trae/shared/|/workspace/|deliverables/|(^|[^[:alnum:]_$])delivery/' \
+  "$DELIVERIES" "$DOCS"
+
+# 3) 命名与映射表核对（DSH-DAO；无 AIDao）— D4-05
+grep -RInE --include='*.md' --exclude-dir=evidence --exclude-dir=T-L04 --exclude-dir=T-L05 \
+  'AIDao|AIxue/AIDao|移植交接包' "$DELIVERIES" "$DOCS"
+# 预期：0 命中；T-C01 §1 的 9 个 TS 参照包映射表 9 行见 evidence/naming-mapping-check.log
+
+# 4) 旧仓库名残留 — D4-04（全仓应用树 + deliveries + docs；排除 T-L04 规则定义、evidence 与 AIxue/AIDao）
+grep -RInE --exclude-dir=.git --exclude-dir=target --exclude-dir=evidence --exclude-dir=T-L04 \
+  'AIxue/DSH-DAO-memory|DSH-DAO-memory' "$DELIVERIES" "$DOCS" "$WORK_TREE"
+# 预期 0 命中；AIxue/AIDao 为另一独立仓库，不匹配上述模式；当前实测仅 T-L05 2 命中
+# 完整扫描输出见 evidence/old-repo-name-check.log
+```
+
+### 5.2 当前扫描结果与处置
+
+| ID | 检查内容 | 预期 | 当前结果 / 证据 | 判定 |
+|---|---|---|---|---|
+| D4-01 | 术语硬性统一（规范口径） | 硬性命中 0；exit 0 | 原始命中 **274 行**（ts phrase 4 + legacy alias 270；去重唯一行 271），38 个 Markdown 文件；见 `evidence/docs-consistency.log`，贡献见 §5.4 | **FAIL** |
+| D4-02 | 路径统一 `deliveries/<任务>/` | 硬性命中 0；exit 1 为失败 | **119 行**（22 文件；见 `evidence/docs-consistency.log`，贡献见 §5.4）；Windows staging `C:\dao-rust\delivery` 1 处记例外 | **FAIL** |
+| D4-03 | T-L05-R2-03 可读性（重复/缺空格） | 仅 advisory；不单独阻断 | 86 处（4 个 docs 文件）；见同日志 | **INFO** |
+| D4-04 | **旧仓库名残留**：`AIxue/DSH-DAO-memory` / 裸 `DSH-DAO-memory` 全仓扫描 | 全仓命中 0；命中即 FAIL | **2 命中**：`deliveries/T-L05/naming-consistency-report.md:245`、`deliveries/T-L05/T-L05-naming-consistency-report.patch:251`（均为旧名）；`AIxue/AIDao` 为另一独立仓库，明确排除不匹配；见 `evidence/old-repo-name-check.log` | **FAIL** |
+| D4-05 | DSH-DAO 命名 / 无 AIDao / TS 映射表 | AIDao 0 命中；映射 9/9 行 | 命中 0；`ts_mapping_rows=9`；见 `evidence/naming-mapping-check.log` | **PASS** |
+
+### 5.3 已知未收口文件清单与转派建议（只列清单，不改他人交付物）
+
+**术语异名（D4-01，原始 274 行 / 唯一 271 行；文件按命中行数）：**
+
+| 文件（相对 `rust-rewrite/`） | 命中行 | 归属/转派建议 |
+|---|---:|---|
+| `deliveries/T-C01/contract-baseline.md` 与 `docs/contract-baseline.md`（镜像） | 38 + 38 | T-C01（dsh-backend）改交付文档；`docs/` 镜像由 dsh-eng-manager/文档维护角色同步 |
+| `deliveries/T-B03/dsh-baseline-recheck.md` 与 `docs/dsh-baseline-recheck.md`（镜像） | 36 + 36 | T-B03（后端/验证）改交付文档；经理同步镜像 |
+| `deliveries/T-I16/config-extensions.md` | 28 | T-I16（后端）后续文档同步；不要求冻结补丁重卷 |
+| `deliveries/T-B01/env-baseline.md` | 15 | T-B01（后端）历史文档清理或加历史横幅 |
+| `deliveries/T-L01/license-provenance.md` | 14 legacy + 4 TS phrase = 18 原始（去重 15） | T-L01（后端）统一为规范术语；同步修正“交接包/9 包”等旧称 |
+| `deliveries/T-I22/ledger-lifecycle.md` | 13 | T-I22（后端）后续修订顺带清理 |
+| `deliveries/T-B02/fixtures-manifest.md` | 9 | T-B02（后端）改交付文档；历史证据日志可保留 |
+| `deliveries/T-I11/ledger-format.md` | 7 | T-I11（后端）后续清理 |
+| `deliveries/T-C02/ui-contract-baseline.md` | 5 | T-C02（前端）清理术语/形态名 |
+| `deliveries/T-B04/workspace-skeleton.md`、`T-I11/workspace-skeleton.md`、`T-L03/workspace-skeleton.md` | 各 3 | 各归属角色后续同步；冻结件不重卷 |
+| `deliveries/T-I12/cold-index.md` | 3 | T-I12（后端）清理 |
+| `deliveries/T-I23/vectors-embedding.md` | 4 | T-I23（后端）后续统一术语 |
+| `deliveries/T-I25/mcp-tools.md` | 3 | T-I25（后端）后续统一术语 |
+| `deliveries/T-I24/tools-registry.md` | 2 | T-I24（后端）后续统一术语 |
+| `deliveries/T-I17/sidecar-ipc.md`、`T-I18/standalone.md` | 各 1 | T-I17/T-I18（后端）后续统一术语 |
+| `deliveries/T-V23/T-V23-vectors-verify.md` | 3 | T-V23 验证报告；由验证负责人/经理同步术语 |
+| `deliveries/T-I15/substrate-p2-forgetting.md` | 2 | T-I15（后端）后续统一术语 |
+| `deliveries/T-I13/migration.md`、`T-I14/memory-core.md` | 各 1 | 新到交付文档；由 T-I13/T-I14（后端）后续统一术语 |
+| `docs/dao-rust-intent-clarification-2026-12-19.md` | 1 | dsh-eng-manager 清理 |
+
+**路径口径（D4-02，119 行 / 22 文件）：** 主要是文档内嵌 `/trae/shared/...`、`/workspace/...` 本地沙箱路径（不是 `deliveries/<任务>/` 相对口径）；集中文件：
+
+| 文件 | 命中行 | 建议 |
+|---|---:|---|
+| `deliveries/T-B01/env-baseline.md` | 27 | 历史环境记录保留原始日志，文档正文改占位符/相对路径 |
+| `deliveries/T-B04/workspace-skeleton.md` | 11 | `DELIVERY=/trae/shared/...` 改 `DELIVERIES=<deliveries 根>` 或相对路径 |
+| `deliveries/T-I11/workspace-skeleton.md` / `ledger-format.md` | 10 / 5 | 同上；命令示例用占位符 |
+| `deliveries/T-L03/workspace-skeleton.md` / `report.md` | 9 / 4 | T-L03 后续文档同步；不要求重卷冻结补丁 |
+| `deliveries/T-V16R/T-V16R-config-extensions-reverify.md` | 7 | 验证报告本地路径保留原始证据说明，正文改占位符 |
+| `deliveries/T-V13/T-V13-migration-verify.md` | 1 | T-V13 验证报告本地路径改占位符或注明仅本机证据 |
+| `deliveries/T-V23/T-V23-vectors-verify.md` | 3 | T-V23 验证报告本地路径改占位符或注明仅本机证据 |
+| `deliveries/T-B02/fixtures-manifest.md` / `T-I12/cold-index.md` | 5 / 5 | 示例输出路径改占位符 |
+| `deliveries/T-I22/ledger-lifecycle.md` | 4 | 命令示例改 `DELIVERIES` 占位符 |
+| `deliveries/T-C01/contract-baseline.md` 与 `docs/contract-baseline.md` | 3 + 3 | 同步清理脚本示例路径 |
+| `deliveries/T-I14/memory-core.md` | 3 | T-I14（后端）命令示例改占位符 |
+| `deliveries/T-I15/substrate-p2-forgetting.md` | 3 | T-I15（后端）命令示例改占位符 |
+| `deliveries/T-I23/vectors-embedding.md` | 3 | T-I23（后端）命令示例改占位符 |
+| `deliveries/T-I25/mcp-tools.md` | 6 | T-I25（后端）命令示例改占位符 |
+| `deliveries/T-I24/tools-registry.md` | 3 | T-I24（后端）命令示例改占位符 |
+| `deliveries/T-I17/sidecar-ipc.md` | 1 | T-I17（后端）命令示例改占位符 |
+| `deliveries/T-L02/T-L02-security-report.md` | 3 | 报告内本地路径改占位符或注明仅本机证据 |
+| `docs/dao-rust-intent-clarification-2026-12-19.md` | 1 | 经理清理 |
+
+### 5.4 当前 live 文档计数 (274/119) 与新增文档贡献
+
+- 本检查单在当前 live 共享盘独立复跑（**38 个 Markdown 文件**）：术语原始命中 **274 行**（ts phrase 4 + legacy alias 270；去重唯一行 271），路径命中 **119 行**，advisory 86 行。
+- **本轮 T-I13..T-I18 新增文档贡献**（相对 267/109）：
+  - `T-I24/tools-registry.md`：**+2 术语、+3 路径**；
+  - `T-I25/mcp-tools.md`：**+3 术语、+6 路径**；
+  - `T-I17/sidecar-ipc.md`：**+1 术语、+1 路径**；
+  - `T-I18/standalone.md`：**+1 术语、+0 路径**；
+  - 合计：**+7 术语、+10 路径**（267→274；109→119）。
+- **历史新增文档贡献保留**：T-I13/T-I15/T-I23 合计 **+7 术语、+7 路径**；T-I14 +1/+3；T-V13 +1 路径；T-V23 +3/+3；T-L03 v4 文档净减 2 路径。
+- **D4-04 旧仓库名残留实测**：扫描 444 个文本文件，命中 **2 处**，均在 `deliveries/T-L05/`（报告 `.md` 与补丁 `.patch` 各 1）；`AIxue/AIDao` 为另一独立仓库、明确排除，不匹配旧名模式。应用树与 `docs/` 当前 0 命中；按规则 D4-04 **FAIL**，待 T-L05 按新名重扫/清理。
+- 结论：D4-01/D4-02/D4-04 **FAIL**；D4-03 advisory 86；D4-05 **PASS**；文档未收口项已列清并转派对应 Owner。
+
+**可读性 advisory（D4-03，86 处）：** `docs/dao-rust-task-graph-routing-2026-12-19.md` 41、`docs/dao-rust-intent-clarification-2026-12-19.md` 35、`docs/dao-rust-proposal-2026-12-19.md` 6、`docs/dao-rust-adjudication-t-c02-2026-12-20.md` 4；系机械替换后的重复/缺空格（如“以 9 个…所记录的 9 个…”），由 dsh-eng-manager/文档维护角色在发布前做可读性清理。
+
+**路径例外：** `deliveries/T-B05/windows-build-test-checklist.md` 的 `C:\dao-rust\delivery` 是 Windows 本机 staging 拷贝根（1 处，脚本记 exception）；建议 T-B05 Owner 在该节注明 `$DELIVERY` 对应 `deliveries/` 根，不作为硬失败。
+
+**冻结件处理约定：** T-L05-R2 明确不因术语统一要求他人重卷已冻结补丁。因此上述清单作为发布前门禁跟踪：由 dsh-eng-manager 转派各归属角色，在公开前完成文档层清理或在最终发布树中统一；不修改他人交付物，不在本任务中代改。
+
+## 6. 发布前必须由用户签字确认的项（S5）
+
+| ID | 必须签字的内容 | 用户需提供的证据 | 当前状态 |
+|---|---|---|---|
+| S5-01 | **许可证清单与拒绝族**：7 项白名单 `MIT`/`Apache-2.0`/`BSD-2-Clause`/`BSD-3-Clause`/`ISC`/`Zlib`/`Unicode-3.0`；拒绝 copyleft（`GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*`）；确认 T-L01 来源/BSD-3 两时点/派生与不主张背书登记（不构成法律意见） | `USER-SIGNOFF.tsv` 中 `license_list` 行 `approved` + 日期/签名；可附审阅版本哈希 | **PENDING** |
+| S5-02 | **Windows x64 实测通过**：按 T-B05 与 §4.1 在当前权威链执行；附 `results.tsv`、日志与退出码；任何 fail/blocked/not run 不得签署为通过 | `USER-SIGNOFF.tsv` 中 `windows_x64` 行 `approved` + Windows 证据目录/结果哈希 | **PENDING** |
+| S5-03 | **公开时点与公开方式**：公开日期/时点、目标仓库可见性切换、release/tag/commit、成功后通知与记录人 | `USER-SIGNOFF.tsv` 中 `release_time` 行 `approved` + 日期/签名 | **PENDING** |
+| S5-04 | **L2-受限与风险披露接受**：真实旧数据夹具缺失、DSH 宿主集成未测、Windows 未测、托管 CI 未实跑、文档门未闭合等风险由用户知悉并决定是否继续（建议保留为阻断直至关闭） | `USER-SIGNOFF.tsv` 中 `risk_disclosure` 行 `approved` + 说明 | **PENDING** |
+
+签字表模板（放在 `deliveries/T-L04/USER-SIGNOFF.tsv`；脚本读取该文件；无序言/未签字不得通过）：
+
+```tsv
+item	status	date	signature	note
+license_list	approved	YYYY-MM-DD	<user>	确认白名单与拒绝族、T-L01 来源登记（非法律意见）
+windows_x64	approved	YYYY-MM-DD	<user>	附 evidence/user/windows/ 证据
+release_time	approved	YYYY-MM-DD	<user>	公开日/时点与仓库/发布方式
+risk_disclosure	approved	YYYY-MM-DD	<user>	已阅读 L2-受限/未实测/残余风险
+```
+
+**当前 `S5-01`～`S5-04` 全部 PENDING；没有用户签字，`RELEASE_GATE` 不得为 PASS。**
+
+## 7. 私有→公开步骤与回滚（发布前最后闸门）
+
+### 7.1 私有→公开步骤（用户执行；本任务不建分支、不 push/PR）
+
+1. **发布前快照**：确认所有门 PASS 与签字齐；记录最终 commit、tag、分支/工作树、`FILES.tsv`/`SHA256SUMS.txt` 与各补丁哈希；在功能分支/工作树完成，不直接改根仓库。
+2. **最终复核**：在干净目录按 §1.2 应用当前权威链（含 T-I14，或由用户明确选择不含 T-I14 的 5 成员链）→ `bash scripts/verify.sh` exit 0 → `bash scripts/test-license-policy.sh` exit 0 → `python3 scripts/check-license-registry.py` exit 0 → 泄露/构建产物检查通过 → 文档一致性门通过；复核所有证据哈希与日期/责任人。
+3. **可见性切换**：由用户将私有仓库切换为公开（或创建公开 release/tag），确认分支/tag 指向已验证提交；不要公开未验证的分支/临时日志/密钥。
+4. **公开后复核**：从公开地址重新 clone 到干净目录；按 §1.2 重新应用/构建或按发布形态安装；执行依赖/测试/许可证/冒烟检查；确认无私有路径/凭据/构建产物；记录公开 URL、commit/tag、CI run、复核时间与责任人。
+5. **通知与归档**：向用户/团队通知公开版本；归档最终证据与签字表；保留私有→公开转换记录。
+
+**预期**：每一步命令 exit 0 且日志/证据归档；任何一步不通过即停止，不公开。
+
+### 7.2 回滚步骤（触发即执行，责任人：dsh-eng-manager + 用户）
+
+- **触发条件**：发现许可证/派生声明缺失或冲突；泄露密钥/个人数据/未脱敏日志；CI 门禁或负向证明失效；Windows/真实数据/宿主实测失败或严重回归；公开内容与已验证 commit 不一致。
+- **动作**：① 立即将仓库/发布产物恢复私有或下线 release/tag；② 撤回公开产物并保留审计记录；③ 若疑泄露，立即轮换相关凭据/令牌并检查访问日志；④ 恢复到上一个已验证版本（revert/tag）；⑤ 在干净目录复验许可证/CI/泄露/构建测试；⑥ 记录事件、原因、影响范围、修复任务与复验结果。
+- **验收**：私有状态恢复、旧版本复验通过、用户签字确认后方可重新走发布流程；不得在未复验时再次公开。
+
+## 8. 未实测项、L2-受限与残余风险清单（不夸大）
+
+| 类别 | 项目 | 当前状态/证据 |
+|---|---|---|
+| 阻断 FAIL | 文档术语 274 行（唯一 271；D4-01）、路径 119 行（D4-02） | `evidence/docs-consistency.log`；贡献见 §5.4 |
+| 阻断 FAIL | **D4-04 旧仓库名残留 2 命中**：`deliveries/T-L05/naming-consistency-report.md:245`、`T-L05-naming-consistency-report.patch:251` | `evidence/old-repo-name-check.log`；`AIxue/AIDao` 为另一独立仓库，已排除；待 T-L05 按新名重扫 |
+| 未执行 | 托管 GitHub Actions 实跑（C2-09） | **NOT_RUN**；本任务未 push/PR；门②仅因此项 FAIL |
+| 未执行 | Windows x64 本地构建/`cargo test`/W 系列（U3-01） | **NOT_RUN**；仅列 T-B05 步骤；全特性链期望 8 成员 / 518 passed / 1 ignored |
+| 未执行 | DSH 宿主集成（U3-03） | **NOT_RUN**；当前链含 T-I17/T-I18，但真实宿主集成/插件接线未实测（T-I19/T-I20 等不在本链） |
+| L2-受限 | 真实旧数据迁移/等价复跑（U3-02） | **L2-受限**；仅有 T-B02 合成夹具；T-I13 迁移工具与 T-I14 记忆核心当前件已交付，但真实夹具/旧存储布局缺失 |
+| 待签字 | 许可证清单、Windows 实测、公开时点、风险披露（S5-01～S5-04） | **PENDING** |
+| 链序 | 全特性链 T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24 → T-I25 → T-I17 → T-I13 → T-I18 → T-L02 → T-L01 主/manifest 全部 apply=0（8 成员 / 518 passed / 1 ignored）；T-I23 不含 T-I15 失败；T-I14 放 T-I16 前失败 | `evidence/clean-apply.log`、`evidence/verify.log`、`evidence/chain-order-probes.log` |
+| 链序 | T-B04 与 T-I16 双向 README 冲突；不进入当前发布链 | `evidence/chain-order-probes.log` |
+| 平台/覆盖 | CI 仅 Linux x64；wasm32 不在 deny 目标图 | T-L03/报告已披露；Linux 本地验证不替代 Windows |
+| 上游边界 | 交接包源提交 `f0218723…` 公开仓库不可达；TS 参照包无 lockfile/传递依赖未逐项核验；TS 源码无逐文件版权头 | T-L01 台账 §5；仅登记自述与已扫描事实 |
+| 测试缺口 | 负向样例未单列“无 license 表达式”临时 crate（代码路径存在） | T-L05 R2 低优先缺口；不声称已实测 |
+| 文档时效 | 部分闭合：T-L02 v5 按 7 成员冻结链定稿（7 crate 根、159 处引用 bad=0）；当前全特性链因 T-I13 增 `dao-migrate` 为 8 成员，SECURITY.md 覆盖/行号需 T-L02 作者确认是否升版 | 遗留风险已记录；后续改动复用引用校验 |
+| 工作流 | T-B05 Windows 清单按旧链/T-B04 书写，执行需改按 §1.2 当前全特性链（含至 T-I18 全部补丁）与 `--all-features` deny 命令 | T-B05 §2.1/§2.4/B-05 需适配；不修改 T-B05 原文 |
+| 冻结快照 | 主仓库 `tansuo12/DSH-aixue-memory`；T-L03 v4 `8ea044d5…`、T-L01 主 `d94866e3…` / 43609B、T-L01 manifest `da94aedf…` / 1237B、T-L02 patch `464c1d5f…` / SECURITY `0d22f0b1…`；脚本与检查单均已刷新并重跑 | 最终冻结；任何后续改动需重开冻结窗口并全链重跑 |
+| 工具/环境 | 本沙箱本地验证安装 gcc/make 后执行；T-L01/T-L03 作者环境使用过本地工具替代；CI runner 环境未实测 | 证据仅证明本机命令输出 |
+
+## 9. 交付物与证据索引（T-L04）
+
+| 文件 | 说明 |
+|---|---|
+| `release-checklist.md` | 本检查单（唯一主交付物） |
+| `scripts/release-check.sh` | 一键发布门执行器：当前 `RELEASE_GATE=FAIL`，exit 1；全通过才 exit 0；已含双链范围与发布脚本 registry 校验 |
+| `scripts/check-doc-consistency.sh` | 文档术语/路径自检脚本（只读） |
+| `evidence/release-check.log` / `.exit` | 本次一键实跑完整输出与退出码 1 |
+| `evidence/results.tsv` | 逐项 PASS/FAIL/NOT_RUN/L2/PENDING/INFO 机读表（20 PASS / 3 FAIL / 3 NOT_RUN / 1 L2 / 4 PENDING / 1 INFO） |
+| `evidence/clean-apply.log` | **全特性链（T-I14..T-I18）**逐补丁哈希、check/apply、`STRICT_CHAIN_EXIT=0`（8 成员） |
+| `evidence/clean-apply-no-ti14.log` | **基线链（5 成员）**逐补丁哈希、check/apply、`BASE_NO_TI14_APPLY_EXIT=0` |
+| `evidence/baseline-sha256.log` | 各交付 `SHA256SUMS.txt` 与当前补丁/哈希校验 |
+| `evidence/verify.log` / `.exit` | **全特性链** `scripts/verify.sh` 原始输出（exit 0，`RESULT=ALL_PASS`，8 成员 / 518 passed / 1 ignored；SPDX 187/187；all-features 68/60/43） |
+| `evidence/verify-no-ti14.log` / `.exit` | **基线链** `scripts/verify.sh` 原始输出（exit 0，`RESULT=ALL_PASS`，5 成员 / 167 passed / 1 ignored；SPDX 69/69；all-features 36/31/26） |
+| `evidence/workspace-members-final.log`、`workspace-members-no-ti14.log` | `cargo metadata` 工作区成员数（8 / 5） |
+| `evidence/negative-proof.log` / `.exit` | 7 copyleft exit 4、optional-feature GPL exit 4、MIT 正对照 exit 0、optional MIT 正对照 exit 0、`RESULT=PASS` |
+| `evidence/license-policy.log` / `.exit` | all-features SPDX 白名单/68 包（全特性）/36 包（基线）/双目标检查 |
+| `evidence/license-registry.log`、`license-header-scan.log` | T-L01 发布脚本 provenance 分类（`RESULT=PASS`）；独立头扫描 180/180 `.rs`、10/10 manifest；T-L03 v4 动态门禁 187/187（全特性）/69/69（基线） |
+| `evidence/license-provenance-checks.log` | LICENSE/NOTICE/BSD-3/两时点/派生声明/SECURITY（SHA `0d22f0b1…`）核对 |
+| `evidence/old-repo-name-check.log` | D4-04 旧仓库名残留扫描（`AIxue/DSH-DAO-memory` / `DSH-DAO-memory`），当前 2 命中（T-L05 md/patch）；`AIxue/AIDao` 已排除 |
+| `evidence/docs-consistency.log` | 文档一致性原始命中（274 术语 / 唯一 271；119 路径；86 advisory） |
+| `evidence/chain-order-probes.log` | T-B04 双向冲突、T-I14/T-I23 位置、扩展链（至 T-I18）当前补丁哈希 |
+| `evidence/ci-wiring.log`、`leak-check.log`、`naming-mapping-check.log` | CI 步骤（含 `check-spdx-headers.py`）/泄露/命名与映射检查 |
+| `FILES.tsv`、`SHA256SUMS.txt` | T-L04 文件清单与 SHA-256（不包含二者自身） |
+
+### 9.1 当前判定复述
+
+- **门① 来源与许可：PASS**（证据齐全；许可证清单与拒绝族仍待用户签字 S5-01）。
+- **门② CI 门禁：FAIL（仅 C2-09）**（本地 `verify.sh` 双链、负向证明、SPDX 头门禁、白名单、泄露检查全部 PASS；C2-11 已按裁定 PASS；托管 GitHub Actions 未实跑）。
+- **门③ 用户实测：FAIL**（Windows、DSH 宿主未执行；真实夹具 L2-受限）。
+- **文档一致性门：FAIL**（术语 274 / 唯一 271、路径 119 处、D4-04 旧仓库名 2 命中未收口；advisory 86 处，D4-05 PASS；贡献见 §5.4）。
+- **用户签字：FAIL（全部 PENDING）**。
+- **最终判定：`RELEASE_GATE=FAIL`，不得公开。**
+
+[Context: 使用率约 90%；状态摘要：T-L04 已按主仓库改名 `tansuo12/DSH-aixue-memory` 与 T-I18 扩展链刷新并重跑：全特性链 8 成员 / 518 passed / 1 ignored、68 包(8+60 外部)/43 gathered；基线 5 成员 / 167 passed / 36 包(31 外部)/26 gathered；T-L01 d94866e3/43609B、manifest da94aedf/1237B；文档一致性 274/119，D4-04 旧仓库名 2 命中（T-L05）；发布门仍 FAIL（GATE_LICENSE=PASS、GATE_CI=FAIL(C2-09)、GATE_DOCS=FAIL、GATE_USER=FAIL、GATE_SIGNOFF=FAIL）；压缩建议：保留 release-checklist.md、results.tsv、双链 apply/verify、old-repo-name-check、docs-consistency 与 SHA256SUMS。]

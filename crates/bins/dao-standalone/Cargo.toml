@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-standalone"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 独立形态可执行体：CLI/严格配置/MCP stdio/本地 RPC（T-I18）"
+publish = false
+
+[dependencies]
+dao-core = { workspace = true }
+dao-ipc-protocol = { workspace = true }
+dao-memory = { path = "../../core/dao-memory", version = "0.1.0" }
+dao-plugin-sidecar = { path = "../../adapters/dao-plugin-sidecar", version = "0.1.0" }
+serde_json = "1.0.157"

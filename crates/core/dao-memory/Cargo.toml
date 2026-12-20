@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-memory"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 记忆核心：唤醒/召回、别名与去重、工作记忆与摘要、P2/遗忘与工具契约骨架（T-I14/T-I15）"
+publish = false
+
+[features]
+default = []
+# 可选：启用 embedding 的 HTTP/TLS 传输（rustls + ring + 平台根证书）。
+# 默认关闭时不编译网络栈，也不产生任何网络 I/O。
+embedding = ["dep:rustls", "dep:rustls-native-certs"]
+
+[[bin]]
+name = "dao-mcp"
+path = "src/bin/dao-mcp.rs"
+
+[dependencies]
+dao-config = { path = "../dao-config", version = "0.1.0" }
+dao-core = { path = "../dao-core", version = "0.1.0" }
+dao-substrate = { path = "../dao-substrate", version = "0.1.0" }
+serde_json = "1.0.157"
+rustls = { version = "=0.23.49", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "=0.8.4", optional = true }

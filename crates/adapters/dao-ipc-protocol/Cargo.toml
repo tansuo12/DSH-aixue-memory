@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-ipc-protocol"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO 版本化 JSON-RPC 协议、帧编解码、能力 token 与系统随机源（T-I17）"
+publish = false
+
+[dependencies]
+dao-core = { workspace = true }
+serde_json = "1.0.157"

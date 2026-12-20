@@ -1,0 +1,85 @@
+# DSH-DAO Rust 重写工作区（骨架）
+
+本仓库为 DSH-DAO 的 Rust 重写底座：包含 T-I10 工作区骨架、T-I11/T-I12/T-I22 账本与冷检索、T-I16 配置体系 crate、T-I14 记忆核心 crate（唤醒/召回、别名去重、工作记忆与摘要、工具契约骨架）与 T-I15 基底 crate/P2 默认关闭与遗忘提议（`dao-substrate`、`dao-memory::p2_*`/`object_vector`/`forgetting_proposals`）；工具链固定、目录分层、依赖预算、SPDX 头门禁、许可证白名单、审计与 CI 门禁约束已落地。
+
+- 许可：MIT（见 `LICENSE`，版权行 `Copyright (c) 2026 DSH-DAO`，联系方式行 `Contact: aixue.me/583208922@qq.com`）
+- 工具链：`rust-toolchain.toml` 固定 `1.100.1`；各 crate 声明 `edition = "2024"`、`rust-version = "1.100.1"`
+- 核心模型：同步、无 tokio；双形态共用核心（DSH 插件形态 + 独立形态）；React UI 保持 TypeScript
+- 依赖上限（用户已确认硬约束）：默认运行时直接依赖 ≤10，启用 embedding/TLS 时 ≤14，传递依赖 ≤60；UI 新增运行时 npm 依赖 0
+- 内存安全：所有 Rust crate 根部启用 `#![forbid(unsafe_code)]`；平台适配例外申请流程见 `docs/rust-rewrite/workspace-skeleton.md`
+- 详细说明：`docs/rust-rewrite/workspace-skeleton.md`（骨架/依赖/审计）、`docs/rust-rewrite/config-extensions.md`（配置格式、版本迁移、persona/skill 与扩展点）、`docs/rust-rewrite/memory-core.md`（T-I14 记忆核心）、`docs/rust-rewrite/substrate-p2-forgetting.md`（T-I15 基底/闭合/遗忘与 P2 默认关闭）
+
+## 目录结构
+
+```text
+.
+├── Cargo.toml                         # workspace 根（resolver = 3）
+├── Cargo.lock                         # 锁文件（工作区成员 + SQLite/serde_json 依赖树）
+├── rust-toolchain.toml                # 固定 channel = 1.100.1
+├── deny.toml                          # cargo-deny 策略（7 项 SPDX 白名单；拒绝 copyleft；禁止 tokio/sqlx/N-API）
+├── LICENSE                            # MIT 许可（含指定版权行与联系方式行）
+├── crates/
+│   ├── core/
+│   │   ├── dao-core/                  # 同步核心基础库（T-I11 账本、T-I12 冷检索、T-I22 生命周期）
+│   │   ├── dao-config/                # T-I16 配置体系、迁移、persona/skill 与扩展点
+│   │   ├── dao-substrate/             # T-I15 基底纯函数（Frame/四维/写门/闭合/遗忘/open loops）
+│   │   └── dao-memory/                # T-I14 记忆核心 + T-I15 P2/2C/遗忘提议与持久化
+│   ├── adapters/
+│   │   ├── dao-ipc-protocol/          # 版本化 JSON-RPC 协议与 DTO
+│   │   └── dao-plugin-sidecar/        # DSH 插件形态 sidecar 适配可执行体
+│   └── bins/
+│       └── dao-standalone/            # 独立形态可执行体（CLI/MCP/本地 RPC）
+├── scripts/
+│   ├── check-deps.py                  # 依赖预算与 rust-version 检查
+│   ├── check-license-policy.py        # SPDX 白名单/copyleft 拒绝族/全特性全量包表达式校验
+│   ├── check-spdx-headers.py          # 源文件 SPDX/版权头存在性动态门禁
+│   ├── check-unsafe.sh                # forbid(unsafe_code) 与 unsafe token 检查
+│   ├── test-license-policy.sh         # GPL/optional-feature 负向样例 + MIT 正对照
+│   └── verify.sh                      # 本地全量校验
+├── .github/workflows/ci.yml           # Linux x64 CI 门禁（Windows 不纳入 CI）
+└── docs/rust-rewrite/
+    ├── workspace-skeleton.md          # T-I10 说明、计数命令、审计输出与手工步骤
+    ├── config-extensions.md           # T-I16 配置格式、版本迁移、persona/skill 与扩展点
+    ├── memory-core.md                 # T-I14 记忆核心行为、差异与验证说明
+    └── substrate-p2-forgetting.md     # T-I15 基底/闭合/遗忘与 P2 默认关闭
+```
+
+## 各 crate 职责与后续任务落点
+
+| 分层 | 路径 / crate | 职责 | 后续任务落点 |
+|---|---|---|---|
+| 核心 | `crates/core/dao-core` | 无宿主依赖的同步核心基础库；不依赖异步运行时 | T-I11 SQLite 账本、T-I12 冷检索、T-I22 生命周期、T-I15 基底/P2/embedding 抽象 |
+| 核心 | `crates/core/dao-substrate` | T-I15 基底：纯 Frame/四维深度/动作提议/写门/闭合/遗忘规划、AgentState open loops 持久化与 agent 模式驱动 | T-I19 DSH 适配层接入与生命周期 |
+| 核心 | `crates/core/dao-memory` | T-I14 记忆核心（唤醒/召回、别名去重、工作记忆与摘要、12 工具契约骨架）+ T-I15 P2 终端/运行时/门控、2C 对象向量与遗忘提议管理面 | T-I23 别名向量与 embedding、T-I24 工具注册与处理器、T-I17 服务面 |
+| 核心 | `crates/core/dao-config` | 两形态共用配置模型：严格 JSON、schema/默认值/校验、`configVersion` 迁移、strategy/embedding、persona/skill、13 个扩展点契约与注册表 | T-I17/T-I18/T-I19/T-I20 配置消费；T-V16 独立验证 |
+| 适配 | `crates/adapters/dao-ipc-protocol` | 版本化 JSON-RPC 协议、请求/响应信封与共享 DTO 的纯类型层 | T-I17 sidecar JSON-RPC 协议；T-I18 本地 RPC / MCP 复用；T-I20 UI 版本化 RPC 契约 |
+| 适配 | `crates/adapters/dao-plugin-sidecar` | DSH 插件形态的 sidecar 适配可执行体；由 TS 薄适配层启动与监督 | T-I17 sidecar 可执行体；T-I19 插件形态接入与生命周期/让出/降级 |
+| 可执行 | `crates/bins/dao-standalone` | 独立形态可执行体：CLI / MCP / 本地 RPC | T-I18 独立形态 CLI/严格配置/MCP/本地 RPC |
+| 非 Rust（既有 TS） | DSH 仓库内 `dsh-plugin-adapter`（T-I19）与 `client-ui-dao-memory`（T-I20） | 插件薄适配层与 React UI 保持 TypeScript，走版本化 RPC；不在本 Rust workspace 内，不新增运行时 npm 依赖 | T-I19、T-I20、T-I21 |
+
+分层依赖方向：`bins/dao-standalone`、`adapters/dao-plugin-sidecar` → `adapters/dao-ipc-protocol` → `core/dao-core`。核心 crate 不反向依赖适配层或可执行层。
+
+## 常用命令
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+
+cargo check --workspace --all-targets --locked
+cargo test --workspace --locked
+python3 scripts/check-deps.py
+bash scripts/check-unsafe.sh
+python3 scripts/check-spdx-headers.py
+python3 scripts/check-license-policy.py
+bash scripts/test-license-policy.sh
+cargo deny --all-features --log-level info check advisories bans licenses sources
+cargo audit
+```
+
+全量校验可运行 `bash scripts/verify.sh`（需要已安装 `cargo-deny` 与 `cargo-audit`）。
+
+## 约束说明
+
+- **许可证清单与拒绝族待用户最终确认**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 等 copyleft（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）。**所有许可证门禁以 `--all-features` 覆盖可选依赖**：`deny.toml` `[graph] all-features = true`，`scripts/check-license-policy.py` 用 `cargo metadata --locked --all-features` 枚举并输出 `packages_checked` / `external_packages`，并运行 `cargo deny --all-features` 输出 `gathered_crates`；`verify.sh`/CI 的 `cargo deny` 同样加 `--all-features`。`scripts/test-license-policy.sh` 用可控样例验证 copyleft（含 optional-feature GPL 依赖）失败、MIT 正对照通过。后续新增第三方依赖前须登记名称/版本/用途/许可证并取得用户最终确认。
+- **SPDX 头存在性门禁**：`scripts/check-spdx-headers.py` 动态扫描 `crates/**/*.rs`、`scripts/**/*.py`、`scripts/**/*.sh`（排除 `tests/fixtures/` 与 `target/`），要求每个文件首 5 行同时含 `SPDX-License-Identifier:` 与 `Copyright (c) 2026 DSH-DAO`；缺失列出文件并退出非零。该门禁独立于许可证策略门禁，新增源文件自动纳入，不再依赖固定文件清单补头。
+- **Windows x64**：不纳入 CI，待用户本地实测；本骨架仅验证 Linux x64。
+- **平台适配例外**：默认禁止任何 `unsafe`；确需平台原语时按 `docs/rust-rewrite/workspace-skeleton.md` 的申请流程逐项获批，上限为 ≤2 个块、集中 ≤1 个隔离模块、总量 ≤30 行，并附安全注释与测试。

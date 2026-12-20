@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+# 工具链约束：所有成员 crate 的 Cargo.toml 均显式声明 edition = "2024" 与 rust-version = "1.100.1"。
+[workspace]
+resolver = "3"
+members = [
+    "crates/core/dao-core",
+    "crates/core/dao-config",
+    "crates/core/dao-substrate",
+    "crates/core/dao-memory",
+    "crates/adapters/dao-ipc-protocol",
+    "crates/adapters/dao-plugin-sidecar",
+    "crates/bins/dao-standalone",
+    "crates/bins/dao-migrate",
+]
+
+[workspace.dependencies]
+dao-core = { path = "crates/core/dao-core", version = "0.1.0" }
+dao-ipc-protocol = { path = "crates/adapters/dao-ipc-protocol", version = "0.1.0" }
