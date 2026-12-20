@@ -1,0 +1,89 @@
+## T-I20 范围/依赖/边界核对 2026-12-20T22:40:35+08:00
++ commit
+commit=1775dd1f6b96d64b50c1500640fffaf58302c4db
+parents=cc336336d8bcb0636edce60260898868243b2b6e
+author=traeagent
+date=Sun Dec 20 22:34:52 2026 +0800
+subject=feat(ui-host): 实现 T-I20 Rust 侧 UI 宿主契约与管理面（30 方法/47 类型/双层信封）
+merge_commits=0
+base_ancestor=0
+head_in_main=1
++ diff stat main...HEAD
+ Cargo.lock                                         |   11 +
+ Cargo.toml                                         |    1 +
+ crates/adapters/dao-ui-host/Cargo.toml             |   18 +
+ crates/adapters/dao-ui-host/src/config.rs          |  133 ++
+ crates/adapters/dao-ui-host/src/constants.rs       |  164 +++
+ crates/adapters/dao-ui-host/src/dispatch.rs        |  263 ++++
+ crates/adapters/dao-ui-host/src/envelope.rs        |   75 +
+ crates/adapters/dao-ui-host/src/error.rs           |  188 +++
+ crates/adapters/dao-ui-host/src/host.rs            |  464 ++++++
+ crates/adapters/dao-ui-host/src/lib.rs             |   28 +
+ crates/adapters/dao-ui-host/src/methods.rs         |  961 ++++++++++++
+ crates/adapters/dao-ui-host/src/wire.rs            | 1545 ++++++++++++++++++++
+ crates/adapters/dao-ui-host/tests/common/mod.rs    |  177 +++
+ .../dao-ui-host/tests/constants_and_envelopes.rs   |  203 +++
+ crates/adapters/dao-ui-host/tests/methods.rs       | 1401 ++++++++++++++++++
+ crates/adapters/dao-ui-host/tests/wire_types.rs    |  525 +++++++
+ docs/deliveries/T-I20/T-I20-impl-report.md         |  222 +++
+ 17 files changed, 6379 insertions(+)
++ changed files
+M	Cargo.lock
+M	Cargo.toml
+A	crates/adapters/dao-ui-host/Cargo.toml
+A	crates/adapters/dao-ui-host/src/config.rs
+A	crates/adapters/dao-ui-host/src/constants.rs
+A	crates/adapters/dao-ui-host/src/dispatch.rs
+A	crates/adapters/dao-ui-host/src/envelope.rs
+A	crates/adapters/dao-ui-host/src/error.rs
+A	crates/adapters/dao-ui-host/src/host.rs
+A	crates/adapters/dao-ui-host/src/lib.rs
+A	crates/adapters/dao-ui-host/src/methods.rs
+A	crates/adapters/dao-ui-host/src/wire.rs
+A	crates/adapters/dao-ui-host/tests/common/mod.rs
+A	crates/adapters/dao-ui-host/tests/constants_and_envelopes.rs
+A	crates/adapters/dao-ui-host/tests/methods.rs
+A	crates/adapters/dao-ui-host/tests/wire_types.rs
+A	docs/deliveries/T-I20/T-I20-impl-report.md
++ protected/existing crates src diff
++ SIDECAR_METHODS count
+22
++ Cargo.lock diff
+diff --git a/Cargo.lock b/Cargo.lock
+index 987ded4..e73bef0 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -113,6 +113,17 @@ dependencies = [
+  "serde_json",
+ ]
+ 
++[[package]]
++name = "dao-ui-host"
++version = "0.1.0"
++dependencies = [
++ "dao-config",
++ "dao-core",
++ "dao-ipc-protocol",
++ "dao-memory",
++ "serde_json",
++]
++
+ [[package]]
+ name = "fallible-iterator"
+ version = "0.3.0"
++ workspace Cargo.toml diff
+diff --git a/Cargo.toml b/Cargo.toml
+index 54ad454..d45af66 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,6 +10,7 @@ members = [
+     "crates/core/dao-memory",
+     "crates/adapters/dao-ipc-protocol",
+     "crates/adapters/dao-plugin-sidecar",
++    "crates/adapters/dao-ui-host",
+     "crates/bins/dao-standalone",
+     "crates/bins/dao-migrate",
+ ]
++ npm/package diff
+(none)
++ unsafe tokens in new crate

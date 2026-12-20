@@ -1,0 +1,21 @@
+## T-I20 bundle 输入校验 2026-12-20T22:40:33+08:00
++ sha256sum
+3456f60f16ce9233142d03842e60b5463eb2d7be7e38e04142460a33e37c36df  /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/T-I20/T-I20-ui-host.bundle
++ list-heads
+1775dd1f6b96d64b50c1500640fffaf58302c4db refs/heads/trae/agent-i20-ui-host
++ empty repo verify (prerequisite check)
+error: Repository lacks these prerequisite commits:
+error: cc336336d8bcb0636edce60260898868243b2b6e 
+empty_verify_exit=1
++ verified with sibling T-I19 main cc33633
+cc336336d8bcb0636edce60260898868243b2b6e
+1775dd1f6b96d64b50c1500640fffaf58302c4db
+/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/T-I20/T-I20-ui-host.bundle is okay
+The bundle contains this ref:
+1775dd1f6b96d64b50c1500640fffaf58302c4db refs/heads/trae/agent-i20-ui-host
+The bundle requires this ref:
+cc336336d8bcb0636edce60260898868243b2b6e 
+The bundle uses this hash algorithm: sha1
+verify_with_base_exit=0
++ branch report vs workspace report
+519176d3429405b12ccd0d37dfa32ad1d0caba58eee7d114b3714de3b6dc6ef9  docs/deliveries/T-I20/T-I20-impl-report.md

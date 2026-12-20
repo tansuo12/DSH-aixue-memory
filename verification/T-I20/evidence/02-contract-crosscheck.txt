@@ -1,0 +1,54 @@
+T-C02 methods rows: 30
+Rust UI_METHODS entries: 30
+names_equal_order= True
+arity/optional mismatches: 0
+no_scope methods: ['runtimeInfo', 'rebuildVectorIndex', 'testEmbedding', 'wakeTelemetry'] count 4 scope_required 26
+T-C02 wire rows= 47 Rust WIRE_TYPE_NAMES= 47 order_equal= True unique= 47
+--- T-C02 §3.2 fields vs Rust struct fields (manual visual comparison input)
+WakeTelemetryView :: `wakes: number`；`fallbackRate: number`（`semanticFallbacks/semanticAttempts`，通道未跑时为 0）；`embeddingCalls: number`。注意：宿主快照实际字段更多，wire 视图只投影 3 项。
+MemoryValue :: `{type:'text',text}` \| `{type:'number',number,unit}` \| `{type:'boolean',boolean}` \| `{type:'enum',value}` \| `{type:'ref',ref}`（全部 `readonly`）
+CandidateView :: `status:'candidate'\|'review'`；`memoryId`；`revisionId`；`generation:number`；`subjectId`；`facetId`；`kind:string`；`authority:string`；`preview:string`；`changeReason:string`；`sourceRefs:readonly string[]`；`observedAt:number`；`recordedAt:number`；`tags:readonly string[]`
+MemoryView :: `memoryId`；`revisionId`；`generation`；`status:'active'\|'candidate'`（当前列表恒为 `active`）；`subjectId`；`facetId`；`kind`；`authority`；`value:MemoryValue`；`preview`；`changeReason`；`observedAt`；`recordedAt`；`tags`
+MemoryDraft :: `subjectId`；`facetId`；`kind:'observation'\|'claim'`；`value:MemoryValue`；`changeReason`；`tags:readonly string[]`（≤8）
+PanelRefusal :: `ok:false`；`code:string`
+CandidateList :: `{ok:true,value:readonly CandidateView[]}` \| `PanelRefusal`
+ConfirmResult :: `{ok:true}` \| `PanelRefusal`
+VectorIndexRebuildResult :: `{ok:true,cleared:number,clearedAliasVectors:number}` \| `PanelRefusal`
+RuntimeEmbedding :: `enabled:boolean`；`provider:string`；`model:string`；`dimensions:number`；`baseUrl:string`（去凭据、去查询参数）
+RuntimeInfoResult :: `{ok:true,startedAt:number,embedding:RuntimeEmbedding}` \| `PanelRefusal`
+MemoryPage :: `memories:readonly MemoryView[]`；`total:number`（应用 limit 后本页匹配数）；`hasMore?:boolean`
+MemoryList :: `{ok:true,value:MemoryPage}` \| `PanelRefusal`
+MemoryMutation :: `memoryId`；`revisionId`；`generation`
+MemoryMutationResult :: `{ok:true,value:MemoryMutation}` \| `PanelRefusal`
+EmbeddingTestResult :: `{ok:true,dimensions:number,model:string,models:readonly string[]}` \| `{ok:false,code:string,message?:string}`（**第二分支没有 `PanelRefusal` 的 `ok:false` 单字段形态，message 可选**）
+EmbeddingTestDraft :: 全可选：`provider`；`model`；`baseUrl`；`apiKey`；`apiKeyEnv`；`dimensions`；`batchSize`；`timeoutMs`；`maxRetries`；`retryBaseDelayMs`；`cacheMaxEntries`；`cacheTtlMs`；`normalize`；`truncate:'left'\|'right'`；`azureDeployment`；`azureApiVersion`
+BatchItemResult :: `memoryId`；`ok:boolean`；`code?:string`
+BatchResult :: `{ok:true,value:readonly BatchItemResult[]}` \| `PanelRefusal`
+TagCount :: `tag`；`count`
+TagList :: `{ok:true,value:readonly TagCount[]}` \| `PanelRefusal`
+TagMutationOutcome :: `updated:number`；`failed:readonly BatchItemResult[]`
+AliasView :: `subjectId`；`facetId`；`text`；`lang`（BCP-47）；`kind`（preferred/alternative/transliteration/hidden 等字符串）；`status:'active'\|'candidate'`；`changeReason`；`createdAt`
+AliasList :: `{ok:true,value:readonly AliasView[]}` \| `PanelRefusal`
+AliasRetireResult :: `{ok:true,value:number}` \| `PanelRefusal`
+AliasBackfillResult :: `{ok:true,examined,proposed,skipped,failed}` \| `PanelRefusal`
+ReviewAlert :: `count`；`threshold`；`alert:boolean`
+ReviewAlertResult :: `{ok:true,value:ReviewAlert}` \| `PanelRefusal`
+WakeTelemetryResult :: `{ok:true,value:WakeTelemetryView}` \| `PanelRefusal`
+ForgettingProposalView :: `proposalId`；`memoryId`；`revisionId`；`subjectId`；`facetId`；`kind:'identity'\|'relationship'\|'preference'\|'observation'`；`action:'compress'\|'ask-consent'`；`reason:'active-use'\|'sourced'\|'low-access'\|'identity-needs-consent'`；`requiresConsent:boolean`；`createdAt`
+ForgettingProposalList :: `{ok:true,value:readonly ForgettingProposalView[]}` \| `PanelRefusal`
+ForgettingConfirmationValue :: `proposalId`；`action:'compress'\|'ask-consent'`；`memoryId`；`revisionId?`；`purged?`
+ForgettingConfirmResult :: `{ok:true,value:ForgettingConfirmationValue}` \| `PanelRefusal`
+ForgettingDismissResult :: `{ok:true}` \| `PanelRefusal`
+P2StatusView :: `contextNodes`；`semanticNodes`；`measures`；`scoreHistory`；`scoreDistributions`；`cognitionProfiles`；`decisionSteps`；`feedback`；`pendingDreams`；`approvedDreams`（均 number）
+P2StatusResult :: `{ok:true,value:P2StatusView}` \| `PanelRefusal`
+DreamProposalView :: `proposalId`；`summary`；`sourceRevisions:readonly string[]`；`status:'pending_approval'\|'approved'\|'rejected'`；`createdAt`
+P2DreamList :: `{ok:true,value:readonly DreamProposalView[]}` \| `PanelRefusal`
+P2DreamResult :: `{ok:true,value:DreamProposalView}` \| `PanelRefusal`
+P2DreamDraft :: `summary`；`sourceRevisions:readonly string[]`
+ExperienceFeedbackKindView :: `'correction'\|'reinforcement'\|'preference'\|'warning'\|'procedure'`
+P2FeedbackDraft :: `kind:ExperienceFeedbackKindView`；`subjectId`；`body`
+ExperienceFeedbackView :: `kind`；`subjectId`；`body`；`createdAt`
+P2FeedbackResult :: `{ok:true,value:ExperienceFeedbackView}` \| `PanelRefusal`
+P2MaintenanceOutcomeView :: `ran:readonly string[]`；`skipped:readonly string[]`；`failed:readonly {kind,error}[]`
+P2MaintenanceResult :: `{ok:true,value:P2MaintenanceOutcomeView}` \| `PanelRefusal`
+TagMutationResult :: `{ok:true,value:TagMutationOutcome}` \| `PanelRefusal`

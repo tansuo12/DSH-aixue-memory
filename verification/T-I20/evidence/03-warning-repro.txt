@@ -1,0 +1,15 @@
+## OBS/FAIL warning 复现 2026-12-20T22:40:31+08:00
++ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo check --workspace --locked
+[1m[33mwarning[0m[1m: unused dependency `dao-ipc-protocol`[0m
+  [1m[94m--> [0mcrates/adapters/dao-ui-host/Cargo.toml:16:1
+   [1m[94m|[0m
+[1m[94m16[0m [1m[94m|[0m dao-ipc-protocol = { workspace = true }
+   [1m[94m|[0m [1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
+[1m[96mhelp[0m: consider removing the dependency on `dao-ipc-protocol`
+[1m[33mwarning[0m: `dao-ui-host` (manifest) generated 1 warning
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+EXIT=0

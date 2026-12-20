@@ -1,0 +1,85 @@
+## 报告声称 vs 分支事实 2026-12-20T22:40:48+08:00
+--- report line 13/190/192 claims
+**结论**：新增独立 crate `dao-ui-host`（9 个 workspace 成员），按 T-C02 冻结面实现 30 个 UI Remote 方法、47 个具名 wire 类型、双层信封、5 条固定中文串（4 整串 + 1 模板前缀）、4 个宿主配置键与 10 个上限常量、4 个 UI 本地错误码类型；不修改 `SIDECAR_METHODS`（22 方法）、既有 crate 业务语义与 MCP 契约；不新增外部依赖（仅复用工作区既有 `serde_json` 与内部 crate）。新增 46 个测试（4 个新测试套件 + 0 测试的 lib/doc 套件），全 workspace `cargo test --workspace --locked` 全绿；三项门禁 PASS。**TS/React UI 壳不在本仓库**（外部依赖，见 §8）；**DEC-03（失败信封权威形状）仍待裁定**（见 §4）。
+结果：`RC=0`；**79 suites / 565 passed / 0 failed / 1 ignored**。
+- 基线：74 suites / 519 passed / 0 failed / 1 ignored（既有 crate 全数保持）。
+- 新增单列：**5 个新测试套件 / 46 个新测试**（`dao-ui-host` lib 单元 0、doc-tests 0、`tests/constants_and_envelopes.rs` 6、`tests/methods.rs` 35、`tests/wire_types.rs` 5）。
+--- actual cargo test suites
+79
+--- warning actual
+warning: unused dependency `dao-ipc-protocol`
+  --> crates/adapters/dao-ui-host/Cargo.toml:16:1
+   |
+16 | dao-ipc-protocol = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `dao-ipc-protocol`
+warning: `dao-ui-host` (manifest) generated 1 warning
+--- versioned RPC fields in crate
+--- TS/React/npm/ui files in branch
+(none tracked)
+--- GAP-01 backfill code
+        }
+        let max_facets = self.config.max_backfill_facets();
+        let limit = match limit {
+            Some(value) if value > 0 => value.min(max_facets) as usize,
+            _ => max_facets as usize,
+        };
+        let Some(completion) = &self.backfill_completion else {
+            return Err(UiError::new(
+                UiErrorCode::Raw("MEMORY_RUNTIME_UNAVAILABLE"),
+                "host completion route is not wired for alias backfill",
+            ));
+        };
+        let model = self
+            .embedding
+            .as_ref()
+            .map(|config| config.model.clone())
+            .unwrap_or_else(|| "host".to_owned());
+--- GAP-02 missing handle behavior
+213:            None => RuntimeEmbedding::disabled(),
+226:                UiLocalErrorCode::VectorIndexUnavailable,
+258:                    return EmbeddingTestResult::Failure {
+268:                        return EmbeddingTestResult::Failure {
+278:                        return EmbeddingTestResult::Failure {
+311:                EmbeddingTestResult::Failure { code, message }
+513:                UiLocalErrorCode::TelemetryDisabled,
+--- DEC-03 both envelopes
+68:    pub fn invoke(&mut self, method: &str, params: &[Value]) -> Value {
+99:    pub fn invoke_remote(&mut self, method: &str, params: &[Value]) -> Value {
+101:            return RemoteResult::failure(UiLocalErrorCode::PanelUnavailable.as_str()).to_json();
+104:            return RemoteResult::failure("MEMORY_INPUT_INVALID").to_json();
+--- DEC-09 canonical json / golden
+    /// 固定字段顺序的 `JSON.stringify(value)` 等价文本（GAP-08 / DEC-09 待裁定）。
+    pub fn canonical_json(&self) -> String {
+        match self {
+            Self::Text { text } => format!(
+                "{{\"type\":\"text\",\"text\":{}}}",
+                serde_json::to_string(text).unwrap_or_else(|_| "\"\"".to_owned())
+            ),
+            Self::Number { number, unit } => format!(
+                "{{\"type\":\"number\",\"number\":{},\"unit\":{}}}",
+                js_number_text(*number),
+                serde_json::to_string(unit).unwrap_or_else(|_| "\"\"".to_owned())
+            ),
+            Self::Boolean { boolean } => {
+                format!("{{\"type\":\"boolean\",\"boolean\":{boolean}}}")
+            }
+            Self::Enum { value } => format!(
+                "{{\"type\":\"enum\",\"value\":{}}}",
+                serde_json::to_string(value).unwrap_or_else(|_| "\"\"".to_owned())
+            ),
+            Self::Ref { reference } => format!(
+                "{{\"type\":\"ref\",\"ref\":{}}}",
+                serde_json::to_string(reference).unwrap_or_else(|_| "\"\"".to_owned())
+            ),
+        }
+    }
+
+    /// `sha256(JSON.stringify(value))`。
+    pub fn content_hash(&self) -> String {
+        sha256_hex(self.canonical_json().as_bytes())
+    }
+52:        "260395a72e342b50579ac458994b48c2e6501f9a6661e593c1759836e09b7d29"
+61:        "4e493bcc2d6ea74a8230e330be4efef685493167817575d2ff845046cb42e3b1"
