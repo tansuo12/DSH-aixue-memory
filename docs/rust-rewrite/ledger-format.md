@@ -6,7 +6,7 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 前置输入 | T-I10 工作区骨架（`deliveries/T-I10/`）、T-C01 契约基线（`deliveries/T-C01/contract-baseline.md`）、交接包 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 |
 | 唯一主交付物 | 可干净应用补丁 `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架增量）+ 本文件 `docs/rust-rewrite/ledger-format.md` |
-| 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用 |
+| 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用。**G18-02 同步**：§1.1/§6.3/§7/§8.2 的依赖与许可证计数已按当前 8 成员基线（根提交 `6be44566bb9477b7ea39241e0722de756df6cfe6`）重新核对；易变计数以 CI 输出为准；§7 已补全为 60 个外部包明细快照（机器权威为 `Cargo.lock` + CI 输出） |
 
 ---
 
@@ -20,7 +20,7 @@
 4. 事务与并发：单连接串行化写操作（写 API 需 `&mut self`）；`BEGIN IMMEDIATE`；文件型 `journal_mode=WAL`、`synchronous=NORMAL`、`busy_timeout=5000`、`foreign_keys=ON`；`SQLITE_BUSY` 重试；`commit_revision` 的 revision 插入与 root head 更新同事务原子提交。
 5. 手写稳定错误码枚举（`LedgerErrorCode`）与治理拒绝码枚举（`ViolationCode`）；只实现本卡可达项，其余逐条列为未实现（后续任务）。
 6. 测试：T-B02 v9–v12 natural/boundary 八个账本夹具数据驱动回环；损坏样例多断言具体错误码；长度上限（aliases 64 合法、65 拒绝）；重复键；外键/引用完整性；并发写重试；崩溃中断恢复（临时文件 + 子进程未提交事务）。
-7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）：tier1 硬预算（判定用）direct=3 ≤10、external=16 ≤60；tier2 全量审计 lock 外部=31；tier3 实际编译复核=16（与 tier1 MATCH）；未过滤 metadata normal=26 仅解释差额不作判定；三档均 ≤60；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2。
+7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）。**硬约束固定**：默认运行时直接依赖 ≤10、启用 embedding/TLS 时直接依赖 ≤14、传递依赖 ≤60。**当前 8 成员基线实测（根提交 `6be4456`；易变计数以 CI 输出为准）**：`Cargo.lock` 68 包 = 8 工作区 + 60 外部；第三方直接依赖 3（`--all-features` 为 5，≤14）；tier1 硬预算（判定用）direct=3、external=16 ≤60；tier2 全量审计 lock 外部=60 ≤60；tier3 实际编译复核=16（与 tier1 MATCH）；`--all-features` tier1 external=29、tier3=29 MATCH；未过滤默认特性 metadata normal=26 仅解释差额不作判定；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2 与本文件 §7（60 包全量明细快照）。
 
 ### 1.2 明确不做（后续任务）
 
@@ -358,13 +358,13 @@ test result: ok. 13 passed; 0 failed; 0 ignored
 exit=0
 ```
 
-`python3 scripts/check-deps.py`（exit=0，T-G11-08 三档口径；脚本逐包完整输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）：
+`python3 scripts/check-deps.py`（当前 8 成员基线根提交 `6be4456` 复跑 exit=0，T-G11-08 三档口径；易变计数以 CI 输出为准；T-I11 历史输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）：
 
 ```text
 TARGET=x86_64-unknown-linux-gnu
-workspace_members=4
-workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 4/4)
-workspace_internal_runtime_edges=5 (...)
+workspace_members=8
+workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 8/8)
+workspace_internal_runtime_edges=13 (...)
 
 [tier1:hard_budget]
 tier1_direct_runtime_dependencies=3 (limit=10) PASS
@@ -372,7 +372,7 @@ tier1_external_total=16 (limit=60) PASS
 tier1_RESULT=PASS
 
 [tier2:lock_audit]
-tier2_external_total=31 (limit=60 conservative reference) PASS
+tier2_external_total=60 (limit=60 conservative reference) PASS
 tier2_RESULT=PASS
 
 [tier3:actual_build]
@@ -381,67 +381,97 @@ tier3_crosscheck_vs_tier1=MATCH PASS
 tier3_RESULT=PASS
 
 forbidden_dependencies=none (tokio/sqlx/napi/napi-derive) PASS
-dependency_rust_version_compat=OK (all 31 lockfile external dependencies rust-version <= 1.100.1) PASS
+dependency_rust_version_compat=OK (all 60 lockfile external dependencies rust-version <= 1.100.1) PASS
 RESULT=PASS
 ```
 
-Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=31 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`（记录于 `evidence/deny-targets.log`）。
+Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 基线实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=60 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`；`--all-features`（Linux x64）实测 `direct=5 (limit=14) / external=29`、`tier2=60`、`tier3=29 MATCH`、`RESULT=PASS`（以 CI 输出为准；T-I11 历史记录见 `evidence/deny-targets.log`）。
 
-`bash scripts/check-unsafe.sh`（exit=0）：`crates_checked=4`、`forbid_unsafe_code=OK`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
+`bash scripts/check-unsafe.sh`（exit=0）：`crates_checked=8`、`forbid_unsafe_code=OK (8/8 crate roots)`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
 
-`cargo deny check`（exit=0）：`advisories ok, bans ok, licenses ok, sources ok`（`licenses ok: 0 errors, 0 warnings, 25 notes`）；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`（T-G11-09）。以上为 T-I11 阶段快照；T-L03 沿用 T-B04 策略后的许可证配置、当前 5 工作区 + 31 外部包判定与负向证明以 `workspace-skeleton.md` §6 与 `deliveries/T-L03/evidence/` 为准。
+`cargo deny --all-features --log-level info check advisories bans licenses sources`（基线复跑 exit=0）：`advisories ok, bans ok, licenses ok, sources ok`（`gathered 43 crates`；`licenses ok: 0 errors, 0 warnings, 45 notes`）；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`（T-G11-09）。以上为当前 8 成员基线复跑；T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 策略后的许可证配置、当前 8 工作区 + 60 外部包（68 包）判定与负向证明以 `workspace-skeleton.md` §6、CI 输出与 `deliveries/T-L03/evidence/` 历史证据为准。
 
-`cargo audit`（exit=0）：`Scanning Cargo.lock for vulnerabilities (35 crate dependencies)`，0 漏洞；`--json` 中 `"vulnerabilities":{"found":false,"count":0}`。
+`cargo audit`（基线复跑 exit=0）：`Scanning Cargo.lock for vulnerabilities (68 crate dependencies)`，0 漏洞；`--json` 中 `"lockfile":{"dependency-count":68}`、`"vulnerabilities":{"found":false,"count":0}`。
 
 ---
 
-## 7. 依赖登记（与 `workspace-skeleton.md` §5 同步）
+## 7. 依赖登记（与 `workspace-skeleton.md` §5 同步；按当前 8 成员基线核对）
 
-- **依赖计数口径（T-G11-08 三档统一，2026-12-20；`check-deps.py` 首行输出 `TARGET=x86_64-unknown-linux-gnu`，可用 `--target` 覆盖）**：
-  - **硬预算口径（判定用，tier1）**：`cargo metadata --locked --filter-platform TARGET` 正常运行时边 `dep_kinds.kind == null`，排除 dev/build 与工作区成员，目标过滤后外部去重 **16 个**（直接 3 + 纯传递 13；直接 ≤10、外部 ≤60，**判定以本档为准**；`--features embedding,tls` 时直接上限 14）；
-  - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：`Cargo.lock` 全部外部包 **31 个** = 16 个 Linux x64 目标 normal 包 + 10 个非目标 normal 包 + **5 个 build-only**；按 ≤60 做保守上限比对并输出 PASS/FAIL；许可证覆盖以本档 31 为准；
-  - **实际编译口径（独立复核用，tier3）**：`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析的唯一外部包 **16 个**；必须与 tier1 MATCH（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），按 ≤60 比对并输出 PASS/FAIL；`--target x86_64-pc-windows-msvc` 实测同为 16 且 MATCH；
-  - 未按 target 过滤的 metadata normal 计数为 26（16 目标 + 10 非目标），仅用于解释 31 与 16 的差额，**不得作为判定口径**；三档均 ≤60，不改变预算结论；`workspace-skeleton.md` §5.2/§5.3/§6 已同步同一口径与汇总数字。
-- **逐包唯一明细入口（R-01）**：**31 包全量明细直接见本节下表**（包名/版本/用途类别/许可证）；`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不再复制逐包表；脚本原始逐包输出（tier1/tier2/tier3 三段）见 `evidence/deps.log`。
+- **依赖预算硬约束（用户已确认，固定不变；实测值与上限分开表述）**：默认运行时直接依赖 **≤10**；启用 embedding/TLS 时直接依赖 **≤14**；传递依赖（目标过滤 normal 外部总数）**≤60**；禁止 `tokio` / `sqlx` / `napi` / `napi-derive`；UI 新增运行时 npm 依赖 **0**。
+- **依赖计数口径（T-G11-08 三档统一，2026-12-20；`check-deps.py` 首行输出 `TARGET=x86_64-unknown-linux-gnu`，可用 `--target` 覆盖；以下为根提交 `6be4456` 基线实测，易变计数以 CI 输出为准）**：
+  - **硬预算口径（判定用，tier1）**：`cargo metadata --locked --filter-platform TARGET` 正常运行时边 `dep_kinds.kind == null`，排除 dev/build 与工作区成员，目标过滤后外部去重。**基线实测**：默认 Linux x64 目标外部 **16 个**（直接 3 + 纯传递 13；直接 ≤10、外部 ≤60，**判定以本档为准**）；`--target x86_64-pc-windows-msvc` 同为 direct=3 / external=16；`--features embedding,tls` 或 `--all-features`（Linux x64）时 direct=5（≤14）/ external=29（≤60）。
+  - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：`Cargo.lock` 全部外部包 **60 个** = 55 个 normal（all-features 全目标：默认 Linux x64 目标 16 + 可选 embedding/TLS Linux x64 目标 13 + Windows x64 目标可选 1（`schannel`）+ 非目标条件边 25（macOS/wasm/WASI/`cfg(any())`/Windows aarch64））+ **5 个 build-only**（`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`）；`Cargo.lock` 共 68 包 = 8 工作区 + 60 外部。按 ≤60 做保守上限比对并输出 PASS/FAIL；许可证覆盖以本档 60 为准。
+  - **实际编译口径（独立复核用，tier3）**：`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析的唯一外部包。**基线实测**：默认 Linux x64 为 **16 个**（`--target x86_64-pc-windows-msvc` 同为 16；`--all-features` Linux x64 为 29）；必须与 tier1 MATCH（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），按 ≤60 比对并输出 PASS/FAIL。
+  - 未按 target 过滤的默认特性 metadata normal 计数为 26（16 目标 + 10 非目标），仅用于解释默认子集差额，**不得作为判定口径**；三档均 ≤60，不改变预算结论；`workspace-skeleton.md` §5.2/§5.3/§6 已同步同一口径与汇总数字。
+- **逐包明细入口（基线快照 + CI 交叉引用）**：下表为根提交 `6be4456` 基线的 **60 包全量明细快照**（包名/版本/用途类别/许可证）；机器可读权威为仓库 `Cargo.lock`，逐包判定与计数以 CI 的 `python3 scripts/check-license-policy.py`（`packages_checked=68 (workspace=8 external=60)`）与 `python3 scripts/check-deps.py` 输出为准。`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不复制逐包表。原“31 包唯一权威明细”已按 G18-02 补全为 60 包并降级为基线快照，不再声称唯一权威。
 
-#### 31 包全量明细表（tier2 lockfile 外部包，唯一权威明细）
+#### 60 包全量明细表（tier2 lockfile 外部包，基线快照；机器权威为 `Cargo.lock` + CI 输出）
 
-> 下表共 31 行 = tier2 全量审计口径；用途类别为 `normal（直接）`（3）与 `normal（Linux x64 目标编译传递）`（13）的 16 行即 tier1/tier3 目标集合；`normal（非 Linux 目标条件边）`（10）与 `build-only`（5）仅存在于 lockfile 全量审计。
+> 下表共 60 行 = tier2 全量审计口径（根提交 `6be4456`）。用途类别：`normal（直接）` 3 行；`normal（Linux x64 目标编译传递，默认特性）` 13 行（与直接 3 行合计 16 行即 tier1/tier3 默认目标集合）；`normal（Linux x64 目标可选 embedding/TLS 特性）` 13 行；`normal（Windows x64 目标可选特性）` 1 行；`normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64）` 25 行；`build-only` 5 行。许可证以 `cargo metadata --locked --all-features` 为准。
 
 | 包名 | 版本 | 用途类别 | 许可证 |
 |---|---|---|---|
 | `rusqlite` | 0.44.0（`bundled`；libsqlite3-sys 0.41.0 / SQLite 3.54.1） | normal（直接） | MIT |
 | `serde_json` | 1.0.157 | normal（直接） | MIT OR Apache-2.0 |
 | `unicode-normalization` | 0.1.25 | normal（直接） | MIT OR Apache-2.0 |
-| `bitflags` | 2.13.2 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `fallible-iterator` | 0.3.0 | normal（Linux x64 目标编译传递） | MIT/Apache-2.0 |
-| `fallible-streaming-iterator` | 0.1.9 | normal（Linux x64 目标编译传递） | MIT/Apache-2.0 |
-| `foldhash` | 0.2.0 | normal（Linux x64 目标编译传递） | **Zlib** |
-| `hashbrown` | 0.17.2 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `hashlink` | 0.12.3 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `itoa` | 1.0.19 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `libsqlite3-sys` | 0.41.0 | normal（Linux x64 目标编译传递） | MIT |
-| `memchr` | 2.8.4 | normal（Linux x64 目标编译传递） | Unlicense OR MIT |
-| `serde_core` | 1.0.230 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `smallvec` | 1.16.7 | normal（Linux x64 目标编译传递） | MIT OR Apache-2.0 |
-| `tinyvec` | 1.13.3 | normal（Linux x64 目标编译传递） | Zlib OR Apache-2.0 OR MIT |
-| `zmij` | 1.0.23 | normal（Linux x64 目标编译传递） | MIT |
-| `proc-macro2` | 1.0.107 | normal（非 Linux 目标条件边，`cfg(any())`） | MIT OR Apache-2.0 |
-| `quote` | 1.0.47 | normal（非 Linux 目标条件边，`cfg(any())`） | MIT OR Apache-2.0 |
-| `rsqlite-vfs` | 0.2.0 | normal（非 Linux 目标条件边，wasm） | MIT |
-| `serde` | 1.0.230 | normal（非 Linux 目标条件边，`cfg(any())`） | MIT OR Apache-2.0 |
-| `serde_derive` | 1.0.230 | normal（非 Linux 目标条件边，`cfg(any())`） | MIT OR Apache-2.0 |
-| `sqlite-wasm-rs` | 0.7.1 | normal（非 Linux 目标条件边，wasm） | MIT |
-| `syn` | 3.0.10 | normal（非 Linux 目标条件边，`cfg(any())`） | MIT OR Apache-2.0 |
-| `thiserror` | 2.0.21 | normal（非 Linux 目标条件边，wasm） | MIT OR Apache-2.0 |
-| `thiserror-impl` | 2.0.21 | normal（非 Linux 目标条件边，wasm） | MIT OR Apache-2.0 |
-| `unicode-ident` | 1.0.27 | normal（非 Linux 目标条件边，`cfg(any())`） | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| `bitflags` | 2.13.2 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `fallible-iterator` | 0.3.0 | normal（Linux x64 目标编译传递，默认特性） | MIT/Apache-2.0 |
+| `fallible-streaming-iterator` | 0.1.9 | normal（Linux x64 目标编译传递，默认特性） | MIT/Apache-2.0 |
+| `foldhash` | 0.2.0 | normal（Linux x64 目标编译传递，默认特性） | **Zlib** |
+| `hashbrown` | 0.17.2 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `hashlink` | 0.12.3 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `itoa` | 1.0.19 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `libsqlite3-sys` | 0.41.0 | normal（Linux x64 目标编译传递，默认特性） | MIT |
+| `memchr` | 2.8.4 | normal（Linux x64 目标编译传递，默认特性） | Unlicense OR MIT |
+| `serde_core` | 1.0.230 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `smallvec` | 1.16.7 | normal（Linux x64 目标编译传递，默认特性） | MIT OR Apache-2.0 |
+| `tinyvec` | 1.13.3 | normal（Linux x64 目标编译传递，默认特性） | Zlib OR Apache-2.0 OR MIT |
+| `zmij` | 1.0.23 | normal（Linux x64 目标编译传递，默认特性） | MIT |
+| `cfg-if` | 1.0.5 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `getrandom` | 0.2.17 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `libc` | 0.2.192 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `once_cell` | 1.21.4 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `openssl-probe` | 0.2.2 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `ring` | 0.17.14 | normal（Linux x64 目标可选 embedding/TLS 特性） | Apache-2.0 AND ISC |
+| `rustls` | 0.23.49 | normal（Linux x64 目标可选 embedding/TLS 特性） | Apache-2.0 OR ISC OR MIT |
+| `rustls-native-certs` | 0.8.4 | normal（Linux x64 目标可选 embedding/TLS 特性） | Apache-2.0 OR ISC OR MIT |
+| `rustls-pki-types` | 1.16.0 | normal（Linux x64 目标可选 embedding/TLS 特性） | MIT OR Apache-2.0 |
+| `rustls-webpki` | 0.103.17 | normal（Linux x64 目标可选 embedding/TLS 特性） | ISC |
+| `subtle` | 2.6.1 | normal（Linux x64 目标可选 embedding/TLS 特性） | BSD-3-Clause |
+| `untrusted` | 0.9.0 | normal（Linux x64 目标可选 embedding/TLS 特性） | ISC |
+| `zeroize` | 1.9.2 | normal（Linux x64 目标可选 embedding/TLS 特性） | Apache-2.0 OR MIT |
+| `schannel` | 0.1.31 | normal（Windows x64 目标可选特性） | MIT |
+| `core-foundation` | 0.10.1 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `core-foundation-sys` | 0.8.7 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `proc-macro2` | 1.0.107 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `quote` | 1.0.47 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `rsqlite-vfs` | 0.2.0 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT |
+| `security-framework` | 3.7.0 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `security-framework-sys` | 2.17.0 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `serde` | 1.0.230 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `serde_derive` | 1.0.230 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `sqlite-wasm-rs` | 0.7.1 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT |
+| `syn` | 3.0.10 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `thiserror` | 2.0.21 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `thiserror-impl` | 2.0.21 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `unicode-ident` | 1.0.27 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| `wasi` | 0.11.1+wasi-snapshot-preview1 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `windows-sys` | 0.52.0 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows-targets` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_aarch64_gnullvm` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_aarch64_msvc` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_i686_gnu` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_i686_gnullvm` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_i686_msvc` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_x86_64_gnu` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_x86_64_gnullvm` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
+| `windows_x86_64_msvc` | 0.52.6 | normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64） | MIT OR Apache-2.0 |
 | `cc` | 1.15.0 | build-only | MIT OR Apache-2.0 |
 | `find-msvc-tools` | 0.1.18 | build-only | MIT OR Apache-2.0 |
 | `pkg-config` | 0.3.34 | build-only | MIT OR Apache-2.0 |
 | `shlex` | 2.0.1 | build-only | MIT OR Apache-2.0 |
 | `vcpkg` | 0.2.15 | build-only | MIT/Apache-2.0 |
-- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖冻结平台矩阵（Linux x64 CI + Windows x64 必含平台）。**T-L03 沿用 T-B04 将白名单精确为 7 项（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）并显式拒绝 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` 等 copyleft**（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）；当前配置、逐包判定与输出以 `workspace-skeleton.md` §6、`deny.toml` 与 `deliveries/T-L03/evidence/` 为准，**许可证清单与拒绝族待用户最终确认**。`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 实测 tier1/3=16、tier2=31 MATCH。**仍未覆盖部分**：`wasm32-*` 目标（wasm-only 可选链与 10 个非目标 normal 条件边中的 `unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0` 等）不在 deny 目标图中，未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 按 `Cargo.lock` 全量扫描（T-I16 后 36 包）含这些包的漏洞公告。
+- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖冻结平台矩阵（Linux x64 CI + Windows x64 必含平台）。**T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 将白名单精确为 7 项（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）并显式拒绝 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` 等 copyleft**（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）；当前配置、逐包判定与输出以 `workspace-skeleton.md` §6、`deny.toml` 与 CI 输出为准（历史证据见 `deliveries/T-L03/evidence/`），**许可证清单与拒绝族待用户最终确认**。`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 基线实测 tier1/3=16、tier2=60 MATCH。**仍未覆盖部分**：`wasm32-*` 目标（wasm-only 可选链与 25 个非目标条件边中的 `unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0` 等）不在 deny 目标图中，未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 按 `Cargo.lock` 全量扫描（68 包）含这些包的漏洞公告。
 - 无 `tokio` / `sqlx` / `napi` / `napi-derive`；无 UI/npm 新增依赖；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
 
 ---
@@ -471,7 +501,7 @@ rustc --version && cargo --version && cargo deny --version && cargo audit --vers
 
 ### 8.2 应用补丁与验证
 
-前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。
+前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；当前 8 成员基线为根提交 `6be4456`（树 `a8b4965…`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。
 
 ```bash
 DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
@@ -492,11 +522,12 @@ cargo check --workspace --all-targets --locked
 cargo test --workspace --locked
 python3 scripts/check-deps.py
 bash scripts/check-unsafe.sh
-cargo deny check
+python3 scripts/check-license-policy.py
+cargo deny --all-features --log-level info check advisories bans licenses sources
 cargo audit
 ```
 
-期望：check/test 退出 0（**T-I11 基线层** 22 passed / 0 failed / 1 ignored，共 23 个用例）；deps tier1 `direct=3 / external=16`、tier2 `lock=31`、tier3 `actual=16` 且 `MATCH`、`RESULT=PASS`；unsafe `RESULT=PASS`；deny 四类 ok（Linux+Windows 目标图）；audit 0 漏洞。
+期望（当前 8 成员基线根提交 `6be4456` 实测；易变计数以 CI 输出为准）：check/test 退出 0（测试用例计数以 CI 输出为准；T-I11 阶段基线快照为 22 passed / 0 failed / 1 ignored，共 23 个用例）；deps tier1 `direct=3 / external=16`、tier2 `lock=60`、tier3 `actual=16` 且 `MATCH`、`RESULT=PASS`；unsafe `RESULT=PASS`（8/8）；license policy `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`、`RESULT=PASS`；deny 四类 ok（Linux+Windows 目标图）；audit 0 漏洞（68 包）。
 
 ### 8.3 回滚
 
@@ -511,7 +542,7 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | `fixtures not found` panic | 共享 T-B02 未挂载且未设置环境变量 | 设置 `DAO_SYNTHETIC_FIXTURES` 或将夹具复制到 `fixtures/rust-rewrite-synthetic/` |
-| `cargo deny` 报 `foldhash` license 未允许 | `deny.toml` 未包含 `Zlib` | 使用当前 `deny.toml`（T-L03 沿用 T-B04 七项白名单，含 `Zlib`）并运行 `python3 scripts/check-license-policy.py`；许可证清单与拒绝族待用户最终确认（见 `workspace-skeleton.md` §6） |
+| `cargo deny` 报 `foldhash` license 未允许 | `deny.toml` 未包含 `Zlib` | 使用当前 `deny.toml`（T-L03 v4 沿用 T-B04 七项白名单，含 `Zlib`；补丁 SHA-256 `8ea044d5…`；v3 `019cea4b…` 已作废）并运行 `python3 scripts/check-license-policy.py`；许可证清单与拒绝族待用户最终确认（见 `workspace-skeleton.md` §6） |
 | `cargo deny` 报 `unicode-ident`/`unicode-normalization` license | 升级到 `unicode-normalization 0.1.26` 或目标列表混入 wasm 目标 | 保持 `unicode-normalization = "=0.1.25"` 与 `[graph] targets=["x86_64-unknown-linux-gnu","x86_64-pc-windows-msvc"]` |
 | `cargo test --locked` 报 lock 需更新 | `Cargo.toml` 变更未带 lock | 使用交付 `Cargo.lock`（`cargo generate-lockfile` 后核对 diff） |
 | `SQLITE_BUSY` | 并发写锁持有超过 busy_timeout 与重试预算 | 增大 `LedgerOptions.busy_timeout_ms` / `max_busy_retries`，或按错误码 `MEMORY_CONFLICT` 重试 |
@@ -522,10 +553,11 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 
 交付副本目录 `deliveries/T-I11/` 实际包含（与 `FILES.tsv`/`SHA256SUMS.txt` 一致）：
 
-- `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架的增量补丁，实际交付文件名）
-- `ledger-format.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-format.md`）
-- `workspace-skeleton.md`（对应仓库 `docs/rust-rewrite/workspace-skeleton.md`）
-- `evidence/`（19 个文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
+- `T-G18-doc-sync.patch`（G18-01/G18-02 文档同步补丁，可干净应用于根提交 `6be4456`；仅改 `docs/rust-rewrite/workspace-skeleton.md` 与 `docs/rust-rewrite/ledger-format.md`）
+- `T-I11-sqlite-ledger.patch`（T-I11 阶段基于 T-I10 骨架的增量补丁，历史交付文件名）
+- `ledger-format.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-format.md`，已按 8 成员基线同步）
+- `workspace-skeleton.md`（对应仓库 `docs/rust-rewrite/workspace-skeleton.md`，已按 8 成员基线同步）
+- `evidence/`（19 个 T-I11 阶段历史证据文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
 （本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、交接包、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
