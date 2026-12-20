@@ -1,5 +1,7 @@
 # T-I22 — 账本状态机与清理（outbox / erasure mark-purge / alias 级联 / 单写者锁 / Windows 说明）
 
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I22 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/ledger-lifecycle.md`。文中“待裁定”及状态列等为交付时点状态：2026-12-20 已裁定/登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.1，当前权威见 `docs/rust-rewrite/ledger-lifecycle.md`。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I22 — 账本状态机与清理（责任角色：后端） |
@@ -316,7 +318,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ---
 
-## 7. 错误码与待裁定清单
+## 7. 错误码与交付时点待裁定清单（2026-12-20 已裁定/登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，当前权威见 docs/rust-rewrite/ledger-lifecycle.md）
 
 ### 7.1 基线 `40+1` 内本卡新实现的码（2 个，沿用基线语义，非新码）
 
@@ -330,6 +332,8 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 > **裁定指引（2026-12-20，DR-02）**：本文所列 4 个生命周期稳定码已于 2026-12-20 由管理侧裁定（见 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1），并已作为**新格式新增码**登记于 `contract-baseline.md` §6.6；该表共 **5 个新格式码**：T-I11 的 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个（`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED`）。本文（含 §7.2 表及 §2.7/§3.4/§5.1/§11.1 等处）出现的「待裁定」表述**仅记录交付当时状态**；如有冲突，以 `contract-baseline.md` §6.6 与上述裁定记录为准。 【外部历史】
 >
 > 以下 4 个为 T-I22 账本生命周期新增稳定码，**不在 T-C01 §6.1 基线 40 个 `MEMORY_*` 内**，按任务要求逐条列明、不静默新增；实现与测试已按稳定字符串固化，调用方可按枚举/字符串分支。
+
+> 下表状态列为 T-I22 交付时点记录；当前登记状态见 `docs/deliveries/T-C01/contract-baseline.md` §6.6.1。
 
 | # | 稳定字符串 | 枚举变体 | 触发条件 | 状态 |
 |---:|---|---|---|---|

@@ -247,9 +247,9 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变历史非官
 | 23 | `EMBEDDING_CONFIG_INVALID` | `EmbeddingConfigInvalid` | 历史非官方 TS 包快照既有稳定码（T-C01 §6.5 #1，同名同义沿袭，不重复登记） |
 | 24 | `EMBEDDING_CREDENTIAL_MISSING` | `EmbeddingCredentialMissing` | 新增稳定码（来源 T-I16） |
 
-### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 T-C01 §6.6.2）
+### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.2）
 
-> 口径（与 T-C01 §6.6.2 一致）：以下 23 个为**新能力新增稳定码、非旧基线码**，不计入旧 §6.1 的 40 个 `MEMORY_*`，不改动旧 `MEMORY_*` / §6.5 `EMBEDDING_*` 语义；新格式账本的 5 个 `LEDGER_*` 另有 T-I11/T-I22 登记，不在此表。
+> 口径（与 docs/deliveries/T-C01/contract-baseline.md §6.6.2 一致）：以下 23 个为**新能力新增稳定码、非旧基线码**，不计入旧 §6.1 的 40 个 `MEMORY_*`，不改动旧 `MEMORY_*` / §6.5 `EMBEDDING_*` 语义；新格式账本的 5 个 `LEDGER_*` 另有 T-I11/T-I22 登记，不在此表。
 >
 > `EMBEDDING_CONFIG_INVALID` 不属于本表：它是历史非官方 TS 包快照既有稳定码（T-C01 §6.5 #1），本卡同名同义沿用，不重复登记。
 >
@@ -525,8 +525,8 @@ PY
 
 ## 13. T-L05 治理复核修订记录（配置错误码与许可头）
 
-1. **23 个新增稳定错误码清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的历史非官方 TS 包快照行为），与 T-C01 §6.6.2 对齐（已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2）；`EMBEDDING_CONFIG_INVALID` 为历史非官方 TS 包快照既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
-2. **`EMBEDDING_CREDENTIAL_MISSING` 归属修正**：旧归属表述错误（误把新增码当作历史非官方 TS 包快照既有码沿用），已改为**新增稳定码（来源 T-I16）**；历史非官方 TS 包快照无该码，与任何既有 `MEMORY_*`/`EMBEDDING_*` 不冲突（与 `EMBEDDING_CONFIG_INVALID` 同名近似但语义拆分，其余 9 个 `EMBEDDING_*` 无同名/无语义重叠，详见 §4.1 口径说明）。实现同步调整：`enabled=true` 非 ollama provider 且既无 `apiKey` 引用也无 `apiKeyEnv` 时返回 `EMBEDDING_CREDENTIAL_MISSING`（此前误返回 `EMBEDDING_CONFIG_INVALID`），与 T-C01 §6.6.2 #23 触发条件一致；`tests/embedding_secret.rs::enabled_provider_requires_credential_reference` 同步断言。
+1. **23 个新增稳定错误码清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的历史非官方 TS 包快照行为），与 docs/deliveries/T-C01/contract-baseline.md §6.6.2 对齐（已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2）；`EMBEDDING_CONFIG_INVALID` 为历史非官方 TS 包快照既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
+2. **`EMBEDDING_CREDENTIAL_MISSING` 归属修正**：旧归属表述错误（误把新增码当作历史非官方 TS 包快照既有码沿用），已改为**新增稳定码（来源 T-I16）**；历史非官方 TS 包快照无该码，与任何既有 `MEMORY_*`/`EMBEDDING_*` 不冲突（与 `EMBEDDING_CONFIG_INVALID` 同名近似但语义拆分，其余 9 个 `EMBEDDING_*` 无同名/无语义重叠，详见 §4.1 口径说明）。实现同步调整：`enabled=true` 非 ollama provider 且既无 `apiKey` 引用也无 `apiKeyEnv` 时返回 `EMBEDDING_CREDENTIAL_MISSING`（此前误返回 `EMBEDDING_CONFIG_INVALID`），与 docs/deliveries/T-C01/contract-baseline.md §6.6.2 #23 触发条件一致；`tests/embedding_secret.rs::enabled_provider_requires_credential_reference` 同步断言。
 3. **三处一致性核对与修正**（字符串常量 `error.rs` / 文档表格 / 测试断言）：
    - 发现旧 §4 表格把 `CONFIG_FIELD_TYPE`、`CONFIG_FIELD_REQUIRED`、`CONFIG_FIELD_RANGE`、`CONFIG_FIELD_STEP` 缩写为 `TYPE`/`REQUIRED`/`RANGE`/`STEP`（未出现完整字符串），与 `error.rs` 不一致 → 已展开为 24 行完整字符串表（§4）；其余 20 个字符串逐项核对一致；
    - 发现 `EMBEDDING_CONFIG_INVALID`/`EMBEDDING_CREDENTIAL_MISSING` 归属表述错误 → 已修正（见上）；

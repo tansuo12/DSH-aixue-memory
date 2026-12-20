@@ -1,10 +1,12 @@
 # T-I25 — MCP 六工具服务（stdio / 固定 scope / 共享 tooling）
 
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I25 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/mcp-tools.md`。基线链当前指针与现行术语以 `docs/rust-rewrite/mcp-tools.md` 为准。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24），均以 `deliveries/` 当前件为准 【外部历史】 |
+| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24；本行为 T-I25 补丁应用基线，止于 T-I24）；当前 8 成员发布链见 `docs/rust-rewrite/license-provenance.md` 基线起点，均以交付时点件为准 【外部历史】 |
 | 输入 | T-C01 §3.2、§5.6、§6.1、§7 行 17–19、§10.1；T-I10/T-I12/T-I16/T-I24；历史非官方 TS 包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照） |
 | 唯一主交付物 | 可干净应用补丁 `T-I25-mcp-tools.patch`（113061 字节 / `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610`） |
 | 本轮修订 | T-V25 复审整改：**F-01** 握手状态机改为只有成功 `initialize` 才置 initialized，`notifications/initialized` 不改变状态、前置时返回 `-32002`；**F-02** `DAO_MEMORY_LEDGER_PATH` 打开失败不再回显配置的绝对路径（固定脱敏文案） |

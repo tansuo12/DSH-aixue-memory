@@ -1,5 +1,7 @@
 # DSH-DAO Rust 配置体系、版本迁移与个性化扩展（T-I16）
 
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I16 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/config-extensions.md`。文中“待登记清单/待登记表”等为交付时点状态：2026-12-20 已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2，当前权威见 `docs/rust-rewrite/config-extensions.md`。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I16 — 配置体系、版本迁移与 persona/skill 个性化扩展 |
@@ -247,7 +249,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变历史非官
 | 23 | `EMBEDDING_CONFIG_INVALID` | `EmbeddingConfigInvalid` | 历史非官方 TS 包快照既有稳定码（T-C01 §6.5 #1，同名同义沿袭，不重复登记） |
 | 24 | `EMBEDDING_CREDENTIAL_MISSING` | `EmbeddingCredentialMissing` | 新增稳定码（来源 T-I16） |
 
-### 4.1 待登记清单（23 个新稳定码，来源 T-I16，非旧基线码）
+### 4.1 交付时点待登记清单（23 个新稳定码，来源 T-I16，非旧基线码；2026-12-20 已登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.2，当前权威见 docs/rust-rewrite/config-extensions.md）
 
 > 口径（与 T-C01 §6.6.2 一致）：以下 23 个为**新能力新增稳定码、非旧基线码**，不计入旧 §6.1 的 40 个 `MEMORY_*`，不改动旧 `MEMORY_*` / §6.5 `EMBEDDING_*` 语义；新格式账本的 5 个 `LEDGER_*` 另有 T-I11/T-I22 登记，不在此表。
 >

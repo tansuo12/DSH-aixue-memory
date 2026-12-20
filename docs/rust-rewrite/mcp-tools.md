@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |
-| 基线链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24 |
+| 基线链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24（本行为 T-I25 补丁应用基线，止于 T-I24）；当前 8 成员发布链见 `license-provenance.md` 基线起点 |
 | 唯一主交付物 | `deliveries/T-I25/T-I25-mcp-tools.patch` 【外部历史】 |
 | 变更范围 | 新增 `crates/core/dao-memory/src/mcp/{mod,config,cold,protocol,server}.rs`、`src/bin/dao-mcp.rs`、3 个 MCP 测试文件与 1 个测试辅助模块、本说明；修改 `src/lib.rs`（导出 `mcp` 模块）与 `crates/core/dao-memory/Cargo.toml`（新增 `dao-mcp` bin target）。**不新增外部 crate/feature，不改既有工具行为与既有 crate 接口** |
 
@@ -53,7 +53,7 @@ Rust 侧 MCP stdio 服务：固定单 scope，向 MCP 客户端暴露 `dao_memor
 
 ## 5. 与历史非官方 TS 包快照的已知差异
 
-| 主题 | TS 参照 | Rust 实现 | 说明 |
+| 主题 | 历史非官方 TS 包快照 | Rust 实现 | 说明 |
 |---|---|---|---|
 | 工具声明 | `mcpToolOf` 输出 `name/description/inputSchema` | 复用 `ToolSpec::to_json()`，额外含 `outputSchema={"type":"string"}` | 与 T-I24 共享定义逐项一致；`outputSchema` 为附加字段 |
 | 参数投影 | `callsOf` 仅转发部分声明参数（§10.1） | 同一投影：`search` 仅 `query/subjectId/limit`；`get` `memoryId/includeHistory`；`object` `subjectId/asOf`；`facets` `objectType`；`remember` 仅 `body/subjectId/facetId/sourceRef/changeReason`；`forget` `operationId` | 按基线保留并由测试记录，不擅自修复 |

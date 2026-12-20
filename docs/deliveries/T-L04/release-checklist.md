@@ -394,7 +394,7 @@ grep -RInE --exclude-dir=.git --exclude-dir=target --exclude-dir=evidence --excl
   - `T-I18/standalone.md`：**+1 术语、+0 路径**；
   - 合计：**+7 术语、+10 路径**（267→274；109→119）。
 - **历史新增文档贡献保留**：T-I13/T-I15/T-I23 合计 **+7 术语、+7 路径**；T-I14 +1/+3；T-V13 +1 路径；T-V23 +3/+3；T-L03 v4 文档净减 2 路径。
-- **D4-04 旧仓库名残留实测**：扫描 444 个文本文件，命中 **2 处**，均在 `docs/deliveries/T-L05/`（报告 `.md` 与补丁 `.patch` 各 1）；`AIxue/AIDao` 为另一独立仓库、明确排除，不匹配旧名模式。应用树与 `docs/` 当前 0 命中；按规则 D4-04 **FAIL**，待 T-L05 按新名重扫/清理。
+- **D4-04 旧仓库名残留（历史时点记录）**：T-L04 冻结时（历史时点）扫描 444 个文本文件命中 **2 处**，均在 `docs/deliveries/T-L05/`（报告 `.md` 与补丁 `.patch` 各 1）；`AIxue/AIDao` 为另一独立仓库、明确排除，不匹配旧名模式。**当前 tracked 仓库有效旧仓库名残留 0**（T-L05 报告 `:245` 现为术语映射行不含旧名；`T-L05-*.patch` 按 G18-09 外置不在仓库；旧名仅余 T-L04 规则/作废声明与 T-G18 快照）；历史 D4-04 FAIL 仅作历史时点存档，不构成当前判定。 【外部历史】
 - 结论：D4-01/D4-02/D4-04 **FAIL**；D4-03 advisory 86；D4-05 **PASS**；文档未收口项已列清并转派对应 Owner。
 
 **可读性 advisory（D4-03，86 处）：** `docs/dao-rust-task-graph-routing-2026-12-19.md` 41、`docs/dao-rust-intent-clarification-2026-12-19.md` 35、`docs/dao-rust-proposal-2026-12-19.md` 6、`docs/dao-rust-adjudication-t-c02-2026-12-20.md` 4；系机械替换后的重复/缺空格（如“以 9 个…所记录的 9 个…”），由 dsh-eng-manager/文档维护角色在发布前做可读性清理。 【外部历史】
@@ -489,7 +489,7 @@ risk_disclosure	approved	YYYY-MM-DD	<user>	已阅读 L2-受限/未实测/残余�
 | `evidence/license-policy.log` / `.exit` | all-features SPDX 白名单/68 包（全特性）/36 包（基线）/双目标检查 【外部历史】 |
 | `evidence/license-registry.log`、`license-header-scan.log` | T-L01 发布脚本 provenance 分类（`RESULT=PASS`）；独立头扫描 180/180 `.rs`、10/10 manifest；T-L03 v4 动态门禁 187/187（全特性）/69/69（基线） 【外部历史】 |
 | `evidence/license-provenance-checks.log` | LICENSE/NOTICE/BSD-3/两时点/派生声明/SECURITY（历史 T-L02 v5 SHA `0d22f0b1…` / 48851B；当前 `SECURITY.md` 已刷新为 `da518a65…` / 53618B）核对 【外部历史】 |
-| `evidence/old-repo-name-check.log` | D4-04 旧仓库名残留扫描（`AIxue/DSH-DAO-memory` / `DSH-DAO-memory`），当前 2 命中（T-L05 md/patch）；`AIxue/AIDao` 已排除 【外部历史】 |
+| `evidence/old-repo-name-check.log` | D4-04 旧仓库名残留扫描（`AIxue/DSH-DAO-memory` / `DSH-DAO-memory`），历史时点（T-L04 冻结时）2 处命中记录（T-L05 报告 md / 补丁 patch，其中 T-L05 `:245` 现为术语映射行、patch 按 G18-09 外置不在仓库）；**当前 tracked 仓库有效旧仓库名残留 0**，旧名仅余 T-L04 规则/作废声明与 T-G18 快照；历史 D4-04 FAIL 仅作历史时点存档，不构成当前判定 【外部历史】 |
 | `evidence/docs-consistency.log` | 文档一致性原始命中（274 术语 / 唯一 271；119 路径；86 advisory） 【外部历史】 |
 | `evidence/chain-order-probes.log` | T-B04 双向冲突、T-I14/T-I23 位置、扩展链（至 T-I18）当前补丁哈希 【外部历史】 |
 | `evidence/ci-wiring.log`、`leak-check.log`、`naming-mapping-check.log` | CI 步骤（含 `check-spdx-headers.py`）/泄露/命名与映射检查 【外部历史】 |

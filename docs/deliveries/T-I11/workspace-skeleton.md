@@ -1,11 +1,13 @@
 # DSH-DAO Rust 工作区骨架与依赖预算报告（T-I10 + T-I11 同步版）
 
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I11 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/workspace-skeleton.md`。文中 T-I11 交付时点“4 成员 / 31 外部 / 35 包”为历史阶段值；当前 8 成员 / 68 包（8 工作区 + 60 外部）/ `gathered_crates=43` 见 `docs/rust-rewrite/workspace-skeleton.md`。本文件为历史副本，与当前权威文档不再逐字节一致。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I10 Rust 工作区骨架与依赖预算；本文件由 T-I11 同步至当前权威状态（并完成 T-G11-03 清理） |
 | 责任角色 | 后端 |
 | 同步日期 | 2026-12-20（Asia/Shanghai） |
-| 权威副本 | `docs/deliveries/T-I11/workspace-skeleton.md`（与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `docs/deliveries/T-I10/` 供追溯 |
+| 权威副本 | 当前权威文档为 `docs/rust-rewrite/workspace-skeleton.md`；本文件 `docs/deliveries/T-I11/workspace-skeleton.md` 为 T-I11 交付时点历史副本，不再与当前权威文档逐字节一致；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `docs/deliveries/T-I10/` 供追溯 【外部历史】 |
 | 唯一主交付物 | T-I10 骨架补丁；T-I11 账本补丁 `T-I11-sqlite-ledger.patch`（本文件随 T-I11 补丁更新） |
 | 结论 | workspace 含 4 个成员 crate；工具链固定 1.100.1 / edition 2024；T-I11 后第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）：**硬预算（判定用，目标过滤 normal 外部）16**（直接 3 + 纯传递 13）、**全量审计（许可证覆盖，lockfile 外部）31**（16 目标 + 10 非目标 normal + 5 build-only）、**实际编译复核 16**（tier3 与 tier1 MATCH；Windows 目标 `--target x86_64-pc-windows-msvc` 同为 16/31/16）；未过滤的 26 仅用于解释差额、不作判定；三档均 ≤60；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；4 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测 |
 
