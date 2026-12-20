@@ -15,8 +15,8 @@
 
 ### 1.1 本卡实现
 
-1. **outbox 状态机**：`enqueue`/`lease`/`extract`/`stage`/`settle`/`complete`/`record_dedupe`/`fail`/`reconcile`，覆盖 `pending`/`leased`/`extracted`/`candidate`/`committed`/`review`/`retry_wait`/`dead_lettered` 八状态；合法迁移、非法迁移稳定拒绝码、重启恢复、失败退避与死信、重复投递幂等，主路径对齐交接包 `dao-memory-store/src/memory-store.ts`。
-2. **erasure mark/purge**：`mark_erasure`（规则 + 根标记 `deleted` + 结构化 receipt，同事务原子）、`rollback_erasure_mark`（purge 前可回滚）、`purge_erasure`（物理清除正文 + 无正文 tombstone head + receipt `purged`，purge 后不可恢复）；保留/容量语义按交接包；越权、未标记、重复 purge、purge 后回滚均返回稳定错误码。
+1. **outbox 状态机**：`enqueue`/`lease`/`extract`/`stage`/`settle`/`complete`/`record_dedupe`/`fail`/`reconcile`，覆盖 `pending`/`leased`/`extracted`/`candidate`/`committed`/`review`/`retry_wait`/`dead_lettered` 八状态；合法迁移、非法迁移稳定拒绝码、重启恢复、失败退避与死信、重复投递幂等，主路径对齐参照本体 `dao-memory-store/src/memory-store.ts`。
+2. **erasure mark/purge**：`mark_erasure`（规则 + 根标记 `deleted` + 结构化 receipt，同事务原子）、`rollback_erasure_mark`（purge 前可回滚）、`purge_erasure`（物理清除正文 + 无正文 tombstone head + receipt `purged`，purge 后不可恢复）；保留/容量语义按参照本体；越权、未标记、重复 purge、purge 后回滚均返回稳定错误码。
 3. **alias purge 级联**：purge 时按“非删除 root 的 revision 链覆盖关系”级联删除失去覆盖的 facet 级/主题级 alias（含 candidate/active/retired），共享 facet/主题的 alias 保留；禁止悬挂 alias；级联任一步失败整事务回滚并返回 `MEMORY_PURGE_INCOMPLETE`。
 4. **单写者拒绝**：账本目录级独占文件锁（`<canonical-ledger-dir>/.dao-ledger.writer.lock`，`std::fs::File::try_lock` + 进程内目录登记）；同进程/跨进程第二个写者立即返回 `LEDGER_WRITER_LOCKED`，不排队等待 `busy_timeout`；正常 `drop` 或进程崩溃退出均由 OS 释放锁，不留死锁。
 5. **Windows 路径与锁行为说明**：分隔符、NTFS 大小写不敏感、长路径、`flock`/`LockFileEx` 差异、WAL/共享冲突和未验证风险写入 §6；不宣称 Windows 已验证（实测归 T-V30）。
@@ -28,7 +28,7 @@
 - **不新增依赖**：`Cargo.toml`/`Cargo.lock` 不变；仍 direct=3；T-I11 三档口径 tier1（目标过滤 normal 外部）16、tier2（lockfile 外部）31、tier3（Linux x64 实际编译）16（未过滤 metadata normal=26 仅解释差额，不作判定）；无 `tokio`/`sqlx`/`napi`；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
 - **新错误码不静默新增**：4 个不在基线 `40+1` 内的码在 §7 逐条列明并标注“待裁定”（交付时状态；2026-12-20 已裁定并登记于 T-C01 §6.6.1，见 §7.2）；2 个基线码按基线语义实现。
 - **冻结文档说明**：`docs/rust-rewrite/ledger-format.md` 保持 T-I11 冻结基线原样，本补丁不改写其中 §5.2/§5.5/§6.1 的 T-I11 范围表述；T-I22 之后的生命周期能力、错误码扩展与测试计数以本文件 §2–§9 为准。
-- 说明：交接包 TS 方法对越状态调用较宽松（如 `extract`/`stage`/`fail`/`complete` 仅部分检查状态）；本卡按任务要求把“合法迁移”显式化，非法迁移返回 `LEDGER_OUTBOX_TRANSITION_INVALID`，主流程行为与 TS 契约一致（差异见 §2.6）。
+- 说明：参照本体 TS 方法对越状态调用较宽松（如 `extract`/`stage`/`fail`/`complete` 仅部分检查状态）；本卡按任务要求把“合法迁移”显式化，非法迁移返回 `LEDGER_OUTBOX_TRANSITION_INVALID`，主流程行为与 TS 契约一致（差异见 §2.6）。
 
 ### 1.3 代码与文档落点
 
@@ -102,7 +102,7 @@ reconcile: leased/extracted/candidate
 
 ### 2.3 迁移表（API 契约）
 
-所有写操作都在一个 `BEGIN IMMEDIATE` 事务内完成；失败自动 `ROLLBACK`。`operationId = sha256("tenantId|workspaceId|ownerId|sourceRef|extractorVersion")` 小写十六进制（与交接包 `operationIdFor` 一致）。
+所有写操作都在一个 `BEGIN IMMEDIATE` 事务内完成；失败自动 `ROLLBACK`。`operationId = sha256("tenantId|workspaceId|ownerId|sourceRef|extractorVersion")` 小写十六进制（与参照本体 `operationIdFor` 一致）。
 
 | API | 允许的起始状态 | 目标状态 | 字段/行为 | 幂等/拒绝 |
 |---|---|---|---|---|
@@ -132,9 +132,9 @@ reconcile: leased/extracted/candidate
 - **重复 extract**：`extracted` 上以相同 `resultRevisionId` 再次 `extract` 幂等返回；不同 result 视为非法迁移。
 - **重复 stage**：`extracted` 上再次 `stage` 以新批次替换暂存（允许工作重放）；非法起始状态返回稳定码。
 
-### 2.6 与交接包 TS 的差异（诚实说明）
+### 2.6 与参照本体 TS 的差异（诚实说明）
 
-| 点 | 交接包 TS | T-I22 Rust | 原因 |
+| 点 | 参照本体 TS | T-I22 Rust | 原因 |
 |---|---|---|---|
 | 越状态调用 `extract`/`stage`/`fail`/`complete` | 多数只查记录存在/committed，未逐状态拒绝 | 按 §2.3 迁移表拒绝并返回 `LEDGER_OUTBOX_TRANSITION_INVALID` | 任务明确要求“完整状态与合法迁移”“非法迁移返回稳定拒绝码” |
 | `complete` 字段 | 保留既有 `leaseUntil`/`nextAttemptAt` | 对齐 TS（不额外清） | 行为等价基线 |
@@ -192,7 +192,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 1. 查 root：不存在时同 `memoryId` 在其他 scope → `MEMORY_SCOPE_DENIED`，否则 `MEMORY_NOT_FOUND`。
 2. receipt `state="purged"` 或 head 已是 tombstone → `LEDGER_PURGE_ALREADY_COMPLETED`。
-3. root 必须 `status='deleted'`（mark 之后或交接包 `compareAndSetRoot(deleted)` 之后）；否则 `MEMORY_NOT_FOUND`（对齐 TS `purgeCommitted`，不提前清正文）。
+3. root 必须 `status='deleted'`（mark 之后或参照本体 `compareAndSetRoot(deleted)` 之后）；否则 `MEMORY_NOT_FOUND`（对齐 TS `purgeCommitted`，不提前清正文）。
 4. 沿 `headRevisionId -> supersedesRevisionId` **直接遍历 revision 链**（绕过擦除读门，支持“擦除规则不阻止自己的 purge”）；成环/缺链 → `MEMORY_STORE_QUARANTINED`。收集全部待删 revision id、`(subjectId, facetId)` 对、subject 集合。
 5. 遍历同 scope 所有 `status <> 'deleted'` 的 root 的 revision 链，计算仍被覆盖的 `(subject, facet)` 与 subject 集合。
 6. 计算孤儿 alias 集合：对 purged 链出现过的 `(subject, facet)` 不再被任何存活 root 覆盖 → 删该 facet 的 alias；对 purged 链出现过的 subject 不再被任何存活 root 覆盖 → 删该 subject 的全部 alias（含 subject 级与所有 facet、所有状态 `candidate/active/retired`）；仍被覆盖的 facet/主题 alias 保留。
@@ -211,10 +211,10 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 | `purge_erasure` 事务内进程崩溃（未提交） | SQLite WAL 回滚整个 purge（子进程 `exit(0)` 实测）：正文/alias/root=marked 完好，无半清理 | 重开后 `purge_erasure` 成功；`erasure_crash_mid_purge_recovers_without_resurrection` |
 | `purge_erasure` 已提交后崩溃/重启 | root=purged+tombstone，原正文已删，规则仍在 | 读/历史仍不可见，不复活；重复 purge/rollback 返回 `LEDGER_PURGE_ALREADY_COMPLETED` |
 
-### 3.3 容量与保留策略（按交接包语义）
+### 3.3 容量与保留策略（按参照本体语义）
 
 - **容量按驻留表**：`maxRoots` 含 deleted 身份——purge 后 root 行保留，仍占 `maxRoots`（测试 `erasure_capacity_retention_and_alias_slot_semantics` 断言后续新记忆返回 `MEMORY_CAPACITY_EXCEEDED`）；`maxRevisions` 含历史与 tombstone——purge 删除原链 `N` 条并写入 1 条无正文 tombstone，驻留 revision 数由 `N` 变为 `1`，容量按驻留行计；`maxAliases`/`maxAliasesPerFacet` 在级联删除后释放槽位（同一测试断言新 alias 可写入）；`maxErasureRules` 满时新目标 `mark_erasure` 返回 `MEMORY_CAPACITY_EXCEEDED`，回滚删除规则后槽位可复用；替换同 target 规则不占新容量。
-- **保留策略**：`revision.retentionClass` 与 `revision.expiresAt` 是读取/召回策略（交接包 `contracts.ts` 注释“TTL expiry is separate from physical purge”），**不阻止显式擦除 purge**；`permanent` 且 `expiresAt` 很远的记录在 `mark_erasure` + `purge_erasure` 下仍被物理清除（测试覆盖）。本卡不实现自动 TTL 清理/保留期扫描（属后续维护任务）。
+- **保留策略**：`revision.retentionClass` 与 `revision.expiresAt` 是读取/召回策略（参照本体 `contracts.ts` 注释“TTL expiry is separate from physical purge”），**不阻止显式擦除 purge**；`permanent` 且 `expiresAt` 很远的记录在 `mark_erasure` + `purge_erasure` 下仍被物理清除（测试覆盖）。本卡不实现自动 TTL 清理/保留期扫描（属后续维护任务）。
 - 删除已存在记忆（retire/purge）不受 `maxRoots` 上限阻止；新增记录在容量满时按上表返回稳定码。
 
 ### 3.4 erasure 错误码断言
@@ -236,8 +236,8 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ### 4.1 引用关系与级联规则
 
-- 账本内 alias 的身份为 `(tenantId, workspaceId, ownerId, subjectKey, facetKey, lower(lang), kind, normalized)`，语义上引用 `revisions.subjectId` / `revisions.facetId`（同 scope）；schema 未建跨表 FK（交接包六表原样），因此由 purge 事务按引用覆盖关系应用级联。
-- 覆盖判定（与交接包 `stillCovered` 等价）：同 scope 内所有 `status <> 'deleted'` 的 root，沿其 head revision 的 `supersedesRevisionId` 链收集 `(subjectId, facetId)` 对与 `subjectId` 集合。
+- 账本内 alias 的身份为 `(tenantId, workspaceId, ownerId, subjectKey, facetKey, lower(lang), kind, normalized)`，语义上引用 `revisions.subjectId` / `revisions.facetId`（同 scope）；schema 未建跨表 FK（参照本体六表原样），因此由 purge 事务按引用覆盖关系应用级联。
+- 覆盖判定（与参照本体 `stillCovered` 等价）：同 scope 内所有 `status <> 'deleted'` 的 root，沿其 head revision 的 `supersedesRevisionId` 链收集 `(subjectId, facetId)` 对与 `subjectId` 集合。
 - 级联删除：
   - 对被 purge 链出现过的 `(subject, facet)`，若没有任何存活 root 覆盖该对，删除该 subject+facet 的全部 alias；
   - 对被 purge 链出现过的 subject，若没有任何存活 root 覆盖该 subject，删除该 subject 的全部 alias（含 `facetKey=""` 主题级与所有 facet 级）；
@@ -507,7 +507,7 @@ cargo audit
 git apply -R "$DELIVERY/T-I22/T-I22-ledger-lifecycle.patch"
 ```
 
-或丢弃干净验证目录；未改主仓库根与交接包/既有交付物。
+或丢弃干净验证目录；未改主仓库根与参照本体/既有交付物。
 
 ### 10.4 失败重试速查
 
@@ -559,4 +559,4 @@ git apply -R "$DELIVERY/T-I22/T-I22-ledger-lifecycle.patch"
 - `evidence/`：`env-versions.txt`、`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`、`sha256sums-clean.txt`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件数与 SHA-256 清单；任务卡申报文件数与字节数以最终交付目录为准）
 
-未修改主仓库根、交接包与 T-I10/T-I11/T-B01/T-B02/T-C01 既有交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+未修改主仓库根、参照本体与 T-I10/T-I11/T-B01/T-B02/T-C01 既有交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

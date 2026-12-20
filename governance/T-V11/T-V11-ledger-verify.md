@@ -22,10 +22,10 @@
 2. **干净构建**：空 git 仓库依次 `git apply --check` / `git apply` T-I10 与 T-I11 补丁，4 次退出均为 0（30 个文件）；`cargo check --workspace --all-targets --locked` 退出 0；`cargo test --workspace --locked` 退出 0，**21 passed / 0 failed / 0 ignored**（1+6+11+1+1+1，doc-tests 0）；交付源码无 `#[ignore]`、无 `#[should_panic]`、无 `cfg_attr(..., ignore)`。
 3. **格式事实**：实际建库物理表严格为六表 + `ledger_meta`（`aliases`、`erasure_rules`、`facet_schemas`、`ingest`、`ledger_meta`、`revisions`、`roots`），另有唯一索引 `aliases_identity` 与 2 个触发器；`ledger_meta` 为 `(formatVersion=1, domainVersion=12)`，`PRAGMA user_version=1`；独立构造 `formatVersion=2`、`domainVersion=11`、`user_version=2` 均返回稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED`，缺表返回 `MEMORY_STORE_QUARANTINED`，非账本库返回 `LEDGER_FORMAT_VERSION_UNSUPPORTED`，0 字节文件可初始化为新账本，`user_version=0` + 合法 `ledger_meta` 可打开；文件型 PRAGMA 实测 `journal_mode=wal`、`synchronous=1`、`busy_timeout=5000`、`foreign_keys=1`、`user_version=1`，与 `ledger-format.md` §2.1/§4.1 一致。
 4. **事务与并发**：7 个写 API 均为 `&mut self`，全部经 `with_write_tx`（`BEGIN IMMEDIATE` / `COMMIT` / 失败 `ROLLBACK`）；`commit_revision` 的 root upsert 与 revision insert 在同一事务闭包内。独立探针在 root 已 upsert 后向 `revisions` 注入 `RAISE(ABORT)` 触发器，`commit_revision` 返回错误且 root 保持 generation=1/head=`rev-a-1`、失败 revision 不存在；batch 重复 root 失败后无半写残留。`SQLITE_BUSY` 等待/重试/耗尽返回 `MEMORY_CONFLICT` 的 3 类并发测试通过；崩溃恢复用真实子进程未提交事务实现，独立验证子进程确实执行了 root 与 revision 两次 INSERT 后 `exit(0)`，未提交行在重开后回滚且既有已提交数据完好。
-5. **测试真实性**：测试真实读取 T-B02 合成夹具（8 个 v9–v12 natural/boundary 账本、3 个损坏账本、`erasure-boundary`），并通过 4 组夹具变异实验独立证实：改 `domain` 即失败、把合法 revision 文本改成新合法值仍通过（期望值来自夹具而非硬编码）、注入 4097 字符文本按契约报 `MEMORY_INPUT_INVALID`、修复 dangling head 后损坏夹具断言失败。抽取 5 个损坏夹具核对（另附 version-8/13）：`MEMORY_INPUT_INVALID`、`MEMORY_STORE_QUARANTINED` 均在交接包 `contracts.ts:409,412` 与 T-C01 §6.1（对应 `ledger-format.md` §5.3 第 24/36 号）真实存在；版本不兼容使用新稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED`（不在基线 40 内，已单列 U-04）。`aliases` 64 合法 / 65 拒绝 / 最多 4 个（第 5 个拒绝）、alias `text`/`normalized` 256 合法 / 257 拒绝均被测试断言，独立探针亦在 `put_alias` 写入路径复核通过。
+5. **测试真实性**：测试真实读取 T-B02 合成夹具（8 个 v9–v12 natural/boundary 账本、3 个损坏账本、`erasure-boundary`），并通过 4 组夹具变异实验独立证实：改 `domain` 即失败、把合法 revision 文本改成新合法值仍通过（期望值来自夹具而非硬编码）、注入 4097 字符文本按契约报 `MEMORY_INPUT_INVALID`、修复 dangling head 后损坏夹具断言失败。抽取 5 个损坏夹具核对（另附 version-8/13）：`MEMORY_INPUT_INVALID`、`MEMORY_STORE_QUARANTINED` 均在参照本体 `contracts.ts:409,412` 与 T-C01 §6.1（对应 `ledger-format.md` §5.3 第 24/36 号）真实存在；版本不兼容使用新稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED`（不在基线 40 内，已单列 U-04）。`aliases` 64 合法 / 65 拒绝 / 最多 4 个（第 5 个拒绝）、alias `text`/`normalized` 256 合法 / 257 拒绝均被测试断言，独立探针亦在 `put_alias` 写入路径复核通过。
 6. **错误码范围**：`LedgerErrorCode` 7 个（6 个基线 `MEMORY_*` + 1 个新格式自有码）；`ViolationCode` 18 个写侧码。`ledger-format.md` §5.3 与 T-C01 §6.1 **40/40 码集与顺序完全一致**（6 已实现、34 逐条标为未实现属后续任务）；§5.4 与 T-C01 §6.2 **21/21 拒绝码集与顺序完全一致**（18 已实现、3 读侧守卫逐条标为未实现）；未假装全套实现。
 7. **依赖与审计**：独立统计第三方直接运行时依赖 **3**（`rusqlite 0.44.0`、`serde_json 1.0.157`、`unicode-normalization 0.1.25`，≤10）；`check-deps.py` normal 边口径唯一外部传递 **26**（≤60）；`Cargo.lock` 全量 35 包 = 4 工作区 + 31 外部（含 5 个 build-only 包，仍 ≤60）；Linux x64 实际编译 normal 外部包 **16**；无 `tokio`/`sqlx`/`napi`。`foldhash 0.2.0` 的 `Zlib` 已登记于 `deny.toml`（`allow=["MIT","Zlib"]`）与 `workspace-skeleton.md` §5.2/§6，且多处明确标注「许可证清单待用户确认」。独立复跑 `cargo deny check` 退出 0（advisories/bans/licenses/sources 全 ok）；`cargo audit` 退出 0（1663 条 advisory，扫描 35 个 lockfile 包，0 漏洞）。
-8. **边界**：`#![forbid(unsafe_code)]` 4/4 crate 根，`unsafe` 记号 0（`check-unsafe.sh` RESULT=PASS）；补丁 15 个 `diff --git` = 10 个新增文件 + 5 个骨架内修改文件（修改型 hunk 已逐项列出），无删除/重命名/二进制/模式变更，未改主仓库根与交接包；无迁移工具、业务工具、Remote、UI 实现；无密钥、`.env*`、个人数据或未脱敏日志。
+8. **边界**：`#![forbid(unsafe_code)]` 4/4 crate 根，`unsafe` 记号 0（`check-unsafe.sh` RESULT=PASS）；补丁 15 个 `diff --git` = 10 个新增文件 + 5 个骨架内修改文件（修改型 hunk 已逐项列出），无删除/重命名/二进制/模式变更，未改主仓库根与参照本体；无迁移工具、业务工具、Remote、UI 实现；无密钥、`.env*`、个人数据或未脱敏日志。
 
 ---
 
@@ -213,9 +213,9 @@ PRAGMA user_version = 1
 
 **(3) 抽取 5 个损坏夹具核对断言错误码（并附 version-8/13）**
 
-核对夹具实际字段与 T-B02 `fixtures-manifest.md` 第 275–281 行一致，并核对测试断言码在交接包源码/契约基线中是否存在：
+核对夹具实际字段与 T-B02 `fixtures-manifest.md` 第 275–281 行一致，并核对测试断言码在参照本体源码/契约基线中是否存在：
 
-| # | 夹具 | 夹具实际缺陷（实测核对） | 测试断言（`ledger_fixtures.rs`） | 码在交接包/基线中是否存在 | 测试是否直接读取该夹具文件 |
+| # | 夹具 | 夹具实际缺陷（实测核对） | 测试断言（`ledger_fixtures.rs`） | 码在参照本体/基线中是否存在 | 测试是否直接读取该夹具文件 |
 |---:|---|---|---|---|---|
 | 1 | `corrupted/ledger/out-of-range-records.json` | root `generation=0`、`schemaVersion=0`、`status=archived`；revision `observedAt=-1`、`confidence=1.5`、`value.text` 4097、`tags` 9；ingest `status=bogus`、`attempt=-1`、`candidate.body` 4097、`aliases` 5、`lang` 36、`candidates` 9、`error` 513、`dedupe.at=-1` | `parse_fixture_tables` / `RootRecord` / `RevisionRecord` / `IngestRecord` 均 `MEMORY_INPUT_INVALID` | 存在：`contracts.ts:409`（`memoryErrorCode`）、T-C01 §6.1（`ledger-format.md` §5.3 #24）；契约 zod 上限见 `contracts.ts:177-335` | 是 |
 | 2 | `corrupted/ledger/out-of-range-erasure-alias-facet.json` | erasure `targetType=session`、`reason` 257、`createdAt=-1`；alias `text=""`、`lang="not a language tag!"`、`kind=nickname`、`status=unknown`、`sourceRef=""`、`changeReason=""`、`createdAt=-1`、`normalized` 与文本不一致；facet `sensitivity=secret`、`visibilityLayer=public`、`defaultVisible="yes"`、`version=0`、`unit` 65 | `ErasureRule` / `FacetSchemaRecord` / `AliasRecord` 均 `MEMORY_INPUT_INVALID` | 存在：同上（`contracts.ts:409`、T-C01 §6.1、`ledger-format.md` §5.3 #24） | 是 |
@@ -257,7 +257,7 @@ LEDGER_FORMAT_VERSION_UNSUPPORTED
 - 独立脚本按 T-C01 表头解析对照：
   - T-C01 §6.1 `MEMORY_*` 全集 40 个；`ledger-format.md` §5.3 40 行，**集合一致、顺序一致**，40 行逐条列出（6 行标注「已实现」、34 行标注「未实现属后续任务」），无遗漏、无多写、无「全套已实现」表述。
   - T-C01 §6.2 `ViolationCode` 21 个；`ledger-format.md` §5.4 21 行，**集合一致、顺序一致**；18 行已实现、3 行（第 19–21 号读侧守卫）明确标为未实现属后续任务。
-- 额外稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 不在基线 40 内；`ledger-format.md` §5.2 说明「新格式自有稳定码，不属于基线 40 个 `MEMORY_*`，因交接包未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码」；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。登记为 U-04 供用户/契约维护者确认。
+- 额外稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 不在基线 40 内；`ledger-format.md` §5.2 说明「新格式自有稳定码，不属于基线 40 个 `MEMORY_*`，因参照本体未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码」；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。登记为 U-04 供用户/契约维护者确认。
 - 测试 `stable_code_strings_match_contract_enum` 断言 7 个实现码字符串与 18 个写侧拒绝码列表，与源码一致。
 
 **结果：通过（40/40 与 21/21 逐条覆盖；新增格式码已记录为 U-04）。**
@@ -358,7 +358,7 @@ docs/rust-rewrite/ledger-format.md
 | `deny.toml` | 1 | 注释更新；`[graph]` 增加 `targets = ["x86_64-unknown-linux-gnu"]`；`[licenses] allow = ["MIT", "Zlib"]` |
 | `docs/rust-rewrite/workspace-skeleton.md` | 5 | §1 审计状态、目录树注释、§5.2 直接/传递依赖清单与计数、§5.3 `cargo tree` 输出、§6 deny/audit 日志与许可证待确认说明，由 T-I10 更新为 T-I11 实测值 |
 
-- 补丁不涉及主仓库根（DSH-DAO）或交接包；本沙箱未接入主仓库，故以空 git 仓库验证补丁可干净应用（见 3.2），并在补丁路径清单上确认全部位于骨架相对路径内、无 `../` 或外部绝对路径（测试中指向共享 T-B02 的路径仅作为夹具回退读取，不写入交付文件）。
+- 补丁不涉及主仓库根（DSH-DAO）或参照本体；本沙箱未接入主仓库，故以空 git 仓库验证补丁可干净应用（见 3.2），并在补丁路径清单上确认全部位于骨架相对路径内、无 `../` 或外部绝对路径（测试中指向共享 T-B02 的路径仅作为夹具回退读取，不写入交付文件）。
 
 **结果：通过。**
 
@@ -371,7 +371,7 @@ docs/rust-rewrite/ledger-format.md
 | U-01 | 许可证清单待用户确认（新增 `foldhash` Zlib 及 rusqlite/bundled SQLite、serde_json、unicode-normalization 与传递包） | `deny.toml` 已临时允许 `MIT`+`Zlib` 并通过审计，但文档明确仍需用户确认；未冒充已确认 | `grep -n '许可证清单待用户确认' deny.toml docs/rust-rewrite/workspace-skeleton.md docs/rust-rewrite/ledger-format.md` |
 | U-02 | 后续任务范围未实现：旧格式原地读取/迁移（T-I13）、outbox 状态机/purge/回忆/冷库/p2/embedding/协议/CLI/sidecar/UI/业务工具/Remote；34 个基线 `MEMORY_*` 码与 3 个读侧拒绝码未实现 | 属本卡明确不做的范围，文档 §1.2/§5.3/§5.4/§5.5 逐条列出；需后续任务补齐，不代表完整记忆系统已可用 | `grep -c '未实现属后续任务' docs/rust-rewrite/ledger-format.md`（应为 38 行：§5.3 34 行 + §5.4 3 行 + §5.4 末尾说明 1 行）；`sed -n '25,31p;169,260p' docs/rust-rewrite/ledger-format.md` |
 | U-03 | T-B02 `corrupted/ledger/` 共 7 个损坏夹具中，测试直接读取 3 个（`out-of-range-records`、`out-of-range-erasure-alias-facet`、`dangling-head`）；`invalid-json`、`truncated`、`version-8`、`version-13` 由测试内构造等价损坏场景断言，未直接 `load_fixture` 这 4 个文件 | 主账本 v9–v12 8 个夹具与 3 个损坏夹具确为数据驱动（已做变异实验）；若验收要求「全部损坏夹具文件必须数据驱动读取」，此 4 项尚未闭合；当前断言码与场景语义一致 | `grep -rn 'load_fixture' crates/core/dao-core/tests`；`ls /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic/corrupted/ledger` |
-| U-04 | 版本不兼容错误码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 为新增稳定码，不在契约基线 40 个 `MEMORY_*` 内 | `ledger-format.md` §5.2 已说明理由（交接包未定义格式版本错误码、Q3=B 需可辨别稳定拒绝码）；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。若契约维护者要求必须复用基线码，则需重新确认错误码映射 | `grep -n 'LEDGER_FORMAT_VERSION_UNSUPPORTED' docs/rust-rewrite/ledger-format.md crates/core/dao-core/src/ledger/error.rs`；`grep -n 'version-incompatible' /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/fixtures-manifest.md` |
+| U-04 | 版本不兼容错误码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 为新增稳定码，不在契约基线 40 个 `MEMORY_*` 内 | `ledger-format.md` §5.2 已说明理由（参照本体未定义格式版本错误码、Q3=B 需可辨别稳定拒绝码）；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。若契约维护者要求必须复用基线码，则需重新确认错误码映射 | `grep -n 'LEDGER_FORMAT_VERSION_UNSUPPORTED' docs/rust-rewrite/ledger-format.md crates/core/dao-core/src/ledger/error.rs`；`grep -n 'version-incompatible' /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/fixtures-manifest.md` |
 | U-05 | 依赖清单文档口径小漂移：`Cargo.lock` 35 包 = 4 工作区 + 31 外部（含 `cc`/`find-msvc-tools`/`pkg-config`/`shlex`/`vcpkg` 5 个 build-only 包）；§5.2/§7 按 `check-deps.py` normal 边列 26 个，未逐项列出 5 个 build 包，且「Cargo.lock 还包含 wasm-only 链」易被读成 26 之外（实际 wasm 链已在 26 内） | 不影响预算（最保守 31 ≤ 60、直接 3 ≤ 10）；建议治理复核时统一清单口径与措辞，属于文档一致性小项 | `python3 scripts/check-deps.py`；`grep -n 'Cargo.lock 还包含\|外部依赖去重总数' docs/rust-rewrite/workspace-skeleton.md`；用 `cargo metadata --locked` 统计外部包=31 |
 | U-06 | 两处测试表达/覆盖说明需知悉：① `duplicate_keys_foreign_keys_and_atomic_commit` 注释称「重复 revisionId 在 root 更新后失败并回滚」，实际实现先查重复再 `upsert_root`，该用例本身未在 root 更新后触发失败（回滚已由该测试的 dangling/孤儿批次用例及本次独立触发器探针验证）；② `crash_child_helper` 在正常套件无 env 时直接返回，作为 1 个通过用例计入 21，其真实写入在父测试 spawn 的子进程中执行（本次独立验证子进程确会因缺表/触发器阻断而退出 101） | 实现行为正确、回滚与崩溃恢复均有独立证据；仅测试注释/用例计数口径不够直观，非阻塞 | `grep -n 'Duplicate revision id' crates/core/dao-core/tests/ledger_fixtures.rs`；`sed -n '127,199p' crates/core/dao-core/tests/ledger_concurrency.rs` |
 
@@ -771,7 +771,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 
 ### 9.3 R-03 复核（ingest 可选性）
 
-`ledger-format.md:97` 与交接包 `contracts.ts:307-335`（`ingestRecordSchema`）逐项对照：
+`ledger-format.md:97` 与参照本体 `contracts.ts:307-335`（`ingestRecordSchema`）逐项对照：
 
 | 字段 | contracts.ts | 文档 :97 | 判定 |
 |---|---|---|---|

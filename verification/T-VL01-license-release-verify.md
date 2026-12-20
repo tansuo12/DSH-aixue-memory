@@ -36,7 +36,7 @@
 | 4 | 门禁有效性（copyleft/MIT/SPDX 头负向） | **PASS** | 临时 crate GPL/AGPL/LGPL/SSPL 均被拒；MIT 正对照通过；SPDX 头删除两行后门禁 exit 1 |
 | 5 | `SECURITY.md` 事实与行号 | **FAIL** | T-I11/T-I22 行为事实一致；行号抽查漂移；T-I12 冷索引披露缺失/过期 |
 | 6 | T-L04 检查单与复跑 | **FAIL** | `RELEASE_GATE=FAIL` 的大方向成立，但门①证据在脚本上不能复现；计数与哈希陈旧 |
-| 7 | 边界（泄露/无 copyleft/依赖/unsafe） | **PASS（含 Info 备注）** | 无禁止文件/目录/真实密钥；36 包无 copyleft；交接包 9/9 MIT；lock 未变；deps/unsafe PASS |
+| 7 | 边界（泄露/无 copyleft/依赖/unsafe） | **PASS（含 Info 备注）** | 无禁止文件/目录/真实密钥；36 包无 copyleft；参照本体 9/9 MIT；lock 未变；deps/unsafe PASS |
 | 附 | 快照一致性（验证期间共享盘并发变更） | **FAIL（流程）** | 共享盘 T-L01 在 09:48:37–52 被替换为 `3808da26…`/43827B；T-I13/T-I14 出现、T-C01 更新；新快照未复验，需确认最终快照后重跑 |
 
 ---
@@ -136,7 +136,7 @@ git show c905c4694e317eff1f529f0fed047c2ce202d11a:LICENSE | sha256sum
 ### 3.2 NOTICE / MIT / BSD-3 两时点 / 不主张背书
 
 - `NOTICE` 核对：
-  - MIT 时点：官方基线 `9e7a095…`、tag `22a53e17…`、交接包 9 包均 MIT、自有代码 MIT；`licenses/DSH-MIT.txt` 指向明确 — **通过**
+  - MIT 时点：官方基线 `9e7a095…`、tag `22a53e17…`、参照本体均 MIT、自有代码 MIT；`licenses/DSH-MIT.txt` 指向明确 — **通过**
   - BSD-3 时点：`b67e81ac…`、`2026-06-10`、`Copyright (c) 2026, DeepSeek`；MIT 切换 `c905c469…`、`2026-08-13`；`licenses/DSH-BSD-3-Clause.txt` 指向明确 — **通过**
   - 非官方背书：明确写有“不隶属”“不主张任何官方认可或官方背书”，并附英文 `not affiliated with, endorsed by, or sponsored by` — **通过**
   - 派生关系：NOTICE 写明“是 DeepSeek Harness（DSH）DAO 记忆插件与相关包的独立 Rust 重写，来源仓库为 …”，并保留上游来源与两个时点；**未出现字面“派生/derived”**。显式“DSH-derived”归属存在于 23 个派生源文件头与 `license-provenance.md`。语义上已交代来源重写关系，但若按 T-L01 任务卡“NOTICE 明确 DSH 派生代码来源”的字面口径，建议 T-L01 所有者补一处“派生/derived”措辞（Low，见 F-06）。
@@ -321,7 +321,7 @@ RELEASE_GATE=FAIL
 - **内部路径**：T-L03 文档与 T-L04 证据含 `/workspace/...`、`/home/trae/.cargo`、`/trae/shared/...` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
 - **无 copyleft**：
   - `cargo metadata --locked`：36 包，`copyleft_or_missing=0`；许可证表达式为 MIT / Apache-2.0 / BSD / Zlib / Unicode-3.0 / `Unlicense OR MIT`（按 MIT 分支通过）；
-  - 交接包 `dao-rust-handoff-2026-12-19.zip`：9 个 `package.json` 全部 `license=MIT`，0 个 copyleft/UNLICENSED；
+  - 参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`：9 个 `package.json` 全部 `license=MIT`，0 个 copyleft/UNLICENSED；
   - `cargo deny check licenses`（应用树）exit **0**，`licenses ok`；`check-license-policy.py` exit 0。
 - **依赖/unsafe 不受影响**：
   - 基线树（T-I10→T-I11→T-I22→T-I12→T-I16）与全链树 `Cargo.lock` 逐字节一致：`493eb05b4f44eec93abe470668a49552fd55331f1694c01fd377af17c0696cd8`，`cmp` exit 0；

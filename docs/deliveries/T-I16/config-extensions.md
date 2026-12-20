@@ -7,7 +7,7 @@
 | 契约基线 | `deliveries/T-C01/contract-baseline.md` §5（配置字段与默认值）、§8（设计总纲核验条目） |
 | 基线链路 | T-I10 工作区骨架 + T-I11/T-I22 当前账本交付（`deliveries/T-I10/`、`deliveries/T-I11/`、`deliveries/T-I22/` 当前件）；补丁在此基础上新增核心 crate `crates/core/dao-config` |
 | 唯一主交付物 | `deliveries/T-I16/T-I16-config-extensions.patch`（同目录说明文档与证据） |
-| 结论 | 统一配置模型、严格 JSON、`configVersion` 与 v0→v1 迁移、9 包字段 schema/默认值/边界、策略预设、embedding 解析与凭据脱敏、persona/工具预设、skill 配置加载面、13 个扩展点契约与注册表全部落地并测试通过；独立形态零 JS/YAML 求值 |
+| 结论 | 统一配置模型、严格 JSON、`configVersion` 与 v0→v1 迁移、参照本体字段 schema/默认值/边界、策略预设、embedding 解析与凭据脱敏、persona/工具预设、skill 配置加载面、13 个扩展点契约与注册表全部落地并测试通过；独立形态零 JS/YAML 求值 |
 
 > 本文件随 T-I16 补丁写入仓库 `docs/rust-rewrite/config-extensions.md`；共享交付目录保留同名副本。
 
@@ -18,20 +18,20 @@
 ### 1.1 本卡实现
 
 1. **配置是一等公民**：格式、加载、校验、默认值、版本标识、迁移与兼容路径集中在 `dao-config` 一个 crate；
-2. **9 包配置契约**：`dao-memory`（101 标量/枚举/数组字段 + `scope` + `embedding` = 103 顶层字段；`embedding` 17 子字段）、`dao-memory-store`（9）、`dao-memory-cold`（6）、`dao-substrate`（7）、`client-ui-dao-memory`（4）、`dao-memory-mcp`（6）、`dao-tier-b-preview`（0）；bundle 两种形态与策略预设以严格 JSON 模板产出；
+2. **参照本体配置契约**：`dao-memory`（101 标量/枚举/数组字段 + `scope` + `embedding` = 103 顶层字段；`embedding` 17 子字段）、`dao-memory-store`（9）、`dao-memory-cold`（6）、`dao-substrate`（7）、`client-ui-dao-memory`（4）、`dao-memory-mcp`（6）、`dao-tier-b-preview`（0）；bundle 两种形态与策略预设以严格 JSON 模板产出；
 3. **版本与迁移**：统一 `configVersion = 1`；v0 旧扁平 `dao-memory` 配置与无版本号包装结构均可确定性迁移到 v1；未来版本显式拒绝；迁移幂等；
 4. **策略预设**：37 个字段 × 3 个预设（`performance` / `balanced` / `conservative`），显式配置字段优先，`custom` 不套预设；
 5. **Embedding**：显式配置 > 环境变量 > provider 默认；Qwen3 离散维度、Azure 必填项、`truncate` 口径、凭据引用（`env:` / `credential:` / `apiKeyEnv`）与脱敏；
 6. **现有键与整行替换覆写**：`dao-memory` 既有配置键全部保留；把 README 的整行替换注意项变成 `replace_plugin_config` / `inspect_whole_line_override` 可执行检查；
 7. **persona / 工具预设**：可配置、可校验、可局部覆写；覆写失败事务式回退到上一有效值；`preset-dao` 作为配置模板（非写死逻辑）；
-8. **skill 配置接入面**（交接包基线缺口）：9 包侧声明式 `skills` 配置、严格 JSON 清单加载、覆写、best-effort / strict 失败回退与诊断；不重写宿主 skill 机制；
-9. **扩展点契约与注册表**（基线缺口补全）：12 个交接包既有扩展点 + `skill_catalog` 新增接入面，稳定契约版本、优先级组合、事务式批量注册、配置不变量守卫。
+8. **skill 配置接入面**（参照本体基线缺口）：参照本体侧声明式 `skills` 配置、严格 JSON 清单加载、覆写、best-effort / strict 失败回退与诊断；不重写宿主 skill 机制；
+9. **扩展点契约与注册表**（基线缺口补全）：12 个参照本体既有扩展点 + `skill_catalog` 新增接入面，稳定契约版本、优先级组合、事务式批量注册、配置不变量守卫。
 
 ### 1.2 明确不做 / 边界约束
 
 - 不引入 YAML/JS 引擎；独立形态配置只接受严格 JSON（注释、尾逗号、`!!js`、单引号等直接解析失败）。
 - 不做网络 I/O：embedding 只解析与校验配置，不构造 HTTP/TLS 客户端（客户端归 T-I15/T-I17）。
-- 不重写宿主 skill 机制：只提供 9 包侧配置与严格 JSON 描述符加载，不执行脚本，不读取 YAML。
+- 不重写宿主 skill 机制：只提供参照本体侧配置与严格 JSON 描述符加载，不执行脚本，不读取 YAML。
 - 不把用户层策略写死：persona 文本、工具清单、skill 集合、策略预设均是配置/模板；程序只固化安全与不变量（§8）。
 - 不改主仓库根、不合并；不引入 `tokio` / `sqlx` / N-API；核心 crate 根部 `#![forbid(unsafe_code)]`。
 
@@ -104,7 +104,7 @@
 - `plugins` 键为包名规范 id；接受挂载别名 `dao-memory-ui` → `client-ui-dao-memory`，与规范名同时出现时拒绝。
 - 所有对象严格拒绝未知字段（`CONFIG_FIELD_UNKNOWN`），并定位到完整字段路径（如 `plugins.dao-memory.embedding.truncate`）。
 - 未配置的可选字段遵循契约：有默认值则填默认，无默认（`modelProvider` 等 6 个模型路由字段、`scope` 仅在需要时）保持 undefined 不写入。
-- `dao-memory.toolsEnabled = true` 时必须显式提供 `scope`（对应交接包 `apply` 的抛错语义）；该检查在策略预设应用**之后**执行，因此 `strategy: performance` 也会触发此约束。
+- `dao-memory.toolsEnabled = true` 时必须显式提供 `scope`（对应参照本体 `apply` 的抛错语义）；该检查在策略预设应用**之后**执行，因此 `strategy: performance` 也会触发此约束。
 - `persona` 缺失表示不启用 persona；运行时不写死任何 persona 文本。`skills` 缺失等价于空配置。
 - 加载入口：`load_config_str` / `load_config_file` / `load_config_value`；底层 JSON 解析为 `parse_strict_json`（`serde_json`，拒绝非标准 JSON）。
 
@@ -136,7 +136,7 @@
 - §5.10 `strategy` 37 字段 × 3 预设 → `strategy` 模块；§5.7/§5.8 两 bundle 配置 → `bundles` 模块严格 JSON 模板；
 - §5.11 子格式版本（domain v12、向量 v2 等）保持原样，不被统一 `configVersion` 改写。
 
-T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有字段）：
+T-C01 §5 未定义、由本卡新增/统一的配置面（不改变参照本体既有字段）：
 
 | 位置 | 字段 | 类型 / 默认 | 说明 |
 |---|---|---|---|
@@ -144,7 +144,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 顶层 | `persona` | 对象，可选；缺失不启用 | persona / 工具预设，见 §5 |
 | 顶层 | `skills` | 对象，可选；`enabled=true`、`directories=[]`、`entries=[]`、`overrides={}`、`fallback=best-effort` | skill 声明式接入面，见 §6 |
 | 顶层 | `extensions` | 数组，默认 `[]` | 扩展点声明，见 §7 |
-| `dao-memory.embedding`、`dao-memory-mcp.embedding` | `truncate` | `left \| right`，无默认 | 交接包解析器/README/UI/MCP 已有而 `dao-memory` Schemastery 漏列；本卡统一纳入（§3.3） |
+| `dao-memory.embedding`、`dao-memory-mcp.embedding` | `truncate` | `left \| right`，无默认 | 参照本体解析器/README/UI/MCP 已有而 `dao-memory` Schemastery 漏列；本卡统一纳入（§3.3） |
 | `dao-memory-mcp.embedding.timeoutMs` | — | 整数 `>= 1` | 与解析器 `positiveInt` 统一（§3.3） |
 | `plugins` 键 | `dao-memory-ui` | 挂载别名 | 归一为 `client-ui-dao-memory`；与规范名并存时拒绝 |
 
@@ -154,7 +154,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 
 ### 2.3 既有配置键与整行替换覆写语义
 
-交接包 `README.md:64`：DSH profile patch 对 `dao-memory` 是**整行替换**而不是深合并；覆写时必须保留关键字段，否则 bundle 默认值不会到达。本卡提供可执行 API（`override_semantics` 模块）：
+参照本体 `README.md:64`：DSH profile patch 对 `dao-memory` 是**整行替换**而不是深合并；覆写时必须保留关键字段，否则 bundle 默认值不会到达。本卡提供可执行 API（`override_semantics` 模块）：
 
 - `replace_plugin_config(document, plugin, replacement)`：模拟整行替换（先移除同规范名/别名旧键，再插入新块），**不继承**旧块任何字段；
 - `inspect_whole_line_override(kind, replacement)`：
@@ -178,7 +178,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 根不是对象 | 非法文档 | 拒绝：`CONFIG_ROOT_TYPE` | — |
 
 - v1 文档序列化（`ResolvedConfigDocument::to_json`）可再次加载得到相同解析结果（测试覆盖 round-trip）。
-- 交接包没有任何统一配置文件版本字段（契约 §5.11 仅列各子格式版本：domain v12、工作记忆 v1、向量 v2、别名向量 v1、P2 快照 v1、遗忘提议 `{version:1}`、`dao-agent-state-v1`）；本卡定义的是**统一配置文档**版本，不改写这些子格式版本。
+- 参照本体没有任何统一配置文件版本字段（契约 §5.11 仅列各子格式版本：domain v12、工作记忆 v1、向量 v2、别名向量 v1、P2 快照 v1、遗忘提议 `{version:1}`、`dao-agent-state-v1`）；本卡定义的是**统一配置文档**版本，不改写这些子格式版本。
 - 兼容策略：只承诺 `0..=1`；新增不兼容字段时递增版本并新增有序迁移函数，保留旧迁移测试。
 
 ---
@@ -195,20 +195,20 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 - 默认值：`enabled=false`、`provider=openai`、模型/地址随 provider、`batchSize=64`、`dimensions=1536`（`qwen/qwen3-embedding-0.6b` 默认 1024）、`timeoutMs=30000`、`maxRetries=2`、`retryBaseDelayMs=250`、`cacheMaxEntries=1000`、`cacheTtlMs=300000`、`normalize=true`、`truncate=undefined`。
 - Qwen3 离散维度：0.6B `[64,128,256,512,768,1024]`、4B `[... ,1536,2048,2560]`、8B `[... ,4096]`；不匹配时 `EMBEDDING_CONFIG_INVALID` 定位 `plugins.<plugin>.embedding.dimensions`。
 - Azure：`enabled` 且 provider 为 `azure-openai` 时必须同时有 `azureDeployment` 与 `azureApiVersion`（显式或环境变量）。
-- 密钥：**只接受引用**——`apiKey` 必须是 `env:<VAR>` 或 `credential:<name>`，内联字面量返回 `CONFIG_SECRET_REFERENCE_INVALID` 且错误文本不回显；`apiKeyEnv` 指定环境变量名；未配置 `apiKeyEnv` 时读取 `DSH_DAO_EMBEDDING_API_KEY`。`enabled=true` 且非 ollama provider 时：既未配置 `apiKey` 引用也未配置 `apiKeyEnv`，或显式 `apiKey` 引用（`env:`/`credential:`）无法解析，返回 `EMBEDDING_CREDENTIAL_MISSING`（新增稳定码，来源 T-I16；路径 `plugins.<plugin>.embedding.apiKey`）；仅配置 `apiKeyEnv` 而对应环境变量暂未设置时解析通过并标记 `has_credential_reference=true`，凭据留待运行时解析。其余 embedding 配置语义错误仍返回交接包既有码 `EMBEDDING_CONFIG_INVALID`。
-- 环境变量解析：整数/非负数字非法或越界时错误定位到 `env.<VAR>`；布尔只接受 `1/true/yes` 与 `0/false/no`，其他值回落默认（与交接包一致）。
+- 密钥：**只接受引用**——`apiKey` 必须是 `env:<VAR>` 或 `credential:<name>`，内联字面量返回 `CONFIG_SECRET_REFERENCE_INVALID` 且错误文本不回显；`apiKeyEnv` 指定环境变量名；未配置 `apiKeyEnv` 时读取 `DSH_DAO_EMBEDDING_API_KEY`。`enabled=true` 且非 ollama provider 时：既未配置 `apiKey` 引用也未配置 `apiKeyEnv`，或显式 `apiKey` 引用（`env:`/`credential:`）无法解析，返回 `EMBEDDING_CREDENTIAL_MISSING`（新增稳定码，来源 T-I16；路径 `plugins.<plugin>.embedding.apiKey`）；仅配置 `apiKeyEnv` 而对应环境变量暂未设置时解析通过并标记 `has_credential_reference=true`，凭据留待运行时解析。其余 embedding 配置语义错误仍返回参照本体既有码 `EMBEDDING_CONFIG_INVALID`。
+- 环境变量解析：整数/非负数字非法或越界时错误定位到 `env.<VAR>`；布尔只接受 `1/true/yes` 与 `0/false/no`，其他值回落默认（与参照本体一致）。
 - 脱敏：`ResolvedEmbeddingConfig` 的 `Debug`、`redacted_json()` 使用去 userinfo/query/fragment/尾斜杠的 `safe_base_url()`，凭据显示 `[REDACTED]`/`apiKeyPresent`；`SecretString` 的 `Debug`/`Display` 固定 `[REDACTED]`，仅 `expose()` 可取原值；任意配置导出可调用 `redact_value` 递归脱敏（`apiKey`、`token`、`secret`、`password` 等键）。
 
-### 3.3 `embedding.truncate` 明确口径（交接包差异）
+### 3.3 `embedding.truncate` 明确口径（参照本体差异）
 
-- **交接包事实**：`truncate`（`left|right`）存在于 `EmbeddingConfigInput`、`resolveEmbeddingConfig`、`dao-memory/README.md`、`client-ui-dao-memory` 设置字段与 `dao-memory-mcp` 的 embedding schema，但未列入 `dao-memory` 的 Schemastery `Config` 对象（见契约 §5.1 补充与 §10）。
-- **本卡口径**：`truncate` 作为一等可选字段同时纳入 `dao-memory` 与 `dao-memory-mcp` 的统一 `embedding` 子 schema（17 个子字段 = 交接包 16 个 + `truncate`），类型为枚举 `left|right`、无默认值、支持环境变量 `DSH_DAO_EMBEDDING_TRUNCATE`；非法值在 raw schema 阶段以 `CONFIG_FIELD_ENUM` 拒绝并定位 `plugins.<plugin>.embedding.truncate`，环境变量非法定位 `env.DSH_DAO_EMBEDDING_TRUNCATE`。
+- **参照本体事实**：`truncate`（`left|right`）存在于 `EmbeddingConfigInput`、`resolveEmbeddingConfig`、`dao-memory/README.md`、`client-ui-dao-memory` 设置字段与 `dao-memory-mcp` 的 embedding schema，但未列入 `dao-memory` 的 Schemastery `Config` 对象（见契约 §5.1 补充与 §10）。
+- **本卡口径**：`truncate` 作为一等可选字段同时纳入 `dao-memory` 与 `dao-memory-mcp` 的统一 `embedding` 子 schema（17 个子字段 = 参照本体 16 个 + `truncate`），类型为枚举 `left|right`、无默认值、支持环境变量 `DSH_DAO_EMBEDDING_TRUNCATE`；非法值在 raw schema 阶段以 `CONFIG_FIELD_ENUM` 拒绝并定位 `plugins.<plugin>.embedding.truncate`，环境变量非法定位 `env.DSH_DAO_EMBEDDING_TRUNCATE`。
 - 这是补齐 Schemastery 漏列、消除解析器/README/UI/MCP 与 schema 不一致，不引入新行为；测试覆盖两插件接受 `left/right`、拒绝其他值并断言解析结果与脱敏 JSON。
-- 另：`dao-memory-mcp` 的 `timeoutMs` 在交接包 schema 为 `number.min(1)`，按解析器 `positiveInt` 实际要求统一为整数 `>=1`；该统一在加载期即拒绝小数，文档如实记录。
+- 另：`dao-memory-mcp` 的 `timeoutMs` 在参照本体 schema 为 `number.min(1)`，按解析器 `positiveInt` 实际要求统一为整数 `>=1`；该统一在加载期即拒绝小数，文档如实记录。
 
 ### 3.4 独立形态无 JS 求值（bundle 模板）
 
-`bundle_document` / `resolve_bundle` 把交接包 `cordis.patch.yml` 中 `!!js dshHomePath(...)`、`process.cwd()`、`process.platform` 替换为宿主显式输入：
+`bundle_document` / `resolve_bundle` 把参照本体 `cordis.patch.yml` 中 `!!js dshHomePath(...)`、`process.cwd()`、`process.platform` 替换为宿主显式输入：
 
 - `BundleInputs { dsh_home, workspace_id, tenant_id, owner_id }`（tenant 默认 `local`、owner 默认 `host`）；
 - `Platform::{Unix, Windows}` 决定 `tool-bash`/`tool-pwsh` 的 `disabled`，不读取编译目标；
@@ -244,18 +244,18 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 20 | `EXTENSION_VERSION_INCOMPATIBLE` | `ExtensionVersionIncompatible` | 新增（来源 T-I16） |
 | 21 | `EXTENSION_ALREADY_REGISTERED` | `ExtensionAlreadyRegistered` | 新增（来源 T-I16） |
 | 22 | `EXTENSION_POINT_UNKNOWN` | `ExtensionPointUnknown` | 新增（来源 T-I16） |
-| 23 | `EMBEDDING_CONFIG_INVALID` | `EmbeddingConfigInvalid` | 交接包既有稳定码（T-C01 §6.5 #1，同名同义沿袭，不重复登记） |
+| 23 | `EMBEDDING_CONFIG_INVALID` | `EmbeddingConfigInvalid` | 参照本体既有稳定码（T-C01 §6.5 #1，同名同义沿袭，不重复登记） |
 | 24 | `EMBEDDING_CREDENTIAL_MISSING` | `EmbeddingCredentialMissing` | 新增稳定码（来源 T-I16） |
 
 ### 4.1 待登记清单（23 个新稳定码，来源 T-I16，非旧基线码）
 
 > 口径（与 T-C01 §6.6.2 一致）：以下 23 个为**新能力新增稳定码、非旧基线码**，不计入旧 §6.1 的 40 个 `MEMORY_*`，不改动旧 `MEMORY_*` / §6.5 `EMBEDDING_*` 语义；新格式账本的 5 个 `LEDGER_*` 另有 T-I11/T-I22 登记，不在此表。
 >
-> `EMBEDDING_CONFIG_INVALID` 不属于本表：它是交接包既有稳定码（T-C01 §6.5 #1），本卡同名同义沿用，不重复登记。
+> `EMBEDDING_CONFIG_INVALID` 不属于本表：它是参照本体既有稳定码（T-C01 §6.5 #1），本卡同名同义沿用，不重复登记。
 >
-> `EMBEDDING_CREDENTIAL_MISSING` 是**新增稳定码（来源 T-I16）**，交接包没有该码；它不与任何既有 `MEMORY_*`/`EMBEDDING_*` 冲突——与 §6.5 #1 `EMBEDDING_CONFIG_INVALID` 名称近似但语义不同（仅用于凭据缺失/无法解析，配置非法仍报 `EMBEDDING_CONFIG_INVALID`）；与 §6.5 其余 9 个码（`EMBEDDING_RESPONSE_INVALID`、`EMBEDDING_DIMENSION_MISMATCH`、`EMBEDDING_MODELS_UNAVAILABLE`、`EMBEDDING_DISABLED`、`EMBEDDING_INPUT_INVALID`、`EMBEDDING_ABORTED`、`EMBEDDING_TIMEOUT`、`EMBEDDING_REQUEST_FAILED`、`EMBEDDING_TEST_FAILED`）无同名、无语义重叠，也未复用或改写其语义。交接包对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，本卡拆分为独立稳定码（见下表第 23 行）。
+> `EMBEDDING_CREDENTIAL_MISSING` 是**新增稳定码（来源 T-I16）**，参照本体没有该码；它不与任何既有 `MEMORY_*`/`EMBEDDING_*` 冲突——与 §6.5 #1 `EMBEDDING_CONFIG_INVALID` 名称近似但语义不同（仅用于凭据缺失/无法解析，配置非法仍报 `EMBEDDING_CONFIG_INVALID`）；与 §6.5 其余 9 个码（`EMBEDDING_RESPONSE_INVALID`、`EMBEDDING_DIMENSION_MISMATCH`、`EMBEDDING_MODELS_UNAVAILABLE`、`EMBEDDING_DISABLED`、`EMBEDDING_INPUT_INVALID`、`EMBEDDING_ABORTED`、`EMBEDDING_TIMEOUT`、`EMBEDDING_REQUEST_FAILED`、`EMBEDDING_TEST_FAILED`）无同名、无语义重叠，也未复用或改写其语义。参照本体对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，本卡拆分为独立稳定码（见下表第 23 行）。
 
-| # | 错误码字符串 | 触发条件 | 所属模块 | 来源任务 | 是否属于旧基线 | 替代/对应的交接包行为 |
+| # | 错误码字符串 | 触发条件 | 所属模块 | 来源任务 | 是否属于旧基线 | 替代/对应的参照本体行为 |
 |---:|---|---|---|---|---|---|
 | 1 | `CONFIG_PARSE_ERROR` | 严格 JSON 解析失败（行列定位，不回显原文内容） | `json` / `document` | T-I16 | 否 | 新增 |
 | 2 | `CONFIG_ROOT_TYPE` | 配置根不是 JSON 对象 | `document` / `override_semantics` | T-I16 | 否 | 新增 |
@@ -279,7 +279,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 | 20 | `EXTENSION_VERSION_INCOMPATIBLE` | 扩展契约版本不兼容 | `extensions` | T-I16 | 否 | 新增 |
 | 21 | `EXTENSION_ALREADY_REGISTERED` | 同一扩展点重复注册（含文档扩展段重复 id） | `extensions` / `document` | T-I16 | 否 | 新增 |
 | 22 | `EXTENSION_POINT_UNKNOWN` | 引用未知扩展点或扩展点 id 不存在 | `extensions` | T-I16 | 否 | 新增 |
-| 23 | `EMBEDDING_CREDENTIAL_MISSING` | `enabled=true` 且 provider 非 ollama 时缺少 `apiKey` 引用与 `apiKeyEnv`，或显式 `apiKey` 引用（`env:`/`credential:`）无法解析 | `embedding` | T-I16 | 否 | 对应交接包已有行为 `EMBEDDING_CONFIG_INVALID` 的 API key 缺失/未配置分支（语义拆分，交接包无本码） |
+| 23 | `EMBEDDING_CREDENTIAL_MISSING` | `enabled=true` 且 provider 非 ollama 时缺少 `apiKey` 引用与 `apiKeyEnv`，或显式 `apiKey` 引用（`env:`/`credential:`）无法解析 | `embedding` | T-I16 | 否 | 对应参照本体已有行为 `EMBEDDING_CONFIG_INVALID` 的 API key 缺失/未配置分支（语义拆分，参照本体无本码） |
 
 一致性自检：`error.rs` 字符串常量、本文件 §4 完整表/§4.1 待登记表、`tests/error_codes.rs` 字面量断言三处逐项比对一致（24 个码无遗漏、无重复；23 个新码待登记行数 = 23）。
 
@@ -292,14 +292,14 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变 9 包既有
 `persona` 节点字段：`id`（`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`，必填）、`name`（非空，必填）、`description`（默认 `""`）、`order`（整数，可选）、`prefix`（非空，必填）、`tools`（数组，默认 `[]`）。工具条目：`id`/`name` 必填且唯一，`disabled`/`group` 默认 `false`，`isolate` 为布尔映射，`config` 为任意 JSON（仅做不变量守卫，具体校验由对应工具插件/扩展负责）。
 
 - **覆写**：`PersonaRegistry::apply_overlay(patch)` 对 `id`/`name`/`description`/`order`/`prefix` 做字段级合并，`tools` 出现时整体替换并校验；校验失败时**事务式回退**（保留旧值、`fallback_count+1`、记录 `last_error`）；`current()` 为 `None` 时必须提供完整 `id`/`name`/`prefix`。
-- **不写死**：运行时（后续 T-I19）只消费配置解析出的 `PersonaConfig`；`bundles::dao_preset_value(platform, state_path)` 只是把交接包 `preset-dao` 转写为严格 JSON 模板（含 DAO 前缀、time-context、compaction 组、工具清单与 `dao-substrate-agent`），用户可整体替换或覆写。
-- 测试覆盖：必填/非法 id/空 prefix/重复工具 id/未知键/工具 config 不变量旁路拒绝；覆写成功与两次失败回退保持原值；平台相关 `tool-bash`/`tool-pwsh` disabled 标记；模板值对照交接包。
+- **不写死**：运行时（后续 T-I19）只消费配置解析出的 `PersonaConfig`；`bundles::dao_preset_value(platform, state_path)` 只是把参照本体 `preset-dao` 转写为严格 JSON 模板（含 DAO 前缀、time-context、compaction 组、工具清单与 `dao-substrate-agent`），用户可整体替换或覆写。
+- 测试覆盖：必填/非法 id/空 prefix/重复工具 id/未知键/工具 config 不变量旁路拒绝；覆写成功与两次失败回退保持原值；平台相关 `tool-bash`/`tool-pwsh` disabled 标记；模板值对照参照本体。
 
 ---
 
 ## 6. Skill 配置接入面（基线缺口补齐）
 
-交接包 9 包内没有 skill 配置字段/加载器；宿主 skill 机制不在交接包内（不重写）。本卡提供 9 包侧声明式接入面：
+参照本体内没有 skill 配置字段/加载器；宿主 skill 机制不在参照本体内（不重写）。本卡提供参照本体侧声明式接入面：
 
 - 配置（`skills` 节点）：`enabled`（默认 `true`）、`directories`（默认 `[]`）、`entries`（默认 `[]`）、`overrides`（默认 `{}`）、`fallback`（`best-effort` 默认 | `strict`）。
 - 条目（inline / 目录清单文件同构）：`id`（同 persona id 规则，必填唯一）、`name`（必填）、`description`（默认 `""`）、`path`（可选非空字符串，仅作引用元数据，不执行）、`enabled`（默认 `true`）、`priority`（整数，默认 0）、`tags`（非空字符串数组）、`metadata`（任意对象）、`config`（任意对象，做不变量守卫）。所有自由块导出时走递归脱敏。
@@ -461,7 +461,7 @@ cargo audit
 1. **L2-受限**：无真实 DSH 宿主 skill 运行时、真实用户配置与 Windows 环境；skill 目录加载与平台工具禁用标记仅用合成夹具与显式 `Platform` 参数验证，宿主集成归 T-I19/T-V19，Windows 实测归 T-V30。
 2. **基线链演进**：本补丁以 T-I10 + T-I11 + T-I22 当前交付件为基线（`Cargo.lock` 已按完整链重新生成）。若后续基线任务（如 T-I12/T-I13）再改动根 `Cargo.lock`，合入时需按新基线重放补丁并重新生成 `Cargo.lock`；其余新增文件与 `Cargo.toml`/`README.md`/文档均无重叠。
 3. **自由块边界**：`metadata`/`config`/工具 `config` 为可扩展自由 JSON，本卡只做不变量守卫与导出脱敏，具体扩展语义由对应处理器/后续任务校验；这是有意的可组合边界。
-4. **`apiKey` 口径收紧**：交接包 schema 允许字面凭据；本卡按任务要求只接受 `env:`/`credential:` 引用与 `apiKeyEnv`，内联字面量拒绝。与既有 TS 配置的差异已在 §3.2 记录；T-I18/T-I19 读取宿主持有配置时应做同样转换。
+4. **`apiKey` 口径收紧**：参照本体 schema 允许字面凭据；本卡按任务要求只接受 `env:`/`credential:` 引用与 `apiKeyEnv`，内联字面量拒绝。与既有 TS 配置的差异已在 §3.2 记录；T-I18/T-I19 读取宿主持有配置时应做同样转换。
 5. **`timeoutMs` 统一**：`dao-memory-mcp` schema 原为 `number.min(1)`，按解析器 `positiveInt` 口径统一为整数 `>=1`（§3.3）。
 6. **扩展点运行时能力**：本卡提供契约、配置、注册、排序组合与透传处理器；各扩展点的真实宿主能力（如 `ctx.daoMemory.setSource` 的 Rust 服务面）由对应后续任务实现并挂接这些契约。
 
@@ -524,8 +524,8 @@ PY
 
 ## 13. T-L05 治理复核修订记录（配置错误码与许可头）
 
-1. **23 个新增稳定错误码待登记清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的交接包行为），与 T-C01 §6.6.2 对齐；`EMBEDDING_CONFIG_INVALID` 为交接包既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
-2. **`EMBEDDING_CREDENTIAL_MISSING` 归属修正**：旧归属表述错误（误把新增码当作交接包既有码沿用），已改为**新增稳定码（来源 T-I16）**；交接包无该码，与任何既有 `MEMORY_*`/`EMBEDDING_*` 不冲突（与 `EMBEDDING_CONFIG_INVALID` 同名近似但语义拆分，其余 9 个 `EMBEDDING_*` 无同名/无语义重叠，详见 §4.1 口径说明）。实现同步调整：`enabled=true` 非 ollama provider 且既无 `apiKey` 引用也无 `apiKeyEnv` 时返回 `EMBEDDING_CREDENTIAL_MISSING`（此前误返回 `EMBEDDING_CONFIG_INVALID`），与 T-C01 §6.6.2 #23 触发条件一致；`tests/embedding_secret.rs::enabled_provider_requires_credential_reference` 同步断言。
+1. **23 个新增稳定错误码待登记清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的参照本体行为），与 T-C01 §6.6.2 对齐；`EMBEDDING_CONFIG_INVALID` 为参照本体既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
+2. **`EMBEDDING_CREDENTIAL_MISSING` 归属修正**：旧归属表述错误（误把新增码当作参照本体既有码沿用），已改为**新增稳定码（来源 T-I16）**；参照本体无该码，与任何既有 `MEMORY_*`/`EMBEDDING_*` 不冲突（与 `EMBEDDING_CONFIG_INVALID` 同名近似但语义拆分，其余 9 个 `EMBEDDING_*` 无同名/无语义重叠，详见 §4.1 口径说明）。实现同步调整：`enabled=true` 非 ollama provider 且既无 `apiKey` 引用也无 `apiKeyEnv` 时返回 `EMBEDDING_CREDENTIAL_MISSING`（此前误返回 `EMBEDDING_CONFIG_INVALID`），与 T-C01 §6.6.2 #23 触发条件一致；`tests/embedding_secret.rs::enabled_provider_requires_credential_reference` 同步断言。
 3. **三处一致性核对与修正**（字符串常量 `error.rs` / 文档表格 / 测试断言）：
    - 发现旧 §4 表格把 `CONFIG_FIELD_TYPE`、`CONFIG_FIELD_REQUIRED`、`CONFIG_FIELD_RANGE`、`CONFIG_FIELD_STEP` 缩写为 `TYPE`/`REQUIRED`/`RANGE`/`STEP`（未出现完整字符串），与 `error.rs` 不一致 → 已展开为 24 行完整字符串表（§4）；其余 20 个字符串逐项核对一致；
    - 发现 `EMBEDDING_CONFIG_INVALID`/`EMBEDDING_CREDENTIAL_MISSING` 归属表述错误 → 已修正（见上）；

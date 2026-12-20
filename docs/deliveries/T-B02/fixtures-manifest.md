@@ -11,7 +11,7 @@
 | 固定随机种子 | `20261219` |
 | 夹具文件数 | 93 个载荷夹具 + `index.json` + `.synthetic-fixtures.json` = 95 个文件 |
 | 合成目录总字节数 | 723,787 bytes |
-| schema 依据 | 交接包 `dao-rust-handoff-2026-12-19.zip`（解压只读参考，未修改） |
+| schema 依据 | 参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`（解压只读参考，未修改） |
 | 平台与实测 | Linux x86_64 实测两次运行一致；Windows 未实测（显式标注、不阻塞） |
 | 数据声明 | 全部为合成夹具；无真实旧数据、个人数据、密钥或未脱敏日志 |
 | 依赖声明 | 不依赖分页缺陷裁定、不依赖 `reject`/`rebuildVectorIndex` 补测裁定、不依赖 DSH 基线与真实旧数据 |
@@ -127,7 +127,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 
 | 类别 | 落盘格式 | 说明 |
 |---|---|---|
-| ledger / erasure / outbox | `logical-tables-v1` JSON 包装（`domain`/`domainVersion`/`tables` 或 `table`/`records`） | 交接包未包含外部 `@deepseek-ai/dsh-storage-domain` 源码，无法伪造其物理 `per-record` JSON 分片布局；因此给出**按契约键映射的逻辑表转储**。表键严格按 `memory-store.ts` 的 `keySegment`/`rootKey`/`revisionKey`/`erasureKey`/`facetSchemaKey`/`aliasKey` 和 `operationIdFor` 计算，可直接插入适配层。 |
+| ledger / erasure / outbox | `logical-tables-v1` JSON 包装（`domain`/`domainVersion`/`tables` 或 `table`/`records`） | 参照本体未包含外部 `@deepseek-ai/dsh-storage-domain` 源码，无法伪造其物理 `per-record` JSON 分片布局；因此给出**按契约键映射的逻辑表转储**。表键严格按 `memory-store.ts` 的 `keySegment`/`rootKey`/`revisionKey`/`erasureKey`/`facetSchemaKey`/`aliasKey` 和 `operationIdFor` 计算，可直接插入适配层。 |
 | cold | 真实 SQLite 3 文件 | 三表 `documents(key,value)`、`reviews(key,value)`、`state(key,value)`，value 为 JSON 文本，与 `sqlite-store.ts` 的 `SCHEMA` 一致。 |
 | working-memory / summaries / p2 / agent-state / forgetting-proposals | 与源码 `write*` 一致的直接 JSON 文件（2 空格缩进 + 换行） | 可直接作为对应 loader 的输入文件。 |
 | vector-index / alias-vector / usage-counter | 与 `JSON.stringify` 一致的紧凑 JSON 文件 | 可直接作为对应 index/counter 构造函数的路径输入。 |
@@ -135,7 +135,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 
 ### 4.2 来源 schema 文件与行号总表
 
-| 交接包 schema 文件 | 关键行号 | 覆盖内容 |
+| 参照本体 schema 文件 | 关键行号 | 覆盖内容 |
 |---|---|---|
 | `packages/experimental/dao-memory-store/src/contracts.ts` | 40-44 scope；61-137 枚举/值/knower/confidence/derivation；177-187 root；207-278 revision；283-335 ingest；338-344 erasure；349-401 alias/facet；406-424 错误码 | 六表记录契约与全部枚举/长度/时间边界 |
 | `packages/experimental/dao-memory-store/src/domain.ts` | 22-48 版本历史注释；49-62 `daoMemoryDomainSpec`（version 12, compatibleVersions [11,10,9], 六表） | v9–v12 语义与版本差异 |
@@ -170,7 +170,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 
 ## 5. 正常与边界夹具清单
 
-说明：`来源 schema` 列给出交接包内文件与行号；路径均相对于 `fixtures/rust-rewrite-synthetic/synthetic/`。每条的完整证书（sha256、bytes、场景与预期读取结果）也保存在 `synthetic/index.json`。
+说明：`来源 schema` 列给出参照本体内文件与行号；路径均相对于 `fixtures/rust-rewrite-synthetic/synthetic/`。每条的完整证书（sha256、bytes、场景与预期读取结果）也保存在 `synthetic/index.json`。
 
 ### 5.1 账本（v9–v12，六表）
 
@@ -278,7 +278,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 | `corrupted/ledger/out-of-range-records.json` | domain v12；Schema out-of-range values in roots/revisions/ingest: generation 0, schemaVersion 0, status archived, observedAt -1, confidence 1.5, value.text 4097, tags 9, ingest status bogus, attempt -1, candidate.body 4097, aliases 5, lang 36, candidates 9, error 513, dedupe.at -1. | 不可读 | dao-memory-store/src/contracts.ts:177-187(root),207-278(revision),283-335(ingest),338-344(erasure),349-401(alias/facet); domain.ts:22-62(version/compatibleVersions); memory-store.ts:340-347(readNow),681-731(commit),981-995(erasure),1193-1245(purge) | zod/schema 校验失败（storage-domain 打开拒绝；非 MemoryErrorCode）；不得部分加载 | 拒绝：任一条记录不满足 zod 契约即导致 domain 打开硬失败（no backup-and-skip）；六表均不可读，不得跳过坏行。 |
 | `corrupted/ledger/truncated.json` | domain v12；Truncated JSON media of a valid v12 ledger dump. | 不可读 | dao-memory-store/src/contracts.ts:177-187(root),207-278(revision),283-335(ingest),338-344(erasure),349-401(alias/facet); domain.ts:22-62(version/compatibleVersions); memory-store.ts:340-347(readNow),681-731(commit),981-995(erasure),1193-1245(purge) | JSON 语法错误（storage-domain 打开拒绝；非 MemoryErrorCode，且不得以备份跳过） | 拒绝：JSON 解析失败，domain 打开硬失败，六表均不可读；不返回空账本。 |
 | `corrupted/ledger/version-13.json` | domain v13 (future, unsupported)；Media declares future domain version 13 not in current/compatible list. | 不可读 | dao-memory-store/src/contracts.ts:177-187(root),207-278(revision),283-335(ingest),338-344(erasure),349-401(alias/facet); domain.ts:22-62(version/compatibleVersions); memory-store.ts:340-347(readNow),681-731(commit),981-995(erasure),1193-1245(purge) | version-incompatible（storage-domain open 拒绝；非 MemoryErrorCode） | 拒绝：domain 打开因版本不兼容硬失败，不得降级按 v12 猜测读取。 |
-| `corrupted/ledger/version-8.json` | domain v8 (unsupported)；Media declares domain version 8, outside current version 12 and compatibleVersions [11,10,9]. | 不可读 | dao-memory-store/src/contracts.ts:177-187(root),207-278(revision),283-335(ingest),338-344(erasure),349-401(alias/facet); domain.ts:22-62(version/compatibleVersions); memory-store.ts:340-347(readNow),681-731(commit),981-995(erasure),1193-1245(purge) | version-incompatible（storage-domain open 拒绝；MemoryErrorCode 枚举中无对应码，交接包未含 storage-domain 源码，故按硬拒绝验收） | 拒绝：domain 打开因版本不兼容硬失败；不读取/不重写记录。 |
+| `corrupted/ledger/version-8.json` | domain v8 (unsupported)；Media declares domain version 8, outside current version 12 and compatibleVersions [11,10,9]. | 不可读 | dao-memory-store/src/contracts.ts:177-187(root),207-278(revision),283-335(ingest),338-344(erasure),349-401(alias/facet); domain.ts:22-62(version/compatibleVersions); memory-store.ts:340-347(readNow),681-731(commit),981-995(erasure),1193-1245(purge) | version-incompatible（storage-domain open 拒绝；MemoryErrorCode 枚举中无对应码，参照本体未含 storage-domain 源码，故按硬拒绝验收） | 拒绝：domain 打开因版本不兼容硬失败；不读取/不重写记录。 |
 
 ### 6.2 擦除规则（erasure） 损坏样例
 
@@ -286,7 +286,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 |---|---|---|---|---|---|
 | `corrupted/erasure/invalid-json.json` | domain v12；Syntactically invalid JSON token. | 拒绝 | dao-memory-store/src/contracts.ts:338-344(erasureRuleSchema); memory-store.ts:190-192(erasureKey),304-307(erased),325-328(checkSourceErasure),981-995(applyErasure),1193-1245(purgeCommitted) | JSON 语法错误（storage-domain 打开时拒绝；非 MemoryErrorCode） | 拒绝：JSON 解析失败，domain 打开硬失败。 |
 | `corrupted/erasure/out-of-range.json` | domain v12；Out-of-range fields: targetType 'session' outside enum, reason 257 > 256, createdAt -1 < 0. | 拒绝 | dao-memory-store/src/contracts.ts:338-344(erasureRuleSchema); memory-store.ts:190-192(erasureKey),304-307(erased),325-328(checkSourceErasure),981-995(applyErasure),1193-1245(purgeCommitted) | zod/schema 校验失败（storage-domain 打开拒绝；非 MemoryErrorCode）；不得静默跳过该规则 | 拒绝：记录不满足 erasureRuleSchema（枚举/长度/非负整数边界），domain 打开硬失败，整份介质不可用。 |
-| `corrupted/erasure/truncated.json` | domain v12；Truncated JSON media of a valid erasure table dump. | 拒绝 | dao-memory-store/src/contracts.ts:338-344(erasureRuleSchema); memory-store.ts:190-192(erasureKey),304-307(erased),325-328(checkSourceErasure),981-995(applyErasure),1193-1245(purgeCommitted) | JSON 语法错误（whitespace/EOF；storage-domain 打开时拒绝，非 MemoryErrorCode，交接包未含 storage-domain 错误码定义） | 拒绝：JSON 解析失败，domain 打开硬失败，不返回空表。 |
+| `corrupted/erasure/truncated.json` | domain v12；Truncated JSON media of a valid erasure table dump. | 拒绝 | dao-memory-store/src/contracts.ts:338-344(erasureRuleSchema); memory-store.ts:190-192(erasureKey),304-307(erased),325-328(checkSourceErasure),981-995(applyErasure),1193-1245(purgeCommitted) | JSON 语法错误（whitespace/EOF；storage-domain 打开时拒绝，非 MemoryErrorCode，参照本体未含 storage-domain 错误码定义） | 拒绝：JSON 解析失败，domain 打开硬失败，不返回空表。 |
 
 ### 6.3 入站 outbox（ingest 表） 损坏样例
 
@@ -328,7 +328,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 | `corrupted/working-memory/summaries/invalid-json.json` | Summary v1；Syntactically invalid JSON token. | 拒绝（文件保留） | dao-memory/src/working-memory.ts:18-19(version),34-85(entry/budget/document),109-161(timeline/focus),278-300(file paths),339-375(parse),593-667(observe recover),949-1031(sweep); working-memory-consolidation.ts:63-86(Summary),156-193(build),447-453(writeSummary) | JSON.parse SyntaxError（sweep 计入 summariesUnreadable，不删除） | 与截断相同：readSummaryMetadata 抛 SyntaxError；sweep 保留并计入 summariesUnreadable。 |
 | `corrupted/working-memory/summaries/out-of-range.json` | Summary v1；Out-of-range metadata: sessionId non-string, createdAt negative. | 拒绝（文件保留） | dao-memory/src/working-memory.ts:18-19(version),34-85(entry/budget/document),109-161(timeline/focus),278-300(file paths),339-375(parse),593-667(observe recover),949-1031(sweep); working-memory-consolidation.ts:63-86(Summary),156-193(build),447-453(writeSummary) | TypeError: working memory field sessionId must be a string（sweep 计入 summariesUnreadable，不删除） | 拒绝读取元数据：readSummaryMetadata 抛 TypeError('working memory field sessionId must be a string')；sweep 保留并计数。 |
 | `corrupted/working-memory/summaries/truncated.json` | Summary v1；Truncated JSON Summary file. | 拒绝（文件保留） | dao-memory/src/working-memory.ts:18-19(version),34-85(entry/budget/document),109-161(timeline/focus),278-300(file paths),339-375(parse),593-667(observe recover),949-1031(sweep); working-memory-consolidation.ts:63-86(Summary),156-193(build),447-453(writeSummary) | JSON.parse SyntaxError（sweep 计入 summariesUnreadable，不删除） | 拒绝读取元数据但不删除：readSummaryMetadata 抛 SyntaxError；sweep 捕获并 summariesUnreadable+1，保留文件；不影响其他文档清理。 |
-| `corrupted/working-memory/summaries/version-2-tolerated.json` | Summary v2 (version not checked by metadata reader)；Summary file with version 2 but valid sessionId/createdAt metadata. | 成功（版本未强制校验） | dao-memory/src/working-memory.ts:18-19(version),34-85(entry/budget/document),109-161(timeline/focus),278-300(file paths),339-375(parse),593-667(observe recover),949-1031(sweep); working-memory-consolidation.ts:63-86(Summary),156-193(build),447-453(writeSummary) | 无错误；readSummaryMetadata 忽略 version 字段 | 成功读取元数据：交接包内 Summary 清理路径 readSummaryMetadata 只校验 sessionId 字符串与 createdAt 非负整数，不校验 version；因此该文件被接受（可被清理流程识别为 orphan 并在超期后删除）。 |
+| `corrupted/working-memory/summaries/version-2-tolerated.json` | Summary v2 (version not checked by metadata reader)；Summary file with version 2 but valid sessionId/createdAt metadata. | 成功（版本未强制校验） | dao-memory/src/working-memory.ts:18-19(version),34-85(entry/budget/document),109-161(timeline/focus),278-300(file paths),339-375(parse),593-667(observe recover),949-1031(sweep); working-memory-consolidation.ts:63-86(Summary),156-193(build),447-453(writeSummary) | 无错误；readSummaryMetadata 忽略 version 字段 | 成功读取元数据：参照本体内 Summary 清理路径 readSummaryMetadata 只校验 sessionId 字符串与 createdAt 非负整数，不校验 version；因此该文件被接受（可被清理流程识别为 orphan 并在超期后删除）。 |
 
 ### 6.7 向量索引 损坏样例
 
@@ -484,8 +484,8 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 ## 9. 限制、风险与未决
 
 1. **无真实旧数据**：本交付全为合成夹具；真实迁移/回滚验收与真实存储布局验证仍等待用户提供真实旧数据与旧存储布局说明（任务图外部硬依赖）。使用合成夹具的迁移结论只能标 L2-受限。
-2. **storage-domain 物理布局缺失**：交接包不含 `@deepseek-ai/dsh-storage-domain` / `dsh-storage-json` 源码，ledger/erasure/outbox 以逻辑表转储 + 契约键提供；若真实物理 `per-record` 文件布局到位，应由迁移工具按真实布局补充真实夹具，不修改本合成目录。
-3. **未执行 TS 基线差分**：本任务未依赖 DSH 基线（按任务约束排除）；上述预期错误码/读取结果依据交接包源码（含 `dao-memory-store`/`dao-memory-cold`/`dao-memory`/`dao-substrate` 实现与同包 spec）静态核对，未在 TS 运行时实跑逐条断言；独立验证任务如具备基线，应据本文档逐条复核。
+2. **storage-domain 物理布局缺失**：参照本体不含 `@deepseek-ai/dsh-storage-domain` / `dsh-storage-json` 源码，ledger/erasure/outbox 以逻辑表转储 + 契约键提供；若真实物理 `per-record` 文件布局到位，应由迁移工具按真实布局补充真实夹具，不修改本合成目录。
+3. **未执行 TS 基线差分**：本任务未依赖 DSH 基线（按任务约束排除）；上述预期错误码/读取结果依据参照本体源码（含 `dao-memory-store`/`dao-memory-cold`/`dao-memory`/`dao-substrate` 实现与同包 spec）静态核对，未在 TS 运行时实跑逐条断言；独立验证任务如具备基线，应据本文档逐条复核。
 4. **未纳入裁定的边界**：按任务要求，不依赖分页缺陷裁定与 `reject`/`rebuildVectorIndex` 补测裁定；相关夹具不固化这两项争议结论。
 5. **版本容忍差异已如实记录**：`vector-index`/`alias-vector`/`usage-counter` 对损坏/未知版本按源码降级为空；`summaries` 元数据读取与 `forgetting-proposals` 加载不校验 `version`（标记为“成功（版本未强制校验）”）；`cold` 的 `PRAGMA user_version` 不被检查（标记为成功）；`agent-state` 损坏时运行时捕获并停用持久化（标记为拒绝+降级）；均未写成“报错”一笔带过。
 

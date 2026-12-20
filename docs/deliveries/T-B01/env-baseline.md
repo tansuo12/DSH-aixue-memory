@@ -8,7 +8,7 @@
 | 执行主机 | `team-10-p7jbx`，Linux 6.18.5 x86_64，Debian GNU/Linux 13 (trixie) |
 | 唯一主交付物 | `docs/rust-rewrite/env-baseline.md`（本文件） |
 | 交付副本 | `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B01/` |
-| 关联输入 | 交接包 zip（已解压至 `/workspace/handoff`）；意图澄清 v8（`/trae/shared/.../rust-rewrite/docs/dao-rust-intent-clarification-2026-12-19.md`） |
+| 关联输入 | 参照本体压缩包（已解压至 `/workspace/handoff`）；意图澄清 v8（`/trae/shared/.../rust-rewrite/docs/dao-rust-intent-clarification-2026-12-19.md`） |
 | 结论 | Linux x64 工具链全部就绪并实测通过；DSH 目标 commit 在官方公开仓库不可达，按任务卡规则改用官方最新 master，已显式记录不可达原因、实际 commit 与版本差异；Windows 未实测 |
 
 ---
@@ -18,7 +18,7 @@
 1. **真实版本已核验**：`gcc 14.2.0` / `make 4.4.1`、`rustc 1.100.1 (20ddd0171 2026-11-25)`、`cargo 1.100.1 (3acc79c0c 2026-11-05)`、`rustup` 仅安装 `1.100.1-x86_64-unknown-linux-gnu`（active, default）、`node v24.24.0`（≥ 24.9）、`pnpm 10.12.4` 可用。
 2. **edition 2024 smoke test 通过**：临时 crate 固定 `channel = "1.100.1"`、`edition = "2024"`、`rust-version = "1.100.1"`，`cargo check` 退出码 0，`cargo test` 退出码 0（1 passed, 0 failed），实测使用 edition 2024 的 let-chain 语法。
 3. **cargo-deny 与 cargo-audit 可运行**：`cargo-deny 0.22.3`、`cargo-audit 0.23.0` 均已安装并实际执行；**许可证口径暂按 MIT + 两者默认策略，许可证清单待用户确认**。
-4. **DSH 基线**：目标 commit `f021872327827989da576a8d7e58def98444ec55` 不可达（公开仓库 `upload-pack: not our ref`，GitHub commit 页面 404，公开仓库无任何 DAO 包）；按任务卡“不可达则用官方最新”的规则，取官方公开最新 `master`：`9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`（2026-12-17 19:31:37 +0800），本地路径 `/workspace/dsh-baseline`。**行为基线仍以交接包（282/282 SHA-256 校验通过，源 commit `f0218723…`）为准**，官方最新仅作公开参考快照，未静默替换。
+4. **DSH 基线**：目标 commit `f021872327827989da576a8d7e58def98444ec55` 不可达（公开仓库 `upload-pack: not our ref`，GitHub commit 页面 404，公开仓库无任何参照本体）；按任务卡“不可达则用官方最新”的规则，取官方公开最新 `master`：`9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`（2026-12-17 19:31:37 +0800），本地路径 `/workspace/dsh-baseline`。**行为基线仍以参照本体（282/282 SHA-256 校验通过，源 commit `f0218723…`）为准**，官方最新仅作公开参考快照，未静默替换。
 5. **失败项**已在 §6 逐条记录；**Windows x64 未实测**（本卡不阻塞，按 Q6 由用户本地实测后反馈），已在 §7 显式标注。
 6. **手工步骤**见 §8，涵盖环境复现、版本校验与失败重试。
 
@@ -50,7 +50,7 @@
 | pnpm | `10.12.4` | 环境原有 `/usr/local/bin/pnpm -> /opt/trae/package-managers/node_modules/.bin/pnpm`，在 Node v24.24.0 下可用；未改动 |
 | cargo-deny | `cargo-deny 0.22.3` | `cargo install --locked cargo-deny cargo-audit` 安装，`/home/trae/.cargo/bin/cargo-deny`，已链接到 `/usr/local/bin/cargo-deny` |
 | cargo-audit | `cargo-audit-audit 0.23.0` | 同上，`/usr/local/bin/cargo-audit` |
-| 交接包 | `/workspace/handoff` | 解压自 `dao-rust-handoff-2026-12-19.zip`；`MANIFEST.json` 282 文件 SHA-256 全部一致 |
+| 参照本体 | `/workspace/handoff` | 解压自 `dao-rust-handoff-2026-12-19.zip`；`MANIFEST.json` 282 文件 SHA-256 全部一致 |
 
 > 环境说明：本云主机访问外网需经 `HTTP_PROXY=HTTPS_PROXY=http://127.0.0.1:18080`；`sudo` 会清除该环境变量，故 apt 需显式传 `-o Acquire::http::Proxy=...`（见 §8）。`LC_ALL=zh_CN.UTF-8` 在本机无对应 locale，会打印 `setlocale` 警告，不影响任何命令结果。
 
@@ -371,7 +371,7 @@ exit=0
 
 - 期望基线：DSH monorepo `master`，commit `f021872327827989da576a8d7e58def98444ec55`（MANIFEST 记录：`2026-12-18T21:41:56+08:00`，subject `feat(experimental): merge host-confirmed duplicate memories`，源路径 `D:\deepseek`）。
 - 官方仓库：`https://github.com/deepseek-ai/deepseek-harness.git`（仓库页面 HTTP 200，可公开访问）。
-- 交接包来源：`dao-rust-handoff-2026-12-19.zip`，解压于 `/workspace/handoff`。
+- 参照本体来源：`dao-rust-handoff-2026-12-19.zip`，解压于 `/workspace/handoff`。
 
 ### 5.2 不可达证据
 
@@ -395,7 +395,7 @@ fatal: git cat-file: could not get object info
 exit=128
 ```
 
-公开最新 `master` 的内容检查（DAO 包与文档均不存在）：
+公开最新 `master` 的内容检查（参照本体与文档均不存在）：
 
 ```text
 $ git ls-tree --name-only HEAD packages/experimental/ | wc -l
@@ -408,7 +408,7 @@ $ git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'
 0
 ```
 
-**不可达原因**：目标 commit 不属于 `deepseek-ai/deepseek-harness` 公开仓库对象库（`upload-pack` 返回 `not our ref`，commit 页面 404，`git cat-file` 失败）；`git ls-remote` 仅列出 `refs/heads/master` 与 52 个 tag，无目标 commit；公开仓库 `master` 下 83 个 experimental 包中无任何 `dao-*` 包，也无 `docs/plans` 目录。目标 commit 应属内部/未公开历史（交接包 MANIFEST 记录源路径为 `D:\deepseek`）。
+**不可达原因**：目标 commit 不属于 `deepseek-ai/deepseek-harness` 公开仓库对象库（`upload-pack` 返回 `not our ref`，commit 页面 404，`git cat-file` 失败）；`git ls-remote` 仅列出 `refs/heads/master` 与 52 个 tag，无目标 commit；公开仓库 `master` 下 83 个 experimental 包中无任何 `dao-*` 包，也无 `docs/plans` 目录。目标 commit 应属内部/未公开历史（参照本体 MANIFEST 记录源路径为 `D:\deepseek`）。
 
 ### 5.3 实际获取的官方基线
 
@@ -422,21 +422,21 @@ $ git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'
 | 获取时间 | 2026-12-20 01:05:45 +0800（首次 FETCH_HEAD 时间）；2026-12-20 01:19:21 +0800 为取证重新 fetch 的时间 |
 | 位置状态 | detached HEAD at `FETCH_HEAD`，无本地修改 |
 
-### 5.4 与目标 commit / 交接包的差异及影响
+### 5.4 与目标 commit / 参照本体的差异及影响
 
-| 对比项 | 目标 commit（交接包记录） | 实际官方最新（`9e7a095…`） | 影响 |
+| 对比项 | 目标 commit（参照本体记录） | 实际官方最新（`9e7a095…`） | 影响 |
 |---|---|---|---|
 | commit | `f021872327827989da576a8d7e58def98444ec55` | `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` | 不是同一提交；目标提交在公开仓库不可得 |
 | commit 时间 | 2026-12-18 21:41:56 +0800 | 2026-12-17 19:31:37 +0800 | 公开 master 早于目标提交 1 天以上 |
-| 9 个 DAO 包 | 交接包含 9 包 270 文件（总计 282 文件含文档/README/MANIFEST） | 公开 `packages/experimental/` 83 个目录中 **0 个** `dao-*` 包；全树匹配 DAO 路径 0 条 | 官方最新**不能**作为 DAO 行为基线或原 TS spec 运行宿主 |
+| 9 个 TS 参照包 | 参照本体含参照本体 270 文件（总计 282 文件含文档/README/MANIFEST） | 公开 `packages/experimental/` 83 个目录中 **0 个** `dao-*` 包；全树匹配 DAO 路径 0 条 | 官方最新**不能**作为 DAO 行为基线或原 TS spec 运行宿主 |
 | DAO 文档 | 11 份 `docs/plans`、`docs/subsystems` 文档 | 公开仓库无 `docs/plans` 目录 | 同上 |
-| 包版本 | 9 包均 `0.3.0-rc.2`，`engines.dsh: ">=0.3.0-rc.1 <0.4.0"`，`license: MIT` | 根 `package.json`：`version: 0.3.0-rc.4`、`engines.node: "^24.22.3 || >=26.13.1"`、`packageManager: "pnpm@11.28.5"` | 版本线与依赖工具版本不同；后续若运行公开仓需 pnpm 11.28.5，本卡只要求 pnpm 可用（当前 10.12.4） |
-| 交接包完整性 | — | 本地解压校验：MANIFEST 282 文件，`verified_ok=282, missing=0, sha256_mismatch=0` | 行为基线以交接包为准，完整性已核验 |
+| 包版本 | 参照本体均 `0.3.0-rc.2`，`engines.dsh: ">=0.3.0-rc.1 <0.4.0"`，`license: MIT` | 根 `package.json`：`version: 0.3.0-rc.4`、`engines.node: "^24.22.3 || >=26.13.1"`、`packageManager: "pnpm@11.28.5"` | 版本线与依赖工具版本不同；后续若运行公开仓需 pnpm 11.28.5，本卡只要求 pnpm 可用（当前 10.12.4） |
+| 参照本体完整性 | — | 本地解压校验：MANIFEST 282 文件，`verified_ok=282, missing=0, sha256_mismatch=0` | 行为基线以参照本体为准，完整性已核验 |
 
 **结论与影响**：
 
 - 已按任务卡要求**显式**改用官方最新，不存在静默替换；实际 commit 为 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`。
-- **DAO 重写的行为基线仍为交接包**（源 commit `f0218723…`），不得用公开最新替代；公开最新缺少 DAO 包与文档，无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。
+- **DAO 重写的行为基线仍为参照本体**（源 commit `f0218723…`），不得用公开最新替代；公开最新缺少参照本体与文档，无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。
 - 若后续需要按 Q5 在云主机跑原 TS spec，需用户提供内部仓库访问方式或目标 commit `f0218723…` 的可用镜像；在此之前该项为外部依赖阻塞，不属于本卡环境安装失败。
 
 ---
@@ -449,7 +449,7 @@ $ git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'
 - **退出码**：128
 - **stderr 摘录**：`fatal: remote error: upload-pack: not our ref f021872327827989da576a8d7e58def98444ec55`
 - **环境信息**：Linux 6.18.5 x86_64 Debian 13；`git 2.47.3`；远程 `https://github.com/deepseek-ai/deepseek-harness.git`；经 `http://127.0.0.1:18080` 代理；仓库页面 200。
-- **已尝试修复**：检查 commit 页面（404）、`git cat-file -t`（exit 128）、`git ls-remote --heads/--tags`（仅 master 与 52 tags）、浅克隆官方最新并检查内容（无 DAO 包/文档）。
+- **已尝试修复**：检查 commit 页面（404）、`git cat-file -t`（exit 128）、`git ls-remote --heads/--tags`（仅 master 与 52 tags）、浅克隆官方最新并检查内容（无参照本体/文档）。
 - **下一步**：按任务卡规则采用官方最新并显式标注差异；请用户/上游提供目标 commit 或内部仓库访问，以解除 Q5 基线运行阻塞。
 
 ### F-02 rustup 默认阿里云镜像缺少 1.100.1（404）
@@ -489,7 +489,7 @@ $ git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'
 
 1. **Windows x64 未实测**（显式标注，本卡不阻塞）：本卡仅在 Linux x64 云主机执行；Windows 安装与构建由用户本地实测后反馈（Q6 口径）。
 2. **许可证清单待用户确认**：当前 cargo-deny 许可证口径仅为临时策略 `allow = ["MIT"]` + 默认 `advisories`/`bans`/`sources`；cargo-audit 使用默认策略。正式依赖许可证清单需用户确认。
-3. **DSH 目标 commit 不可达**：公开官方仓库最新不含 DAO 包；原 TS spec 运行/云主机行为基线的搭建依赖目标 commit 或内部仓库，需用户或上游批准提供。
+3. **DSH 目标 commit 不可达**：公开官方仓库最新不含参照本体；原 TS spec 运行/云主机行为基线的搭建依赖目标 commit 或内部仓库，需用户或上游批准提供。
 4. **pnpm 版本差异**：当前 `pnpm 10.12.4` 满足“pnpm 可用”；公开 DSH 根清单声明 `packageManager: pnpm@11.28.5`，若后续运行公开仓工具链可能需升级 pnpm，届时单独评估。
 5. **cargo 工具安装期 yanked 告警**：`serde 1.0.229`、`serde_core 1.0.229`、`serde_derive 1.0.229`、`pin-project-lite 0.2.17` 在 `cargo install --locked` 过程中被提示 yanked；安装退出码 0，工具可运行；如未来重装出现解析失败，可去掉 `--locked` 或等待上游更新。
 
@@ -678,7 +678,7 @@ curl -sS -o /dev/null -w 'commit_page_http=%{http_code}\n' \
 
 期望：目标 fetch 退出 128；实际 HEAD `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`；`packages/experimental/` 83 项、`dao` 匹配 0；commit 页面 404。
 
-### 8.7 交接包完整性校验
+### 8.7 参照本体完整性校验
 
 ```bash
 cd /workspace/handoff

@@ -5,8 +5,8 @@
 | 任务 | T-C02 前端 UI 线契约与本地化基线清单（契约冻结） |
 | 责任角色 | 前端（dsh-frontend），单角色 |
 | 基线包 | `@deepseek-ai/dsh-client-ui-dao-memory` v0.3.0-rc.2（`package.json`） |
-| 基线提交 | `f0218723…`（交接包所记录的 DSH 基线提交） |
-| 交接包 | `dao-rust-handoff-2026-12-19.zip`，sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c` |
+| 基线提交 | `f0218723…`（参照本体所记录的 DSH 基线提交） |
+| 参照本体 | `dao-rust-handoff-2026-12-19.zip`，sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c` |
 | 意图澄清 | v8；文件名 `dao-rust-intent-clarification-2026-12-19.md`；引用时点 2026-12-20（该时点快照 sha256 `eb4547ade449f9e155d7c16073d4730c8cb08a8718ad1e489687f74feb538469`，78194 字节） |
 | 冻结方法 | 静态阅读 + `grep`/`sed` 计数；**未构建、未运行测试**（本机 Node v22.23.4 < 24.9 构建要求） |
 | 用途 | T-I20（React UI 版本化 RPC 适配）实现依据；T-V02（独立静态验证）检查表 |
@@ -210,7 +210,7 @@ bba66118b0af9e38ed34c2c2a51d58d3483da310eb2a4e5a39b9ef7df325d60f  tests/settings
 | `P2MaintenanceResult` | `{ok:true,value:P2MaintenanceOutcomeView}` \| `PanelRefusal` |
 | `TagMutationResult` | `{ok:true,value:TagMutationOutcome}` \| `PanelRefusal` |
 
-**与 v8 的差异（事实）**：v8 第 38 条列举的 `EmbeddingVector` 在交接包 `src/types.ts` 中**不存在**；embedding 线类型只有 `RuntimeEmbedding`、`EmbeddingTestDraft`、`EmbeddingTestResult`。见 §16.4 第 1 条。
+**与 v8 的差异（事实）**：v8 第 38 条列举的 `EmbeddingVector` 在参照本体 `src/types.ts` 中**不存在**；embedding 线类型只有 `RuntimeEmbedding`、`EmbeddingTestDraft`、`EmbeddingTestResult`。见 §16.4 第 1 条。
 
 ---
 
@@ -523,7 +523,7 @@ v8 §1.1/§2 声明 8 语言 `zh、en、ja、es、fr、de、ru、pt`；`locales.
 
 ## 15. T-V02 静态检查清单
 
-前置：把交接包解压到验证者自己的工作区（`unzip -q dao-rust-handoff-2026-12-19.zip -d handoff`），`cd handoff/packages/experimental/client-ui-dao-memory`。全部命令只需要 `bash` + `grep` + `sed` + `sha256sum`（macOS 用 `shasum -a 256`）；**不需要 Node（含 Node ≥24.9 构建链）、不构建、不跑测试**。
+前置：把参照本体解压到验证者自己的工作区（`unzip -q dao-rust-handoff-2026-12-19.zip -d handoff`），`cd handoff/packages/experimental/client-ui-dao-memory`。全部命令只需要 `bash` + `grep` + `sed` + `sha256sum`（macOS 用 `shasum -a 256`）；**不需要 Node（含 Node ≥24.9 构建链）、不构建、不跑测试**。
 
 工作目录分两组，不要混用：**S1–S18 在包根**（`…/client-ui-dao-memory`，命令里的 `src/`、`tests/`、`package.json`、`locale/` 相对它）；**S19–S20 与包无关，读的是本文档**，先在任意 cwd 执行 `DOC=<已应用的本文档绝对路径>`（如 `<仓库根>/docs/rust-rewrite/ui-contract-baseline.md`）再运行，命令用 `"$DOC"`。
 
@@ -587,7 +587,7 @@ grep -c '^## ' docs/rust-rewrite/ui-contract-baseline.md   # 章节数
 
 ### 16.4 风险与未决（报 dsh-eng-manager）
 
-1. **v8 第 38 条列出 `EmbeddingVector`，交接包 `src/types.ts` 无此类型**。本基线按实际文件冻结（embedding 线类型为 `RuntimeEmbedding`/`EmbeddingTestDraft`/`EmbeddingTestResult`）。**已裁定**（2026-12-20 裁定 `dao-rust-adjudication-t-c02-2026-12-20.md` §1）：确认为文档事实漂移，按源码修正，不引入新类型、不改变行为。
+1. **v8 第 38 条列出 `EmbeddingVector`，参照本体 `src/types.ts` 无此类型**。本基线按实际文件冻结（embedding 线类型为 `RuntimeEmbedding`/`EmbeddingTestDraft`/`EmbeddingTestResult`）。**已裁定**（2026-12-20 裁定 `dao-rust-adjudication-t-c02-2026-12-20.md` §1）：确认为文档事实漂移，按源码修正，不引入新类型、不改变行为。
 2. **`memories()` 的 `hasMore` 用过滤前页大小计算，而客户端 `loadMore()` 用过滤后已显示数作 offset**（§6 第 4–5 条）。带过滤条件时可跳过行。**已裁定**（2026-12-20 裁定 §2）：冻结现状、记为已知缺陷，不在本次重写中修正；行为等价验收保持现有计算与调用语义，是否修正留待用户后续单独决定。
 3. **“8 语言文案”在设置页命名空间实为 2 语言**（§11.2）。**已裁定**（2026-12-20 裁定 §3）：分域验收——面板命名空间 8 语言，设置命名空间仅 zh/en；不得对设置命名空间按 8 语言断言，也不得把“8 语言”写成整个 UI 包所有命名空间的统一要求。
 4. **版本化 RPC 现状为零**（§2 C2）：当前无协议版本号/协商字段。T-I20 需新增版本字段，同时保持 30 个方法签名与信封兼容；接口形状变更应按团队规范单独建任务验收。

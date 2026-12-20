@@ -14,11 +14,11 @@
 - 任务要求的 7 项复核全部通过；交付物内容与独立实测事实一致，未发现阻断缺陷。
 - 未闭合项共 4 项，均如实列于 §9：
   - **U1** 许可证清单待用户确认（文档已显式标注，MIT 仅临时策略）；
-  - **U2** 无真实 DSH 包基线：目标 commit `f0218723…` 不可达，公开最新 `9e7a095…` 不含 9 个 DAO 包，原 TS spec/宿主基线仍阻塞；
+  - **U2** 无真实 DSH 包基线：目标 commit `f0218723…` 不可达，公开最新 `9e7a095…` 不含 9 个 TS 参照包，原 TS spec/宿主基线仍阻塞；
   - **U3** Windows x64 未实测；
   - **U4** 环境系统级安装未跨任务沙箱持久化（独立沙箱初始无 Node 24、gcc/make 及 `/usr/local/bin` 链接；按交付文档 §8 重装后可完全复现）。
 - 条件：U1 由用户确认许可证清单；U2 由用户/上游提供目标 commit 或内部仓库访问；U4 在后续 Rust 任务启动前使用统一镜像或先执行 §8；U3 由用户本地实测。
-- 限制如实保留：**Windows 未实测**；**无真实 DSH 包基线**（9 个 DAO 包仅存在于交接包）。
+- 限制如实保留：**Windows 未实测**；**无真实 DSH 包基线**（9 个 TS 参照包仅存在于参照本体）。
 
 ### 验收条件独立复核对照
 
@@ -216,7 +216,7 @@ cargo deny check; echo "deny_noconfig_exit=$?"
 grep -n '待用户确认\|临时策略\|许可证清单' "$D/env-baseline.md"
 ```
 
-## 6. DSH 基线（通过；无真实 DAO 包基线属 U2）
+## 6. DSH 基线（通过；无真实参照本体基线属 U2）
 
 ### 6.1 目标 commit 不可达（独立复现）
 
@@ -231,7 +231,7 @@ grep -n '待用户确认\|临时策略\|许可证清单' "$D/env-baseline.md"
 
 结论：目标 commit `f021872327827989da576a8d7e58def98444ec55` 确实不可达，与文档 §5.2、F-01 一致。
 
-### 6.2 替代 commit 真实存在且不含 9 个 DAO 包
+### 6.2 替代 commit 真实存在且不含 9 个 TS 参照包
 
 - 独立浅克隆官方仓库到 `/workspace/t-v04-dsh`，`git fetch --depth 1 origin master` exit 0，`git checkout FETCH_HEAD` 后：
   - `git rev-parse HEAD` → `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`
@@ -243,11 +243,11 @@ grep -n '待用户确认\|临时策略\|许可证清单' "$D/env-baseline.md"
   - `git ls-tree -r --name-only HEAD | grep -E 'packages/experimental/(dao|client-ui-dao)|docs/plans/.*dao' | wc -l` → `0`
   - `git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'` → `0`
   - 根 `package.json`：`version` `0.3.0-rc.4`、`packageManager` `pnpm@11.28.5`、`engines.node` `^24.22.3 || >=26.13.1`
-- 交接包独立核对：解压共享目录中的 `dao-rust-handoff-2026-12-19.zip` 至 `/workspace/t-v04-handoff`，按 `MANIFEST.json` 逐文件校验：`manifest_count=282 ok=282 missing=0 mismatch=0`；`source.commit = f021872327827989da576a8d7e58def98444ec55`；`find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l` → `9`（9 个 DAO 包）。
+- 参照本体独立核对：解压共享目录中的 `dao-rust-handoff-2026-12-19.zip` 至 `/workspace/t-v04-handoff`，按 `MANIFEST.json` 逐文件校验：`manifest_count=282 ok=282 missing=0 mismatch=0`；`source.commit = f021872327827989da576a8d7e58def98444ec55`；`find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l` → `9`（9 个 TS 参照包）。
 
 ### 6.3 文档是否把替代版本当等价基线
 
-- 文档 §5.4 明确指出：替代 commit 与目标 commit 不是同一提交；公开最新 `0` 个 `dao-*` 包、无 `docs/plans`、版本线不同；**DAO 重写的行为基线仍为交接包（源 commit `f0218723…`）**，官方最新仅作公开参考快照，不得替代，也无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。
+- 文档 §5.4 明确指出：替代 commit 与目标 commit 不是同一提交；公开最新 `0` 个 `dao-*` 包、无 `docs/plans`、版本线不同；**DAO 重写的行为基线仍为参照本体（源 commit `f0218723…`）**，官方最新仅作公开参考快照，不得替代，也无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。
 - 未发现静默替换或把 `9e7a095…` 表述为等价基线的文字。**通过。**
 
 ### 6.4 复现命令
@@ -272,7 +272,7 @@ git ls-tree -r --name-only HEAD | grep -E 'packages/experimental/(dao|client-ui-
 git show HEAD:package.json | grep -E '"version"|"node"|"packageManager"'
 git status --short
 
-# 交接包
+# 参照本体
 rm -rf /workspace/t-v04-handoff && mkdir /workspace/t-v04-handoff && cd /workspace/t-v04-handoff
 unzip -q /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/dao-rust-handoff-2026-12-19.zip
 python3 - <<'PY'
@@ -304,7 +304,7 @@ find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l
 ## 8. 安全与边界（通过）
 
 - **密钥/敏感信息**：对交付目录全文检索 `api key|secret|password|token|BEGIN (RSA|OPENSSH|PRIVATE)|sk-...`、`AKIA...|ghp_...|authorization:|bearer|-----BEGIN`，零命中；无 `.env*` 文件。
-- **个人数据**：仅出现通用服务路径（`/home/trae`、`/workspace`）与交接包 MANIFEST 记录的源路径元数据 `D:\deepseek`；未发现个人信息或未脱敏日志。
+- **个人数据**：仅出现通用服务路径（`/home/trae`、`/workspace`）与参照本体 MANIFEST 记录的源路径元数据 `D:\deepseek`；未发现个人信息或未脱敏日志。
 - **DSH 源码与主仓库根**：交付内容仅包含环境报告与证据，无 DSH 源码修改；独立验证中浅克隆的 `/workspace/t-v04-dsh` 保持 `git status --short` 为空；共享 `rust-rewrite` 树内无 `.git` 目录；交付目录在验证前后 `sha256sum -c SHA256SUMS.txt` 均为 13/13 OK，未被修改。
 - 说明：实现方私有工作区不在本沙箱可见范围，以上基于共享交付目录、共享 `rust-rewrite` 树及独立复核结果核对。
 
@@ -315,7 +315,7 @@ find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l
 | 编号 | 未闭合项 | 性质 | 复现/核对命令 |
 |---|---|---|---|
 | U1 | 许可证清单待用户确认；当前 `allow = ["MIT"]` 仅为临时策略 | 外部决策闸门（文档已显式标注） | `grep -n '待用户确认' "$D/env-baseline.md"`；`cat "$D/evidence/smoke-2024/deny.toml"` |
-| U2 | 无真实 DSH 包基线：目标 commit `f0218723…` 不可达，公开最新 `9e7a095…` 无 9 个 DAO 包；原 TS spec/Q5 宿主基线仍阻塞 | 外部依赖（需用户/上游提供目标 commit 或内部仓库） | 见 §6.4 全套命令（目标 fetch exit 128、`dao` 匹配 0、交接包 9 个 `package.json`） |
+| U2 | 无真实 DSH 包基线：目标 commit `f0218723…` 不可达，公开最新 `9e7a095…` 无 9 个 TS 参照包；原 TS spec/Q5 宿主基线仍阻塞 | 外部依赖（需用户/上游提供目标 commit 或内部仓库） | 见 §6.4 全套命令（目标 fetch exit 128、`dao` 匹配 0、参照本体 9 个 `package.json`） |
 | U3 | Windows x64 未实测 | 已知限制（文档 §7.1 已标注） | 在 Windows 本地按文档 §8 复测后反馈 |
 | U4 | 环境系统级安装未跨任务沙箱持久化：新沙箱初始默认 Node `v22.23.4`、无 `gcc`/`cc`/`make`、无 `/usr/local/bin/{rustc,cargo,rustup}` 链接与 `/opt/nodejs` | 部署/平台条件（文档 §8 已给重装步骤） | 新沙箱执行 `node --version`（`v22.23.4`）、`gcc --version`（`command not found`）、`ls /usr/local/bin/rustc`（不存在）；按 §8 安装后全部一致 |
 
@@ -329,7 +329,7 @@ find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l
 ### 9.3 限制声明
 
 - **Windows 未实测**：本次及 T-B01 均仅在 Linux x64 执行；Windows 安装/构建由用户本地实测。
-- **无真实 DSH 包基线**：公开官方仓库最新不含 DAO 包；行为基线只能依赖交接包（源 commit `f0218723…`），无法在真实 DSH 宿主上运行原 TS spec。
+- **无真实 DSH 包基线**：公开官方仓库最新不含参照本体；行为基线只能依赖参照本体（源 commit `f0218723…`），无法在真实 DSH 宿主上运行原 TS spec。
 - 验证在独立任务沙箱执行（网络经代理；`LC_ALL=zh_CN.UTF-8` 无对应 locale，会打印 setlocale 警告，不影响命令结果）；被验证文件为共享交付目录副本；实现方私有工作区不可直接观察。
 
 ## 10. 独立验证声明

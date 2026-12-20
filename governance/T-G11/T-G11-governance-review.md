@@ -6,14 +6,14 @@
 | 复核对象（任务钉住快照） | `deliveries/T-I11/`：补丁 `T-I11-sqlite-ledger.patch` sha256 `942c2781…`、`ledger-format.md` sha256 `3814ca23…`（35408B）、21 文件 326826B；独立验证 `governance/T-V11/T-V11-ledger-verify.md`（42169B / `82ce8158…`）；前置骨架 `deliveries/T-I10/`；契约基线 `deliveries/T-C01/contract-baseline.md`（当前版 `8489a997…`）；合成夹具 `deliveries/T-B02/`；任务图 `docs/dao-rust-task-graph-routing-2026-12-19.md` |
 | 复核日期 | 2026-12-20（Asia/Shanghai） |
 | 唯一主交付物 | `governance/T-G11/T-G11-governance-review.md`（本文件） |
-| 执行方式 | 只读复核；在 `/workspace/work/tree` 由 T-I10 骨架 + T-I11 补丁重建 30 文件源码树（`git apply` exit 0；`sha256sums-clean.txt` 30/30 OK），对照交接包源码、T-C01、T-V11、T-B02 夹具与任务图；未修改任何交付文件 |
+| 执行方式 | 只读复核；在 `/workspace/work/tree` 由 T-I10 骨架 + T-I11 补丁重建 30 文件源码树（`git apply` exit 0；`sha256sums-clean.txt` 30/30 OK），对照参照本体源码、T-C01、T-V11、T-B02 夹具与任务图；未修改任何交付文件 |
 | 结论 | **有阻塞级治理发现，不建议按“已验证通过”归档。** 发现 14 组（高 3、中 8、低 3）：核心实现与契约基线/DDL/错误码/长度上限高度一致，但存在（A）任务图验收条件与 T-I11/T-V11 实际证据范围缺口，（B）共享交付在复核期间被改写导致快照/补丁/验证报告脱节，（C）`workspace-skeleton.md` 与 `ledger-format.md` 文档漂移与覆盖声明夸大，（D）依赖计数口径与 `deny.toml` targets 跨平台审计遮蔽风险 |
 
 ---
 
 ## 0. 复核范围、方法与环境限制
 
-- 逐项核对：`ledger-format.md`（以下行号除特别注明外均针对任务钉住的 `3814ca23` 版本，即补丁内 `docs/rust-rewrite/ledger-format.md`，488 行）↔ `schema.rs` / `store.rs` / `model.rs` / `error.rs` / `governance.rs` / 测试 ↔ 交接包 `dao-memory-store/src/{contracts,governance,alias,memory-store}.ts`、`dao-memory-cold/src/sqlite-store.ts` ↔ T-C01 §4.1/§5.2/§6.1/§6.2/§6.6 ↔ 任务图 T-I11/T-V11 ↔ T-B02 夹具与 manifest。
+- 逐项核对：`ledger-format.md`（以下行号除特别注明外均针对任务钉住的 `3814ca23` 版本，即补丁内 `docs/rust-rewrite/ledger-format.md`，488 行）↔ `schema.rs` / `store.rs` / `model.rs` / `error.rs` / `governance.rs` / 测试 ↔ 参照本体 `dao-memory-store/src/{contracts,governance,alias,memory-store}.ts`、`dao-memory-cold/src/sqlite-store.ts` ↔ T-C01 §4.1/§5.2/§6.1/§6.2/§6.6 ↔ 任务图 T-I11/T-V11 ↔ T-B02 夹具与 manifest。
 - 独立执行的命令（本复核沙箱）：
   - `git apply --check/apply` T-I10 + T-I11 补丁；`sha256sum -c deliveries/T-I11/evidence/sha256sums-clean.txt`（30/30 OK，exit 0）；
   - `sha256sum -c deliveries/T-I11/SHA256SUMS.txt`（当前文件 19/19 OK）；
@@ -142,7 +142,7 @@
 - **位置**：`deliveries/T-C01/contract-baseline.md:594-602,819`（当前版 `8489a997…`）；`ledger-format.md:179`（3814ca23 版本）；`T-V11-ledger-verify.md:259,373`（U-04）；共享当前 `ledger-format.md:179,226-231`（e264905f 版本）。
 - **证据**：
   - 当前 T-C01 §6.6 写有：“归属说明（U-04 裁定，2026-12-20）：新格式账本需要可辨别的版本拒绝码；硬塞进 `MEMORY_*` 会语义错位。该码为新格式新增、来源 T-I11、非旧基线码，不计入 §6.1 的 40 个 `MEMORY_*`…”；§9.1 计数行也登记 `ledger_new_codes = 1`。
-  - 任务钉住 `ledger-format.md:179` 仅解释“新格式自有稳定码，不属于基线 40 个……因交接包未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码”，未引用 T-C01 §6.6；T-V11 U-04（`373`）仍写“若契约维护者要求必须复用基线码，则需重新确认错误码映射”，并将 U-04 登记为待确认；但 T-C01 mtime `02:23:09`、T-V11 mtime `02:20:50`，即 T-V11 生成早于基线 U-04 裁定。
+  - 任务钉住 `ledger-format.md:179` 仅解释“新格式自有稳定码，不属于基线 40 个……因参照本体未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码”，未引用 T-C01 §6.6；T-V11 U-04（`373`）仍写“若契约维护者要求必须复用基线码，则需重新确认错误码映射”，并将 U-04 登记为待确认；但 T-C01 mtime `02:23:09`、T-V11 mtime `02:20:50`，即 T-V11 生成早于基线 U-04 裁定。
   - 共享当前交付的 `ledger-format.md` 已于 `02:24:00` 追加 §6.6 引用和新增码表，但补丁内文档未同步（见 T-G11-02）。
 - **影响**：结论层面该码**已登记且已裁定**，不是遗漏；但任务钉住快照与 T-V11 仍呈“待裁定”状态，且当前共享文档与补丁分叉，后续读者可能重复开裁定或误以为未登记。
 - **建议归属任务**：T-V11 增补/勘误记录（更新 U-04 为“已按 T-C01 §6.6 裁定登记”）；T-I11 随 T-G11-02 同步补丁内 `ledger-format.md` 对 §6.6 的引用；治理复核只记录不修改。

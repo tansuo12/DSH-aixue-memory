@@ -3,12 +3,12 @@
 - 任务：T-C01 后端契约基线清单（契约冻结，责任角色：后端）
 - 日期：2026-12-20
 - 状态：契约文字基线；本文件不构成独立验证结论，独立验证由 T-V01 执行
-- 行为基线：交接包 `dao-rust-handoff-2026-12-19.zip`，源仓库 commit `f021872327827989da576a8d7e58def98444ec55`（master，2026-12-18）
-- 输入文档（位于团队共享 `rust-rewrite/docs/`，不在交接包 `docs/` 内）：
+- 行为基线：参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`，源仓库 commit `f021872327827989da576a8d7e58def98444ec55`（master，2026-12-18）
+- 输入文档（位于团队共享 `rust-rewrite/docs/`，不在参照本体 `docs/` 内）：
   - 意图澄清 v8：`dao-rust-intent-clarification-2026-12-19.md`（版本 v8；引用时点 2026-12-20；引用时点快照：sha256 `eb4547ade449f9e155d7c16073d4730c8cb08a8718ad1e489687f74feb538469`，78194 字节）。v8 后续版本更新不构成本文档漂移，以共享 `rust-rewrite/docs/` 当前件为准。
   - 方案 A：`dao-rust-proposal-2026-12-19.md`
   - 任务图：`dao-rust-task-graph-routing-2026-12-19.md`
-- 路径约定：正文中 `<pkg>/...` 均指交接包内 `packages/experimental/<pkg>/...`；`docs/...` 指交接包内 `docs/...`；团队共享输入文档位于 `rust-rewrite/docs/`（不在交接包内）。引用格式 `path:line` 或 `path:Lline` 的行号均来自解压后的交接包文件。
+- 路径约定：正文中 `<pkg>/...` 均指参照本体内 `packages/experimental/<pkg>/...`；`docs/...` 指参照本体内 `docs/...`；团队共享输入文档位于 `rust-rewrite/docs/`（不在参照本体内）。引用格式 `path:line` 或 `path:Lline` 的行号均来自解压后的参照本体文件。
 
 ## 0. 冻结边界与使用方式
 
@@ -16,7 +16,7 @@
 
 | 边界项 | 冻结口径 | 依据 |
 |---|---|---|
-| 交付范围 | 9 个 DAO 包全量交付（含 React UI），80 个 spec 行为等价 | v8 §1.1、§1.2、§3.1 第 1–4 条 |
+| 交付范围 | 9 个 TS 参照包全量交付（含 React UI），80 个 spec 行为等价 | v8 §1.1、§1.2、§3.1 第 1–4 条 |
 | 平台 | 仅 x64：Windows x64（必含，用户本地实测反馈）+ Linux x64（开发/CI）；macOS 不纳入矩阵 | v8 §2.2、§3.12 第 59 条、§5 Q6 |
 | Rust 工具链 | 固定 1.100.1：`rust-toolchain.toml` 的 channel = 1.100.1；`Cargo.toml` 声明 `rust-version = "1.100.1"`（MSRV 与固定工具链同值）；edition 2024 | v8 §2.2、§2.6、§3.12 第 60 条 |
 | `cargo test` | Linux CI 按 `rust-toolchain.toml` 使用 1.100.1 执行 `cargo test` 并全部通过；Windows 由用户本地实测后反馈 | v8 §3.12 第 61 条 |
@@ -31,20 +31,20 @@
 
 ### 0.2 权威顺序与冲突处理
 
-1. 9 包源码、配置 schema（Schemastery）、`cordis.patch.yml` 与测试是可执行契约，优先于 README 与设计文档。
-2. README 与 9 包 `README.i18n.yaml`/locale 记录用户可见行为与已知限制，作为测试未覆盖处的契约补充。
+1. 参照本体源码、配置 schema（Schemastery）、`cordis.patch.yml` 与测试是可执行契约，优先于 README 与设计文档。
+2. README 与参照本体 `README.i18n.yaml`/locale 记录用户可见行为与已知限制，作为测试未覆盖处的契约补充。
 3. `docs/subsystems/dao-memory.md` 与 `docs/plans/*` 为设计依据；与当前源码冲突处（例如旧计划中的早期表数/版本）以源码与当前测试为准。
 4. 已知观察与差异集中列在 §10，不在本基线中隐去，也不作为验收缺口自行放宽。
 
 ### 0.3 基线范围清点
 
-- 交接包 `MANIFEST.json` 列出 282 个交付文件（9 包 270 个 + `docs/` 11 个 + 根 `README.md`），加 `MANIFEST.json` 自身共 283 个文件（`MANIFEST.json:84-87,99-1510`；`README.md:12-14`）。
-- 9 包均为 `0.3.0-rc.2`、`"license": "MIT"`、`engines.dsh: ">=0.3.0-rc.1 <0.4.0"`（各包 `package.json` 的 version/license/engines，逐包依据见 §1；如 `dao-memory/package.json:4,50,52`）。
+- 参照本体 `MANIFEST.json` 列出 282 个交付文件（参照本体 270 个 + `docs/` 11 个 + 根 `README.md`），加 `MANIFEST.json` 自身共 283 个文件（`MANIFEST.json:84-87,99-1510`；`README.md:12-14`）。
+- 参照本体均为 `0.3.0-rc.2`、`"license": "MIT"`、`engines.dsh: ">=0.3.0-rc.1 <0.4.0"`（各包 `package.json` 的 version/license/engines，逐包依据见 §1；如 `dao-memory/package.json:4,50,52`）。
 - 80 个 `*.spec.ts(x)` 文件分布：`dao-memory` 47、`dao-memory-cold` 9、`dao-memory-store` 7、`dao-substrate` 6、`client-ui-dao-memory` 6、`dao-memory-mcp` 3、`dao-agent-bundle` 1、`dao-tier-b-preview` 1、`dao-bundle` 0；另有辅助文件 `fake.ts` / `real-domain.ts` / `fixtures/`（见 §7 与 v8 §4.5）。
 
 ---
 
-## 1. 9 个包基线（含文件与行号依据）
+## 1. 9 个 TS 参照包基线（含文件与行号依据）
 
 | # | 包目录（`packages/experimental/` 下） | npm 名 | 文件数 | 职责（契约摘要） | 依据 |
 |---:|---|---|---:|---|---|
@@ -188,7 +188,7 @@ MCP 传输契约：
 
 ---
 
-## 5. 9 个包的配置字段与默认值
+## 5. 9 个 TS 参照包的配置字段与默认值
 
 约定：Schemastery schema 为加载校验权威；“无 `.default()`”表示 schema 未给默认值，运行期由解析逻辑或宿主持有。`dao-memory` 的 `scope` 未配置时保持 undefined，`toolsEnabled: true` 时 `apply` 直接抛错要求 `scope`（`dao-memory/src/index.ts:2062-2064`）。
 
@@ -470,7 +470,7 @@ MCP 传输契约：
 
 - 设置保存：`settings/document-updated` 监听 `ns === 'dao-memory'`，要求 revision 严格递增，去抖后 `ctx.fiber.restart()` 重建所有 resolved 值与 embedding client；失败保留旧实例并记录警告（`dao-memory/src/index.ts:1266-1300`；`dao-memory/README.md:226`）。
 - 运行时身份：`ctx.daoMemoryAdmin.readRuntime()` 返回本次 applied 实例身份（启动时间、embedding 解析后的 provider/model/dimensions/安全 baseUrl），设置页据此判定“已生效/需重启”（`dao-memory/src/admin.ts:541-547,879`；`client-ui-dao-memory/src/index.ts:465-476`；`client-ui-dao-memory/README.md:41`）。
-- 配置版本标识：交接包没有统一的配置文件版本字段/迁移格式；现有子格式版本仅有 domain v12（`dao-memory-store/src/domain.ts:49-54`）、工作记忆 v1（`dao-memory/src/working-memory.ts:19`）、向量 v2（`dao-memory/src/vector-index.ts:32`）、别名向量 v1（`dao-memory/src/alias-vector-index.ts:34`）、P2 快照 v1（`dao-memory/src/p2-runtime.ts:37`）、遗忘提议文件 `{version:1}`（`dao-memory/src/forgetting-proposals.ts:62`）、AgentState `dao-agent-state-v1`（`dao-substrate/src/state.ts:13`）。配置版本与迁移策略由 T-I16 设计并测试（v8 §3.11 第 55 条）；本基线不编造格式。
+- 配置版本标识：参照本体没有统一的配置文件版本字段/迁移格式；现有子格式版本仅有 domain v12（`dao-memory-store/src/domain.ts:49-54`）、工作记忆 v1（`dao-memory/src/working-memory.ts:19`）、向量 v2（`dao-memory/src/vector-index.ts:32`）、别名向量 v1（`dao-memory/src/alias-vector-index.ts:34`）、P2 快照 v1（`dao-memory/src/p2-runtime.ts:37`）、遗忘提议文件 `{version:1}`（`dao-memory/src/forgetting-proposals.ts:62`）、AgentState `dao-agent-state-v1`（`dao-substrate/src/state.ts:13`）。配置版本与迁移策略由 T-I16 设计并测试（v8 §3.11 第 55 条）；本基线不编造格式。
 
 ---
 
@@ -478,10 +478,10 @@ MCP 传输契约：
 
 ### 6.1 `MEMORY_*` 错误/诊断码全集（40 个）
 
-扫描口径：对 9 包 `src/`（不含 `tests/`）扫描 `MEMORY_[A-Z0-9_]+` 共命中 45 个不同 token；其中 5 个不是错误码：常量 `MEMORY_CAPABILITY_ACTIONS`（`dao-memory/src/capability.ts:20`）、`MEMORY_TOOL_CAPABILITY`（`dao-memory/src/capability.ts:23`）、`MEMORY_TOOL_DESCRIPTION`（`dao-memory/src/tool-specs.ts:31`）、`MEMORY_TOOL_SPECS`（`dao-memory/src/tool-specs.ts:104`），以及 `WORKING_MEMORY_VERSION`（`dao-memory/src/working-memory.ts:19`）中被正则截出的子串 `MEMORY_VERSION`。其余 **40** 个为稳定错误/诊断码，全部列出如下。
+扫描口径：对参照本体 `src/`（不含 `tests/`）扫描 `MEMORY_[A-Z0-9_]+` 共命中 45 个不同 token；其中 5 个不是错误码：常量 `MEMORY_CAPABILITY_ACTIONS`（`dao-memory/src/capability.ts:20`）、`MEMORY_TOOL_CAPABILITY`（`dao-memory/src/capability.ts:23`）、`MEMORY_TOOL_DESCRIPTION`（`dao-memory/src/tool-specs.ts:31`）、`MEMORY_TOOL_SPECS`（`dao-memory/src/tool-specs.ts:104`），以及 `WORKING_MEMORY_VERSION`（`dao-memory/src/working-memory.ts:19`）中被正则截出的子串 `MEMORY_VERSION`。其余 **40** 个为稳定错误/诊断码，全部列出如下。
 
 共 40 个 MEMORY_* 错误/诊断码
-| 错误码 | 含义/触发面 | 交接包依据 |
+| 错误码 | 含义/触发面 | 参照本体依据 |
 |---|---|---|
 | `MEMORY_AUDIT_INCOMPLETE` | 内存错误码（枚举定义） | dao-memory-store/src/contracts.ts:418 |
 | `MEMORY_CAPABILITY_DENIED` | 能力守卫拒绝（工具调用） | dao-memory/src/capability.ts:145,148 |
@@ -530,7 +530,7 @@ MCP 传输契约：
 - `MEMORY_AUDIT_INCOMPLETE` 与 `MEMORY_INDEX_STALE` 在 `memoryErrorCode` 枚举中定义（`dao-memory-store/src/contracts.ts:415,418`），当前源码没有额外直接发射点；它们属于稳定词汇表，Rust 类型与解析须接受。
 - `MEMORY_PANEL_UNAVAILABLE`、`MEMORY_SCOPE_UNBOUND`、`MEMORY_TELEMETRY_DISABLED`、`MEMORY_VECTOR_INDEX_UNAVAILABLE` 为 Host Remote/浏览器侧本地拒绝码，仍属于公开错误词汇（`client-ui-dao-memory/src/types.ts:102-106` 的 `PanelRefusal{ok:false,code}`）。
 - 工具文本中的诊断码（`MEMORY_ERROR`、`MEMORY_EVIDENCE_UNAVAILABLE`、`MEMORY_TRACE_UNAVAILABLE`、`MEMORY_COLD_SEARCH_FAILED`、`MEMORY_EXPANSION_INVALID`、`MEMORY_EXPANSION_LIMIT`、`MEMORY_NODE_UNGROUNDED`）同样是对外字符契约，Rust 实现必须保持字面前缀与触发条件。
-- 迁移工具错误码必须独立于业务 `MEMORY_*`（任务图 T-I13 验收条件 2）；交接包未定义迁移错误码常量，由 T-I13 定义并测试，不得复用或改写本表语义。
+- 迁移工具错误码必须独立于业务 `MEMORY_*`（任务图 T-I13 验收条件 2）；参照本体未定义迁移错误码常量，由 T-I13 定义并测试，不得复用或改写本表语义。
 
 ### 6.2 治理拒绝码（写入校验与读侧守卫，21 个 `ViolationCode`）
 
@@ -611,7 +611,7 @@ MCP 传输契约：
 
 #### 6.6.2 配置与个性化扩展新增稳定码（23 个，来源 T-I16，新能力新增，非旧基线码）
 
-> **口径**：T-I16 `ConfigErrorCode`（`deliveries/T-I16/config-extensions.md` §4、§9；`crates/core/dao-config/src/error.rs`）引入 23 个新稳定码；`EMBEDDING_CONFIG_INVALID` 与 §6.5 #1 **同名同义**，不重复登记（对应基线码 `EMBEDDING_CONFIG_INVALID`）；`EMBEDDING_CREDENTIAL_MISSING` 在交接包中**不存在**，不是沿用码，而是 T-I16 新能力对该场景的独立稳定码（交接包对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，此处为语义拆分，差异已列明）。以下 23 个不计入 §6.1 的 40 个 `MEMORY_*`。
+> **口径**：T-I16 `ConfigErrorCode`（`deliveries/T-I16/config-extensions.md` §4、§9；`crates/core/dao-config/src/error.rs`）引入 23 个新稳定码；`EMBEDDING_CONFIG_INVALID` 与 §6.5 #1 **同名同义**，不重复登记（对应基线码 `EMBEDDING_CONFIG_INVALID`）；`EMBEDDING_CREDENTIAL_MISSING` 在参照本体中**不存在**，不是沿用码，而是 T-I16 新能力对该场景的独立稳定码（参照本体对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，此处为语义拆分，差异已列明）。以下 23 个不计入 §6.1 的 40 个 `MEMORY_*`。
 
 | # | 错误码 | 所属模块 | 触发条件 | 来源与归属 |
 |---:|---|---|---|---|
@@ -637,7 +637,7 @@ MCP 传输契约：
 | 20 | `EXTENSION_VERSION_INCOMPATIBLE` | `extensions` | 扩展契约版本不兼容 | T-I16；**新能力新增，来源 T-I16，非旧基线码** |
 | 21 | `EXTENSION_ALREADY_REGISTERED` | `extensions` | 扩展重复注册 | T-I16；**新能力新增，来源 T-I16，非旧基线码** |
 | 22 | `EXTENSION_POINT_UNKNOWN` | `extensions` | 引用未知扩展点/扩展点 id 不存在 | T-I16；**新能力新增，来源 T-I16，非旧基线码** |
-| 23 | `EMBEDDING_CREDENTIAL_MISSING` | `embedding` | 非 ollama provider 缺少凭据引用/`apiKeyEnv`，或显式凭据引用无法解析；交接包无此码（非沿用），与交接包 API key 缺失报 `EMBEDDING_CONFIG_INVALID` 的语义拆分已列明 | T-I16；**新能力新增，来源 T-I16，非旧基线码** |
+| 23 | `EMBEDDING_CREDENTIAL_MISSING` | `embedding` | 非 ollama provider 缺少凭据引用/`apiKeyEnv`，或显式凭据引用无法解析；参照本体无此码（非沿用），与参照本体 API key 缺失报 `EMBEDDING_CONFIG_INVALID` 的语义拆分已列明 | T-I16；**新能力新增，来源 T-I16，非旧基线码** |
 
 #### 6.6.3 一次性迁移新增稳定码（15 个，来源 T-I13，新能力新增，非旧基线码）
 
@@ -665,7 +665,7 @@ MCP 传输契约：
 
 ## 7. 80 个 spec 文件追溯表
 
-统计口径：交接包 `packages/experimental/*/tests/*.spec.ts*` 实际存在 80 个文件；分布与 v8 §4.5 一致（`dao-memory` 47、`dao-memory-cold` 9、`dao-memory-store` 7、`dao-substrate` 6、`client-ui-dao-memory` 6、`dao-memory-mcp` 3、`dao-agent-bundle` 1、`dao-tier-b-preview` 1、`dao-bundle` 0）。每行均给出 v8 成功标准条目编号（§3.1–§3.16 的第 1–71 条）以及实现/独立验证任务；“行为覆盖”列出该 spec 的主要可执行断言面，完整断言以原 spec 文件为最终依据。
+统计口径：参照本体 `packages/experimental/*/tests/*.spec.ts*` 实际存在 80 个文件；分布与 v8 §4.5 一致（`dao-memory` 47、`dao-memory-cold` 9、`dao-memory-store` 7、`dao-substrate` 6、`client-ui-dao-memory` 6、`dao-memory-mcp` 3、`dao-agent-bundle` 1、`dao-tier-b-preview` 1、`dao-bundle` 0）。每行均给出 v8 成功标准条目编号（§3.1–§3.16 的第 1–71 条）以及实现/独立验证任务；“行为覆盖”列出该 spec 的主要可执行断言面，完整断言以原 spec 文件为最终依据。
 
 | # | spec 文件（相对 `packages/experimental/`） | 行为覆盖 | v8 成功标准条目 | 实现任务 | 验证任务 |
 |---:|---|---|---|---|---|
@@ -756,23 +756,23 @@ MCP 传输契约：
 
 ## 8. 设计总纲核验条目与来源（配置、skill、persona、扩展点）
 
-本节把 v8 §2.5 的 11 条硬约束与 §3.11 第 48–58 条落到交接包内的可核验来源；适用于全量 9 包与 React UI。交接包没有依据的条目明确标注“交接包无基线实现/无统一格式”，由对应实现任务设计并经人工决策冻结，不自行编造数字。
+本节把 v8 §2.5 的 11 条硬约束与 §3.11 第 48–58 条落到参照本体内的可核验来源；适用于全量参照本体与 React UI。参照本体没有依据的条目明确标注“参照本体无基线实现/无统一格式”，由对应实现任务设计并经人工决策冻结，不自行编造数字。
 
 ### 8.1 §3.11 第 48–58 条逐条来源
 
-| 条目 | 核验内容 | 交接包来源/现状 | 实现/验证承接 |
+| 条目 | 核验内容 | 参照本体来源/现状 | 实现/验证承接 |
 |---|---|---|---|
-| 48 去依赖与清单 | 直接/传递依赖清单、用途、许可证与实际构建一致；新增依赖理由记录；发布审计 | 9 包 `package.json` 依赖声明（如 `dao-memory/package.json:54-95`、`dao-memory-cold/package.json:35-50`、`dao-memory-mcp/package.json:46-70`、`client-ui-dao-memory/package.json:61-105`）；第三方运行依赖见 v8 §4.4；`LICENSE` 不在交接包，需新增（v8 §3.13） | T-I10 依赖/许可证检查脚本、T-G30 发布审计 |
-| 49 轻量与可测量 | 发布产物体积、启动 RSS、常驻内存/缓存上限的测量方法与实测记录；无性能数值门槛 | 有界性配置/常量：容量预算 `dao-memory-store/src/memory-store.ts:90,115-123`、召回/展开字节与条数 `dao-memory/src/index.ts:524-532`、向量/别名缓存上限 `dao-memory/src/index.ts:553-556`；交接包无统一测量记录 | T-I10/T-I16 增加测量方法与证据；T-V10/T-V16 复核 |
+| 48 去依赖与清单 | 直接/传递依赖清单、用途、许可证与实际构建一致；新增依赖理由记录；发布审计 | 参照本体 `package.json` 依赖声明（如 `dao-memory/package.json:54-95`、`dao-memory-cold/package.json:35-50`、`dao-memory-mcp/package.json:46-70`、`client-ui-dao-memory/package.json:61-105`）；第三方运行依赖见 v8 §4.4；`LICENSE` 不在参照本体，需新增（v8 §3.13） | T-I10 依赖/许可证检查脚本、T-G30 发布审计 |
+| 49 轻量与可测量 | 发布产物体积、启动 RSS、常驻内存/缓存上限的测量方法与实测记录；无性能数值门槛 | 有界性配置/常量：容量预算 `dao-memory-store/src/memory-store.ts:90,115-123`、召回/展开字节与条数 `dao-memory/src/index.ts:524-532`、向量/别名缓存上限 `dao-memory/src/index.ts:553-556`；参照本体无统一测量记录 | T-I10/T-I16 增加测量方法与证据；T-V10/T-V16 复核 |
 | 50 高性能 | 仅保留有界性断言（召回字节/条数、展开次数、容量上限、热路径不写盘） | 预算与上限：`dao-memory/src/index.ts:524-532`；展开每阶段上限 `dao-memory/src/tool-handlers.ts:795`；容量/队列硬上限 `dao-memory-store/src/memory-store.ts:701,704,771,986,1047`；冷索引容量 `dao-memory-cold/src/service.ts:453,484`；热路径读取不写盘（`dao-memory/README.md:189-192`） | T-I10/T-I14/T-V14 有界断言；Q7=B |
 | 51 安全与 `unsafe` 可审计 | scope/erasure/凭据/不可信标注/能力守卫/最小权限；`unsafe` 清单与关键路径约束 | scope：`dao-memory-store/src/contracts.ts:40-44`、`client-ui-dao-memory/src/index.ts:292-295`；erasure：`dao-memory-store/src/memory-store.ts:304-327,977-1055`；凭据 `role('secret')`：`dao-memory/src/index.ts:633`、`dao-memory-mcp/src/index.ts:73`；不可信前缀：`dao-memory/src/tool-specs.ts:30-32`；能力守卫：`dao-memory/src/capability.ts:138-152`；`unsafe` 清单由 T-I10 产出 | T-I10/T-V10 依赖与 unsafe 检查；各阶段 T-V |
 | 52 稳健鲁棒 | 重启恢复、崩溃间隙、损坏显式报错、容量硬上限、部分失败不静默、降级可见 | 重启/恢复 spec：`dao-memory-store/tests/restart.spec.ts`、`dao-memory/tests/recovery.e2e.spec.ts`、`dao-memory-cold/tests/sqlite-store.spec.ts`；损坏硬错误：`dao-memory-cold/src/errors.ts:13`、`dao-memory-store/src/contracts.ts:412`、`dao-memory/src/p2-runtime.ts:97-121`、`dao-memory/src/forgetting-proposals.ts:36-42`、`dao-substrate/src/state.ts:183-206`；降级/失败显式：`dao-memory-mcp/README.md:100-104`、`dao-memory/README.md:378-397` | T-I11/T-I12/T-I14/T-I15 对应 restart/corrupt 测试；T-V11/V12/V14/V15 |
 | 53 易用与灵活 | 配置加载/校验错误定位字段；状态/错误可见；8 语言不回归；扩展示例可复现 | 配置 Schemastery 校验（§5 各 schema）；UI 8 语言与错误本地化：`client-ui-dao-memory/src/client/locales.ts`（zh/en/ja/es/fr/de/ru/pt；`client-ui-dao-memory/src/client/locales.ts:32` 起及 locale JSON 文件）、`client-ui-dao-memory/README.md:41`；Remote 拒绝码统一 `PanelRefusal`：`client-ui-dao-memory/src/types.ts:102-106`；扩展示例见 §8.2 | T-I16/T-V16、T-I20/T-V20 |
 | 54 LLM 驱动与程序边界 | “程序固化不变量 vs 配置/LLM 驱动项”清单并测试；安全不变量不可被配置旁路 | 见 §8.3 固化不变量与可配置项清单；安全不变量源：scope/erasure/governance/capability/secret-instruction 拒绝（见 §8.3） | T-I14/T-I15/T-I16 边界测试；T-V14/V15/V16 |
-| 55 配置一等公民 | 9 包字段 schema/默认值/文档/校验；非法配置拒绝可定位；配置版本/兼容/迁移策略与测试；保持现有键与整行替换语义 | §5 全量字段与默认值；非法配置测试 `dao-memory/tests/register.spec.ts:271,367`、`dao-memory-store/tests/apply.spec.ts:77-96`、`dao-memory-mcp/tests/index.spec.ts:75`；整行替换注意项 `README.md:64`；统一配置版本/迁移格式在交接包中不存在（仅子格式版本，见 §5.11），需 T-I16 设计 | T-I16/T-V16（配置版本与迁移为设计新增项） |
-| 56 skill 与 persona 可配置 | persona/工具预设可配置、校验、覆写；9 包侧提供 skill 与 persona 可配置接入面、契约测试与失败回退；不重写宿主 skill | persona 来源：`dao-agent-bundle/cordis.patch.yml:40-82`（`persona.prefix`、preset id/order、工具清单、`mode: agent`）；打包断言 `dao-agent-bundle/tests/packaging.spec.ts:24-34`。skill：9 包内**没有** skill 配置字段或加载实现；宿主 skill 机制在交接包之外（v8 §1.3 明确不重写）；`dao-memory/src/suffix.ts:4,68` 只声明抽取跳过 skill catalogs | T-I16 必须新增 9 包侧 skill 配置接入面、契约测试与失败回退（基线缺口，非可省略项） |
+| 55 配置一等公民 | 参照本体字段 schema/默认值/文档/校验；非法配置拒绝可定位；配置版本/兼容/迁移策略与测试；保持现有键与整行替换语义 | §5 全量字段与默认值；非法配置测试 `dao-memory/tests/register.spec.ts:271,367`、`dao-memory-store/tests/apply.spec.ts:77-96`、`dao-memory-mcp/tests/index.spec.ts:75`；整行替换注意项 `README.md:64`；统一配置版本/迁移格式在参照本体中不存在（仅子格式版本，见 §5.11），需 T-I16 设计 | T-I16/T-V16（配置版本与迁移为设计新增项） |
+| 56 skill 与 persona 可配置 | persona/工具预设可配置、校验、覆写；参照本体侧提供 skill 与 persona 可配置接入面、契约测试与失败回退；不重写宿主 skill | persona 来源：`dao-agent-bundle/cordis.patch.yml:40-82`（`persona.prefix`、preset id/order、工具清单、`mode: agent`）；打包断言 `dao-agent-bundle/tests/packaging.spec.ts:24-34`。skill：参照本体内**没有** skill 配置字段或加载实现；宿主 skill 机制在参照本体之外（v8 §1.3 明确不重写）；`dao-memory/src/suffix.ts:4,68` 只声明抽取跳过 skill catalogs | T-I16 必须新增参照本体侧 skill 配置接入面、契约测试与失败回退（基线缺口，非可省略项） |
 | 57 个性化接口充分、可扩展、可组合 | 现有扩展点清单化并核验可调用；新增接口需公开契约、组合方式、版本兼容策略与测试 | 见 §8.2 扩展点清单与行号；基线无扩展点数量/覆盖率目标，需 T-I16 定义并经人工决策 | T-I16/T-V16（接口契约、组合、版本兼容与测试） |
-| 58 全量一致适用 | 48–57 证据覆盖 9 包与 React UI | 本文件 §1–§7 覆盖 9 包与 UI；UI 配置/设置/Remote/8 语言来源见 §5.5、§8.2、§8.3 | T-V01 静态复核；T-I16/T-I20/T-V16/T-V20 功能证据 |
+| 58 全量一致适用 | 48–57 证据覆盖参照本体与 React UI | 本文件 §1–§7 覆盖参照本体与 UI；UI 配置/设置/Remote/8 语言来源见 §5.5、§8.2、§8.3 | T-V01 静态复核；T-I16/T-I20/T-V16/T-V20 功能证据 |
 
 ### 8.2 配置、skill、persona、扩展点清单
 
@@ -790,7 +790,7 @@ MCP 传输契约：
 | `dao-agent-bundle` 配置组合 | `dao-agent-bundle/cordis.patch.yml:1-84` | 同上；`dao-agent-bundle/tests/packaging.spec.ts:14-34` | 含 persona/工具预设与 `dao-substrate` agent 模式 |
 | `dao-tier-b-preview` | 无配置字段（`dao-tier-b-preview/src/index.ts:33` 仅 `apply(ctx)`） | 无校验；`dao-tier-b-preview/tests/index.spec.ts:15-33` | 探针 |
 | 策略预设 | `dao-memory/src/strategy.ts:9-209` | `applyStrategyPreset` `dao-memory/src/strategy.ts:218-273`；`dao-memory/src/index.ts:1261-1264`；`dao-memory/tests/strategy.spec.ts:7-53` | 显式字段优先；`custom` 不套预设 |
-| UI 设置字段映射 | `client-ui-dao-memory/src/client/settings-fields.ts:106-281`（分组与字段）；`client-ui-dao-memory/src/client/locales/settings.ts`（8 语言标签） | `client-ui-dao-memory/src/client/DaoMemorySettings.tsx`、`client-ui-dao-memory/tests/settings.client.spec.tsx:78` | 设置页展示 9 包配置子集；保存走 Remote |
+| UI 设置字段映射 | `client-ui-dao-memory/src/client/settings-fields.ts:106-281`（分组与字段）；`client-ui-dao-memory/src/client/locales/settings.ts`（8 语言标签） | `client-ui-dao-memory/src/client/DaoMemorySettings.tsx`、`client-ui-dao-memory/tests/settings.client.spec.tsx:78` | 设置页展示参照本体配置子集；保存走 Remote |
 
 #### 8.2.2 persona / 预设
 
@@ -800,13 +800,13 @@ MCP 传输契约：
 
 #### 8.2.3 skill
 
-- 交接包事实：9 包内没有 skill 配置字段、skill 加载器或 skill 注册服务；交接包 `MANIFEST.json` 也不含 DSH 宿主 skill 包（v8 §1.3 将宿主 skill 机制列为不重写范围）。
+- 参照本体事实：参照本体内没有 skill 配置字段、skill 加载器或 skill 注册服务；参照本体 `MANIFEST.json` 也不含 DSH 宿主 skill 包（v8 §1.3 将宿主 skill 机制列为不重写范围）。
 - 唯一相关源码约定：Session 后缀抽取只读取 direct human text，明确跳过 recall、runtime context、skill catalogs、tool results、assistant output（`dao-memory/src/suffix.ts:1-8,60-70`；`dao-memory/README.md:184`）。
-- 设计总纲承接：`T-I16` 必须在 9 包侧提供 skill 的可配置接入面（配置契约、加载/校验、覆写、失败回退、契约测试），但不得重写宿主 skill 机制（v8 §2.5 第 9 条、§3.11 第 56 条）。本基线将其标记为**基线缺口（需 T-I16 补齐）**，不作为可省略项。
+- 设计总纲承接：`T-I16` 必须在参照本体侧提供 skill 的可配置接入面（配置契约、加载/校验、覆写、失败回退、契约测试），但不得重写宿主 skill 机制（v8 §2.5 第 9 条、§3.11 第 56 条）。本基线将其标记为**基线缺口（需 T-I16 补齐）**，不作为可省略项。
 
 #### 8.2.4 现有扩展点清单（57 条要求逐项）
 
-| # | 扩展点 | 来源（交接包） | 可调用性/组合方式 |
+| # | 扩展点 | 来源（参照本体） | 可调用性/组合方式 |
 |---:|---|---|---|
 | 1 | `ctx.daoMemory.setSource(...)` 自定义唤醒来源 | `dao-memory/src/service.ts:31-45,137-139`；`dao-memory/src/index.ts:515-519,1767-1775`；`dao-memory/README.md:234-238` | 宿主安装 `DaoMemorySource`：`wake(step)` 返回 `WakeTrigger`；`maintain()` 可选后台维护；置 `undefined` 清除（`dao-memory/src/service.ts:137-139`；`dao-memory/src/index.ts:1774`） |
 | 2 | 策略预设 `strategy` | `dao-memory/src/strategy.ts:9-209`；`dao-memory/src/index.ts:620,1260-1264`；UI `client-ui-dao-memory/src/client/settings-fields.ts:42-103` | performance/balanced/conservative/custom；显式字段覆盖预设 |
@@ -855,7 +855,7 @@ MCP 传输契约：
 
 ## 9. T-V01 静态检查建议与作者自检记录
 
-> 本节供测试角色独立执行 T-V01；作者自检不能替代独立验证。所有检查只读交接包与交付文档，输出差异数或明确差异清单。
+> 本节供测试角色独立执行 T-V01；作者自检不能替代独立验证。所有检查只读参照本体与交付文档，输出差异数或明确差异清单。
 
 ### 9.1 预期基线计数（可直接比对）
 
@@ -884,7 +884,7 @@ MCP 传输契约：
 
 ### 9.2 静态检查脚本（T-V01 可复制执行）
 
-脚本从环境变量 `HANDOFF` 与 `DOC` 读取交接包解压根目录和本文件路径；退出码 0 表示所列静态断言全部满足，非 0 打印差异。脚本做结构核对、配置键/错误码/工具/服务集合双向比对、80 个 spec 追溯表完整性核对，以及 `path:line` 严格路径解析（按路径约定唯一解析，无 basename 兜底）、存在性、行号范围与区间起止行非空检查，并含关键引用内容抽样断言；它不验证源码语义、不替代行为等价测试，行为等价仍由各 T-V 任务执行。
+脚本从环境变量 `HANDOFF` 与 `DOC` 读取参照本体解压根目录和本文件路径；退出码 0 表示所列静态断言全部满足，非 0 打印差异。脚本做结构核对、配置键/错误码/工具/服务集合双向比对、80 个 spec 追溯表完整性核对，以及 `path:line` 严格路径解析（按路径约定唯一解析，无 basename 兜底）、存在性、行号范围与区间起止行非空检查，并含关键引用内容抽样断言；它不验证源码语义、不替代行为等价测试，行为等价仍由各 T-V 任务执行。
 
 v8 头部校验说明：脚本对头部 v8 引用只校验版本号、文件名、引用时点、快照字段存在与哈希格式（64 位十六进制），**不校验哈希值**；v8 后续版本更新不构成本文档漂移，以共享 `rust-rewrite/docs/` 当前件为准。
 
@@ -971,7 +971,7 @@ expected_pkgs = [
 ]
 found_pkgs = sorted(p.name for p in PKGS.iterdir() if (p / "package.json").is_file())
 check(found_pkgs == sorted(expected_pkgs), f"packages mismatch: {found_pkgs}")
-sec1 = section("## 1. 9 个包基线", "## 2. 9 个 Cordis 服务契约")
+sec1 = section("## 1. 9 个 TS 参照包基线", "## 2. 9 个 Cordis 服务契约")
 pkg_rows = set(row_keys(sec1))
 check(pkg_rows == set(expected_pkgs), f"§1 package table mismatch: {sorted(pkg_rows)}")
 
@@ -1185,7 +1185,7 @@ check("新能力新增" in sec6_6_2 and "来源 T-I16" in sec6_6_2 and "非旧�
       "§6.6.2 must mark 新能力新增/来源 T-I16/非旧基线码")
 check("EMBEDDING_CONFIG_INVALID" not in config_ext_rows and "对应基线码 `EMBEDDING_CONFIG_INVALID`" in sec6_6_2,
       "§6.6.2 must not duplicate EMBEDDING_CONFIG_INVALID and must reference baseline code")
-check("EMBEDDING_CREDENTIAL_MISSING" in config_ext_rows and "交接包无此码" in sec6_6_2,
+check("EMBEDDING_CREDENTIAL_MISSING" in config_ext_rows and "参照本体无此码" in sec6_6_2,
       "§6.6.2 must register EMBEDDING_CREDENTIAL_MISSING as new and note handoff absence")
 migration_new_codes = {
     "MIGRATION_INPUT_INVALID", "MIGRATION_SOURCE_CORRUPT",
@@ -1388,8 +1388,8 @@ specs=80 trace_rows=80 evidence_refs_checked=703 content_spot_checks=20
 
 ### 9.4 T-V01 需要独立执行的额外抽查
 
-1. 从本文件任选至少 10 条 `path:line` 依据，核对交接包文件存在且行号内容匹配（脚本已做全量严格路径解析/存在性/行号范围/区间起止行非空校验与关键引用内容抽样断言；独立核验仍应抽读原文）。
-2. 用独立脚本或命令重新统计 9 包/spec/工具/错误码/配置字段，不引用本文件脚本输出作为自身证据。
+1. 从本文件任选至少 10 条 `path:line` 依据，核对参照本体文件存在且行号内容匹配（脚本已做全量严格路径解析/存在性/行号范围/区间起止行非空校验与关键引用内容抽样断言；独立核验仍应抽读原文）。
+2. 用独立脚本或命令重新统计参照本体/spec/工具/错误码/配置字段，不引用本文件脚本输出作为自身证据。
 3. 核对 §0.1 边界与 v8 一致；检查本文件与 v8 无冲突结论。
 4. 核对 80 个 spec 追溯表无遗漏、无空项；验证任务映射覆盖 T-V10–T-V21 与 T-V30 前的阶段划分。
 5. 如发现阻断项，按 T-V01 流程退回 T-C01 并列出具体条目。
@@ -1398,14 +1398,14 @@ specs=80 trace_rows=80 evidence_refs_checked=703 content_spot_checks=20
 
 ## 10. 观察到的差异、风险与遗留（不构成本清单验收缺口）
 
-以下条目来自交接包事实核对，供实现与独立验证确认；不在本清单中擅自修改基线或放宽 v8 边界：
+以下条目来自参照本体事实核对，供实现与独立验证确认；不在本清单中擅自修改基线或放宽 v8 边界：
 
-1. **MCP 参数投影差异**：MCP schema 使用共享 `MEMORY_TOOL_SPECS` 声明全部参数，但 `callsOf` 仅转发部分参数（`dao-memory-mcp/src/server.ts:109-130` vs `dao-memory/src/tool-specs.ts:35-76`）。Rust 实现与 MCP 等价测试必须以交接包 `server.spec.ts` 与原生行为对照确认期望；若按“schema 声明即全部生效”实现会产生行为差异。
+1. **MCP 参数投影差异**：MCP schema 使用共享 `MEMORY_TOOL_SPECS` 声明全部参数，但 `callsOf` 仅转发部分参数（`dao-memory-mcp/src/server.ts:109-130` vs `dao-memory/src/tool-specs.ts:35-76`）。Rust 实现与 MCP 等价测试必须以参照本体 `server.spec.ts` 与原生行为对照确认期望；若按“schema 声明即全部生效”实现会产生行为差异。
 2. **`dao-memory` 配置 schema 缺 `embedding.truncate`**：`EmbeddingConfigInput`（`dao-memory/src/embedding.ts:80-81`）、解析器（`:301-304`）、README（`dao-memory/README.md:172`）、UI 设置字段（`client-ui-dao-memory/src/client/settings-fields.ts:276-278`）与 MCP schema（`dao-memory-mcp/src/index.ts:83`）均支持 `truncate`，但 `dao-memory/src/index.ts:626-645` 的 Schemastery 对象未列出该键。T-I16/T-V16 需明确配置校验对该键的处理并加测试。
 3. **`MEMORY_*` 扫描误报集合**：常量 `MEMORY_CAPABILITY_ACTIONS`、`MEMORY_TOOL_CAPABILITY`、`MEMORY_TOOL_DESCRIPTION`、`MEMORY_TOOL_SPECS` 与 `WORKING_MEMORY_VERSION` 子串 `MEMORY_VERSION` 不是错误码；实现枚举与 T-V01 静态脚本沿用 §6.1 的排除口径。
 4. **词汇表定义但基线无直接发射点**：`MEMORY_AUDIT_INCOMPLETE`、`MEMORY_INDEX_STALE` 仅在 `memoryErrorCode` 枚举定义（`dao-memory-store/src/contracts.ts:415,418`）；仍需在 Rust 类型/解析中保留。
-5. **统一配置版本/迁移格式缺失**：交接包只有各子格式版本（§5.11），没有统一配置文件版本字段；由 T-I16 设计并测试（v8 §3.11 第 55 条），不得将子格式版本冒充统一配置版本。
-6. **skill 接入面缺失**：9 包内无 skill 配置/加载/注册实现（§8.2.3）；由 T-I16 补齐 9 包侧可配置接口、契约与失败回退测试，不重写宿主 skill 机制（v8 §3.11 第 56 条）。
+5. **统一配置版本/迁移格式缺失**：参照本体只有各子格式版本（§5.11），没有统一配置文件版本字段；由 T-I16 设计并测试（v8 §3.11 第 55 条），不得将子格式版本冒充统一配置版本。
+6. **skill 接入面缺失**：参照本体内无 skill 配置/加载/注册实现（§8.2.3）；由 T-I16 补齐参照本体侧可配置接口、契约与失败回退测试，不重写宿主 skill 机制（v8 §3.11 第 56 条）。
 7. **`dao-bundle` 无 spec**：按 v8 §4.5 为 0 个 spec；其配置与挂载顺序由配置静态检查与 T-V19 加载测试覆盖（§5.7、§7 补充）。
 8. **UI 本地错误码**：`MEMORY_PANEL_UNAVAILABLE`、`MEMORY_SCOPE_UNBOUND`、`MEMORY_TELEMETRY_DISABLED`、`MEMORY_VECTOR_INDEX_UNAVAILABLE`、`EMBEDDING_TEST_FAILED`、`EMBEDDING_REQUEST_FAILED` 为浏览器/Host Remote 侧拒绝或兜底码，已纳入 §6 词汇；T-V20 需覆盖 8 语言本地化映射（`client-ui-dao-memory/src/client/locales.ts`）。
 9. **双形态与迁移未在本清单展开实现方案**：T-C01 只冻结基线，不决定 Rust 内部模块/协议实现；双形态实现由 T-I17/T-I19/T-I20/T-I21 承接，迁移格式与回滚由 T-I13/T-V13 承接，均须遵守 §0.1 边界。

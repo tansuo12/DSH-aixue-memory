@@ -252,7 +252,7 @@ exit=0
 ### 5.4 UI 侧 npm 依赖
 
 - 本 Rust workspace 不包含任何 `package.json`（`find . -name package.json -not -path "./target/*"` 无输出），未新增任何 npm 运行时依赖。
-- 交接包 UI 基线 `packages/experimental/client-ui-dao-memory/package.json` 的 `dependencies` 保持原样（工作区内部包，未修改）。
+- 参照本体 UI 基线 `packages/experimental/client-ui-dao-memory/package.json` 的 `dependencies` 保持原样（工作区内部包，未修改）。
 - 结论：UI 新增运行时 npm 依赖 **0**。
 
 ---
@@ -354,7 +354,7 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 
 ### 9.2 从补丁应用到空仓库
 
-前置：空仓库/功能分支；不修改主仓库根与交接包；T-I10 交付目录已标记 SUPERSEDED，当前权威文档与补丁为 T-I11 交付。
+前置：空仓库/功能分支；不修改主仓库根与参照本体；T-I10 交付目录已标记 SUPERSEDED，当前权威文档与补丁为 T-I11 交付。
 
 ```bash
 DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
@@ -458,4 +458,4 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-I11/workspace-skelet
 - `evidence/`：`cargo-audit-json.exit`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit.log`、`cargo-check.exit`、`cargo-check.log`、`cargo-deny.exit`、`cargo-deny.log`、`cargo-test.exit`、`cargo-test.log`、`clean-apply.log`、`deps.exit`、`deps.log`、`deny-targets.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt`、`unsafe.exit`、`unsafe.log`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
-本交付未修改主仓库根、交接包、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

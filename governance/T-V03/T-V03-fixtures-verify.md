@@ -189,7 +189,7 @@ PY
 
 ### 7.1 抽查方法与范围
 
-解压交接包到临时目录只读核对，并用独立 Python 校验脚本按 `contracts.ts` 逐字段重跑核对（静态源码核对，未在 TS 运行时执行）：
+解压参照本体到临时目录只读核对，并用独立 Python 校验脚本按 `contracts.ts` 逐字段重跑核对（静态源码核对，未在 TS 运行时执行）：
 
 - 账本/erasure/outbox：对全部 14 个正常/边界文件逐记录核对必填字段、枚举、长度上下限、非负整数、`keySegment/rootKey/revisionKey/erasureKey/facetSchemaKey/aliasKey` 键算法、`operationIdFor` SHA-256、别名 `NFKC + casefold + 空白折叠` 归一化、版本差异字段（v9–v11 无 objectType，v9 无 aliases）。**0 错误**。
 - 工作记忆 5 个正常/边界文档、2 个 Summary：字段、必填性、枚举、`wmId`/`summaryId` 与 `sessionId` 的 SHA-256 路径命名核对通过。
@@ -201,7 +201,7 @@ PY
 
 ### 7.2 损坏样例预期错误码核对（抽查 5 项 + 扩展）
 
-| 损坏夹具 | 预期错误码/拒绝行为 | 交接包源码证据 | 结论 |
+| 损坏夹具 | 预期错误码/拒绝行为 | 参照本体源码证据 | 结论 |
 |---|---|---|---|
 | `corrupted/ledger/dangling-head.json` | `MEMORY_STORE_QUARANTINED` | `contracts.ts:406-424` 枚举含该码；`memory-store.ts:340-347` `readNow` 在 head revision 缺失时返回该码 | 存在且一致 |
 | `corrupted/p2/out-of-range-enum.json` | `Error: dao-memory: P2 snapshot context kind is invalid` | `p2-runtime.ts:791` 调用 `assertOneOf(...,'context kind')`；`:781-784` 抛出 ``dao-memory: P2 snapshot ${label} is invalid`` | 存在且一致 |
@@ -247,8 +247,8 @@ grep -rInE '/home/|/Users/|C:\\Users' "$D"
 
 ## 10. 限制与未验证项（如实记录，未放宽断言）
 
-1. **无真实旧数据与 DSH 基线**：无法验证真实旧数据迁移、回滚与真实物理 `per-record` 布局。交接包未包含外部 `@deepseek-ai/dsh-storage-domain` / `dsh-storage-json` 源码，ledger/erasure/outbox 仅为 `logical-tables-v1` 逻辑表转储，物理分片布局无法伪造或验证；使用合成夹具的迁移结论仍为 L2-受限。**该限制不作为任何缺陷的豁免理由。**
-2. **未执行 TS 运行时基线**：本次 schema/错误码核对基于交接包源码静态核对与独立 Python 校验，未运行 TS 断言或 DSH 基线。
+1. **无真实旧数据与 DSH 基线**：无法验证真实旧数据迁移、回滚与真实物理 `per-record` 布局。参照本体未包含外部 `@deepseek-ai/dsh-storage-domain` / `dsh-storage-json` 源码，ledger/erasure/outbox 仅为 `logical-tables-v1` 逻辑表转储，物理分片布局无法伪造或验证；使用合成夹具的迁移结论仍为 L2-受限。**该限制不作为任何缺陷的豁免理由。**
+2. **未执行 TS 运行时基线**：本次 schema/错误码核对基于参照本体源码静态核对与独立 Python 校验，未运行 TS 断言或 DSH 基线。
 3. **Windows 未实测**：生成、SQLite 字节一致性、路径与文件锁行为仅在 Linux x86_64 实测；Windows 侧未验证，不声称通过。
 4. **工作区原路径缺失**：本次环境中 `/workspace/fixtures/rust-rewrite-synthetic/` 与 `/workspace/docs/rust-rewrite/fixtures-manifest.md` 不存在，验证以共享交付目录为准。
 5. **§7.2 步骤 5 优先级尚无消费方代码**：见 §8 过程性说明。
