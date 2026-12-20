@@ -1,0 +1,38 @@
+## 第二轮观察项与回归核对 2026-12-20T22:53:23+08:00
+--- T-I19G-09 report §5.4
+### 5.4 独立验证观察项修复（OBS-I19-01 / OBS-I19-02）
+
+上一轮 `fb2815c` 独立验证（已被现行共享输入 `T-I19-verification-report.md` 取代，留档于 `T-I19-verification-report-fb2815c-superseded.md`）【外部历史】：在固定 `1.100.1` 复跑 PASS（79 suites / 556 passed / 0 failed / 1 ignored；三项门禁 PASS；22 方法声明 / 18 方法桥白名单边界与双层信封、配置、12 工具门控通过）。本次仅修复两个低危观察项，范围不变：
+--- OBS-3cb-01 report §6.7
+4. **P2 维护执行依赖宿主**：`P2BackgroundTimer` 与 `ToolHost::poll_p2_maintenance` 只做调度/到期通知；实际 `run_p2_maintenance` 需宿主注入执行器（未改 `dao-memory` 的 `p2_gate()` 接口）。
+5. **传输覆盖**：真实 sidecar 集成测试覆盖 Unix socket；`RemoteBridge::connect_tcp_with_token_file` 与监督器 TCP 启动路径已实现但未加真实 TCP 集成用例（T-I17 `tcp_auth` 既有测试保持通过）。
+6. **平台/环境**：Windows x64 未实测（`--watch-stdin` 孤儿回收依赖管道关闭，`--parent-pid` 仅 Linux）；真实 embedding/Node ≥24.9/DSH 宿主环境未具备。
+7. **工具链与门禁**：本沙箱未在 `1.100.1` 上验证；共享输入 `T-I19-verification-report.md`【外部历史】已对 `3cb6504` 在固定 `1.100.1` 复跑 PASS（79 suites / 559 passed / 0 failed / 1 ignored；三项门禁 PASS；`git diff --check` exit 0）。`cargo-deny`/`cargo-audit` 未运行（未新增依赖，`Cargo.lock` 未改）；治理复核（T-I19G 全量重扫）待执行，本报告不构成“可用”声明。
+
+---
+--- OBS-3cb-02 attributes
+26:#[allow(dead_code)]
+31:#[allow(dead_code)]
+46:#[allow(dead_code)]
+53:#[allow(dead_code)]
+74:#[allow(dead_code)]
+90:#[allow(dead_code)]
+111:#[allow(dead_code)]
+attribute_count=7
+module_level_allow=0
+--- OBS-3cb-03 G-08 row
+185:### 5.5 治理复核修复记录（T-I19G-01～T-I19G-08）
+198:| T-I19G-08 | `PanelLimits` 默认值与范围校验从 `dao-config` `CLIENT_UI_DAO_MEMORY_FIELDS` 派生；已删除 `validate_panel_limits`，`read_limit` 为 schema 驱动的私有 helper（经 `limit_spec`/`schema_default`/`validate_limit`/`limit_path` 单一校验路径）；`sidecar_args` 与 `SidecarConfig::parse_args` 增加标志一致性与往返解析测试 | `adapter::config_bridge::tests::defaults_match_contract_and_dao_config_schema`、`adapter_config_bridge::sidecar_args_match_parser_flags_and_round_trip` |
+211:| OBS-I19-3cb-03 | G-08 行改为精确表述：`validate_panel_limits` 已删除，`read_limit` 为 schema 驱动的私有 helper（见 §5.5 T-I19G-08 行） | 本报告 §5.5 T-I19G-08 行 |
+--- 3cb6504..dae3649 only 2 files
+M	crates/adapters/dao-plugin-sidecar/tests/adapter_support/mod.rs
+M	docs/deliveries/T-I19/T-I19-impl-report.md
+ 2 files changed, 27 insertions(+), 7 deletions(-)
+--- scope
+ 14 files changed, 4008 insertions(+)
+SIDECAR_METHODS=22
+merges=0
+head_in_main=1
+diff_check_exit=0
+--- residual 待复跑 in report
+209:| OBS-I19-3cb-01 | §6 第 7 项更新为当前事实：`3cb6504` 已由共享输入 `T-I19-verification-report.md` 在固定 `1.100.1` 复跑 PASS（79 suites / 559 passed / 0 failed / 1 ignored；三项门禁 PASS），删除过时的“新 tip 待复跑”表述 | 本报告 §6 第 7 项 |

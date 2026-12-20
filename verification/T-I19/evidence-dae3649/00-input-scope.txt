@@ -1,0 +1,70 @@
+## T-I19 dae3649 输入校验与范围 2026-12-20T22:52:21+08:00
++ sha256sum bundle
+07c91c63b8a5e086c47fb5afa326198f758acfc054346d4b2b91bf9fa08e54fc  /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/T-I19/T-I19-branch.bundle
++ sha256sum -c
+T-I19-branch.bundle: OK
+T-I19-impl-report.md: OK
+cargo-check.log: OK
+cargo-test.log: OK
+check-deps.log: OK
+check-unsafe.log: OK
+check-spdx.log: OK
+diff-check.log: OK
+changed-files.txt: OK
+bundle-verify.log: OK
+environment.log: OK
+exit-codes.txt: OK
+TOOLCHAIN-NOTES.txt: OK
+MANIFEST.txt: OK
+sha_exit=0
++ bundle verify
+/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/T-I19/T-I19-branch.bundle is okay
+The bundle contains these 3 refs:
+dae36495872af0a29d85dd466d0cde3da6068c54 HEAD
+cc336336d8bcb0636edce60260898868243b2b6e refs/heads/main
+dae36495872af0a29d85dd466d0cde3da6068c54 refs/heads/trae/agent-i19-plugin-adapter
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+verify_exit=0
++ refs
+dae36495872af0a29d85dd466d0cde3da6068c54
+cc336336d8bcb0636edce60260898868243b2b6e
+HEAD=dae36495872af0a29d85dd466d0cde3da6068c54
+parent=3cb65041700a15c9f54103ac8c1830b12fcb4b44
+subject=docs(test): 清理 T-I19 第二轮治理观察项（T-I19G-09 / OBS-I19-3cb-01..03）
++ commits main..HEAD
+dae3649 (HEAD -> trae/agent-i19-plugin-adapter, origin/trae/agent-i19-plugin-adapter, origin/HEAD) docs(test): 清理 T-I19 第二轮治理观察项（T-I19G-09 / OBS-I19-3cb-01..03）
+3cb6504 fix(adapter): 处置 T-I19 治理复核 8 项发现
+1e3709d fix(adapter): 收紧已存在配置权限并清理尾部空行（OBS-I19-01/02）
+fb2815c feat(adapter): 实现 T-I19 DSH 插件适配薄层
++ 3cb6504..dae3649 diff
+M	crates/adapters/dao-plugin-sidecar/tests/adapter_support/mod.rs
+M	docs/deliveries/T-I19/T-I19-impl-report.md
+ .../tests/adapter_support/mod.rs                   | 11 +++++++++--
+ docs/deliveries/T-I19/T-I19-impl-report.md         | 23 +++++++++++++++++-----
+ 2 files changed, 27 insertions(+), 7 deletions(-)
++ full scope main...HEAD
+A	crates/adapters/dao-plugin-sidecar/src/adapter/config_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/lifecycle.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/mod.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/remote_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/supervisor.rs
+A	crates/adapters/dao-plugin-sidecar/src/adapter/tools.rs
+M	crates/adapters/dao-plugin-sidecar/src/lib.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_config_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_lifecycle.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_remote_bridge.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_supervisor.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_support/mod.rs
+A	crates/adapters/dao-plugin-sidecar/tests/adapter_tools.rs
+A	docs/deliveries/T-I19/T-I19-impl-report.md
+ 14 files changed, 4008 insertions(+)
++ protected diffs
++ SIDECAR_METHODS
+count= 22
++ merge/main
+merges=0
+main_ancestor=0
+head_in_main=1
++ diff-check
+diff_check_exit=0
