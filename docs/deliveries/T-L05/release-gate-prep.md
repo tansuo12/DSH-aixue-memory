@@ -28,7 +28,7 @@
 | PR #1 T-G18R | `trae/agent-g18r-fix` @ `f6aca68`（[PR #1](https://github.com/tansuo12/DSH-aixue-memory/pull/1)） | 63 文件（61 md + `.gitignore` + `NOTICE`）；11 提交、0 merge | 独立验证 PASS（74/519、0 warning）+ 治理 PASS | OPEN，待用户合并 |
 | PR #2 T-I19 | `trae/agent-i19-plugin-adapter` @ `dae3649`（[PR #2](https://github.com/tansuo12/DSH-aixue-memory/pull/2)） | 14 文件；+4008/-0；79 suites / 559 passed / 0 failed / 1 ignored；0 warning | 门禁 PASS；独立验证 PASS + 治理 PASS（0 阻塞 / 0 非阻塞） | OPEN，待用户合并 |
 | PR #3 T-I20 | `trae/agent-i20-ui-host` @ `883ec02`（[PR #3](https://github.com/tansuo12/DSH-aixue-memory/pull/3)） | 21 文件；+6722/-49；79 suites / 568 passed / 0 failed / 1 ignored；0 warning | 独立验证 PASS + 治理 PASS；CI **queued** | OPEN，待用户合并 |
-| T-I21 集成 | `trae/agent-i21-dual-form` @ `1f9fbcd` | 24 提交；9 成员 / 69 包 / 16 边；84 suites / 608 passed / 0 failed / 1 ignored；0 warning；SPDX 213/213 | 独立验证 PASS + 治理 PASS | **未推送**；按 §3.4 在三次合并后单独 PR 引入 |
+| T-I21 集成 | `trae/agent-i21-dual-form` @ `1f9fbcdbea8f838625d570dde1d74971497be60c` | 24 提交；9 成员 / 69 包 / 16 边；84 suites / 608 passed / 0 failed / 1 ignored；0 warning；SPDX 213/213 | 独立验证 PASS + 治理 PASS | **已推送到 origin，未开 PR、未合并**；按 §3.4 在三次合并后单独 PR 引入 |
 
 **用户裁定（2026-12-20，已生效）**
 
@@ -46,7 +46,7 @@
 | 状态 | 含义 |
 |---|---|
 | PASS | 对应范围内已有仓库文件 / 独立验证 / CI / 治理证据支撑；合并后仍须按 §3 复跑记录 |
-| 待合并 | 改动尚未进入 `main`（PR OPEN 或分支未推送），或合并后关键门禁尚未在 `main` 上跑完；合并后按 §3 复跑并留证 |
+| 待合并 | 改动尚未进入 `main`（PR OPEN 或分支已推送但未开 PR、未合并），或合并后关键门禁尚未在 `main` 上跑完；合并后按 §3 复跑并留证 |
 | 待实测 | 必须由用户在本机 / 目标环境 / 真实宿主执行；不得由文档或 Linux 沙箱替代 |
 | N/A | 本轮不适用或用户裁定不要求（如签字，G18-13） |
 
@@ -57,10 +57,10 @@
 | 1 | **来源与许可** | **PASS** | `LICENSE`（MIT，`Copyright (c) 2026 DSH-DAO`）、`NOTICE`（派生声明、MIT/BSD-3 两时点、不主张官方背书）、`licenses/DSH-MIT.txt`、`licenses/DSH-BSD-3-Clause.txt` 齐全；`check-spdx-headers.py` 全通过（`main` 187/187；合并后预期 213/213）；无 GPL/AGPL/无许可证代码 | `LICENSE`、`NOTICE`、`licenses/`、`docs/rust-rewrite/license-provenance.md`、`docs/rust-rewrite/dsh-official-baseline.md`、`docs/deliveries/T-L04/release-checklist.md` §2、`docs/deliveries/T-G18R/T-G18R-fix-report.md`；本次实测 `python3 scripts/check-spdx-headers.py` → `scanned_files=187`、`spdx_header_files=OK (187/187)`、`RESULT=PASS` | 许可证白名单 / 拒绝族仍待用户最终确认（属签字项，本轮不要求签字；非法律意见）；T-L01 状态为 `pending_user_final_confirmation` |
 | 2 | **第三方依赖** | **待合并** | 合并后 `cargo metadata --locked` 得 9 成员；`Cargo.lock` 69 包（9 工作区 + 60 外部）；内部运行时边 16；`check-deps.py` 三档 PASS；`check-license-policy.py` `packages_checked=69 (workspace=9 external=60)` 且 `RESULT=PASS`；`cargo deny --all-features ...` 四类 ok；`cargo audit` exit 0（0 漏洞）；无新增外部 crate 许可违规 | `Cargo.toml`、`Cargo.lock`、`deny.toml`、`scripts/check-deps.py`、`scripts/check-license-policy.py`、`scripts/test-license-policy.sh`、`docs/rust-rewrite/workspace-skeleton.md`、PR #2 / PR #3 / T-I21 分支验证记录 | **cargo-deny / cargo-audit / check-license-policy 未全跑**：合并后必须按 §3.3 补跑并记录原始输出；`69 包` 与 `16 边` 以合并后命令输出为准 |
 | 3 | **安全与数据** | **PASS** | `SECURITY.md` 如实披露本地明文落盘、无静态加密、风险由使用者自行管理并给出自保建议；`check-unsafe.sh` 无 `unsafe`（`main` 8/8 crate 根、0 token；合并后预期 9/9）；仓库无密钥 / `.env*` / 个人数据 / 构建产物；构建 0 warning；已知功能限制未隐藏（见 §5 OBS-I21-01/02） | `SECURITY.md`（当前 `sha256sum` = `da518a65255563e6e2bc04df3d344b29c144c5200c3201e57d974b97c6f42350`，`wc -c` = 53618；以合并后实测为准）、`scripts/check-unsafe.sh`、`.gitignore`、`docs/deliveries/T-L02/T-L02-security-report.md`、T-L04 §2.1/§3.1 | 合并后复跑 `check-unsafe.sh` 与泄露检查（§3.3）；OBS-I21-01/02 属未决能力边界，不构成已关闭项 |
-| 4 | **CI** | **待合并** | `main` 每次合并后 GitHub Actions `ci / linux-x64` **success**；PR #3 的 queued CI 变绿；T-I21 PR 必须走远端 CI 并 success；CI 步骤覆盖 `cargo check`、`cargo test`、依赖预算、unsafe、SPDX、license policy、负向样例、`cargo deny`、`cargo audit` | `.github/workflows/ci.yml`、run `50618365638`（`main` `6be4456`，success）、PR #1/#2 门禁 PASS、PR #3 CI queued、T-I21 未推送无远端 CI | CI 仅 Linux x64；Windows x64 不在 CI（归“用户实测”）；合并后必须等 `main` CI success 再继续下一步 |
+| 4 | **CI** | **待合并** | `main` 每次合并后 GitHub Actions `ci / linux-x64` **success**；PR #3 的 queued CI 变绿；T-I21 PR 必须走远端 CI 并 success；CI 步骤覆盖 `cargo check`、`cargo test`、依赖预算、unsafe、SPDX、license policy、负向样例、`cargo deny`、`cargo audit` | `.github/workflows/ci.yml`、run `50618365638`（`main` `6be4456`，success）、PR #1/#2 门禁 PASS、PR #3 CI queued、T-I21 分支已推送到 origin（tip `1f9fbcdb…`）但未开 PR、未合并 | CI 仅 Linux x64；Windows x64 不在 CI（归“用户实测”）；合并后必须等 `main` CI success 再继续下一步 |
 | 5 | **测试** | **待合并** | `main` 基线 74 suites / 519 passed / 0 failed / 1 ignored；合并后最终期望 84 suites / 608 passed / 0 failed / 1 ignored、0 warning；PR #2 阶段 79/559、PR #3 阶段 79/568；`cargo check --workspace --all-targets --locked` exit 0 且无 warning | `docs/rust-rewrite/standalone.md`、`docs/deliveries/T-L04/release-checklist.md` §0.1、PR #2 / PR #3 验证记录、T-I21 分支验证记录（84/608/0/1、0 warning）、§3.3 命令 | 默认特性口径；all-features `528` 是冻结基线（74 suites）的**静态推导**，未由 run `50618365638` 单独实测，不得当作合并后 all-features 实测值 |
 | 6 | **文档一致性** | **PASS** | T-G18R 治理 PASS（`main` `cc33633`；61 个纳管 `.md`）；术语按 `dsh-official-baseline.md`（历史非官方 TS 包快照口径）；外部历史路径均已标记；无新增旧仓库名 / 旧术语命中；本文档不改 T-L04 数字 | `docs/deliveries/T-G18R/T-G18R-fix-report.md`、`docs/rust-rewrite/dsh-official-baseline.md`、`docs/deliveries/T-L04/release-checklist.md` §5、本次提交的治理自检记录 | 外部脚本 `scripts/check-doc-consistency.sh` 按 G18-09 不纳管（`【外部历史】`）；合并 T-I21 后需按 §3.3 复扫（T-I21 分支治理 PASS 已支撑，合并后以 `main` 复核为准） |
-| 7 | **证据完整性** | **PASS** | 按 G18-09 仓库只放源码与文档：外部脚本 / 外部证据目录 / 补丁 / 签字表 / 真实夹具不纳管且引用均标 `【外部历史】`；每个 PR / 分支均有验证 PASS + 治理 PASS 记录；证据指针可追溯到 commit / PR / run / 文件；无伪造或预填用户实测结果 | `docs/deliveries/T-G18R/T-G18R-fix-report.md` §7、`docs/deliveries/T-L04/release-checklist.md` §0.4/§9、`verification/`、本文 §1/§3/§7 | T-I21 未推送前其验证 / 治理证据仅存在于本地分支记录；开 PR 时须随 PR 说明附上指针；仓库内不新增外部证据目录（`【外部历史】`） |
+| 7 | **证据完整性** | **PASS** | 按 G18-09 仓库只放源码与文档：外部脚本 / 外部证据目录 / 补丁 / 签字表 / 真实夹具不纳管且引用均标 `【外部历史】`；每个 PR / 分支均有验证 PASS + 治理 PASS 记录；证据指针可追溯到 commit / PR / run / 文件；无伪造或预填用户实测结果 | `docs/deliveries/T-G18R/T-G18R-fix-report.md` §7、`docs/deliveries/T-L04/release-checklist.md` §0.4/§9、`verification/`、本文 §1/§3/§7 | T-I21 分支已推送到 origin 但未开 PR、未合并；开 PR 时须随 PR 说明附上验证 / 治理证据指针；仓库内不新增外部证据目录（`【外部历史】`） |
 | 8 | **用户实测** | **待实测** | 用户在本机 / 目标环境按 §4 逐项执行并归档原始输出与退出码；任何未执行项写 `NOT_RUN`，不得以 Linux 沙箱结果替代；通过前不得声称可用 | `docs/deliveries/T-L04/release-checklist.md` §4、`docs/deliveries/T-B05/windows-build-test-checklist.md`、本文 §4、§5 | 未做项：Windows x64、Node ≥24.9、真实 DSH 宿主、TS Cordis 壳 / React UI / locale / 6 spec、真实旧数据夹具（L2-受限） |
 | 9 | **签字** | **N/A** | 本轮不要求签字（G18-13）；历史 S5-01～S5-04 记录保持外置留档、不纳入仓库；未来若用户决定仓库可见性或发布时点，由用户另行决定 | `docs/deliveries/T-L04/release-checklist.md` §6、`docs/deliveries/T-G18R/T-G18R-fix-report.md` §1.2、`【外部历史】USER-SIGNOFF.tsv` | 不写 PASS/FAIL 发布判定；不预填签字 |
 
@@ -69,7 +69,7 @@
 1. **来源与许可**：文件与 SPDX 门禁已在 `main` 通过；合并 T-I21 后预期 `scanned_files=213`、`OK (213/213)`。白名单（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）与拒绝族（`GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*`）仍需用户最终确认，不属本轮签字要求。
 2. **第三方依赖**：`main` 当前 8 成员 / 68 包；目标合并态 9 成员 / 69 包 / 16 边。外部包 60 个与 `main` 一致（69 − 9 = 60）。若合并后数字漂移，按 FAIL 处理并由责任角色说明，不得改口径凑数。
 3. **安全与数据**：`SECURITY.md` 当前快照 `da518a65…` / 53618B 覆盖 8 个成员 crate 根；合并后若 `SECURITY.md` 随 T-I21 更新，以 `sha256sum` / `wc -c` 实测为准并记录新快照。明文落盘、无静态加密是已披露事实，不是“已加密”。
-4. **CI**：不能以 PR 分支的本地验证替代合并后 `main` 的 CI；PR #3 CI queued 与 T-I21 未推送意味着远端 CI 证据尚不完整（状态：待合并）。
+4. **CI**：不能以 PR 分支的本地验证替代合并后 `main` 的 CI；PR #3 CI queued 与 T-I21 已推送但未开 PR、未合并意味着 PR 级 CI 证据尚不完整（状态：待合并）。
 5. **测试**：各阶段数字分列，不得混写为单一数字：`main` 74/519/0/1 → PR #2 79/559/0/1 → PR #3 79/568/0/1 → T-I21 PR 84/608/0/1。最终合并后期望 84/608/0/1、SPDX 213/213、0 warning。
 6. **文档一致性**：`T-G18R` 在 `main` `cc33633` 上治理 PASS；本文档只新增本文件，不修改 T-L04 或其他历史报告。合并 T-I21 后再做一次只读复扫并记录。
 7. **证据完整性**：仓库不纳管证据目录不等于无证据；外部归档与 PR/验证记录须可追溯。外部证据目录、补丁、签字表、真实夹具的引用一律标 `【外部历史】`。 【外部历史】
@@ -108,7 +108,7 @@ gh pr view 3 --repo tansuo12/DSH-aixue-memory --json state,mergeable,headRefOid
 | 1 | **PR #1** `trae/agent-g18r-fix` @ `f6aca68` | T-G18R 文档与配置聚合修复（63 文件：61 md + `.gitignore` + `NOTICE`；11 提交 0 merge） | 代码/测试不变：8 成员 / 68 包；74/519/0/1；SPDX 187/187；0 warning | 合并后 `main` CI **success**；治理 PASS |
 | 2 | **PR #2** `trae/agent-i19-plugin-adapter` @ `dae3649` | T-I19 插件适配薄层（14 文件 +4008/-0） | 79 suites / 559 passed / 0 failed / 1 ignored；0 warning | 合并后 `main` CI **success**；验证 PASS + 治理 PASS |
 | 3 | **PR #3** `trae/agent-i20-ui-host` @ `883ec02` | T-I20 UI 宿主接线（21 文件 +6722/-49） | 79 suites / 568 passed / 0 failed / 1 ignored；0 warning | PR #3 的 queued CI 变绿且合并后 `main` CI **success**；验证 PASS + 治理 PASS |
-| 4 | **T-I21 联调报告独立 PR**（分支 `trae/agent-i21-dual-form` @ `1f9fbcd`，未推送；在三次合并后单独 PR 引入） | T-I21 双形态联调与联调报告（24 提交） | **9 成员 / 69 包 / 16 边；84 suites / 608 passed / 0 failed / 1 ignored；SPDX 213/213；0 warning** | 远端 CI **success**；独立验证 PASS + 治理 PASS；按 §3.3 全量复跑通过 |
+| 4 | **T-I21 联调报告独立 PR**（分支 `trae/agent-i21-dual-form` @ `1f9fbcdbea8f838625d570dde1d74971497be60c`，已推送到 origin，未开 PR、未合并；在三次合并后单独 PR 引入） | T-I21 双形态联调与联调报告（24 提交） | **9 成员 / 69 包 / 16 边；84 suites / 608 passed / 0 failed / 1 ignored；SPDX 213/213；0 warning** | 远端 CI **success**；独立验证 PASS + 治理 PASS；按 §3.3 全量复跑通过 |
 
 **合并后 `main` 最终期望值（阶段 4 完成后，发布门口径）**：
 
@@ -262,7 +262,7 @@ sha256sum SECURITY.md && wc -c SECURITY.md
 ### 3.4 T-I21 联调报告的引入方式（三次合并后单独 PR）
 
 1. 先完成 PR #1 → #2 → #3 合并，并确认每次合并后 `main` CI success。
-2. 将 `trae/agent-i21-dual-form` @ `1f9fbcd`（24 提交，独立验证 PASS + 治理 PASS，**当前未推送**）基于最新 `main` 整理后推送同名/新分支，**单独开 PR 到 `main`**；不得与 PR #1/#2/#3 混并，不得强推 `main`。
+2. 将 `trae/agent-i21-dual-form` @ `1f9fbcdbea8f838625d570dde1d74971497be60c`（24 提交，独立验证 PASS + 治理 PASS，**已推送到 origin，未开 PR、未合并**）基于最新 `main` 整理后推送分支，**单独开 PR 到 `main`**；不得与 PR #1/#2/#3 混并，不得强推 `main`。
 3. 该 PR 描述须写明：T-I21 双形态联调范围、联调报告路径、验证记录（84/608/0/1、9 成员 / 69 包 / 16 边、SPDX 213/213、0 warning）、治理记录（PASS）、以及 §5 未决项（OBS-I21-01/02 等）。
 4. PR 的远端 CI 必须 success；由用户合并后再按 §3.3 跑 A–G 全量，确认最终期望值；任何数字不符即停止并回退该 PR。
 5. 本文档不改写 T-L04 冻结窗口数字；T-I21 合并后的新事实另行记录，不回填成 T-L04 冻结时点的旧数字。
@@ -300,7 +300,7 @@ sha256sum SECURITY.md && wc -c SECURITY.md
 | R-10 | **许可证白名单 / 拒绝族待用户最终确认** | 当前为工程门禁通过，不构成法律批准 | `docs/rust-rewrite/license-provenance.md`；T-L04 §2.1 | 非本轮签字项；若未来公开，按三道门要求先完成确认 |
 | R-11 | **历史非官方 TS 包快照上游不可核验** | 源提交公开不可达、无 lockfile、传递依赖未逐项核验；不作为官方参照 | `docs/rust-rewrite/dsh-official-baseline.md` §3；`license-provenance.md` §2 | 仅按历史输入登记；不得据此排期或宣称官方背书 |
 | R-12 | **真实旧数据夹具缺失（L2-受限）** | 真实迁移/等价结论缺失，仅合成夹具通过 | T-L04 §4.2；§4 U-4 | 用户提供脱敏真实数据后复跑；未跑前标 L2-受限 |
-| R-13 | **PR #3 CI queued；T-I21 未推送** | 远端 CI 证据不完整；T-I21 尚无 PR 记录 | §1；§2.2 门 4；§3.4 | 合并顺序中逐阶段等 CI；T-I21 按 §3.4 单独 PR 并跑远端 CI |
+| R-13 | **PR #3 CI queued；T-I21 已推送但未开 PR、未合并** | 远端 CI 证据不完整；T-I21 尚无 PR 记录 | §1；§2.2 门 4；§3.4 | 合并顺序中逐阶段等 CI；T-I21 按 §3.4 单独 PR 并跑远端 CI |
 | R-14 | **本轮不要求签字** | 历史 S5-01～S5-04 签字项未关闭（外置留档） | T-L04 §6；G18-13 | 本轮 N/A；未来用户决定发布/可见性时另行处理 |
 
 ---
@@ -326,7 +326,7 @@ sha256sum SECURITY.md && wc -c SECURITY.md
 | PR #1 | https://github.com/tansuo12/DSH-aixue-memory/pull/1（`trae/agent-g18r-fix` @ `f6aca68`） | T-G18R 文档与配置修复 |
 | PR #2 | https://github.com/tansuo12/DSH-aixue-memory/pull/2（`trae/agent-i19-plugin-adapter` @ `dae3649`） | T-I19 插件适配薄层 |
 | PR #3 | https://github.com/tansuo12/DSH-aixue-memory/pull/3（`trae/agent-i20-ui-host` @ `883ec02`） | T-I20 UI 宿主接线 |
-| T-I21 集成分支 | `trae/agent-i21-dual-form` @ `1f9fbcd`（未推送） | 三次合并后按 §3.4 单独 PR 引入 |
+| T-I21 集成分支 | `trae/agent-i21-dual-form` @ `1f9fbcdbea8f838625d570dde1d74971497be60c`（已推送到 origin，未开 PR、未合并） | 三次合并后按 §3.4 单独 PR 引入 |
 | 发布检查单 | `docs/deliveries/T-L04/release-checklist.md` | 冻结事实、门 L/C/U/D、历史签字项与外置口径 |
 | T-G18R 修复报告 | `docs/deliveries/T-G18R/T-G18R-fix-report.md` | G18-01..15 处置、G18-09 外部化、裁定与术语修正 |
 | 官方基线 | `docs/rust-rewrite/dsh-official-baseline.md` | 官方固定快照与历史非官方 TS 包快照边界 |
