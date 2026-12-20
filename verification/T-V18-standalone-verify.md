@@ -4,11 +4,11 @@
 |---|---|
 | 任务 | T-V18：T-I18 独立形态装配的独立验证（责任角色：测试 `dsh-test-engineer`，独立于实现者；只报告不修） |
 | 执行日期 | 2026-12-20（Asia/Shanghai，UTC+08:00） |
-| 被验对象 | `deliveries/T-I18/`：`T-I18-standalone.patch` 208540 B / `106a489e4330db89fdee6eb25c1c020128d3df890aecdbb91a502f585d1ee1ed`；`standalone.md` 31671 B / `617f796a5ff1f41213b24879bcca56cda62f4fbf3a126652b2fdec6690d2093b`；`FILES.tsv` 19 数据行；`SHA256SUMS.txt` 19 行；`evidence/` 17 个文件；交付目录实有 21 文件（另含清单两份自身） |
+| 被验对象 | `deliveries/T-I18/`：`T-I18-standalone.patch` 208540 B / `106a489e4330db89fdee6eb25c1c020128d3df890aecdbb91a502f585d1ee1ed`；`standalone.md` 31671 B / `617f796a5ff1f41213b24879bcca56cda62f4fbf3a126652b2fdec6690d2093b`；`FILES.tsv` 19 数据行；`SHA256SUMS.txt` 19 行；`evidence/` 17 个文件；交付目录实有 21 文件（另含清单两份自身） 【外部历史】 |
 | 验证链 | T-I10(`09e56adf`) → T-I11(`0e2e6784`) → T-I22(`9cc57cd5`) → T-I12(`f67907e8`) → T-I16(`e03ba31f`) → T-L03 v4(`8ea044d5`) → T-I14(`650d533f`) → T-I15(`aa9692e6`) → T-I23(`74e18c59`) → T-I24(`11ecf0a9`) → T-I25(`a7af5c40`) → T-I17(`fc7b31e5`) → T-I13(`aafc214c`) → T-I18(`106a489e`)；共 14 个补丁，从空目录重建 |
 | 环境 | Linux x86_64 6.18.5；rustc/cargo 1.100.1；Python 3.13.5；git 2.47.3；sqlite3 3.46.1；cargo-deny 0.22.3；cargo-audit 0.23.0；`CARGO_NET_OFFLINE=true`；沙箱无系统 gcc，使用 `python3 -m ziglang` 临时包装 `cc/ar`（仅环境适配，不写入仓库） |
-| 唯一主交付物 | `verification/T-V18-standalone-verify.md` + `verification/T-V18-evidence/` |
-| 只读纪律 | 未修改共享盘任何交付物、未修改实现代码、未合并/建 PR；链重建、探针、黑盒脚本全部在 `/workspace/tv18/` 独立副本执行；探针源码归档于证据 `probes/` |
+| 唯一主交付物 | `verification/T-V18-standalone-verify.md` + `verification/T-V18-evidence/` 【外部历史】 |
+| 只读纪律 | 未修改共享盘任何交付物、未修改实现代码、未合并/建 PR；链重建、探针、黑盒脚本全部在 `<历史工作区>/tv18/` 独立副本执行；探针源码归档于证据 `probes/` |
 
 ---
 
@@ -35,8 +35,8 @@
 
 ## 1. 范围与方法
 
-- 独立在 `/workspace/tv18/` 从空目录按正式链逐补丁重建；所有测试、探针、黑盒脚本均独立编写/执行，不引用实现方自检日志作为通过依据。
-- 所有“证据”文件均为本任务独立命令输出，位于 `verification/T-V18-evidence/`；`exit-codes.txt` 汇总各脚本退出码。
+- 独立在 `<历史工作区>/tv18/` 从空目录按正式链逐补丁重建；所有测试、探针、黑盒脚本均独立编写/执行，不引用实现方自检日志作为通过依据。
+- 所有“证据”文件均为本任务独立命令输出，位于 `verification/T-V18-evidence/`；`exit-codes.txt` 汇总各脚本退出码。 【外部历史】
 - 只读检查共享盘交付物；`T-I18` 补丁与说明只复制到工作区读取。未修改任何交付物或 `chain` 之外的实现文件。
 - 真实端到端中，T-I25 六工具只提供候选入队（`dao_memory_remember`）而不提供候选转活跃记忆的工具；因此“写入若干记忆”分为两步并如实披露：
   1. 用独立探针可执行体 `probes/seed_ledger.rs`（通过工作区真实 `dao_core::ledger::Ledger::open` 打开真实 SQLite 文件并 `write_batch`，非 mock）写入 3 条活跃记忆；
@@ -48,7 +48,7 @@
 ## 2. 交付物
 
 - 报告：`verification/T-V18-standalone-verify.md`（本文件）
-- 证据目录：`verification/T-V18-evidence/`（`SHA256SUMS.txt` 自校验；共 65 个文件）
+- 证据目录：`verification/T-V18-evidence/`（`SHA256SUMS.txt` 自校验；共 65 个文件） 【外部历史】
   - 环境与汇总：`00-env.txt`、`exit-codes.txt`
   - 取件/链：`01-integrity.log`、`01-sha256sums.log`、`02-chain-verification.log`、`02-chain-apply.log`、`02-chain-reverse-replay.log`、`02-final-tree.sha256`
   - 编译/测试/门禁：`03-cargo-check.log`、`03-cargo-test-default.log`、`03-cargo-test-allfeatures.log`、`03-test-counts.log`、`03-test-base17-default.log`、`03-test-stage13-default.log`、`03-deps.log`、`03-deps-allfeatures.log`、`03-unsafe.log`、`03-spdx.log`、`03-license-policy.log`、`03-license-policy-negative.log`、`03-cargo-deny.log`、`03-cargo-audit.log`、`03-cargo-build-default.log`、`03-cargo-build-allfeatures.log`、`10-codes-deps.log`
@@ -65,7 +65,7 @@
 ### 3.1 取件、清单、共享盘与 14 步链 — PASS（exit 0）
 
 - `sha256sum -c SHA256SUMS.txt` 19/19 OK，exit 0；`FILES.tsv` 19 行逐行复算：`bad=[] missing=[] extra=[]`；补丁/说明主哈希与任务卡一致。
-- 与共享盘 `deliveries/T-I18` 执行 `diff -rq`：exit 0（无漂移）。
+- 与共享盘 `deliveries/T-I18` 执行 `diff -rq`：exit 0（无漂移）。 【外部历史】
 - 链重建（`02-chain-verification.log`）：
   - STEP1..STEP14 全部 `CHECK=0 APPLY=0`；文件数 20→30→38→61→93→96→124→153→165→174→185→206→217→226；最终树哈希与 `02-final-tree.sha256` 差异 exit 0。
   - 独立空目录整链重放 14 步全部 0；重放树与正向树差异 exit 0。

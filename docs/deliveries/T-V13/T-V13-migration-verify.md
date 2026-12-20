@@ -4,7 +4,7 @@
 |---|---|
 | 任务 | T-V13 独立验证迁移与回滚 |
 | 责任角色 | 测试（独立于实现者） |
-| 被验对象 | `deliveries/T-I13/`（补丁 `a192b911…`、`migration.md` `13e9bdd4…`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/` 32 文件） |
+| 被验对象 | `deliveries/T-I13/`（补丁 `a192b911…`、`migration.md` `13e9bdd4…`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/` 32 文件） 【外部历史】 |
 | 验证环境 | Linux 6.18.5 x86_64；Rust 1.100.1 / edition 2024；Zig 0.16.0（clang 21.1.0）作 C 编译器/链接器；Python 3.13.5；cargo-deny 0.22.3；cargo-audit 0.23.0 |
 | 数据级别 | **old-data fixtures: synthetic**；**L2-受限**；真实旧数据夹具与旧存储布局说明缺失，**整体完成门仍关闭** |
 | 结论 | **PASS（合成夹具范围，L2-受限）**；无阻断失败项；存在 1 项中等级健壮性发现与若干观察项（见 §5） |
@@ -37,8 +37,8 @@ T-I13 补丁在 T-I10 → T-I11 → T-I22 → T-I12 → T-I16 基线链上可干
 
 ## 3. 交付物
 
-- 主报告：`deliveries/T-V13/T-V13-migration-verify.md`（本文件）
-- 原始证据：`deliveries/T-V13/evidence/`
+- 主报告：`docs/deliveries/T-V13/T-V13-migration-verify.md`（本文件）
+- 原始证据：`deliveries/T-V13/evidence/` 【外部历史】
   - `00-env.txt`：工具链与已安装组件
   - `01-apply-chain.log`：基线链与 T-I13 正/反/再应用原始输出
   - `02-cargo-check.log`、`03-cargo-test.log`：编译与全量测试原始输出
@@ -54,7 +54,7 @@ T-I13 补丁在 T-I10 → T-I11 → T-I22 → T-I12 → T-I16 基线链上可干
 
 ### 4.1 取件、清单复算与 cmp
 
-命令与结果（详见 `evidence/11-manifest-check.txt`）：
+命令与结果（详见 `evidence/11-manifest-check.txt`）： 【外部历史】
 
 | 检查 | 结果 |
 |---|---|
@@ -63,14 +63,14 @@ T-I13 补丁在 T-I10 → T-I11 → T-I22 → T-I12 → T-I16 基线链上可干
 | `FILES.tsv` 复算 | 34 行；逐项 bytes + SHA-256 错误 0；`evidence/` 文件数 32 |
 | `FILES.tsv` 未列项 | 仅 `FILES.tsv`、`SHA256SUMS.txt` 自身，符合清单惯例 |
 | `SHA256SUMS.txt` 复算 | 35 行；哈希错误 0；仅未列自身 |
-| 共享盘 vs 工作区副本 | `/workspace` 初始为空，无独立工作区原件；将共享盘 `deliveries/T-I13` 复制到 `/workspace/verification-input/T-I13` 后，`diff -qr` exit 0，36 个文件逐字节 `cmp` 全一致 |
+| 共享盘 vs 工作区副本 | `<历史工作区>` 初始为空，无独立工作区原件；将共享盘 `deliveries/T-I13` 复制到 `<历史工作区>/verification-input/T-I13` 后，`diff -qr` exit 0，36 个文件逐字节 `cmp` 全一致 【外部历史】 |
 | 验证后共享盘 T-I13 | 四个顶层件哈希与初始值完全一致（未被修改） |
 
 > 环境说明：本任务沙箱未预置工作区原件，因此“共享盘与工作区 cmp”只能对工作副本做字节一致性校验；此限制已记入 §5。
 
 ### 4.2 干净应用与范围边界
 
-独立空仓库按序应用基线链（`evidence/01-apply-chain.log`）：
+独立空仓库按序应用基线链（`evidence/01-apply-chain.log`）： 【外部历史】
 
 | 补丁 | 哈希前 12 位 | `--check` | apply |
 |---|---|---|---|
@@ -94,7 +94,7 @@ T-I13 补丁：
 
 - 既有文件仅修改 3 个：`Cargo.toml`（+1 workspace member）、`Cargo.lock`（+8 行 `dao-migrate` 包）、`crates/core/dao-core/src/lib.rs`（+`pub mod migration;`）。
 - 新增 11 个文件：`crates/bins/dao-migrate/` 3 件、`crates/core/dao-core/src/migration/` 6 件、`crates/core/dao-core/tests/migration_tool.rs`、`docs/rust-rewrite/migration.md`。
-- 未修改 `docs/contract-baseline.md` 或任何既有交付物/接口语义。
+- 未修改 `docs/deliveries/T-C01/contract-baseline.md` 或任何既有交付物/接口语义。
 - `cargo check --workspace --all-targets --locked` exit 0；`cargo build -p dao-migrate --locked` exit 0。
 
 ### 4.3 全量测试与新增测试自数
@@ -130,7 +130,7 @@ T-I13 补丁：
 
 ### 4.4 dry-run 不写盘与源文件快照
 
-自建 v12 natural 全类别夹具（12 个源文件），独立取前后快照（`evidence/10-dryrun-command.txt`、`10-dryrun-snapshot.txt`）：
+自建 v12 natural 全类别夹具（12 个源文件），独立取前后快照（`evidence/10-dryrun-command.txt`、`10-dryrun-snapshot.txt`）： 【外部历史】
 
 | 检查 | 结果 |
 |---|---|
@@ -169,7 +169,7 @@ T-I13 补丁：
 
 ### 4.6 对抗场景与 `status`
 
-均使用自建夹具/脚本（`evidence/04-functional.log`、`05-extra.log`）：
+均使用自建夹具/脚本（`evidence/04-functional.log`、`05-extra.log`）： 【外部历史】
 
 | 场景 | 退出码 / 错误码 | 观察结果 |
 |---|---|---|
@@ -193,7 +193,7 @@ T-I13 补丁：
 
 ### 4.7 错误码
 
-`evidence/12-error-codes.txt` 独立提取 `migration.md §8` 与 `crates/core/dao-core/src/migration/error.rs::as_str()`：
+`evidence/12-error-codes.txt` 独立提取 `migration.md §8` 与 `crates/core/dao-core/src/migration/error.rs::as_str()`： 【外部历史】
 
 - 文档 15 个、实现 15 个，集合与顺序完全一致。
 - 15 个码互不重复。
@@ -225,7 +225,7 @@ T-I13 补丁：
 | F-02 | 低 | `status` 遇到语法损坏的 `migration-manifest.json` 时 exit 1 / `MIGRATION_TARGET_INVALID`，不输出 `state=invalid` | `04-functional.log` status 场景 | 五态对正常/半迁移/无关目录/文件均可判定；若要求损坏 manifest 也归类为 `invalid` 而非编码错误，需修订 |
 | F-03 | 低（隐私说明） | 被 erasure 规则隐藏的记录，经 API 不可读且往返后仍隐藏，但新账本 SQLite 与反向导出 JSON 中仍保留明文正文 | 独立查询 + 导出文件检查 `exported_raw_contains=(true,true)` | 与“规则先写、读侧隐藏”的既有语义一致；若安全要求“导出物落盘不可见/物理清除”，当前不满足，需用户/经理确认口径 |
 | F-04 | 观察 | 重复 `--confirm` 不拒绝，按一次确认执行（exit 0，单次迁移） | `04-functional.log` | 文档未声明拒绝；未重复推进状态，无数据风险。若要严格 CLI 参数校验可后续处理 |
-| F-05 | 环境观察 | `/workspace` 初始为空，只有共享盘原件；cmp 基于复制出的工作副本。测试夹具查找依赖 `DAO_SYNTHETIC_FIXTURES` 或既有 `tests/common/mod.rs` 共享盘回退路径 | `11-manifest-check.txt`、`00-env.txt` | 不影响本次字节校验/测试结果；独立 CI 环境需显式挂载夹具或设置环境变量 |
+| F-05 | 环境观察 | `<历史工作区>` 初始为空，只有共享盘原件；cmp 基于复制出的工作副本。测试夹具查找依赖 `DAO_SYNTHETIC_FIXTURES` 或既有 `tests/common/mod.rs` 共享盘回退路径 | `11-manifest-check.txt`、`00-env.txt` | 不影响本次字节校验/测试结果；独立 CI 环境需显式挂载夹具或设置环境变量 |
 
 ### 未覆盖项
 
@@ -310,7 +310,7 @@ T-I13 补丁：
 
 **复验 PASS**；F-01、F-02 已修复并关闭，F-03 文档口径与契约一致且未改代码，测试/门禁/应用链通过。仅记录观察项 **O-01**：CLI 新增用例寄居既有测试函数，无独立 CLI `#[test]`。L2-受限与完成门关闭状态不变。
 
-新增证据：`evidence/14-reverify-manifest-diff.txt`、`15-reverify-f01-f02.log`、`15-reverify-f01-f02-summary.json`、`16-reverify-apply-chain.log`、`17-reverify-cargo-test.log`、`17-reverify-test-summary.txt`、`18-reverify-gates.log`、`19-reverify-f03-contract.txt`。
+新增证据：`evidence/14-reverify-manifest-diff.txt`、`15-reverify-f01-f02.log`、`15-reverify-f01-f02-summary.json`、`16-reverify-apply-chain.log`、`17-reverify-cargo-test.log`、`17-reverify-test-summary.txt`、`18-reverify-gates.log`、`19-reverify-f03-contract.txt`。 【外部历史】
 
 [Context: 约 82%；状态摘要：T-I13 整改件限定复核完成，F-01/F-02/F-03 通过，181/1 测试与门禁通过，报告已追加 §7；建议压缩后仅保留复验结论与 F-01/F-02/F-03 关闭状态]
 
@@ -359,6 +359,6 @@ T-I13 补丁：
 
 **第 1 条成立：rebase-only，原 T-V13 通过结论仍有效。** 新链应用、默认/all-features 测试、SPDX 178/178、9 文件头与 `forbid(unsafe_code)` 均通过；无逻辑差异需列 FAIL 项。原 L2-受限与完成门关闭状态不变。
 
-新增证据：`evidence/20-rebase-patch-diff.txt`、`21-rebase-apply-chain.log`、`22-rebase-test-default.log`、`22-rebase-test-all.log`、`22-rebase-test-summary.txt`、`23-rebase-spdx-unsafe-manifest.txt`。
+新增证据：`evidence/20-rebase-patch-diff.txt`、`21-rebase-apply-chain.log`、`22-rebase-test-default.log`、`22-rebase-test-all.log`、`22-rebase-test-summary.txt`、`23-rebase-spdx-unsafe-manifest.txt`。 【外部历史】
 
 [Context: 约 88%；状态摘要：T-I13 rebase 增量确认 PASS（rebase-only，原结论有效）；仅 SPDX 头/Cargo.lock 上下文/文档变化，507/515 测试与 SPDX 178/178 通过，报告已追加 §8；建议压缩后只保留增量结论与报告路径]

@@ -6,7 +6,7 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（修订件）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）；**本行为 T-I24 补丁应用基线（止于 T-I23），当前 8 成员发布链见 `license-provenance.md` 基线起点**，均以 `deliveries/` 当前件为准 |
 | 输入 | T-C01 §3.1、§6.1、§6.4、§7 行 32/61、§8.3；T-I14 工具契约骨架；T-I15 P2 运行时/`P2Gate`；T-I23 向量索引与语义 embedding 接缝；参照包 `dao-memory` `tool-specs.ts`/`tools.ts`/`tool-handlers.ts`/`p2-tools.ts`/`capability.ts`/`trace.ts` 与其 spec（只读参照） |
-| 唯一主交付物 | 可干净应用补丁 `T-I24-tools-registry.patch`（交付副本 `deliveries/T-I24/T-I24-tools-registry.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 |
+| 唯一主交付物 | 可干净应用补丁 `T-I24-tools-registry.patch`（交付副本 `deliveries/T-I24/T-I24-tools-registry.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 【外部历史】 |
 | 变更范围 | 新增 `crates/core/dao-memory/src/{capability,tool_handlers,tool_registry,trace}.rs`、3 个测试文件 + 1 个测试辅助模块、本说明；修改 `src/error.rs`（仅新增既有基线码 `MEMORY_CAPABILITY_DENIED` 枚举变体与构造器）、`src/lib.rs`（新增模块与导出）。**不改 `Cargo.toml`/`Cargo.lock`/`deny.toml`/既有模块行为**，不新增外部 crate（含 optional）或 feature |
 | 结论 | 12 个工具（核心 7 + P2 5）全部有注册项、参数 schema、门控、能力守卫与处理器；P2 默认关闭且禁用态不创建运行时、不触碰 `p2StatePath`，调用返回 `MEMORY_DISABLED`；新增稳定错误码 **0**（仅复用既有 §6.1 `MEMORY_CAPABILITY_DENIED` 等码）；`unsafe` 0；新增 42 个测试，全工作区默认 `404 passed / 0 failed / 1 ignored`（`--all-features` `412 passed / 0 failed / 1 ignored`）；依赖/unsafe/SPDX/许可证/deny/audit 全部通过；Windows 与真实宿主接线未实测（见 §7） |
 
@@ -21,7 +21,7 @@
 | 3 | **依赖** | T-I12、T-I14、T-I15、T-I23（链上含 T-I10/T-I11/T-I22/T-I16/T-L03 v4）。 |
 | 4 | **允许操作** | 仅后端实现/测试/补丁；新增工具注册、schema、能力守卫、处理器、trace 渲染与测试；不改已冻结契约接口，不改主仓库根，不建分支/工作树，不合并。 |
 | 5 | **验收条件** | ①12 工具名称/核心参数/必填可选/文本输出形态/不可信前缀与 T-C01 §3.1 及 spec 一致；核心 7 受 `toolsEnabled`+scope 约束，P2 5 受 `toolsEnabled`+`p2Enabled`+`p2ExpansionTools` 门控且默认不暴露；②read/write/trace 能力映射与 `capabilityMode: enforced` 拒绝、`remember` 仅候选、`forget` 仅撤回本会话未确认候选、`maxExpansionsPerStage` 默认 3 与 `MEMORY_EXPANSION_LIMIT`、P2 空/不存在/kind 不匹配/未 grounding 错误码等价；③工具与 memory/cold/vector/P2 联动、有界性/错误码/日志脱敏测试通过；④依赖/unsafe 合规；补丁干净可应用+手工步骤；独立验证 T-V24 通过（由 `dsh-test-engineer` 执行）。 |
-| 6 | **唯一主交付物** | `deliveries/T-I24/T-I24-tools-registry.patch`（附 `tools-registry.md`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/`）。 |
+| 6 | **唯一主交付物** | `deliveries/T-I24/T-I24-tools-registry.patch`（附 `tools-registry.md`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/`）。 【外部历史】 |
 | 7 | **责任角色** | `dsh-backend`（后端实现；验证独立性由 `dsh-test-engineer` 在 T-V24 复核）。 |
 
 ---
@@ -154,7 +154,7 @@
 | cargo-deny | `cargo deny check advisories bans licenses sources` | exit 0；advisories/bans/licenses/sources 全 ok |
 | cargo-audit | `cargo audit` | exit 0；扫描 Cargo.lock 67 依赖，无漏洞报告 |
 | 补丁应用 | 干净空目录按基线链 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向 | 见交付 `evidence/`（正向与反向均 exit 0） |
-| 边界自查 | 无新增 crate/feature；无 `unsafe`；无密钥；无 TS 源码复制；未改既有测试 | 见交付 `evidence/boundary.log` |
+| 边界自查 | 无新增 crate/feature；无 `unsafe`；无密钥；无 TS 源码复制；未改既有测试 | 见交付 `evidence/boundary.log` 【外部历史】 |
 
 ### 5.1 新增测试清单
 
@@ -177,9 +177,9 @@
 ### 6.1 应用补丁（主仓库根只读；按基线链顺序）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-t24 && mkdir -p /workspace/dsh-dao-rust-t24
-cd /workspace/dsh-dao-rust-t24
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-t24 && mkdir -p <历史工作区>/dsh-dao-rust-t24
+cd <历史工作区>/dsh-dao-rust-t24
 git init -q
 for p in \
   T-I10/T-I10-workspace-skeleton.patch \

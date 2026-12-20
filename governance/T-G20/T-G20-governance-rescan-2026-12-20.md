@@ -67,7 +67,7 @@
 ### R-02（非阻塞，脚本与声明一致性）T-C02 §15 S19/S20 在文档指定的工作目录下不可执行
 
 - **位置**：T-C02 §15 前置（L528）与 S19/S20（L550–551）。
-- **证据**：§15 前置要求 `cd handoff/packages/experimental/client-ui-dao-memory`；S19/S20 的命令却读取 `docs/rust-rewrite/ui-contract-baseline.md`。在该目录实跑：`awk: cannot open "docs/rust-rewrite/ui-contract-baseline.md" (No such file or directory)`，`exit=2`，`grep -c` 得 `1`（错误行被计入），期望 `162`；包内无 `docs/` 目录，参照本体 `docs/` 也不含 `rust-rewrite/`。把同一命令指向实际文档路径后得 `162` / `156`，说明**期望值正确、命令工作目录错误**。
+- **证据**：§15 前置要求 `cd handoff/packages/experimental/client-ui-dao-memory`；S19/S20 的命令却读取 `docs/deliveries/T-C02/ui-contract-baseline.md`。在该目录实跑：`awk: cannot open "docs/deliveries/T-C02/ui-contract-baseline.md" (No such file or directory)`，`exit=2`，`grep -c` 得 `1`（错误行被计入），期望 `162`；包内无 `docs/` 目录，参照本体 `docs/` 也不含 `rust-rewrite/`。把同一命令指向实际文档路径后得 `162` / `156`，说明**期望值正确、命令工作目录错误**。
 - **影响**：T-V02 照抄 §15 会在 S19/S20 得到 1 而非 162/156，可能自判「环境不满足」或误报「基线漂移」；与上一轮 G20-09 同类。
 - **建议修复角色**：T-C02 作者（dsh-frontend）——在 S19/S20 注明「在仓库根执行（补丁应用后）」或改用 `DOC=<路径>` 变量。
 - **是否阻塞**：否（S19/S20 未被 §15 的「S1–S17 任一不符即漂移」规则纳入判定）。
@@ -154,10 +154,10 @@
 1. 未构建、未安装依赖、未运行任何 TS spec；「行为等价」不在本报告范围（治理只答事实漂移与熵）。
 2. 未逐字段核对 `dao-memory` 103 个配置字段的每个默认值语义（已核：§5.1 102 行 + embedding 16 行的存在性与编号连续性、§5.10 的 37×3 值对源码逐格一致、§5.2–§5.9 的字段数与抽样默认值）。
 3. 未逐字段核对 T-C02 §3.2 每个字段的类型细节（已核：47 个类型名集合双向相等、`PanelRefusal`/`MemoryPage.hasMore` 等关键形态）。
-4. 未对参照本体 `docs/plans/*` 8 份、`docs/subsystems/*` 3 份历史文档做漂移比对（非两份基线的直接基准）。
-5. 未审计 `deliveries/T-C01/T-C01-contract-baseline.patch` 与 `deliveries/T-C02/0001-…patch` 的内容是否与 md 一致（补丁一致性属交付物审计，未在本任务被审对象内）。
+4. 未对参照本体 `docs/plans/*` 8 份、`docs/subsystems/*` 3 份历史文档做漂移比对（非两份基线的直接基准）。 【外部历史】
+5. 未审计 `deliveries/T-C01/T-C01-contract-baseline.patch` 与 `deliveries/T-C02/0001-…patch` 的内容是否与 md 一致（补丁一致性属交付物审计，未在本任务被审对象内）。 【外部历史】
 6. T-C02 §9.3 的 7 态状态机只核对了状态集合与 `applied/unverified/pending-restart` 分支（`DaoMemorySettings.tsx:168,362,366`），未核对全部转移条件。
-7. 未复核 `T-C01 §9.3` 作者自检命令中的 `/workspace/work/…` 路径（属作者本机路径，不影响结论）。
+7. 未复核 `T-C01 §9.3` 作者自检命令中的 `<历史工作区>/work/…` 路径（属作者本机路径，不影响结论）。
 
 ---
 
@@ -227,8 +227,8 @@ python3 <v8 §3.1–§3.16 逐条编号>     # 71 条连续，无重号/缺号
 
 - §15 前置（L528–530）新增「工作目录分两组」：S1–S18 在包根；S19–S20 与包无关，先 `DOC=<本文档绝对路径>` 再执行。
 - S19/S20（L550–551）命令改为 `awk … "$DOC" | grep -c '^[a-z]'`。
-- 实跑：在 `handoff/packages/experimental/client-ui-dao-memory` 下设 `DOC=/workspace/T-G20-rescan/docs/T-C02-ui-contract-baseline.md` → **S19=162，S20=156**；在任意 cwd 同法亦为 162/156。修复前同位置为 `awk: cannot open …`、exit=2。
-- 残留的 `docs/rust-rewrite/ui-contract-baseline.md` 仅出现在 §16.1 文件清单（L563，交付物在仓库中的路径），属正确语境，不再是 §15 的命令路径。
+- 实跑：在 `handoff/packages/experimental/client-ui-dao-memory` 下设 `DOC=<历史工作区>/T-G20-rescan/docs/T-C02-ui-contract-baseline.md` → **S19=162，S20=156**；在任意 cwd 同法亦为 162/156。修复前同位置为 `awk: cannot open …`、exit=2。
+- 残留的 `docs/deliveries/T-C02/ui-contract-baseline.md` 仅出现在 §16.1 文件清单（L563，交付物在仓库中的路径），属正确语境，不再是 §15 的命令路径。
 
 ## D. R-04 复验与 R-05（新增）
 

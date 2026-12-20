@@ -4,10 +4,10 @@
 |---|---|
 | 任务 | T-V15 独立验证基底/P2/遗忘（责任角色：测试，独立于实现者；只报告不修复） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I15/`（补丁 `T-I15-substrate-p2-forgetting.patch` `aa9692e67ec697e19a5b07c9fa3289a7d0c3ce65c9ac11dfc0316ef3f4563296`；说明 `substrate-p2-forgetting.md` `7ff96d22200ba595f70574e715b5df9efa0a29431967829602307e1a16ff8845`；`FILES.tsv`、`SHA256SUMS.txt`、`evidence/` 15 个证据文件合计 17 个受清单文件） |
-| 验证链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v3 → T-I14 → T-I15；在 `/workspace/work/chain` 从空目录逐补丁干净构建 |
-| 证据目录 | `verification/T-V15-evidence/`（全部为本任务独立执行输出；探针源码见 `probes/`） |
-| 约束遵守 | 只读审查交付物；未修改任何交付物或实现代码；探针仅在临时工作树 `/workspace/work/probe-tree` 添加独立测试文件运行，不进入交付或验证链；未替任何一方合并或决定 T-I23 顺序 |
+| 被验对象 | `deliveries/T-I15/`（补丁 `T-I15-substrate-p2-forgetting.patch` `aa9692e67ec697e19a5b07c9fa3289a7d0c3ce65c9ac11dfc0316ef3f4563296`；说明 `substrate-p2-forgetting.md` `7ff96d22200ba595f70574e715b5df9efa0a29431967829602307e1a16ff8845`；`FILES.tsv`、`SHA256SUMS.txt`、`evidence/` 15 个证据文件合计 17 个受清单文件） 【外部历史】 |
+| 验证链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v3 → T-I14 → T-I15；在 `<历史工作区>/work/chain` 从空目录逐补丁干净构建 |
+| 证据目录 | `verification/T-V15-evidence/`（全部为本任务独立执行输出；探针源码见 `probes/`） 【外部历史】 |
+| 约束遵守 | 只读审查交付物；未修改任何交付物或实现代码；探针仅在临时工作树 `<历史工作区>/work/probe-tree` 添加独立测试文件运行，不进入交付或验证链；未替任何一方合并或决定 T-I23 顺序 |
 | 环境 | Linux x86_64 6.18.5；rustc/cargo 1.100.1；Python 3.13.5；cargo-deny 0.22.3；cargo-audit 0.23.0；git 2.47.3；沙箱无系统 gcc，使用 `python3 -m ziglang cc/ar` 临时包装为 `cc/ar`（仅环境适配，不写入仓库）；`CARGO_NET_OFFLINE=true`，audit 用本地 advisory-db（1663 条）`--no-fetch` |
 
 ## 0. 结论
@@ -40,13 +40,13 @@
 - 关键哈希与派单一致：patch `aa9692e6…`（415272B）、说明 `7ff96d22…`（32713B）。
 - 旧哈希残留检查：交付目录内每份清单的哈希均与当前文件实算一致，**无旧哈希行**。实现方消息中把这两份称为「旧清单」与目录内事实不符（目录内不存在第二份清单；当前两份自洽且指向当前产物）；若其指共享盘其它历史副本，不在本交付目录内。
 - 与共享盘现件 `diff -rq`：exit 0（无漂移）。
-- 证据：`verification/T-V15-evidence/01-manifest-check.log`（逐行输出 17 行 OK、`BAD_ROWS=0`、`RESULT=PASS`）、`01-env-versions.txt`。
+- 证据：`verification/T-V15-evidence/01-manifest-check.log`（逐行输出 17 行 OK、`BAD_ROWS=0`、`RESULT=PASS`）、`01-env-versions.txt`。 【外部历史】
 
 ## 2. 干净链与改动面
 
 - 在空 git 仓库按顺序 `git apply --check`/`git apply`：T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v3 → T-I14，全部 exit 0；随后 T-I15：
   - `git apply --check`、`git apply`、`git apply --reverse --check`、`git apply --reverse`、再次 `git apply`：全部 exit 0（`02-clean-apply.log`）。
-- 干净树与实现方 `evidence/clean-tree-sha256.txt` 逐文件复算：expected=153 / actual=153 / missing=0 / extra=0 / mismatch=0，**PASS**（`02-tree-hash-compare.log`）。
+- 干净树与实现方 `evidence/clean-tree-sha256.txt` 逐文件复算：expected=153 / actual=153 / missing=0 / extra=0 / mismatch=0，**PASS**（`02-tree-hash-compare.log`）。 【外部历史】
 - 改动面 36 文件，全部在允许范围：
   - 新 crate `crates/core/dao-substrate/` 15 文件（`Cargo.toml` + 8 src + 6 tests）；
   - `crates/core/dao-memory/` 17 文件（8 个新 src：`forgetting_proposals/idgen/object_vector/p2_adapters/p2_runtime/p2_surface/p2_terminal/p2_tools`；5 个新 tests；修改 `Cargo.toml/src/lib.rs/src/config.rs/src/error.rs`）；
@@ -120,7 +120,7 @@
 
 ## 8. 与 T-I23 的叠加风险（只报事实，不裁决顺序）
 
-- T-I23 补丁：`deliveries/T-I23/T-I23-vectors-embedding.patch`，实算 SHA-256 `29a55f72039e42fd8ce65c1454be952751dc93b2df675bc837b5ef11df670f28`（与派单一致）。
+- T-I23 补丁：`deliveries/T-I23/T-I23-vectors-embedding.patch`，实算 SHA-256 `29a55f72039e42fd8ce65c1454be952751dc93b2df675bc837b5ef11df670f28`（与派单一致）。 【外部历史】
 - 在 T-I14 基线（未叠 T-I15）上 `git apply --check`：**exit 0**（T-I15 无关冲突的前置对照）。
 - 在当前链（T-I10…T-I14 + T-I15）上 `git apply --check`：**exit 1**，报错文件恰为：
   1. `Cargo.lock:47`
@@ -154,7 +154,7 @@
 
 ## 10. 差异复核（文档 §4 逐条判断行为等价影响）
 
-判定口径：参照本体为参照本体 TS 源码与 spec（本任务只读抽取到 `/workspace/work/handoff` 对照，未安装依赖运行 vitest）。
+判定口径：参照本体为参照本体 TS 源码与 spec（本任务只读抽取到 `<历史工作区>/work/handoff` 对照，未安装依赖运行 vitest）。
 
 | §4 条目 | Rust 实现 | 是否影响本卡行为等价 | 分级/说明 |
 |---|---|---|---|
@@ -202,20 +202,20 @@
 
 | 文件 | 内容 |
 |---|---|
-| `verification/T-V15-evidence/01-manifest-check.log` | FILES.tsv/SHA256SUMS 逐行复算（17/17 OK，BAD_ROWS=0） |
-| `verification/T-V15-evidence/01-env-versions.txt` | 实际工具链版本与环境 |
-| `verification/T-V15-evidence/02-clean-apply.log` | T-I15 check/apply/reverse/reapply 原始输出 |
-| `verification/T-V15-evidence/02-tree-hash-compare.log` | 与实现方 clean-tree-sha256 153/153 比对 |
-| `verification/T-V15-evidence/03-substrate-probe.log` | 独立 substrate 探针（3 tests passed） |
-| `verification/T-V15-evidence/04-memory-probe.log` | 独立 dao-memory/P2/遗忘探针（3 tests passed） |
-| `verification/T-V15-evidence/05-boundary-static.log` | 纯函数/线程/网络/边界静态检查 |
-| `verification/T-V15-evidence/07-cargo-check.log` | workspace all-targets check exit 0 |
-| `verification/T-V15-evidence/07-cargo-test.log` | 全量测试 277/0/1 |
-| `verification/T-V15-evidence/07-baseline-test.log` | 基线测试 215/0/1 |
-| `verification/T-V15-evidence/08-ti23-overlay-check.log` | T-I23 直接 check/冲突文件/根 Cargo.toml 事实 |
-| `verification/T-V15-evidence/08-ti23-overlay-3way.log` | T-I23 3way 定性输出 |
-| `verification/T-V15-evidence/09-deps.log` / `09-unsafe.log` / `09-spdx.log` / `09-license-policy.log` / `09-license-policy-negative.log` / `09-cargo-deny.log` / `09-cargo-audit.log` | 门禁原始输出 |
-| `verification/T-V15-evidence/probes/{substrate,memory}_t15_probe.rs` | 独立探针源码（仅临时工作树运行，不修改交付物） |
+| `verification/T-V15-evidence/01-manifest-check.log` | FILES.tsv/SHA256SUMS 逐行复算（17/17 OK，BAD_ROWS=0） 【外部历史】 |
+| `verification/T-V15-evidence/01-env-versions.txt` | 实际工具链版本与环境 【外部历史】 |
+| `verification/T-V15-evidence/02-clean-apply.log` | T-I15 check/apply/reverse/reapply 原始输出 【外部历史】 |
+| `verification/T-V15-evidence/02-tree-hash-compare.log` | 与实现方 clean-tree-sha256 153/153 比对 【外部历史】 |
+| `verification/T-V15-evidence/03-substrate-probe.log` | 独立 substrate 探针（3 tests passed） 【外部历史】 |
+| `verification/T-V15-evidence/04-memory-probe.log` | 独立 dao-memory/P2/遗忘探针（3 tests passed） 【外部历史】 |
+| `verification/T-V15-evidence/05-boundary-static.log` | 纯函数/线程/网络/边界静态检查 【外部历史】 |
+| `verification/T-V15-evidence/07-cargo-check.log` | workspace all-targets check exit 0 【外部历史】 |
+| `verification/T-V15-evidence/07-cargo-test.log` | 全量测试 277/0/1 【外部历史】 |
+| `verification/T-V15-evidence/07-baseline-test.log` | 基线测试 215/0/1 【外部历史】 |
+| `verification/T-V15-evidence/08-ti23-overlay-check.log` | T-I23 直接 check/冲突文件/根 Cargo.toml 事实 【外部历史】 |
+| `verification/T-V15-evidence/08-ti23-overlay-3way.log` | T-I23 3way 定性输出 【外部历史】 |
+| `verification/T-V15-evidence/09-deps.log` / `09-unsafe.log` / `09-spdx.log` / `09-license-policy.log` / `09-license-policy-negative.log` / `09-cargo-deny.log` / `09-cargo-audit.log` | 门禁原始输出 【外部历史】 |
+| `verification/T-V15-evidence/probes/{substrate,memory}_t15_probe.rs` | 独立探针源码（仅临时工作树运行，不修改交付物） 【外部历史】 |
 
 > 说明：取件的逐行清单复算见 `01-manifest-check.log`（17/17 受清单文件大小+SHA-256 与两份清单逐一相等、无缺失/多余）；与共享盘 `diff -rq` 会话内实测 exit 0。
 

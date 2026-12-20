@@ -4,8 +4,8 @@
 |---|---|
 | 任务卡 | T-V10 — T-I10 工作区骨架与依赖预算的独立验证 |
 | 责任角色 | 测试（独立于实现者） |
-| 被验证交付物 | `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I10/`（37 文件 / 172243 字节） |
-| 唯一主交付物 | `verification/T-V10-workspace-skeleton-verify.md`（本文件） |
+| 被验证交付物 | `<历史工作区>/rust-rewrite/deliveries/T-I10/`（37 文件 / 172243 字节） |
+| 唯一主交付物 | `governance/T-V10/T-V10-workspace-skeleton-verify.md`（本文件） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 执行环境 | 新任务沙箱，Linux 6.18.5 x86_64，Debian GNU/Linux 13 (trixie)；开工时默认 Node v22.23.4、无 gcc/make、无 PATH 中的 rustc/cargo；按 T-B01 `env-baseline.md` §8 复现后：rustc/cargo 1.100.1、gcc 14.2.0、make 4.4.1、Node v24.24.0、cargo-deny 0.22.3、cargo-audit 0.23.0 |
 | 结论 | **通过**（9 项验证全部通过，0 个验收失败项；4 项已如实记录的非阻塞未闭合项，另附 1 项沙箱范围说明） |
@@ -62,7 +62,7 @@ cargo-audit-audit 0.23.0
 独立命令与结果：
 
 ```bash
-cd /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I10
+cd <历史工作区>/rust-rewrite/deliveries/T-I10
 find . -type f | wc -l                      # 37
 find . -type f -printf '%s\n' | awk '{s+=$1} END{print s}'   # 172243
 sha256sum -c SHA256SUMS.txt                 # 35 OK, exit=0
@@ -88,7 +88,7 @@ crates/bins/dao-standalone/            # 可执行
 ```
 
 - `rust-toolchain.toml`：`channel = "1.100.1"`、`profile = "minimal"`（`tomllib` 解析确认）。
-- 在干净目录内 `rustup show active-toolchain` 输出：`1.100.1-x86_64-unknown-linux-gnu (overridden by '/workspace/t-v10-clean/rust-toolchain.toml')`。
+- 在干净目录内 `rustup show active-toolchain` 输出：`1.100.1-x86_64-unknown-linux-gnu (overridden by '<历史工作区>/t-v10-clean/rust-toolchain.toml')`。
 - 4 个成员 `Cargo.toml` 均有 `edition = "2024"`、`rust-version = "1.100.1"`、`license = "MIT"`、`publish = false`。
 - `cargo metadata --format-version 1 --locked` 生效值（共 4 packages / 4 workspace_members / external 0）：
 
@@ -106,11 +106,11 @@ dao-standalone 0.1.0 edition=2024 rust_version=1.100.1 license=MIT deps=['dao-co
 独立命令与结果：
 
 ```bash
-rm -rf /workspace/t-v10-clean && mkdir -p /workspace/t-v10-clean && cd /workspace/t-v10-clean
+rm -rf <历史工作区>/t-v10-clean && mkdir -p <历史工作区>/t-v10-clean && cd <历史工作区>/t-v10-clean
 git init -q
 git apply --check "$DELIVERY/T-I10-workspace-skeleton.patch"   # check_exit=0
 git apply "$DELIVERY/T-I10-workspace-skeleton.patch"           # apply_exit=0
-diff -rq --exclude=.git /workspace/t-v10-clean "$DELIVERY/skeleton"   # diff_exit=0（无差异）
+diff -rq --exclude=.git <历史工作区>/t-v10-clean "$DELIVERY/skeleton"   # diff_exit=0（无差异）
 cargo clean
 cargo check --workspace --all-targets --locked                 # check_exit=0
 cargo test --workspace --locked                                # test_exit=0
@@ -221,7 +221,7 @@ $ cargo audit --json       # json_exit=0
 
 - **无业务逻辑**：4 个 Rust 源文件共 81 行，内容仅为模块文档注释、`#![forbid(unsafe_code)]`、`CRATE_NAME`/`CORE_CRATE_NAME` 常量、空 `fn main() {}` 与清单/分层占位测试；`grep -RInE '(struct|enum|trait|impl|fn [a-z_]+\([^)]*\) ->|Error|Config|Store|Protocol|sqlite)' crates` 仅命中两处文档注释/描述中的 `JSON-RPC 协议` 字样，无错误码、配置、存储、协议实现。
 - **无敏感信息**：`grep -RInE '(API_KEY|SECRET|PASSWORD|BEGIN .*PRIVATE KEY|sk-[A-Za-z0-9]|ghp_|AKIA|\.env)' skeleton` 无命中；无 `.env*`、`*.key`、`*.pem`；邮箱仅出现在 `LICENSE` 与 `README.md` 的用户指定联系方式行，属要求内容。
-- **补丁范围**：`grep -E '^(diff --git|new file mode|deleted file mode|rename )' T-I10-workspace-skeleton.patch` 显示 20 个 `diff --git`、20 个 `new file mode 100644/100755`、0 个删除/修改/重命名；无非 `a/`、`b/` 路径、无 `../`、无 `/workspace`、`/etc` 等外部绝对路径；20 个新文件均在自包含骨架路径内。
+- **补丁范围**：`grep -E '^(diff --git|new file mode|deleted file mode|rename )' T-I10-workspace-skeleton.patch` 显示 20 个 `diff --git`、20 个 `new file mode 100644/100755`、0 个删除/修改/重命名；无非 `a/`、`b/` 路径、无 `../`、无 `<历史工作区>`、`/etc` 等外部绝对路径；20 个新文件均在自包含骨架路径内。
 - **主仓库根**：当前沙箱未接入主仓库，无法对照主仓库工作树；但补丁只新增文件、不修改/删除任何已有文件，且已按任务要求验证其可干净应用到空 git 仓库（见 3.3）。补丁仅供空仓库或主仓库功能分支/工作树使用，未修改主仓库根（沙箱范围说明见 U-05）。
 
 **结果：通过。**
@@ -260,18 +260,18 @@ rustc --version && cargo --version && node --version && gcc --version | head -1
 cargo deny --version && cargo audit --version
 
 # 1) 取件
-cd "$DELIVERY"   # /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I10
+cd "$DELIVERY"   # <历史工作区>/rust-rewrite/deliveries/T-I10
 find . -type f | wc -l
 find . -type f -printf '%s\n' | awk '{s+=$1} END{print s}'
 sha256sum -c SHA256SUMS.txt
 sha256sum workspace-skeleton.md T-I10-workspace-skeleton.patch
 
 # 2) 干净应用与构建测试
-rm -rf /workspace/t-v10-clean && mkdir -p /workspace/t-v10-clean && cd /workspace/t-v10-clean
+rm -rf <历史工作区>/t-v10-clean && mkdir -p <历史工作区>/t-v10-clean && cd <历史工作区>/t-v10-clean
 git init -q
 git apply --check "$DELIVERY/T-I10-workspace-skeleton.patch"; echo "check_exit=$?"
 git apply "$DELIVERY/T-I10-workspace-skeleton.patch"; echo "apply_exit=$?"
-diff -rq --exclude=.git /workspace/t-v10-clean "$DELIVERY/skeleton"; echo "diff_exit=$?"
+diff -rq --exclude=.git <历史工作区>/t-v10-clean "$DELIVERY/skeleton"; echo "diff_exit=$?"
 rustup show active-toolchain
 cargo check --workspace --all-targets --locked; echo "check_exit=$?"
 cargo test --workspace --locked; echo "test_exit=$?"
@@ -303,10 +303,10 @@ find . -name package.json -not -path './target/*'
 
 验证方原始输出保存在本沙箱（非交付物，供复核）：
 
-- `/workspace/t-v10-check.log`（cargo check 输出）
-- `/workspace/t-v10-test.log`（cargo test 输出，4 tests 各 1 passed）
-- `/workspace/t-v10-deny.log`（cargo deny check 输出）
-- `/workspace/t-v10-audit.log`、`/workspace/t-v10-audit.json`（cargo audit 输出）
-- `/workspace/t-v10-clean/`（补丁应用后的干净工作区）
+- `<历史工作区>/t-v10-check.log`（cargo check 输出）
+- `<历史工作区>/t-v10-test.log`（cargo test 输出，4 tests 各 1 passed）
+- `<历史工作区>/t-v10-deny.log`（cargo deny check 输出）
+- `<历史工作区>/t-v10-audit.log`、`<历史工作区>/t-v10-audit.json`（cargo audit 输出）
+- `<历史工作区>/t-v10-clean/`（补丁应用后的干净工作区）
 
-验证副本路径：`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/governance/T-V10/T-V10-workspace-skeleton-verify.md`。
+验证副本路径：`<历史工作区>/rust-rewrite/governance/T-V10/T-V10-workspace-skeleton-verify.md`。

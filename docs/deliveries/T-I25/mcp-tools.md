@@ -22,7 +22,7 @@
 | 3 | **依赖** | T-I10、T-I12、T-I16、T-I24（链上含 T-I11/T-I22/T-L03 v4/T-I14/T-I15/T-I23）。 |
 | 4 | **允许操作** | 仅后端实现/测试/补丁；新增 MCP 模块/可执行入口与测试；不引入未审计依赖/feature；不改原生工具行为、不改既有 crate 接口；不修改主仓库根、不建分支/工作树、不合并。 |
 | 5 | **验收条件** | ①六工具名称/schema/描述/输入输出与 T-I24 共享定义逐项一致，`additionalProperties:false`，未声明参数（含 `scope`）、缺失必填、类型错误在 handler 前拒绝并返回 `isError:true`；②scope 启动固定（`DSH_MEMORY_TENANT/WORKSPACE/OWNER`，默认 `local/workspace/host`），工具参数不可覆盖；bundle 组合/冷索引路径/scope 默认与参照等价；③冷检索只查 `docTypes:['memory']` 并过滤 `docType==='memory'`，不暴露 Session 证据；stdio 生命周期/关闭/错误路径等价；④T-C01 §10.1 参数投影差异按基线保留并测试记录，不擅自修复；⑤依赖/unsafe/日志脱敏检查通过；补丁干净可应用+手工步骤；独立验证 T-V25 待 `dsh-test-engineer` 执行。 |
-| 6 | **唯一主交付物** | `deliveries/T-I25/T-I25-mcp-tools.patch`（附本文件 `mcp-tools.md`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/`）。 |
+| 6 | **唯一主交付物** | `deliveries/T-I25/T-I25-mcp-tools.patch`（附本文件 `mcp-tools.md`、`FILES.tsv`、`SHA256SUMS.txt`、`evidence/`）。 【外部历史】 |
 | 7 | **责任角色** | `dsh-backend`（后端实现；验证独立性由 `dsh-test-engineer` 在 T-V25 复核）。 |
 
 ---
@@ -130,20 +130,20 @@ stdout 只写 JSON-RPC 协议帧（每行一帧，紧凑 JSON），诊断固定�
 
 | 检查 | 命令 | 结果 | 证据 |
 |---|---|---|---|
-| 工作区检查（默认） | `cargo check --workspace --all-targets --locked` | exit 0，无 warning/error | `evidence/cargo-check.log` |
-| 工作区检查（全 feature） | `cargo check --workspace --all-targets --all-features --locked` | exit 0，无 warning/error | `evidence/cargo-check-allfeatures.log` |
-| 全量测试（默认） | `cargo test --workspace --locked` | **433 passed / 0 failed / 1 ignored**（基线 T-I24 404 + 新增 29） | `evidence/cargo-test.log`、`evidence/summary-counts.log` |
-| 全量测试（全 feature） | `cargo test --workspace --all-features --locked` | **441 passed / 0 failed / 1 ignored**（基线 412 + 29） | `evidence/cargo-test-allfeatures.log`、`evidence/summary-counts.log` |
-| 新增测试分布 | `mcp_config.rs` 6、`mcp_protocol.rs` 10、`mcp_tools.rs` 13 | 共 29（含 F-01/F-02 回归 2 个）；既有测试未删改 | `evidence/summary-counts.log` |
-| 依赖预算 | `python3 scripts/check-deps.py` | `RESULT=PASS`：workspace 7 成员；direct=3（≤10）、tier1=16、tier2=60（触顶，未新增）、tier3=16 与 tier1 MATCH；无 tokio/sqlx/napi | `evidence/deps.log` |
-| unsafe | `bash scripts/check-unsafe.sh` | `RESULT=PASS`：7/7 crate 根 `forbid(unsafe_code)`，unsafe token 0 | `evidence/unsafe.log` |
-| SPDX 头 | `python3 scripts/check-spdx-headers.py` | `RESULT=PASS`：`scanned_files=149`，149/149 首 5 行含 SPDX 与版权行 | `evidence/spdx.log` |
-| 许可证策略 | `python3 scripts/check-license-policy.py` | `RESULT=PASS`：67 包表达式允许；Linux/Windows 目标图 OK；许可证清单与拒绝族待用户最终确认 | `evidence/license-policy.log` |
-| 许可证负向样例 | `bash scripts/test-license-policy.sh` | exit 0（copyleft 拒绝 + MIT 正对照通过） | `evidence/license-policy-negative.log` |
-| cargo-deny | `cargo deny --all-features --log-level info check advisories bans licenses sources` | exit 0；advisories/bans/licenses/sources 全 ok | `evidence/cargo-deny.log` |
-| cargo-audit | `cargo audit` | exit 0；扫描 Cargo.lock 67 依赖，无漏洞报告 | `evidence/cargo-audit.log` |
-| 补丁应用 | 干净空目录按基线链 T-I10..T-I24 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向、再正向应用，并与实现树 `diff -qr` 比较 | 正向 check/apply exit 0（185 文件）；反向 exit 0（174 文件）；再应用 exit 0；树差异 0 | `evidence/clean-apply.log`、`evidence/tree-compare.log` |
-| 边界自查 | 无新增 crate/feature；`Cargo.lock`/`deny.toml` 未变；无 unsafe；无 TS 源码复制；`error.rs` 未改（无新稳定码）；无网络 crate | 通过 | `evidence/boundary.log` |
+| 工作区检查（默认） | `cargo check --workspace --all-targets --locked` | exit 0，无 warning/error | `evidence/cargo-check.log` 【外部历史】 |
+| 工作区检查（全 feature） | `cargo check --workspace --all-targets --all-features --locked` | exit 0，无 warning/error | `evidence/cargo-check-allfeatures.log` 【外部历史】 |
+| 全量测试（默认） | `cargo test --workspace --locked` | **433 passed / 0 failed / 1 ignored**（基线 T-I24 404 + 新增 29） | `evidence/cargo-test.log`、`evidence/summary-counts.log` 【外部历史】 |
+| 全量测试（全 feature） | `cargo test --workspace --all-features --locked` | **441 passed / 0 failed / 1 ignored**（基线 412 + 29） | `evidence/cargo-test-allfeatures.log`、`evidence/summary-counts.log` 【外部历史】 |
+| 新增测试分布 | `mcp_config.rs` 6、`mcp_protocol.rs` 10、`mcp_tools.rs` 13 | 共 29（含 F-01/F-02 回归 2 个）；既有测试未删改 | `evidence/summary-counts.log` 【外部历史】 |
+| 依赖预算 | `python3 scripts/check-deps.py` | `RESULT=PASS`：workspace 7 成员；direct=3（≤10）、tier1=16、tier2=60（触顶，未新增）、tier3=16 与 tier1 MATCH；无 tokio/sqlx/napi | `evidence/deps.log` 【外部历史】 |
+| unsafe | `bash scripts/check-unsafe.sh` | `RESULT=PASS`：7/7 crate 根 `forbid(unsafe_code)`，unsafe token 0 | `evidence/unsafe.log` 【外部历史】 |
+| SPDX 头 | `python3 scripts/check-spdx-headers.py` | `RESULT=PASS`：`scanned_files=149`，149/149 首 5 行含 SPDX 与版权行 | `evidence/spdx.log` 【外部历史】 |
+| 许可证策略 | `python3 scripts/check-license-policy.py` | `RESULT=PASS`：67 包表达式允许；Linux/Windows 目标图 OK；许可证清单与拒绝族待用户最终确认 | `evidence/license-policy.log` 【外部历史】 |
+| 许可证负向样例 | `bash scripts/test-license-policy.sh` | exit 0（copyleft 拒绝 + MIT 正对照通过） | `evidence/license-policy-negative.log` 【外部历史】 |
+| cargo-deny | `cargo deny --all-features --log-level info check advisories bans licenses sources` | exit 0；advisories/bans/licenses/sources 全 ok | `evidence/cargo-deny.log` 【外部历史】 |
+| cargo-audit | `cargo audit` | exit 0；扫描 Cargo.lock 67 依赖，无漏洞报告 | `evidence/cargo-audit.log` 【外部历史】 |
+| 补丁应用 | 干净空目录按基线链 T-I10..T-I24 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向、再正向应用，并与实现树 `diff -qr` 比较 | 正向 check/apply exit 0（185 文件）；反向 exit 0（174 文件）；再应用 exit 0；树差异 0 | `evidence/clean-apply.log`、`evidence/tree-compare.log` 【外部历史】 |
+| 边界自查 | 无新增 crate/feature；`Cargo.lock`/`deny.toml` 未变；无 unsafe；无 TS 源码复制；`error.rs` 未改（无新稳定码）；无网络 crate | 通过 | `evidence/boundary.log` 【外部历史】 |
 
 ### 4.1 新增测试覆盖清单
 
@@ -162,9 +162,9 @@ stdout 只写 JSON-RPC 协议帧（每行一帧，紧凑 JSON），诊断固定�
 ### 5.1 应用补丁（主仓库根只读；按基线链顺序）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-t25 && mkdir -p /workspace/dsh-dao-rust-t25
-cd /workspace/dsh-dao-rust-t25
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-t25 && mkdir -p <历史工作区>/dsh-dao-rust-t25
+cd <历史工作区>/dsh-dao-rust-t25
 git init -q
 for p in \
   T-I10/T-I10-workspace-skeleton.patch \

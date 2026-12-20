@@ -6,11 +6,11 @@
 |---|---|
 | 任务 | T-VL01 来源/许可与发布链的独立验证（责任角色：测试，独立于所有实现者与治理方） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-L01/`、`deliveries/T-L02/`、`deliveries/T-L03/`、`deliveries/T-L04/`、`deliveries/T-C01/contract-baseline.md`、`docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` |
-| 证据目录 | `verification/T-VL01-evidence/`（所有日志为本任务独立执行输出） |
+| 被验对象 | `deliveries/T-L01/`、`docs/deliveries/T-L02/`、`docs/deliveries/T-L03/`、`docs/deliveries/T-L04/`、`docs/deliveries/T-C01/contract-baseline.md`、`docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` 【外部历史】 |
+| 证据目录 | `verification/T-VL01-evidence/`（所有日志为本任务独立执行输出） 【外部历史】 |
 | 约束遵守 | 只读审查交付物；未修改任何交付物；未读取/克隆目标仓库 `tansuo12/DSH-aixue-memory`、未建分支/PR；仅只读访问共享盘副本与公开上游 `deepseek-ai/deepseek-harness` 的 LICENSE 历史 |
-| 环境说明 | 本任务沙箱 `/workspace` 初始为空；按派单说明于 09:41 从共享盘 `rust-rewrite/` 复制到 `/workspace/` 作为只读验证副本（440 文件；09:46:47 逐文件 `cmp` 一致，`cmp_fail=0`）。本沙箱不存在独立于共享盘的“预置工作区副本”。 |
-| 并发快照说明 | 验证期间共享盘发生并发更新：T-I14 目录出现于 09:44:59、T-I13 出现于 09:46:59、T-C01 `contract-baseline.md` 被更新（`a95e17e2…` → `f56d2718…`）、**T-L01 于 09:48:37–52 被替换为 `3808da26…`/43827B、provenance `c5e73ea6…`、31 文件/152785B**。本报告验证对象严格为派单指定的 T-L01 快照（`eb5e76cc…`/44511B、33 文件/155391B、provenance `3d7bf4dd…`、T-L03 `019cea4b…`/110932B、T-L02 `e33e5387…`）；新 T-L01 未纳入本次判定，须确认最终快照后重跑。证据见 `verification/T-VL01-evidence/snapshot-drift.log`。 |
+| 环境说明 | 本任务沙箱 `<历史工作区>` 初始为空；按派单说明于 09:41 从共享盘 `rust-rewrite/` 复制到 `<历史工作区>/` 作为只读验证副本（440 文件；09:46:47 逐文件 `cmp` 一致，`cmp_fail=0`）。本沙箱不存在独立于共享盘的“预置工作区副本”。 |
+| 并发快照说明 | 验证期间共享盘发生并发更新：T-I14 目录出现于 09:44:59、T-I13 出现于 09:46:59、T-C01 `contract-baseline.md` 被更新（`a95e17e2…` → `f56d2718…`）、**T-L01 于 09:48:37–52 被替换为 `3808da26…`/43827B、provenance `c5e73ea6…`、31 文件/152785B**。本报告验证对象严格为派单指定的 T-L01 快照（`eb5e76cc…`/44511B、33 文件/155391B、provenance `3d7bf4dd…`、T-L03 `019cea4b…`/110932B、T-L02 `e33e5387…`）；新 T-L01 未纳入本次判定，须确认最终快照后重跑。证据见 `verification/T-VL01-evidence/snapshot-drift.log`。 【外部历史】 |
 
 ## 0. 结论
 
@@ -57,8 +57,8 @@
 
 与派单给出的 T-L01「33 文件 / 155391B」完全一致；T-L01 主补丁 `eb5e76cc…`/44511B、补充 `f26f743b…`/1998B、provenance `3d7bf4dd…`、T-L02 `SECURITY.md` `e33e5387…`、T-L03 v3 `019cea4b…`/110932B 均与实算一致。
 
-- 工作区 vs 共享盘：`cmp` 扫描 T-L01～T-L04 全部文件及 `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md`，在 09:46:47 时 `cmp_fail=0`（见环境说明）。**09:48:37–52 共享盘 T-L01 被并发替换**：现共享盘 T-L01 主补丁 `3808da26…`/43827B（31 文件/152785B）、provenance `c5e73ea6…`、SHA256SUMS `d83c664d…`，已不再与本报告验证快照逐字节一致（`snapshot-drift.log`）。
-- 证据：`verification/T-VL01-evidence/delivery-manifest-checks.log`、`snapshot-drift.log`。
+- 工作区 vs 共享盘：`cmp` 扫描 T-L01～T-L04 全部文件及 `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md`，在 09:46:47 时 `cmp_fail=0`（见环境说明）。**09:48:37–52 共享盘 T-L01 被并发替换**：现共享盘 T-L01 主补丁 `3808da26…`/43827B（31 文件/152785B）、provenance `c5e73ea6…`、SHA256SUMS `d83c664d…`，已不再与本报告验证快照逐字节一致（`snapshot-drift.log`）。 【外部历史】
+- 证据：`verification/T-VL01-evidence/delivery-manifest-checks.log`、`snapshot-drift.log`。 【外部历史】
 
 ### 1.2 旧哈希 grep（关键发现）
 
@@ -67,11 +67,11 @@ grep -RIn -F b98470f1 deliveries docs governance
 ```
 
 - **活动引用（FAIL）**：
-  - `deliveries/T-L04/release-checklist.md:95`：第 7 步链表把 `T-L03-ci-gate.patch` 的当前哈希写成 `b98470f1…`（80977B），并称“当前件”。
-  - `deliveries/T-L04/scripts/release-check.sh:194`：硬编码期望哈希 `b98470f1…`，导致脚本在当前件上必然在 T-L03 步失败。
-  - T-L04 的 `evidence/clean-apply.log`、`evidence/baseline-sha256.log` 记录了旧哈希的实际运行结果（历史证据，不是当前件）。
+  - `docs/deliveries/T-L04/release-checklist.md:95`：第 7 步链表把 `T-L03-ci-gate.patch` 的当前哈希写成 `b98470f1…`（80977B），并称“当前件”。
+  - `deliveries/T-L04/scripts/release-check.sh:194`：硬编码期望哈希 `b98470f1…`，导致脚本在当前件上必然在 T-L03 步失败。 【外部历史】
+  - T-L04 的 `evidence/clean-apply.log`、`evidence/baseline-sha256.log` 记录了旧哈希的实际运行结果（历史证据，不是当前件）。 【外部历史】
 - **历史/失效说明引用（不视为活动引用）**：
-  - `deliveries/T-L03/report.md:7` 明确标注 `b98470f1…`/`35104ba8…` 为“旧版本（均已失效，不得引用）”；`:262` 要求 T-L04 引用新哈希 `019cea4b…`。
+  - `docs/deliveries/T-L03/report.md:7` 明确标注 `b98470f1…`/`35104ba8…` 为“旧版本（均已失效，不得引用）”；`:262` 要求 T-L04 引用新哈希 `019cea4b…`。
   - `35104ba8…` 仅出现在 T-L03 report（失效标注）、T-L05 命名报告、T-V16R 复核报告等历史文档中。
 - **附加旧引用（派单未列，但同样陈旧）**：`43d98031…` / `68502B`（旧 T-L01 主补丁）仍作为活动引用出现在 `T-L04/release-checklist.md:97,165` 与 `release-check.sh:181,239,242,537`；当前为 `eb5e76cc…` / 44511B。
 
@@ -98,7 +98,7 @@ grep -RIn -F b98470f1 deliveries docs governance
 
 - 正向结果：`STRICT_CHAIN_EXIT=0`，应用后 102 文件。
 - 逆序 `git apply --check -R` / `git apply -R`（9→1）：全部 check=0、apply=0；`REVERSE_CHAIN_EXIT=0`，剩余普通文件 0，仅空工作目录。
-- 证据：`verification/T-VL01-evidence/chain-apply.log`。
+- 证据：`verification/T-VL01-evidence/chain-apply.log`。 【外部历史】
 
 **判定：第 2 项 PASS（针对快照：T-L03 v3 + T-L01 `eb5e76cc…`）。**（注意：T-L04 的 `release-check.sh` 自身因硬编码旧哈希并不能跑通此链，见第 6 项。另：验证期间共享盘 09:44 出现 T-I14 目录、09:46 出现 T-I13 目录；本链按派单要求跳过 T-I14 槽位，新出现的 T-I13/T-I14 未纳入本报告，需在最终快照上重跑全链。）
 
@@ -156,11 +156,11 @@ git show c905c4694e317eff1f529f0fed047c2ce202d11a:LICENSE | sha256sum
 
 ### 3.4 台账文档漂移（Low/Medium）
 
-`deliveries/T-L01/license-provenance.md` §3.2（第 93–98 行）仍写：
+`deliveries/T-L01/license-provenance.md` §3.2（第 93–98 行）仍写： 【外部历史】
 - “`crates/**`、`scripts/**` 下 … 共 **46 个** 缺头既有/新增源文件 | 修改（仅首部注释）”
 - “`scripts/check-license-policy.py`、`scripts/test-license-policy.sh`、`scripts/verify.sh` … 修改（仅首部注释）”
 
-而实际 `T-L01-source-license-registry.patch` 仅 `diff --git` 5 个新增文件（`NOTICE`、`docs/rust-rewrite/license-provenance.md`、`licenses/DSH-BSD-3-Clause.txt`、`licenses/DSH-MIT.txt`、`scripts/check-license-registry.py`），不修改任何既有源文件/脚本；同文件 §1 第 6 条、§4.2、§6 及 `evidence/verification-summary.log` 也均写“只新增 5 个文件、无既有源文件头 hunk”。该表与事实及自身后文矛盾，应修正（不改变许可事实成立）。
+而实际 `T-L01-source-license-registry.patch` 仅 `diff --git` 5 个新增文件（`NOTICE`、`docs/rust-rewrite/license-provenance.md`、`licenses/DSH-BSD-3-Clause.txt`、`licenses/DSH-MIT.txt`、`scripts/check-license-registry.py`），不修改任何既有源文件/脚本；同文件 §1 第 6 条、§4.2、§6 及 `evidence/verification-summary.log` 也均写“只新增 5 个文件、无既有源文件头 hunk”。该表与事实及自身后文矛盾，应修正（不改变许可事实成立）。 【外部历史】
 
 **判定：第 3 项 PASS（许可事实与文件核对全部通过；台账 §3.2 与 NOTICE 措辞为 Low/Medium 文档缺陷）。** 注：上述 §3.2 结论针对验证快照 `eb5e76cc…`；共享盘于 09:48 出现的新 T-L01（`3808da26…`，未纳入本报告）中该陈旧行似已删除，但需完整复验确认。
 
@@ -183,7 +183,7 @@ git show c905c4694e317eff1f529f0fed047c2ce202d11a:LICENSE | sha256sum
 | `SSPL-1.0` | **4** | 同上 | **1** | `RESULT=FAIL` |
 | 无 license 表达式 | **4** | `error[unlicensed]: … is unlicensed` | **1** | `has no license expression` / `RESULT=FAIL` |
 
-证据：`verification/T-VL01-evidence/gate-independent-temp-crates.log`、`missing-license-temp-crate.log`。
+证据：`verification/T-VL01-evidence/gate-independent-temp-crates.log`、`missing-license-temp-crate.log`。 【外部历史】
 
 ### 4.2 `test-license-policy.sh` 实跑
 
@@ -266,23 +266,25 @@ git show c905c4694e317eff1f529f0fed047c2ce202d11a:LICENSE | sha256sum
 |---|---|---|---|
 | 门① 来源与许可 | PASS（L1-01～08） | **实质支持，但脚本不可复现**：当前链独立实跑 registry 69/46/23 PASS、SPDX 69/69 PASS、license policy 36 包 PASS、负向证明 PASS、NOTICE/BSD-3/MIT 核对通过。T-L04 记录为 70/47/23（陈旧） | `license-official-verification.log`、`positive-gates.log` |
 | 门② C2-11 | FAIL：CI 未执行 `check-license-registry.py` | **支持**：当前 `.github/workflows/ci.yml` 含 `check-spdx-headers.py`（line 40），`grep check-license-registry.py` exit 1。注意：T-L03 v3 后“不能自动拦住许可头”表述已不准确（头存在性门禁已接入 CI；未接入的是登记表/归属校验） | `positive-gates.log` |
-| 门② C2-09 | NOT_RUN：托管 CI 未实跑 | **支持**：无 push/PR，无 `evidence/user/hosted-ci/result.txt` | `ls evidence/user` exit 2 |
+| 门② C2-09 | NOT_RUN：托管 CI 未实跑 | **支持**：无 push/PR，无 `evidence/user/hosted-ci/result.txt` | `ls evidence/user` exit 2 【外部历史】 |
 | 门② C2-08 | PASS（8 个必查字符串） | 8 项均命中，但清单未要求 `check-spdx-headers.py`（当前已存在且接入 CI）；属清单覆盖陈旧 | `ci.yml` |
-| 门③ 用户实测 | FAIL：Windows/宿主 NOT_RUN、真实夹具 L2 | **支持**：`deliveries/T-L04/evidence/user` 不存在（ls exit 2），无 sentinel | `positive-gates.log` |
+| 门③ 用户实测 | FAIL：Windows/宿主 NOT_RUN、真实夹具 L2 | **支持**：`deliveries/T-L04/evidence/user` 不存在（ls exit 2），无 sentinel | `positive-gates.log` 【外部历史】 |
 | 文档一致性 | FAIL：术语 257 / 路径 96 / advisory 86 | **实质支持 FAIL，数字已变**：独立复跑 `check-doc-consistency.sh` exit **1**，术语 **256**（ts phrase 4 + legacy alias 252）、路径 **97**（1 处 Windows staging 例外）、advisory 86。差异来自 T-L01 provenance 与 T-L03 report v3 更新（见 diff：旧 257/96 → 新 256/97） | `check-doc-consistency.log`、`check-doc-consistency.exit` |
-| 用户签字 S5-01～04 | 全部 PENDING | **支持**：`deliveries/T-L04/USER-SIGNOFF.tsv` 不存在（ls exit 2） | `positive-gates.log` |
+| 用户签字 S5-01～04 | 全部 PENDING | **支持**：`deliveries/T-L04/USER-SIGNOFF.tsv` 不存在（ls exit 2） | `positive-gates.log` 【外部历史】 |
 
 ### 6.2 `release-check.sh` 原样复跑（当前共享件）
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
 bash deliveries/T-L04/scripts/release-check.sh \
-  --deliveries /workspace/deliveries --docs /workspace/docs \
+  --deliveries <历史工作区>/deliveries --docs <历史工作区>/docs \
   --evidence verification/T-VL01-evidence/release-check --scope release
 # exit=1
 ```
 
 实际输出（`release-check-rerun.log` / `release-check/results.tsv`）：
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```text
 [C2-02] FAIL  base chain check/apply failed; see evidence/clean-apply.log
 [L1-06] FAIL  ... rs_missing=39 manifest_missing=6 registry_exit=1
@@ -299,7 +301,7 @@ GATE_SIGNOFF=FAIL
 RELEASE_GATE=FAIL
 ```
 
-根因在 `verification/T-VL01-evidence/release-check/clean-apply.log`：
+根因在 `verification/T-VL01-evidence/release-check/clean-apply.log`： 【外部历史】
 - 第 6 步 T-L03：`expected_sha256=b98470f1…`，`actual_sha256=019cea4b…` → `ERROR: patch sha256 mismatch`，`BASE_CHAIN_EXIT=1`；后续 verify/负向证明/策略全部跳过，导致门①也变成 FAIL。
 - T-L01 主补丁步骤：`expected_sha256_prefix=43d98031`，实际 `eb5e76cc…`，虽有 NOTE 但前缀检查只是打印，不会阻断；整体 `STRICT_CHAIN_EXIT=1`。
 
@@ -318,7 +320,7 @@ RELEASE_GATE=FAIL
 - **禁止文件/目录**：T-L01～T-L04、`docs/` 与应用树中未发现 `.env`/`.env.*`、`target/`、`.o/.a/.so/.dll/.dylib/.exe/.pdb/.rlib/.rmeta`（两类扫描均 0 命中）。
 - **密钥/令牌模式**：扫描 T-L01～T-L04 + docs + 应用树，仅 1 处命中：`crates/core/dao-config/tests/embedding_secret.rs:282` 的 `sk-live-very-secret-value-123`，为 T-I16 测试中用于断言“内联密钥被拒绝且不回显”的**合成测试字面量**（非真实凭据，未出现在 T-L01～T-L04 交付文件中）。
 - **个人数据**：`583208922@qq.com` 出现在 `LICENSE` 联系方式、`NOTICE`、`license-provenance.md`、README（T-L03 patch）与 `T-L01` 证据中，属 T-L01 要求的公开 Contact 行（非凭据）；若团队“个人数据”口径要求最小化，需用户确认是否保留。未发现手机号/身份证等其他个人数据模式。
-- **内部路径**：T-L03 文档与 T-L04 证据含 `/workspace/...`、`/home/trae/.cargo`、`/trae/shared/...` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
+- **内部路径**：T-L03 文档与 T-L04 证据含 `<历史工作区>/...`、`/home/trae/.cargo`、`<历史工作区>/...` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
 - **无 copyleft**：
   - `cargo metadata --locked`：36 包，`copyleft_or_missing=0`；许可证表达式为 MIT / Apache-2.0 / BSD / Zlib / Unicode-3.0 / `Unlicense OR MIT`（按 MIT 分支通过）；
   - 参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`：9 个 `package.json` 全部 `license=MIT`，0 个 copyleft/UNLICENSED；
@@ -345,7 +347,7 @@ RELEASE_GATE=FAIL
 | F-06 | **Low** | T-L04 | 计数陈旧：L1-06 写 `source_files=70 own=47 dsh_derived=23`，实际 `69/46/23`；D4-01/D4-02 写 257/96，实际 256/97（advisory 86）；C2-08 未列 `check-spdx-headers.py`；C2-11 说明未反映 SPDX 头门禁已接入 CI | `positive-gates.log`、`check-doc-consistency.log` | 更新检查单计数/措辞并重跑 |
 | F-07 | **Low** | T-L01 | `NOTICE` 未出现字面“派生/derived”，以“独立 Rust 重写 + 来源仓库 + 两时点”表述；显式 `DSH-derived` 在源文件头与台账。L1-05 门禁允许仅凭台账通过 | `license-official-verification.log` | 可在 NOTICE 补“派生/derived from”明确措辞；门禁可要求 NOTICE 自身含派生声明 |
 | F-08 | **Low** | T-L03 | T-L03 report 第 241/261 行仍写“T-L01 main 与 T-L03 冲突”，为 rebase 前旧说明，当前链已不冲突 | `positive-gates.log`、`chain-apply.log` | 清理历史说明或标注“已由 T-L01 当前件解决” |
-| F-09 | **Info** | T-L04/T-L03 | 本地路径（`/trae/shared`、`/workspace`、`/home/trae`）残留在文档/证据，属 D4-02 范围 | `boundary-leak-copyleft.log` | 随文档清理收敛 |
+| F-09 | **Info** | T-L04/T-L03 | 本地路径（`/trae/shared`、`<历史工作区>`、`/home/trae`）残留在文档/证据，属 D4-02 范围 | `boundary-leak-copyleft.log` | 随文档清理收敛 |
 | F-10 | **Info** | T-I16/L01 | T-I16 测试含合成密钥字面量 `sk-live-very-secret-value-123`（非真实凭据）；`LICENSE`/`NOTICE` 含公开联系方式 `583208922@qq.com`（T-L01 要求项） | `boundary-leak-copyleft.log` | 无需安全处置；个人数据口径由用户确认 |
 | F-11 | **High（流程/范围）** | 团队共享盘 | 验证期间共享盘并发更新：09:44:59 出现 T-I14、09:46:59 出现 T-I13、T-C01 变更（`a95e17e2…`→`f56d2718…`）、09:48:37–52 T-L01 被替换为 `3808da26…`/43827B/provenance `c5e73ea6…`/31 文件/152785B。本报告仅验证派单快照（T-L01 `eb5e76cc…`/44511B/33 文件/155391B），新快照未复验；T-L04 仍引用旧 T-L03/T-L01 哈希 | `snapshot-drift.log`、`delivery-manifest-checks.log` | manager 确认最终验证快照（是否纳入新 T-L01、T-I13、T-I14 与更新后的 T-C01），锁定后重跑 T-VL01/T-VL04 检查单 |
 
@@ -360,7 +362,7 @@ RELEASE_GATE=FAIL
 - **用户签字 S5-01～S5-04**：全部 PENDING，`USER-SIGNOFF.tsv` 不存在。
 - **完整 `cargo check` / `cargo test` / `scripts/verify.sh`**：本任务沙箱无 `gcc`/`cc`/`make`，未独立重跑 `rusqlite bundled` 编译与全量测试（T-L01/T-L03/T-L04 证据自述 167 passed / 0 failed / 1 ignored，但本报告不将其当作独立实测证据）；本任务已独立执行与许可证/发布链相关的全部脚本与负向证明。
 - **T-L05 命名一致性**：不在本次派单范围；仅记录其历史报告仍引用旧 T-L03 哈希，未做全量命名复核。
-- **工作区初始副本**：本沙箱 `/workspace` 初始为空；先复制共享盘 `rust-rewrite/` 后验证，09:46:47 前 `cmp` 与共享盘一致；此后共享盘并发更新导致 T-L01/T-C01/T-I13/T-I14 分歧（F-11），新快照未验证。
+- **工作区初始副本**：本沙箱 `<历史工作区>` 初始为空；先复制共享盘 `rust-rewrite/` 后验证，09:46:47 前 `cmp` 与共享盘一致；此后共享盘并发更新导致 T-L01/T-C01/T-I13/T-I14 分歧（F-11），新快照未验证。
 - **T-C01 §6.5/§6.6.2 码表**：本任务主要为许可/发布链验证，未对 C01 码表做语义逐条复核；且共享盘 T-C01 `contract-baseline.md` 在验证期间已从 `a95e17e2…` 变为 `f56d2718…`，最终快照需重新确认。
 
 ---
@@ -369,21 +371,21 @@ RELEASE_GATE=FAIL
 
 | 文件 | 内容 |
 |---|---|
-| `verification/T-VL01-evidence/delivery-manifest-checks.log` | 清单复算、共享盘 cmp、关键哈希、旧哈希 grep |
-| `verification/T-VL01-evidence/chain-apply.log` | 全新仓库 9 步正向 check/apply（含 T-I14 槽位）与 9 步逆向 `-R` |
-| `verification/T-VL01-evidence/license-official-verification.log` | 官方 DSH LICENSE 历史、逐字 cmp、NOTICE/SPDX/派生头核对 |
-| `verification/T-VL01-evidence/positive-gates.log` | registry / SPDX / policy / deps / unsafe / cargo deny licenses / CI wiring / 用户签字缺失 |
-| `verification/T-VL01-evidence/gate-independent-temp-crates.log` | 临时 crate MIT/GPL/AGPL/LGPL/SSPL 双向门禁测试 |
-| `verification/T-VL01-evidence/missing-license-temp-crate.log` | 无 license 表达式临时 crate 负向 |
-| `verification/T-VL01-evidence/test-license-policy.log` / `.exit` | `test-license-policy.sh` 实跑（exit 0，7×exit4 + MIT exit0） |
-| `verification/T-VL01-evidence/spdx-header-negative.log` | 删除两行头后 SPDX 门禁与 registry 均 exit 1 |
-| `verification/T-VL01-evidence/security-facts-and-citations.log` | SECURITY.md 事实对照与行号抽查 |
-| `verification/T-VL01-evidence/check-doc-consistency.log` / `.exit` | 文档一致性复跑（exit 1；256/97/86） |
-| `verification/T-VL01-evidence/release-check-rerun.log` / `.exit` | `release-check.sh` 原样复跑（exit 1；PASS=8 FAIL=13；GATE_LICENSE=FAIL） |
-| `verification/T-VL01-evidence/release-check/` | 复跑产生的 clean-apply / results.tsv / 各检查日志 |
-| `verification/T-VL01-evidence/boundary-leak-copyleft.log` | 泄露/禁止文件/个人数据/copyleft/lock/deps/unsafe 边界扫描 |
-| `verification/T-VL01-evidence/t-l04-t-l02-doc-drift.log` | T-L01 §3.2、T-L04 计数、SECURITY 冷索引漂移原始片段 |
-| `verification/T-VL01-evidence/snapshot-drift.log` | 验证期间共享盘并发更新（T-L01/T-C01/T-I13/T-I14）时间与哈希记录 |
+| `verification/T-VL01-evidence/delivery-manifest-checks.log` | 清单复算、共享盘 cmp、关键哈希、旧哈希 grep 【外部历史】 |
+| `verification/T-VL01-evidence/chain-apply.log` | 全新仓库 9 步正向 check/apply（含 T-I14 槽位）与 9 步逆向 `-R` 【外部历史】 |
+| `verification/T-VL01-evidence/license-official-verification.log` | 官方 DSH LICENSE 历史、逐字 cmp、NOTICE/SPDX/派生头核对 【外部历史】 |
+| `verification/T-VL01-evidence/positive-gates.log` | registry / SPDX / policy / deps / unsafe / cargo deny licenses / CI wiring / 用户签字缺失 【外部历史】 |
+| `verification/T-VL01-evidence/gate-independent-temp-crates.log` | 临时 crate MIT/GPL/AGPL/LGPL/SSPL 双向门禁测试 【外部历史】 |
+| `verification/T-VL01-evidence/missing-license-temp-crate.log` | 无 license 表达式临时 crate 负向 【外部历史】 |
+| `verification/T-VL01-evidence/test-license-policy.log` / `.exit` | `test-license-policy.sh` 实跑（exit 0，7×exit4 + MIT exit0） 【外部历史】 |
+| `verification/T-VL01-evidence/spdx-header-negative.log` | 删除两行头后 SPDX 门禁与 registry 均 exit 1 【外部历史】 |
+| `verification/T-VL01-evidence/security-facts-and-citations.log` | SECURITY.md 事实对照与行号抽查 【外部历史】 |
+| `verification/T-VL01-evidence/check-doc-consistency.log` / `.exit` | 文档一致性复跑（exit 1；256/97/86） 【外部历史】 |
+| `verification/T-VL01-evidence/release-check-rerun.log` / `.exit` | `release-check.sh` 原样复跑（exit 1；PASS=8 FAIL=13；GATE_LICENSE=FAIL） 【外部历史】 |
+| `verification/T-VL01-evidence/release-check/` | 复跑产生的 clean-apply / results.tsv / 各检查日志 【外部历史】 |
+| `verification/T-VL01-evidence/boundary-leak-copyleft.log` | 泄露/禁止文件/个人数据/copyleft/lock/deps/unsafe 边界扫描 【外部历史】 |
+| `verification/T-VL01-evidence/t-l04-t-l02-doc-drift.log` | T-L01 §3.2、T-L04 计数、SECURITY 冷索引漂移原始片段 【外部历史】 |
+| `verification/T-VL01-evidence/snapshot-drift.log` | 验证期间共享盘并发更新（T-L01/T-C01/T-I13/T-I14）时间与哈希记录 【外部历史】 |
 
 ---
 

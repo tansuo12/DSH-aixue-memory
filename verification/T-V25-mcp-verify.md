@@ -4,10 +4,10 @@
 |---|---|
 | 任务卡 | T-V25 MCP 六工具服务独立验证（责任角色：`dsh-test-engineer`；独立于实现者） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 104403B / `14034e05e98a8f4f958652507c0fa528eb11663d69d0659b6b180370baa3311e`；文档 `mcp-tools.md` 22953B / `9f549ca68d6dd3ceabc52befa77517143776de6fac403d4da851ab149b4a6b32`；`FILES.tsv` 1728B / `179ba7bf119f64790098e56f8909b52a6b1db26c23ee27370fa3f73da9076d87`；`SHA256SUMS.txt`（19 条含 FILES.tsv）；`evidence/` 16 份 |
+| 被验对象 | `docs/deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 104403B / `14034e05e98a8f4f958652507c0fa528eb11663d69d0659b6b180370baa3311e`；文档 `mcp-tools.md` 22953B / `9f549ca68d6dd3ceabc52befa77517143776de6fac403d4da851ab149b4a6b32`；`FILES.tsv` 1728B / `179ba7bf119f64790098e56f8909b52a6b1db26c23ee27370fa3f73da9076d87`；`SHA256SUMS.txt`（19 条含 FILES.tsv）；`evidence/` 16 份 |
 | 当前链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24(`11ecf0a9…`) → T-I25(`14034e05…`) |
 | 环境 | Linux x86_64（6.18.5），rustc/cargo 1.100.1，cargo-deny 0.22.3，cargo-audit 0.23.0，Python 3.13.5，git 2.47.3；`CARGO_NET_OFFLINE=true`；无系统 gcc，`python-zig 0.16.0` 的临时 `cc/ar` 包装仅环境适配（不写入仓库） |
-| 唯一主交付物 | 本文件 `verification/T-V25-mcp-verify.md` + `verification/T-V25-evidence/` |
+| 唯一主交付物 | 本文件 `verification/T-V25-mcp-verify.md` + `verification/T-V25-evidence/` 【外部历史】 |
 
 ---
 
@@ -32,14 +32,14 @@
 | 8 | 测试自数（431/439、新增 27、既有未删改、抽 5+ 读断言）与门禁/零新依赖/零新码 | 通过 | 0（`cargo test` 默认/all-features；deps/unsafe/SPDX/license/deny/audit 全 0） |
 | 9 | 脱敏（错误 message 与 stderr 不含正文/凭据/绝对路径） | **部分不通过（F-02 低）** | 黑盒 T7 通过；`repro_f02.py` **exit 1** |
 
-> 只报告不修复：未修改共享盘任何交付物；所有复跑在 `/workspace/tv25/` 独立副本进行（`chain_base`、`chain_final`、`chain_replay`、`chain_probe`）。
+> 只报告不修复：未修改共享盘任何交付物；所有复跑在 `<历史工作区>/tv25/` 独立副本进行（`chain_base`、`chain_final`、`chain_replay`、`chain_probe`）。
 
 ---
 
 ## 2. 范围与任务
 
 - **验证范围**：T-I25 交付完整性、链应用与树差异、MCP JSON-RPC 协议与版本/能力协商、六工具同源与 §10.1 投影、固定 scope、参数校验、门控/P2/能力守卫、冷检索 memory-only 与 Session 过滤、remember 仅候选/forget 本会话、stdio 帧边界、stdout 纯净、并发/流水线/EOF、`dao-mcp` 配置与 SQLite 路径行为、脱敏、测试自数与门禁、零新依赖/零新错误码。
-- **只读验证**：共享盘 `deliveries/T-I25/` 仅复制读取；链重建与探针仅在 `/workspace/tv25/`；`probe_t25.rs` 只加入 `chain_probe` 副本，未进入任何交付包或最终链树。
+- **只读验证**：共享盘 `docs/deliveries/T-I25/` 仅复制读取；链重建与探针仅在 `<历史工作区>/tv25/`；`probe_t25.rs` 只加入 `chain_probe` 副本，未进入任何交付包或最终链树。
 - **非范围**：不修复；不覆盖 Windows；不接真实 MCP 客户端、真实 DSH 宿主/launcher、真实冷 SQLite/embedding/向量接线（T-I18）；不做性能基准。
 
 ---
@@ -47,7 +47,7 @@
 ## 3. 交付物
 
 - 报告：`verification/T-V25-mcp-verify.md`
-- 证据目录：`verification/T-V25-evidence/`（`SHA256SUMS.txt` 同目录）
+- 证据目录：`verification/T-V25-evidence/`（`SHA256SUMS.txt` 同目录） 【外部历史】
   - `delivery-integrity.log`、`chain-apply.log`、`boundary-audit.log`
   - `cargo-check.log`、`cargo-test-default.log`、`cargo-test-allfeatures.log`
   - `test-list-base.log`、`test-list-final.log`、`test-list-base-allfeatures.log`、`tests-base.txt`、`tests-final.txt`、`tests-diff.txt`、`tests-base-allfeatures.txt`、`summary-counts.log`
@@ -70,7 +70,7 @@ sha256sum delivery/mcp-tools.md           -> 9f549ca68d6dd3ceabc52befa7751714377
 sha256sum delivery/FILES.tsv              -> 179ba7bf119f64790098e56f8909b52a6b1db26c23ee27370fa3f73da9076d87 (1728B)
 cd delivery && sha256sum -c SHA256SUMS.txt -> 19/19 OK，exit 0
 FILES.tsv：18 数据行，bad=0，missing=['SHA256SUMS.txt']（清单自身不在数据行），extra=[]
-共享盘 deliveries/T-I25 vs /workspace/tv25/delivery：diff -rq exit 0
+共享盘 docs/deliveries/T-I25 vs <历史工作区>/tv25/delivery：diff -rq exit 0
 链 T-I10..T-I24：10 步 CHECK=0 APPLY=0；base_files=174
 T-I25 forward CHECK=0 APPLY=0 -> final_files=185（+11 文件）
 T-I25 reverse CHECK=0 APPLY=0 -> rev_files=174；与 base diff exit 0（0 差异）
@@ -193,9 +193,9 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 
 ### 4.9 脱敏 — 部分不通过（F-02 低）
 
-- 黑盒 T7 构造：明文哨兵 query/未知字段值、超长 remember body 含哨兵、畸形 JSON 含哨兵、超 1MiB 帧含哨兵。断言 stdout/stderr 均不含全部哨兵；`remember` 超长正文返回 `MEMORY_INPUT_INVALID: MEMORY_INPUT_INVALID`（不回声正文）；未知字段错误只回显字段名不回显值；正常会话 stdout/stderr 不含 `/workspace`、`/home/trae`、`/trae/shared`、`/tmp/`。
+- 黑盒 T7 构造：明文哨兵 query/未知字段值、超长 remember body 含哨兵、畸形 JSON 含哨兵、超 1MiB 帧含哨兵。断言 stdout/stderr 均不含全部哨兵；`remember` 超长正文返回 `MEMORY_INPUT_INVALID: MEMORY_INPUT_INVALID`（不回声正文）；未知字段错误只回显字段名不回显值；正常会话 stdout/stderr 不含 `<历史工作区>`、`/home/trae`、`/trae/shared`、`/tmp/`。
 - stderr 诊断仅固定 `mcp: ...` 文案（无请求内容）；损坏账本文件中的哨兵内容不被回显；工具错误 message 不含正文/凭据/绝对路径。
-- **F-02**（`repro-f02.log`，exit 1）：`DAO_MEMORY_LEDGER_PATH` 指向目录时，stderr 为 `dsh: MCP startup failed: open ledger: MEMORY_STORE_QUARANTINED: unable to open database file: /workspace/tv25/...`，回显配置的绝对路径。
+- **F-02**（`repro-f02.log`，exit 1）：`DAO_MEMORY_LEDGER_PATH` 指向目录时，stderr 为 `dsh: MCP startup failed: open ledger: MEMORY_STORE_QUARANTINED: unable to open database file: <历史工作区>/tv25/...`，回显配置的绝对路径。
 
 ---
 
@@ -211,7 +211,7 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 | D-04 | 信息 | JSON 浮点 `3.0`/`1.5` 作为 integer 被拒（JS `Number.isInteger(3.0)` 为真）；未声明参数错误按字典序而非 JS 插入序。 | `probe-t25.log`、`blackbox` T3 | 已在交付文档 §3 披露 |
 | D-05 | 信息 | `DSH_HOME=""` 被视为未设置（回退 `$HOME/.dsh`）；TS `??` 会保留空串。 | `probe-t25.log` | 边界观察，无合同冲突 |
 | D-06 | 信息 | `McpConfig` 不含 `embedding`/冷索引路径字段；冷路径仅由 `McpBundlePaths` 暴露；`dao-mcp` 不挂冷后端/向量/embedding（T-I18 装配）；`storage-json` root 常量未表示。 | 代码审阅 + `probe-t25.log` | 交付文档已披露，归 T-I18；记录 |
-| D-07 | 信息 | 交付 `evidence/` 日志含实现环境 `/workspace/...` 路径；本次独立复跑得到相同计数与门禁结果。 | `delivery-integrity.log` | 不修；证据备注 |
+| D-07 | 信息 | 交付 `evidence/` 日志含实现环境 `<历史工作区>/...` 路径；本次独立复跑得到相同计数与门禁结果。 | `delivery-integrity.log` | 不修；证据备注 |
 | D-08 | 信息 | 未发现请求路径 panic 源；未实现/文档化显式 panic hook（Rust 默认 hook 写 stderr）。 | `boundary-audit.log` | 静态确认；记录 |
 
 ---
@@ -236,7 +236,7 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 3. 其余主体功能无需退回；D-01～D-08 为已披露差异/记录项，交治理角色 T-G20 复核文档口径。
 4. 未覆盖项分别由 Windows（T-V30）、真实宿主/launcher（T-I18/T-I19 及适配验证）、真实冷/向量/embedding 装配（T-I18）后续承接。
 
-[Context: 约 78%｜状态摘要：T-V25 独立验证完成，结论 FAIL；取件/链正反向重放、六工具同源与 §10.1 投影、协议主要路径、stdout 纯净、帧边界/流水线/并发/EOF、P2/能力/remember/forget/冷检索、配置/SQLite、431/439 与 27 新增、全部门禁通过；发现 F-01（中，握手前 notifications/initialized 绕过 -32002）与 F-02（低，启动失败目录路径回显绝对路径）；仅报告不修，报告与证据已落盘 `verification/T-V25-mcp-verify.md` 与 `verification/T-V25-evidence/`。]
+[Context: 约 78%｜状态摘要：T-V25 独立验证完成，结论 FAIL；取件/链正反向重放、六工具同源与 §10.1 投影、协议主要路径、stdout 纯净、帧边界/流水线/并发/EOF、P2/能力/remember/forget/冷检索、配置/SQLite、431/439 与 27 新增、全部门禁通过；发现 F-01（中，握手前 notifications/initialized 绕过 -32002）与 F-02（低，启动失败目录路径回显绝对路径）；仅报告不修，报告与证据已落盘 `verification/T-V25-mcp-verify.md` 与 `verification/T-V25-evidence/`。] 【外部历史】
 
 ---
 
@@ -245,16 +245,16 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 | 项 | 值 |
 |---|---|
 | 复审日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | 新 `deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 113061B / `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610`；文档 `mcp-tools.md` 25776B / `9ada05cea2ce00bc24c88a29c683dd792693f9ada3e2f1bd86d57981393ae412`；`FILES.tsv` 1729B / `281687769dfb362f129fe55b9f218f6e42c010e8cd74014d0ee8c11902a1d25f`；共享盘 20/20 文件 `diff -rq` exit 0；`SHA256SUMS.txt` 19/19 OK |
+| 被验对象 | 新 `docs/deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 113061B / `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610`；文档 `mcp-tools.md` 25776B / `9ada05cea2ce00bc24c88a29c683dd792693f9ada3e2f1bd86d57981393ae412`；`FILES.tsv` 1729B / `281687769dfb362f129fe55b9f218f6e42c010e8cd74014d0ee8c11902a1d25f`；共享盘 20/20 文件 `diff -rq` exit 0；`SHA256SUMS.txt` 19/19 OK |
 | 复审范围 | 限定整改 + 上轮回归：F-01 握手状态机全路径、F-02 启动失败脱敏、六工具同源无第 7 工具、1MiB 边界、非 UTF-8、CRLF、26 帧流水线、4 线程无交错、stdout 纯净、P2 门控、测试自数 433/441 与新增 29、零新依赖/零新码、干净正反向 apply |
 | 环境 | 同前：Linux x86_64 6.18.5，rustc/cargo 1.100.1，cargo-deny 0.22.3，cargo-audit 0.23.0，Python 3.13.5；`CARGO_NET_OFFLINE=true`；临时 zig cc/ar 仅环境适配 |
-| 唯一主交付物 | 本文件复审段 + `verification/T-V25R-evidence/` |
+| 唯一主交付物 | 本文件复审段 + `verification/T-V25R-evidence/` 【外部历史】 |
 
 ## R1. 复审结论
 
 **通过（PASS）。F-01 已关闭；F-02 已关闭。**
 
-独立副本 `/workspace/tv25r/` 重新取件、重建 T-I10→T-I24 链并应用新 T-I25 补丁后复跑：
+独立副本 `<历史工作区>/tv25r/` 重新取件、重建 T-I10→T-I24 链并应用新 T-I25 补丁后复跑：
 
 - **F-01（关闭）**：握手前 `notifications/initialized` 返回 `-32002`（`id=null`）且不置位；`tools/list`/`tools/call` 仍 `-32002`，内部状态标志 `is_initialized()==false`；失败 `initialize` 后通知仍 `-32002`，合法重试成功；成功 `initialize` 后通知无响应且请求正常；重复 `initialize` 返回 `-32600 Server already initialized` 且状态与可用性不变；无 `id` 的 `initialize` 通知不回包、不改状态；未知版本回退后算成功初始化。
 - **F-02（关闭）**：目录、损坏/不可打开文件、无权限文件、父路径为普通文件、父目录不存在且不可创建五类启动失败均为 exit 1、stdout 空、stderr 精确等于 `dsh: MCP startup failed: configured ledger path is not an openable database file\n`，不含任何绝对路径/配置路径/文件内容/凭据。
@@ -268,7 +268,7 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 | R4 | 上轮回归（同源、1MiB、非 UTF-8、CRLF、26 帧、4 线程、stdout 纯净、P2 门控） | 通过 | 0（黑盒 213 断言全过；Rust 探针 8/8） |
 | R5 | 测试自数 433/441、新增 29、零新依赖/零新码、门禁 | 通过 | 0（cargo test 0；7 项门禁 0） |
 
-> 只报告不修复：未修改共享盘交付物；所有复跑在 `/workspace/tv25r/` 独立副本进行。
+> 只报告不修复：未修改共享盘交付物；所有复跑在 `<历史工作区>/tv25r/` 独立副本进行。
 
 ## R2. 验证证据
 
@@ -281,7 +281,7 @@ sha256 delivery/T-I25-mcp-tools.patch -> a7af5c402e66c3487bbb727fd726787b9e41439
 sha256 delivery/mcp-tools.md          -> 9ada05cea2ce00bc24c88a29c683dd792693f9ada3e2f1bd86d57981393ae412 (25776B)
 sha256 delivery/FILES.tsv             -> 281687769dfb362f129fe55b9f218f6e42c010e8cd74014d0ee8c11902a1d25f (1729B)
 cd delivery && sha256sum -c SHA256SUMS.txt -> 19/19 OK exit 0；FILES.tsv 18 数据行 bad=0
-共享盘 deliveries/T-I25 vs /workspace/tv25r/delivery：diff -rq exit 0（20/20 文件）
+共享盘 docs/deliveries/T-I25 vs <历史工作区>/tv25r/delivery：diff -rq exit 0（20/20 文件）
 链 T-I10..T-I24：10 步 CHECK=0 APPLY=0；base_files=174
 T-I25 forward CHECK=0 APPLY=0 -> final_files=185
 T-I25 reverse CHECK=0 APPLY=0 -> 174；与 base diff exit 0
@@ -371,4 +371,4 @@ cargo test --workspace --all-features --locked：441 passed / 0 failed / 1 ignor
 2. 无需退回实现方修复；O-R1（可写缺失父目录自动创建）如与用户预期不符，另行立任务处理。
 3. 未覆盖项由后续 Windows/宿主/冷索引装配任务承接。
 
-[Context: 约 82%｜状态摘要：T-V25 复审完成，PASS；F-01/F-02 均关闭；新补丁 a7af5c40… 取件/链正反重放/433-441 测试/新增 29/门禁全过；黑盒 213 断言全过、Rust 探针 8/8；F-02 五类启动失败均固定脱敏文案且无路径；仅记录 O-R1 可写缺失父目录自动创建。报告已追加复审段，证据落盘 `verification/T-V25R-evidence/`。]
+[Context: 约 82%｜状态摘要：T-V25 复审完成，PASS；F-01/F-02 均关闭；新补丁 a7af5c40… 取件/链正反重放/433-441 测试/新增 29/门禁全过；黑盒 213 断言全过、Rust 探针 8/8；F-02 五类启动失败均固定脱敏文案且无路径；仅记录 O-R1 可写缺失父目录自动创建。报告已追加复审段，证据落盘 `verification/T-V25R-evidence/`。] 【外部历史】

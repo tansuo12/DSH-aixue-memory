@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24 |
-| 唯一主交付物 | `deliveries/T-I25/T-I25-mcp-tools.patch` |
+| 唯一主交付物 | `deliveries/T-I25/T-I25-mcp-tools.patch` 【外部历史】 |
 | 变更范围 | 新增 `crates/core/dao-memory/src/mcp/{mod,config,cold,protocol,server}.rs`、`src/bin/dao-mcp.rs`、3 个 MCP 测试文件与 1 个测试辅助模块、本说明；修改 `src/lib.rs`（导出 `mcp` 模块）与 `crates/core/dao-memory/Cargo.toml`（新增 `dao-mcp` bin target）。**不新增外部 crate/feature，不改既有工具行为与既有 crate 接口** |
 
 ## 1. 目标与范围
@@ -67,8 +67,8 @@ Rust 侧 MCP stdio 服务：固定单 scope，向 MCP 客户端暴露 `dao_memor
 新增 29 个测试：`tests/mcp_config.rs`（6）、`tests/mcp_protocol.rs`（10）、`tests/mcp_tools.rs`（13），覆盖注册表同源一致、六工具调用/拒绝/未知/投影差异、初始化状态机与版本边界（通知前置拒绝、重复初始化、失败后重试、通知后初始化、协商回退）、畸形/非法 UTF-8/超大帧、stdout 纯净、EOF/CRLF、流水线与多线程并发、可执行体黑盒、账本路径错误脱敏、冷检索 memory-only、P2/能力/门控一致性、bundle 默认与路径映射。
 
 ```bash
-export PATH="/workspace/tools:$HOME/.cargo/bin:$PATH"   # 沙箱 zig cc/ar 包装仅环境适配
-cd /workspace/dsh-dao-rust
+export PATH="<历史工作区>/tools:$HOME/.cargo/bin:$PATH"   # 沙箱 zig cc/ar 包装仅环境适配
+cd <历史工作区>/dsh-dao-rust
 cargo check --workspace --all-targets --locked
 cargo test --workspace --locked
 cargo test --workspace --all-features --locked

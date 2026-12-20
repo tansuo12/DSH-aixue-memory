@@ -5,12 +5,12 @@
 | 任务卡 | T-V22 — 独立验证 T-I22 账本状态机与清理交付 |
 | 验证角色 | dsh-test-engineer（独立执行，不引用实现方自述） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I22/`：24 文件 / 292397B；补丁 `T-I22-ledger-lifecycle.patch` 200217B / `305d8a47222939f4a16a058cf6834ff626de1abfe65e8b212f07495bc033cde9`（DR-02 微调版，取代 `8e147f26…`）；文档 `ledger-lifecycle.md` 54081B / `845d53d4adff81fc71c2ae4c1d4f46df39ff766c8e7d68ca20618bc97a7d310a`；`FILES.tsv` `e66a3042…`；`SHA256SUMS.txt` `2cc153ae…` |
-| 契约基线 | `deliveries/T-C01/contract-baseline.md` 131867B / `3d69092dbf96abb7347ff3d230fcceb657b2e9aa8137d800b45692d6209cdbd7`（§6.6 = 5 个新格式码，`ledger_new=5`）；T-C01 补丁 133396B / `355f2b4f…` |
-| 裁定记录 | `docs/dao-rust-adjudication-t-g11-2026-12-20.md` 16918B / `715280278ba91fff8e3e80568d68744d223065d9c05c37793cced7bd846dd76e` |
+| 被验对象 | `docs/deliveries/T-I22/`：24 文件 / 292397B；补丁 `T-I22-ledger-lifecycle.patch` 200217B / `305d8a47222939f4a16a058cf6834ff626de1abfe65e8b212f07495bc033cde9`（DR-02 微调版，取代 `8e147f26…`）；文档 `ledger-lifecycle.md` 54081B / `845d53d4adff81fc71c2ae4c1d4f46df39ff766c8e7d68ca20618bc97a7d310a`；`FILES.tsv` `e66a3042…`；`SHA256SUMS.txt` `2cc153ae…` |
+| 契约基线 | `docs/deliveries/T-C01/contract-baseline.md` 131867B / `3d69092dbf96abb7347ff3d230fcceb657b2e9aa8137d800b45692d6209cdbd7`（§6.6 = 5 个新格式码，`ledger_new=5`）；T-C01 补丁 133396B / `355f2b4f…` |
+| 裁定记录 | `docs/dao-rust-adjudication-t-g11-2026-12-20.md` 16918B / `715280278ba91fff8e3e80568d68744d223065d9c05c37793cced7bd846dd76e` 【外部历史】 |
 | 上游基线 | T-I10 补丁 `09e56adf…`；T-I11 补丁 `281d4a48bc38d09a374798c2a6622ed19904776fc38c53e3ebea733808db42ba`（358505B） |
 | 环境 | Debian 13 x86_64（内核 x86_64），`gcc 14.2.0`、`GNU Make 4.4.1`、`rustc/cargo 1.100.1 (20ddd0171 / 3acc79c0c)`、`cargo-deny 0.22.3`、`cargo-audit 0.23.0`、`python3 3.13`；按 T-B01 §8 装置（本沙箱需经 `http://127.0.0.1:18080` 代理装 apt，rustup 走直连） |
-| 唯一主交付物 | 本文件 `verification/T-V22-ledger-lifecycle-verify.md` |
+| 唯一主交付物 | 本文件 `governance/T-V22/T-V22-ledger-lifecycle-verify.md` |
 
 ---
 
@@ -29,11 +29,11 @@
 ### 条件 1 取件一致性 — **通过**
 
 ```bash
-$ find deliveries/T-I22 -type f | wc -l
+$ find docs/deliveries/T-I22 -type f | wc -l
 24
-$ find deliveries/T-I22 -type f -printf '%s\n' | awk '{s+=$1} END {print s}'
+$ find docs/deliveries/T-I22 -type f -printf '%s\n' | awk '{s+=$1} END {print s}'
 292397
-$ cd deliveries/T-I22 && sha256sum -c SHA256SUMS.txt
+$ cd docs/deliveries/T-I22 && sha256sum -c SHA256SUMS.txt
 （22 行 OK；EXIT=0）
 $ sha256sum T-I22-ledger-lifecycle.patch ledger-lifecycle.md FILES.tsv SHA256SUMS.txt
 305d8a47222939f4a16a058cf6834ff626de1abfe65e8b212f07495bc033cde9  T-I22-ledger-lifecycle.patch
@@ -53,7 +53,7 @@ declared=22 actual=22 extra=[] missing=[]
 
 ### 条件 2 干净应用 — **通过（其中旧基线一版受环境限制，见 U-01）**
 
-在自建空 git 仓库 /workspace/verify/repo2 顺序应用：
+在自建空 git 仓库 <历史工作区>/verify/repo2 顺序应用：
 
 ```text
 T-I10        git apply --check → exit 0；apply → exit 0；files=20
@@ -194,7 +194,7 @@ T-I11 原有 22 个用例仍全通过：`dao_core` 单元 1 + `ledger_concurrenc
 ### 条件 7 声明与事实一致 — **通过**
 
 - 计数：文档称「新增 4 个测试文件 30 个测试（含 2 个子进程辅助）」「T-I11 基线 23 个用例（22 passed / 1 ignored）」「合计 53 用例（52 passed / 0 failed / 1 ignored）」—— 实测 5+10+6+9=30、22+1=23、52+1=53，全部可复现。
-- 文件名/路径：抽取文档中 49 处反引号文件引用逐一落盘核对，**0 处无法解析**（含 `evidence/*.log`、`tests/*.rs`、`deliveries/T-B01/env-baseline.md`、`deliveries/T-I11/T-I11-sqlite-ledger.patch`、`docs/dao-rust-adjudication-t-g11-2026-12-20.md`、T-B02 夹具 `outbox/outbox-natural.json`、`ledger/ledger-v12-boundary.json` 等）。
+- 文件名/路径：抽取文档中 49 处反引号文件引用逐一落盘核对，**0 处无法解析**（含 `evidence/*.log`、`tests/*.rs`、`docs/deliveries/T-B01/env-baseline.md`、`deliveries/T-I11/T-I11-sqlite-ledger.patch`、`docs/dao-rust-adjudication-t-g11-2026-12-20.md`、T-B02 夹具 `outbox/outbox-natural.json`、`ledger/ledger-v12-boundary.json` 等）。 【外部历史】
 - 基线哈希：文档第 7 行写明「复验基线为共享最新 sha256 `281d4a48bc38d09a374798c2a6622ed19904776fc38c53e3ebea733808db42ba`」，与实测 T-I11 补丁哈希**一致**（同处保留派单时 `1d941759…`，标注为派单时点，不构成冲突）。
 - Windows：§6 标题即「Windows 路径与锁行为（说明；Windows 未实测）」，`:283` 明写「Windows x64 未构建、未运行、未实测……不构成 Windows 通过结论」，§6.3 列 6 类未验证项交 T-V30；结论行亦写「Windows 未实测」。**未发现把 Windows 写成已验证的表述。**
 
@@ -219,7 +219,7 @@ A docs/rust-rewrite/ledger-lifecycle.md（唯一文档变更 = 新增本任务�
 
 ### 补充口径（manager 追加两点）— **通过**
 
-**(a) §7.2 与第 546 行裁定指引真实存在且指对。** `ledger-lifecycle.md:328` 标题「不在基线 40 个 `MEMORY_*` 内的新格式新增码（4 个；交付时待裁定，2026-12-20 已裁定登记）」；`:330` 裁定指引指向 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1 与 `contract-baseline.md` §6.6，并明列 5 个新格式码（T-I11 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个）；`:546`（§11.2 第 2 条）同口径复述。上游两处引用经我独立打开核对：裁定记录 §6.1 确登记这 4 个码并把 2 个基线码归为既有语义；契约 §6.6 确为 5 行、`ledger_new=5`。第 7 行基线哈希与 `281d4a48…` 一致（见条件 7）。
+**(a) §7.2 与第 546 行裁定指引真实存在且指对。** `ledger-lifecycle.md:328` 标题「不在基线 40 个 `MEMORY_*` 内的新格式新增码（4 个；交付时待裁定，2026-12-20 已裁定登记）」；`:330` 裁定指引指向 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1 与 `contract-baseline.md` §6.6，并明列 5 个新格式码（T-I11 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个）；`:546`（§11.2 第 2 条）同口径复述。上游两处引用经我独立打开核对：裁定记录 §6.1 确登记这 4 个码并把 2 个基线码归为既有语义；契约 §6.6 确为 5 行、`ledger_new=5`。第 7 行基线哈希与 `281d4a48…` 一致（见条件 7）。 【外部历史】
 
 **(b) 「未登记新码」不成立。** 4 个新码已作为新格式新增码登记于 §6.6，不属于未登记；文档「待裁定」属交付时点历史表述，已由 §7.2 指引 + §11.2 第 2 条 + 契约 §6.6 DR-02 对齐说明三重消除歧义（残留措辞见 U-02）。
 
@@ -227,15 +227,15 @@ A docs/rust-rewrite/ledger-lifecycle.md（唯一文档变更 = 新增本任务�
 
 ## 3. 交付物
 
-- 本报告：`verification/T-V22-ledger-lifecycle-verify.md`（复制到共享 `governance/T-V22/`）。
-- 验证现场（不属交付物）：`/workspace/verify/repo2`（38 文件工作树）、`/workspace/verify/logs/`（`cargo-test-final.log`、`probe.log`、`code-strings.log`、`test-*.log`）。
+- 本报告：`governance/T-V22/T-V22-ledger-lifecycle-verify.md`（复制到共享 `governance/T-V22/`）。
+- 验证现场（不属交付物）：`<历史工作区>/verify/repo2`（38 文件工作树）、`<历史工作区>/verify/logs/`（`cargo-test-final.log`、`probe.log`、`code-strings.log`、`test-*.log`）。
 
 ## 4. 验证证据索引
 
 | 证据 | 位置 |
 |---|---|
 | 取件/哈希 | §2 条件 1 命令输出 |
-| 应用日志 | `/workspace/verify/logs`（另见本报告 §2 条件 2） |
+| 应用日志 | `<历史工作区>/verify/logs`（另见本报告 §2 条件 2） |
 | 构建测试 | `logs/cargo-test-final.log`（53 用例统计） |
 | 独立探针 | `logs/probe.log`（5 passed / 0 failed / 2 ignored） |
 | 码字符串探针 | `logs/code-strings.log` |
@@ -245,7 +245,7 @@ A docs/rust-rewrite/ledger-lifecycle.md（唯一文档变更 = 新增本任务�
 
 | 编号 | 级别 | 内容 | 证据 | 影响/处置 |
 |---|---|---|---|---|
-| U-01 | 低（输入不可得） | 派单要求「T-I11 分别用 `60e9af86…` 与 `281d4a48…` 各试一次」，但环境内 `deliveries/T-I11/` 仅有 `281d4a48…`（358505B），共享目录内检索无 `60e9af86…` 补丁文件 | `sha256sum deliveries/T-I11/T-I11-sqlite-ledger.patch` = `281d4a48…`；`grep -rl 60e9af86` 仅命中 T-I10/SUPERSEDED.md、T-I22 文档/补丁、T-G11/T-V11 报告，无补丁实体 | 旧基线一版无法实测。以「T-I22 修改文件的基线 blob 哈希（`35daaf2/30cc2ee/9e04ea0/592f8ea`）与 `281d4a48…` 工作树逐一相等 + T-I22 不含任何文档改动」证明两版应用结果等价；不判不通过。建议下次把旧基线补丁一并入共享目录 |
+| U-01 | 低（输入不可得） | 派单要求「T-I11 分别用 `60e9af86…` 与 `281d4a48…` 各试一次」，但环境内 `docs/deliveries/T-I11/` 仅有 `281d4a48…`（358505B），共享目录内检索无 `60e9af86…` 补丁文件 | `sha256sum deliveries/T-I11/T-I11-sqlite-ledger.patch` = `281d4a48…`；`grep -rl 60e9af86` 仅命中 T-I10/SUPERSEDED.md、T-I22 文档/补丁、T-G11/T-V11 报告，无补丁实体 | 旧基线一版无法实测。以「T-I22 修改文件的基线 blob 哈希（`35daaf2/30cc2ee/9e04ea0/592f8ea`）与 `281d4a48…` 工作树逐一相等 + T-I22 不含任何文档改动」证明两版应用结果等价；不判不通过。建议下次把旧基线补丁一并入共享目录 【外部历史】 |
 | U-02 | 低（文档措辞） | `ledger-lifecycle.md:29`（摘要「4 个……标注“待裁定”」）与 `:537`（§11.1「新码列明待裁定 通过」）仍为历史措辞，未就近加「已裁定」指针；`:148/:226/:227/:262` 内联「（新码，待裁定 §7）」同理 | `grep -n "待裁定"` 输出 | §7.2 `:330` 的总括声明已覆盖「含 §2.7/§3.4/§5.1/§11.1 等处」，歧义已消除；按 manager 口径只记录不判不通过。建议 T-I22 后续把这些内联标注改为「已裁定，见 §6.6」 |
 | U-03 | 低（测试计设计） | `ledger_writer_lock.rs:158 writer_lock_child_helper` 与 `erasure_lifecycle.rs:705 erasure_crash_child_helper` 未加 `#[ignore]`，无环境变量时直接 `return` 计为 passed；与 T-I11 `crash_child_helper` 的 ignored 处理不一致 | 两文件测试体首行均 `let Some(...) = env::var_os(...) else { return; }`；正常套件中显示 ok | 使「52 passed」含 2 个空跑辅助，计数语义略糊，但不虚增行为覆盖（两者在父测试中被真实拉起）。不影响验收结论；建议后续统一为 `#[ignore]` |
 

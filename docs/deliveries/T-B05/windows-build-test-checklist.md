@@ -5,7 +5,7 @@
 > 2. 文中所有「预期/参考值」均来自 **Linux x86_64 实测证据**、交付件配置声明或任务图约定，并逐条标注来源；它们是**对拍参考与判定依据，不是 Windows 观测结果**。
 > 3. 本文**不构成通过结论**；Windows 结论只能由用户在本机按本文执行后回填，并由 T-V30/T-G30 归档判定。
 > 4. 执行时**不得**为了「让 Windows 通过」而修改测试断言、`deny.toml` 白名单、脚本判定或补丁内容；任何差异按 `fail` 记录并留原始输出。
-> 5. 规范唯一来源：`docs/dao-rust-task-graph-routing-2026-12-19.md`（88858 B，sha256 `2d2a7bafb54284637a098ecfdc829e69211cd7070fdeae8fa2d36be71162670f`）T-B05 一节；路径/锁专项承接 `deliveries/T-I22/ledger-lifecycle.md` §6.3（当前件）。
+> 5. 规范唯一来源：`docs/dao-rust-task-graph-routing-2026-12-19.md`（88858 B，sha256 `2d2a7bafb54284637a098ecfdc829e69211cd7070fdeae8fa2d36be71162670f`）T-B05 一节；路径/锁专项承接 `docs/deliveries/T-I22/ledger-lifecycle.md` §6.3（当前件）。 【外部历史】
 
 ---
 
@@ -20,7 +20,7 @@ E（环境） → P（补丁链） → B（构建/测试/审计） → W（路�
 - **E/P 未全 pass，不得进入 B**；B 的 `fail` 不得被 W 的 `pass` 抵消。
 - 每条用例只能回填 `pass` / `fail` / `blocked` / `not run` 四值之一；`blocked` 与 `not run` **都不等于 pass**。
 - 任何一条 `fail` 都必须附：命令、退出码、日志路径、stderr/stdout 原文摘录（≤20 行）、复现步骤。
-- Windows 结果只写进 `results.tsv` / 本文回填表，**不得**回填或覆盖 Linux 证据（`deliveries/T-I1*/evidence/`）。
+- Windows 结果只写进 `results.tsv` / 本文回填表，**不得**回填或覆盖 Linux 证据（`deliveries/T-I1*/evidence/`）。 【外部历史】
 
 ### 0.2 目录与变量约定
 
@@ -116,7 +116,7 @@ Invoke-Logged 'E-02' 'env-rust' {
 
 - **留档**：`$EV\env-rust.log`；`env-rust.exit`
 - **必填字段**：`rustc` 版本串、`cargo` 版本串、`host:` 三元组、`rustup toolchain list` 中的 1.100.1 行。
-- **参考值（来源：`deliveries/T-I22/ledger-lifecycle.md` §9.3，Linux 实测）**：
+- **参考值（来源：`docs/deliveries/T-I22/ledger-lifecycle.md` §9.3，Linux 实测）**：
   - `rustc 1.100.1 (20ddd0171 2026-11-25)`
   - `cargo 1.100.1 (3acc79c0c 2026-11-05)`
 - **判定依据**：版本号必须正是 `1.100.1`；`host:` 在 Windows 上应为 `x86_64-pc-windows-msvc`（Linux 为 `x86_64-unknown-linux-gnu`，属预期差异，不算失败）。若 `rustup` 自动落到 `stable`/其他版本 → `fail`（静默换版本被禁止），不得继续 B。
@@ -217,10 +217,10 @@ Invoke-Logged 'E-07' 'env-longpath-av' {
 
 | 顺序 | 补丁（`$DELIVERY` 下相对路径） | sha256（引用时点） | 文件数 | 依据 |
 |---|---|---|---:|---|
-| 1 | `T-I10\T-I10-workspace-skeleton.patch` | `09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1` | 20 | `deliveries/T-I10/SHA256SUMS.txt` |
-| 2 | `T-I11\T-I11-sqlite-ledger.patch` | `0e2e678464c159683764e8fe3411fc70eebeb50da728f64bfc13b2c96b580eb5` | 16 | `deliveries/T-I11/SHA256SUMS.txt` |
-| 3 | `T-I22\T-I22-ledger-lifecycle.patch` | `9cc57cd52f7dd33a3d8bcd7a8a7d507278068ceb535617216ed01f248ffb026c` | 12 | `deliveries/T-I22/SHA256SUMS.txt` |
-| 4 | `T-B04\T-B04-license-audit.patch` | **未知**（编写时 `deliveries/T-B04/` 尚未出现） | — | 任务卡 T-B04 约定的唯一主交付物名 |
+| 1 | `T-I10\T-I10-workspace-skeleton.patch` | `09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1` | 20 | `deliveries/T-I10/SHA256SUMS.txt` 【外部历史】 |
+| 2 | `T-I11\T-I11-sqlite-ledger.patch` | `0e2e678464c159683764e8fe3411fc70eebeb50da728f64bfc13b2c96b580eb5` | 16 | `deliveries/T-I11/SHA256SUMS.txt` 【外部历史】 |
+| 3 | `T-I22\T-I22-ledger-lifecycle.patch` | `9cc57cd52f7dd33a3d8bcd7a8a7d507278068ceb535617216ed01f248ffb026c` | 12 | `deliveries/T-I22/SHA256SUMS.txt` 【外部历史】 |
+| 4 | `T-B04\T-B04-license-audit.patch` | **未知**（编写时 `docs/deliveries/T-B04/` 尚未出现） | — | 任务卡 T-B04 约定的唯一主交付物名 |
 
 > T-B04 编写时清点：`deliveries/` 现存 `T-B01`、`T-B02`、`T-C01`、`T-C02`、`T-I10`、`T-I11`、`T-I22`，无 `T-B04`。P-04 在补丁未就位时**只能记 `blocked`**，不得跳过、不得用旧 `deny.toml` 冒充 T-B04 终态。
 
@@ -260,7 +260,7 @@ Invoke-Logged 'P-03' 'patch-T-I22-apply'  { git apply --stat "$DELIVERY\T-I22\T-
 
 - **留档**：`$EV\patch-T-I1*.log/.exit`（9 个文件）
 - **必填字段**：`Hash`（小写比对 2.1 表）、`--check` 退出码（须 0）、`apply` 退出码（须 0）、`--stat` 中 `N files changed` 计数。
-- **参考值（来源：2.1 表；Linux 侧干净应用记录见 `deliveries/T-I22/evidence/clean-apply.log`）**：文件计数 20 / 16 / 12。
+- **参考值（来源：2.1 表；Linux 侧干净应用记录见 `deliveries/T-I22/evidence/clean-apply.log`）**：文件计数 20 / 16 / 12。 【外部历史】
 - **判定**：三个补丁 `check` 与 `apply` 均退出 0 且文件数与表一致 → `pass`；`check` 非 0 但 `Get-FileHash` 与表一致 → `fail`（补丁与当前件链不匹配，须报 dsh-eng-manager，不得手改补丁）；哈希本身不符 → `blocked`（交付已更新，先重取当前件）。
 
 ### 2.4 P-04：T-B04 许可证审计补丁
@@ -334,7 +334,7 @@ Invoke-Logged 'B-01' 'cargo-check' { cargo check --workspace --all-targets --loc
 Get-Content "$EV\cargo-check.log" -Tail 20
 ```
 
-- **参考值**：Linux 侧 `cargo check --workspace --all-targets --locked` 退出 0（`Finished` 行见 `deliveries/T-I22/evidence/cargo-check.log`）。
+- **参考值**：Linux 侧 `cargo check --workspace --all-targets --locked` 退出 0（`Finished` 行见 `deliveries/T-I22/evidence/cargo-check.log`）。 【外部历史】
 - **Windows 关注点**：`rusqlite` bundled 首次编译会调用 `cl.exe`/`lib.exe`；此步失败通常是 E-03 未装全，按 `blocked`/`fail` 分别记（环境缺失=blocked，编译错误=fail）。
 
 ### 3.3 B-02 全量测试
@@ -347,7 +347,7 @@ Invoke-Logged 'B-02' 'cargo-test-single-thread' { cargo test --workspace --locke
 
 - **留档**：`cargo-test.log/.exit`（必须）＋`cargo-test-single-thread.log/.exit`（按需）
 - **必填字段**：每个测试目标的 `<n> passed; <n> failed; <n> ignored`、合计行、`Running` 行数（参考口径：4 个单测目标 + 6 个集成测试文件 + 2 组 doc-tests，共约 13 个 `Running`/`Doc-tests` 行；以本机实际为准，不得按预期行数裁剪日志）。
-- **参考值（来源：`deliveries/T-I22/ledger-lifecycle.md` §9.1/§9.3，Linux 实测，共 53 个用例）**：
+- **参考值（来源：`docs/deliveries/T-I22/ledger-lifecycle.md` §9.1/§9.3，Linux 实测，共 53 个用例）**：
 
 ```
 dao-core unittests src/lib.rs                 1 passed; 0 failed; 0 ignored
@@ -376,7 +376,7 @@ Invoke-Logged 'B-03' 'deps' { python scripts/check-deps.py --target x86_64-pc-wi
 
 - **留档**：`$EV\deps.log/.exit`
 - **必填字段**：`TARGET`、`tier1_direct_runtime_dependencies`、`tier1_external_total`、`tier2_external_total`、`tier3_external_total`、`tier3_crosscheck_vs_tier1`、`RESULT`。
-- **参考值（来源：`deliveries/T-I11/evidence/deny-targets.log` 中 `--target x86_64-pc-windows-msvc` 的 tier 汇总，Linux 上执行的目标过滤，非 Windows 运行）**：
+- **参考值（来源：`deliveries/T-I11/evidence/deny-targets.log` 中 `--target x86_64-pc-windows-msvc` 的 tier 汇总，Linux 上执行的目标过滤，非 Windows 运行）**： 【外部历史】
 
 ```
 TARGET=x86_64-pc-windows-msvc
@@ -427,7 +427,7 @@ Invoke-Logged 'B-04p' 'unsafe-ps' {
 
 - **留档**：`$EV\unsafe-bash.log/.exit`、`$EV\unsafe-ps.log/.exit`
 - **必填字段**：`crates_checked`、`forbid_unsafe_code`、`unsafe_token_occurrences`、`RESULT`。
-- **参考值（来源：T-I22 §9.3、`deliveries/T-I22/evidence/unsafe.log`）**：`crates_checked=4`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
+- **参考值（来源：T-I22 §9.3、`deliveries/T-I22/evidence/unsafe.log`）**：`crates_checked=4`、`unsafe_token_occurrences=0`、`RESULT=PASS`。 【外部历史】
 - **判定**：B-04 与 B-04p 结论必须一致 → `pass`；不一致 → `fail`（等价写法有偏差，须修清单，不得二选一当通过）。
 
 ### 3.6 B-05 许可证/来源/禁用依赖审计
@@ -443,7 +443,7 @@ Invoke-Logged 'B-05' 'deny-info' {
 
 - **留档**：`$EV\deny.log/.exit`、`$EV\deny-info.log/.exit`
 - **必填字段**：`advisories`/`bans`/`licenses`/`sources` 四行状态与 errors 计数、`deny.toml` 的 sha256、`allow` 集合原文、`targets` 行。
-- **参考值（来源：T-I22 §9.3 / §8；`deliveries/T-I11/evidence/deny-targets.log`）**：
+- **参考值（来源：T-I22 §9.3 / §8；`deliveries/T-I11/evidence/deny-targets.log`）**： 【外部历史】
 
 ```
 advisories ok, bans ok, licenses ok, sources ok
@@ -479,12 +479,12 @@ Invoke-Logged 'B-07' 'fixtures-sha256' {
 
 - **留档**：`$EV\fixtures-sha256.log/.exit`
 - **必填字段**：`OK` 行数、`FAILED` 行数、退出码。
-- **参考值（来源：`deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt`，共 95 条）**：95 行 `OK`、退出 0。
+- **参考值（来源：`deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt`，共 95 条）**：95 行 `OK`、退出 0。 【外部历史】
 - **判定**：`FAILED` 为 0 且退出 0 → `pass`；夹具拷贝不完整/被修改 → `fail` 并重拷，不得改用其他夹具目录。
 
 ---
 
-## 4. W：路径与锁专项（承接 `deliveries/T-I22/ledger-lifecycle.md` §6.3）
+## 4. W：路径与锁专项（承接 `docs/deliveries/T-I22/ledger-lifecycle.md` §6.3）
 
 ### 4.0 探测基座：用交付自带测试二进制打开任意路径
 
@@ -595,7 +595,7 @@ Invoke-Logged 'W-01' 'case-after' { Get-ChildItem -Force "$base\DaoLedger" | Sel
 
 | 项 | 预期 | 依据 |
 |---|---|---|
-| `$low` 在 (2) 之后 `Test-Path` 为 `True`，且 `$base\DaoLedger` 下只有一个 `ledger.sqlite` | 成立 | NTFS 默认大小写不敏感；`deliveries/T-I22/ledger-lifecycle.md` §6.1 |
+| `$low` 在 (2) 之后 `Test-Path` 为 `True`，且 `$base\DaoLedger` 下只有一个 `ledger.sqlite` | 成立 | NTFS 默认大小写不敏感；`docs/deliveries/T-I22/ledger-lifecycle.md` §6.1 |
 | `W01-low` 退出码非 0 | 成立 | 锁键取 `canonicalize(parent)` 目录，目录大小写差异归一到同一目录；§5.1/§6.1 |
 | `W01-up`、`W01-reopen` 退出码 0 | 成立 | 释放后锁可重取（§5.2） |
 
@@ -895,7 +895,7 @@ Get-ChildItem -Force $walDir | Select-Object Name, Length | Out-File "$EV\probe\
 | `captured_at` | ISO8601 本地时间（+08:00） | `captured_at=2026-12-20T10:11:12.3456789+08:00` |
 | `log` | 日志绝对路径 | `log=C:\dao-rust\evidence\T-B05\cargo-test.log` |
 
-### 6.2 逐用例回填表（复制到 `verification/T-V30-windows-local-test.md`）
+### 6.2 逐用例回填表（复制到 `verification/T-V30-windows-local-test.md`） 【外部历史】
 
 结果列只填 `pass` / `fail` / `blocked` / `not run`；`备注` 列对 `fail`/`blocked` 必填原因与关联验收条件。
 
@@ -969,16 +969,16 @@ conclusion         = <仅描述 Windows 已观测事实，不外推；不得写"
 
 | 文件 | 说明 |
 |---|---|
-| `docs/rust-rewrite/windows-build-test-checklist.md` | 本文件（唯一主交付物） |
-| `deliveries/T-B05/windows-build-test-checklist.md` | 交付副本（同一内容） |
-| `deliveries/T-B05/SHA256SUMS.txt` | 交付副本哈希 |
-| `deliveries/T-B05/FILES.tsv` | 交付目录文件清单（bytes / sha256 / path） |
+| `docs/deliveries/T-B05/windows-build-test-checklist.md` | 本文件（唯一主交付物） |
+| `docs/deliveries/T-B05/windows-build-test-checklist.md` | 交付副本（同一内容） |
+| `deliveries/T-B05/SHA256SUMS.txt` | 交付副本哈希 【外部历史】 |
+| `deliveries/T-B05/FILES.tsv` | 交付目录文件清单（bytes / sha256 / path） 【外部历史】 |
 
 引用依据：
 
-- `docs/dao-rust-task-graph-routing-2026-12-19.md` T-B05、T-V30、T-I22 相关条目（规范唯一来源）。
-- `deliveries/T-I22/ledger-lifecycle.md` §5.1/§5.2/§6.1/§6.2/§6.3/§9.1/§9.3（锁机制、Windows 未验证清单、Linux 参考值）。
-- `deliveries/T-I11/ledger-format.md` §6.2（夹具定位）、`deliveries/T-I11/evidence/deny-targets.log`（Windows target 过滤的 `check-deps` 参考值）。
-- `deliveries/T-I10/skeleton/rust-toolchain.toml`、`scripts/check-deps.py`、`scripts/check-unsafe.sh`（工具链固定与脚本判定口径）。
-- `deliveries/T-B01/env-baseline.md`（审计工具版本口径）。
-- `deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt`（95 条夹具哈希）。
+- `docs/dao-rust-task-graph-routing-2026-12-19.md` T-B05、T-V30、T-I22 相关条目（规范唯一来源）。 【外部历史】
+- `docs/deliveries/T-I22/ledger-lifecycle.md` §5.1/§5.2/§6.1/§6.2/§6.3/§9.1/§9.3（锁机制、Windows 未验证清单、Linux 参考值）。
+- `docs/deliveries/T-I11/ledger-format.md` §6.2（夹具定位）、`deliveries/T-I11/evidence/deny-targets.log`（Windows target 过滤的 `check-deps` 参考值）。 【外部历史】
+- `deliveries/T-I10/skeleton/rust-toolchain.toml`、`scripts/check-deps.py`、`scripts/check-unsafe.sh`（工具链固定与脚本判定口径）。 【外部历史】
+- `docs/deliveries/T-B01/env-baseline.md`（审计工具版本口径）。
+- `deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt`（95 条夹具哈希）。 【外部历史】

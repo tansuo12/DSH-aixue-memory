@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 前置输入 | T-I10 工作区骨架（`deliveries/T-I10/`）、T-C01 契约基线（`deliveries/T-C01/contract-baseline.md`）、参照本体 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 |
+| 前置输入 | T-I10 工作区骨架（`docs/deliveries/T-I10/`）、T-C01 契约基线（`docs/deliveries/T-C01/contract-baseline.md`）、参照本体 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 【外部历史】 |
 | 唯一主交付物 | 可干净应用补丁 `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架增量）+ 本文件 `docs/rust-rewrite/ledger-format.md` |
 | 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用 |
 
@@ -310,8 +310,8 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 
 1. 环境变量 `DAO_SYNTHETIC_FIXTURES`：若该目录下存在 `ledger/` 则直接使用，否则追加 `/synthetic`（可指向 `rust-rewrite-synthetic` 或 `synthetic` 目录）；
 2. 仓库内 `CARGO_MANIFEST_DIR/../../../fixtures/rust-rewrite-synthetic/synthetic`（若后续已集成 T-B02）；
-3. `/workspace/fixtures/rust-rewrite-synthetic/synthetic`；
-4. 共享交付绝对路径 `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic`。
+3. `<历史工作区>/fixtures/rust-rewrite-synthetic/synthetic`；
+4. 共享交付绝对路径 `<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic`。
 
 测试仅使用 `synthetic/`（合成夹具）；未使用真实夹具，相关结论不冒充真实旧数据验证（真实迁移验收属 T-I13/后续任务）。
 
@@ -334,7 +334,7 @@ $ cargo audit --version
 cargo-audit-audit 0.23.0
 ```
 
-`cargo check --workspace --all-targets --locked`（exit=0；输出见交付 `evidence/cargo-check.log`）。
+`cargo check --workspace --all-targets --locked`（exit=0；输出见交付 `evidence/cargo-check.log`）。 【外部历史】
 
 `cargo test --workspace --locked` 实际摘要（**T-I11 基线层**）：
 
@@ -358,7 +358,7 @@ test result: ok. 13 passed; 0 failed; 0 ignored
 exit=0
 ```
 
-`python3 scripts/check-deps.py`（exit=0，T-G11-08 三档口径；脚本逐包完整输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）：
+`python3 scripts/check-deps.py`（exit=0，T-G11-08 三档口径；脚本逐包完整输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）： 【外部历史】
 
 ```text
 TARGET=x86_64-unknown-linux-gnu
@@ -385,7 +385,7 @@ dependency_rust_version_compat=OK (all 31 lockfile external dependencies rust-ve
 RESULT=PASS
 ```
 
-Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=31 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`（记录于 `evidence/deny-targets.log`）。
+Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=31 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`（记录于 `evidence/deny-targets.log`）。 【外部历史】
 
 `bash scripts/check-unsafe.sh`（exit=0）：`crates_checked=4`、`forbid_unsafe_code=OK`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
 
@@ -402,7 +402,7 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
   - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：`Cargo.lock` 全部外部包 **31 个** = 16 个 Linux x64 目标 normal 包 + 10 个非目标 normal 包 + **5 个 build-only**；按 ≤60 做保守上限比对并输出 PASS/FAIL；许可证覆盖以本档 31 为准；
   - **实际编译口径（独立复核用，tier3）**：`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析的唯一外部包 **16 个**；必须与 tier1 MATCH（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），按 ≤60 比对并输出 PASS/FAIL；`--target x86_64-pc-windows-msvc` 实测同为 16 且 MATCH；
   - 未按 target 过滤的 metadata normal 计数为 26（16 目标 + 10 非目标），仅用于解释 31 与 16 的差额，**不得作为判定口径**；三档均 ≤60，不改变预算结论；`workspace-skeleton.md` §5.2/§5.3/§6 已同步同一口径与汇总数字。
-- **逐包唯一明细入口（R-01）**：**31 包全量明细直接见本节下表**（包名/版本/用途类别/许可证）；`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不再复制逐包表；脚本原始逐包输出（tier1/tier2/tier3 三段）见 `evidence/deps.log`。
+- **逐包唯一明细入口（R-01）**：**31 包全量明细直接见本节下表**（包名/版本/用途类别/许可证）；`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不再复制逐包表；脚本原始逐包输出（tier1/tier2/tier3 三段）见 `evidence/deps.log`。 【外部历史】
 
 #### 31 包全量明细表（tier2 lockfile 外部包，唯一权威明细）
 
@@ -450,7 +450,7 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
 
 ### 8.1 环境复现（新沙箱）
 
-按 `deliveries/T-B01/env-baseline.md` §8：
+按 `docs/deliveries/T-B01/env-baseline.md` §8：
 
 ```bash
 PROXY=http://127.0.0.1:18080
@@ -474,8 +474,8 @@ rustc --version && cargo --version && cargo deny --version && cargo audit --vers
 前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-mkdir -p /workspace/dsh-dao-rust-clean && cd /workspace/dsh-dao-rust-clean
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+mkdir -p <历史工作区>/dsh-dao-rust-clean && cd <历史工作区>/dsh-dao-rust-clean
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
@@ -486,7 +486,7 @@ git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 夹具定位：若共享目录路径不同，可设置 `DAO_SYNTHETIC_FIXTURES=/path/to/rust-rewrite-synthetic/synthetic`；或把 T-B02 夹具复制到仓库 `fixtures/rust-rewrite-synthetic/`（测试按 §6.2 顺序解析）。
 
 ```bash
-cd /workspace/dsh-dao-rust-clean
+cd <历史工作区>/dsh-dao-rust-clean
 export PATH="$HOME/.cargo/bin:$PATH"
 cargo check --workspace --all-targets --locked
 cargo test --workspace --locked
@@ -520,7 +520,7 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 
 ## 9. 交付物与证据
 
-交付副本目录 `deliveries/T-I11/` 实际包含（与 `FILES.tsv`/`SHA256SUMS.txt` 一致）：
+交付副本目录 `docs/deliveries/T-I11/` 实际包含（与 `FILES.tsv`/`SHA256SUMS.txt` 一致）：
 
 - `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架的增量补丁，实际交付文件名）
 - `ledger-format.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-format.md`）
@@ -528,4 +528,4 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 - `evidence/`（19 个文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
-（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】

@@ -1,8 +1,8 @@
 # T-V04 T-B01 环境与 DSH 基线准备 独立验证报告
 
 - 任务：T-V04（T-B01 环境与 DSH 基线准备 的独立验证；责任角色：测试，独立于实现者）
-- 被验证交付：`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B01/`
-- 唯一主交付物：`verification/T-V04-env-baseline-verify.md`
+- 被验证交付：`<历史工作区>/rust-rewrite/deliveries/T-B01/`
+- 唯一主交付物：`governance/T-V04/T-V04-env-baseline-verify.md`
 - 验证日期：2026-12-20（Asia/Shanghai）
 - 验证环境：独立任务沙箱，Linux 6.18.5 x86_64，Debian GNU/Linux 13 (trixie)，glibc 2.41；外网经 `http://127.0.0.1:18080` 代理
 - 验证方式：全部结论基于本次独立执行的命令输出，不引用实现方自述；未修改任何被验证交付文件（验证结束时 `sha256sum -c SHA256SUMS.txt` 仍 13/13 OK）
@@ -44,13 +44,13 @@
 | `SHA256SUMS.txt` 条目 | 13 条 | 13 条，`sha256sum -c` 全部 `OK`，exit 0 | 一致 |
 | `FILES.tsv` 条目 | 13 条（bytes/sha256/path） | 13 条逐项核对，字节数与 SHA-256 全部一致，`bad=0` | 一致 |
 
-- `SHA256SUMS.txt` 与 `FILES.tsv` 列出的 13 个内容文件集合完全一致：`env-baseline.md`、8 个 `evidence/` 顶层文件、4 个 `evidence/smoke-2024/` 源文件；未列出的 2 个文件为清单自身 `FILES.tsv` 与 `SHA256SUMS.txt`（观察项 O2）。
+- `SHA256SUMS.txt` 与 `FILES.tsv` 列出的 13 个内容文件集合完全一致：`env-baseline.md`、8 个 `evidence/` 顶层文件、4 个 `evidence/smoke-2024/` 源文件；未列出的 2 个文件为清单自身 `FILES.tsv` 与 `SHA256SUMS.txt`（观察项 O2）。 【外部历史】
 - 文档 §9.2 表列 7 个原始证据文件的字节数与 SHA-256，与实测及 `SHA256SUMS.txt` 一致；`cargo-install.log`（37451 B，`0c0b0e98…`）按文档说明仅列于清单文件，一致。
 
 ### 2.2 复现命令
 
 ```bash
-D=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B01
+D=<历史工作区>/rust-rewrite/deliveries/T-B01
 cd "$D"
 find . -type f | sort
 find . -type f | wc -l
@@ -97,7 +97,7 @@ PY
 
 - 独立验证沙箱的共享挂载为 `/home/trae` 与 `/trae/shared`；`/home/trae/.cargo/bin/{rustc,cargo,rustup,cargo-deny,cargo-audit}` 与 `/home/trae/.rustup` 可见且可用。
 - 系统级路径（`/usr`、`/opt`、`/usr/local/bin`）为各任务沙箱独立：初始状态默认 `node` 为 `v22.23.4`、`gcc`/`cc`/`make` 不存在、`/usr/local/bin/{rustc,cargo}` 链接不存在、无 `/opt/nodejs`。
-- 本次为完成独立复核，在验证沙箱内按交付文档 §8 重装 `build-essential` 并下载官方 Node v24.24.0 到 `/workspace/t-v04-node`；安装后版本全部与文档一致。此现象归为 U4（部署条件），不视为文档事实错误。
+- 本次为完成独立复核，在验证沙箱内按交付文档 §8 重装 `build-essential` 并下载官方 Node v24.24.0 到 `<历史工作区>/t-v04-node`；安装后版本全部与文档一致。此现象归为 U4（部署条件），不视为文档事实错误。
 
 ### 3.3 复现命令
 
@@ -120,30 +120,30 @@ sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
 gcc --version | head -1; make --version | head -1
 
 # Node v24.24.0 事实复核（独立于实现方安装）
-mkdir -p /workspace/t-v04-node && cd /workspace/t-v04-node
+mkdir -p <历史工作区>/t-v04-node && cd <历史工作区>/t-v04-node
 curl -sS -O https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz
 curl -sS https://nodejs.org/dist/v24.24.0/SHASUMS256.txt | grep 'node-v24.24.0-linux-x64.tar.xz'
 sha256sum node-v24.24.0-linux-x64.tar.xz
 tar -xJf node-v24.24.0-linux-x64.tar.xz
-export PATH=/workspace/t-v04-node/node-v24.24.0-linux-x64/bin:$PATH
+export PATH=<历史工作区>/t-v04-node/node-v24.24.0-linux-x64/bin:$PATH
 node --version; npm --version; pnpm --version
 ```
 
 ## 4. edition 2024 smoke（通过）
 
-- 在干净目录 `/workspace/t-v04-smoke` 原样复制 `evidence/smoke-2024/{Cargo.toml,rust-toolchain.toml,deny.toml,src/main.rs}` 重建临时 crate（`channel = "1.100.1"`、`edition = "2024"`、`rust-version = "1.100.1"`）。
-- `cargo metadata --no-deps --format-version 1`（exit 0）确认字段：`"edition":"2024"`、`"rust_version":"1.100.1"`、`"license":"MIT"`、`"manifest_path":"/workspace/t-v04-smoke/Cargo.toml"`。
+- 在干净目录 `<历史工作区>/t-v04-smoke` 原样复制 `evidence/smoke-2024/{Cargo.toml,rust-toolchain.toml,deny.toml,src/main.rs}` 重建临时 crate（`channel = "1.100.1"`、`edition = "2024"`、`rust-version = "1.100.1"`）。 【外部历史】
+- `cargo metadata --no-deps --format-version 1`（exit 0）确认字段：`"edition":"2024"`、`"rust_version":"1.100.1"`、`"license":"MIT"`、`"manifest_path":"<历史工作区>/t-v04-smoke/Cargo.toml"`。
 - 验证沙箱初始无 C 链接器时，`cargo test` 失败：exit 101，`error: linker 'cc' not found`（环境缺失，已按 §8 安装 `build-essential` 解决；对应 U4）。
 - 安装 C 编译链后执行 `cargo clean`、`cargo check`、`cargo test`：
 
 ```text
 $ cargo check
-    Checking edition2024-smoke v0.1.0 (/workspace/t-v04-smoke)
+    Checking edition2024-smoke v0.1.0 (<历史工作区>/t-v04-smoke)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.56s
 check_exit=0
 
 $ cargo test
-   Compiling edition2024-smoke v0.1.0 (/workspace/t-v04-smoke)
+   Compiling edition2024-smoke v0.1.0 (<历史工作区>/t-v04-smoke)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
      Running unittests src/main.rs (target/debug/build/edition2024-smoke/aaad2b13b2a2c8f4/out/edition2024_smoke-aaad2b13b2a2c8f4)
 
@@ -155,12 +155,12 @@ test_exit=0
 ```
 
 - 额外阴性对照：将同一 crate 的 `edition` 改为 `"2021"` 后 `cargo test` 退出 101，报错 `error: let chains are only allowed in Rust 2024 or later`，证明该测试确实依赖 edition 2024 而非仅编译开关。测试二进制路径哈希 `aaad2b13b2a2c8f4` 与实现方证据日志一致。
-- 文档 §3.2 的退出码、输出与 `evidence/smoke-check-test.log` 一致（去除 ANSI 色彩后无实质差异）。
+- 文档 §3.2 的退出码、输出与 `evidence/smoke-check-test.log` 一致（去除 ANSI 色彩后无实质差异）。 【外部历史】
 
 ### 复现命令
 
 ```bash
-mkdir -p /workspace/t-v04-smoke/src && cd /workspace/t-v04-smoke
+mkdir -p <历史工作区>/t-v04-smoke/src && cd <历史工作区>/t-v04-smoke
 cp "$D/evidence/smoke-2024/"{Cargo.toml,rust-toolchain.toml,deny.toml} .
 cp "$D/evidence/smoke-2024/src/main.rs" src/
 export PATH=/home/trae/.cargo/bin:$PATH
@@ -171,8 +171,8 @@ cargo check; echo "check_exit=$?"
 cargo test;  echo "test_exit=$?"
 
 # 阴性对照
-cp -r /workspace/t-v04-smoke /workspace/t-v04-ed2021
-cd /workspace/t-v04-ed2021 && rm -rf target
+cp -r <历史工作区>/t-v04-smoke <历史工作区>/t-v04-ed2021
+cd <历史工作区>/t-v04-ed2021 && rm -rf target
 sed -i 's/edition = "2024"/edition = "2021"/' Cargo.toml
 cargo test; echo "ed2021_test_exit=$?"
 ```
@@ -184,22 +184,22 @@ cargo test; echo "ed2021_test_exit=$?"
 | 检查 | 独立实测 | 结论 |
 |---|---|---|
 | `cargo deny --version` | `cargo-deny 0.22.3`，exit 0 | 与文档一致 |
-| `cargo deny --log-level info check`（带 `deny.toml`） | 使用 `/workspace/t-v04-smoke/deny.toml`；`advisories ok`、`bans ok`、`licenses ok (0 errors, 0 warnings, 1 notes)`、`sources ok`；exit 0 | 与文档一致 |
+| `cargo deny --log-level info check`（带 `deny.toml`） | 使用 `<历史工作区>/t-v04-smoke/deny.toml`；`advisories ok`、`bans ok`、`licenses ok (0 errors, 0 warnings, 1 notes)`、`sources ok`；exit 0 | 与文档一致 |
 | `cargo audit --version` | `cargo-audit-audit 0.23.0`，exit 0 | 与文档一致 |
 | `cargo audit` | 加载 1663 条 advisory，扫描 1 crate 依赖，exit 0 | 与文档一致 |
-| `cargo audit --json` | exit 0；`"advisory-count":1663`、`"last-commit":"c5d0516f42507460e57f18636b3dccc07e4344cb"`、`"vulnerabilities":{"found":false,"count":0,"list":[]}`；与 `evidence/cargo-audit.json` 内容一致 | 与文档一致 |
+| `cargo audit --json` | exit 0；`"advisory-count":1663`、`"last-commit":"c5d0516f42507460e57f18636b3dccc07e4344cb"`、`"vulnerabilities":{"found":false,"count":0,"list":[]}`；与 `evidence/cargo-audit.json` 内容一致 | 与文档一致 【外部历史】 |
 | F-04 复现（无 `deny.toml`） | exit 4；`WARN unable to find a config path, falling back to default config`；`error[rejected]: failed to satisfy license requirements`、`rejected: license is not explicitly allowed`、`licenses FAILED` | 与文档 F-04 一致 |
 
 ### 5.2 许可证口径标注核对
 
 - `env-baseline.md` 在 §1（第 20、31 行）、§3.1 注释（第 227 行）、§4.2（第 308 行）、§4.3 结论（第 364 行）、§6 F-04 下一步（第 484 行）、§7.2（第 491 行）、§8.4 注释（第 612 行）、§8.8 表（第 711 行）、§10.2（第 756 行）均显式写明「许可证清单待用户确认」，并说明当前 `deny.toml` 的 `allow = ["MIT"]` 仅为临时策略。
-- `evidence/smoke-2024/deny.toml` 首行注释同样标注「临时策略：许可证口径暂按 MIT（待用户确认）」。
+- `evidence/smoke-2024/deny.toml` 首行注释同样标注「临时策略：许可证口径暂按 MIT（待用户确认）」。 【外部历史】
 - 未发现把 MIT 当作已确认许可证清单的表述；`cargo-audit` 使用默认策略亦已写明。**通过。**
 
 ### 复现命令
 
 ```bash
-cd /workspace/t-v04-smoke
+cd <历史工作区>/t-v04-smoke
 export PATH=/home/trae/.cargo/bin:$PATH
 cargo deny --version
 cargo deny --log-level info check; echo "deny_exit=$?"
@@ -208,9 +208,9 @@ cargo audit; echo "audit_exit=$?"
 cargo audit --json
 
 # F-04：无 deny.toml 的干净 crate
-mkdir -p /workspace/t-v04-noconfig/src && cd /workspace/t-v04-noconfig
-cp /workspace/t-v04-smoke/Cargo.toml /workspace/t-v04-smoke/rust-toolchain.toml .
-cp /workspace/t-v04-smoke/src/main.rs src/
+mkdir -p <历史工作区>/t-v04-noconfig/src && cd <历史工作区>/t-v04-noconfig
+cp <历史工作区>/t-v04-smoke/Cargo.toml <历史工作区>/t-v04-smoke/rust-toolchain.toml .
+cp <历史工作区>/t-v04-smoke/src/main.rs src/
 cargo deny check; echo "deny_noconfig_exit=$?"
 
 grep -n '待用户确认\|临时策略\|许可证清单' "$D/env-baseline.md"
@@ -233,27 +233,28 @@ grep -n '待用户确认\|临时策略\|许可证清单' "$D/env-baseline.md"
 
 ### 6.2 替代 commit 真实存在且不含 9 个 TS 参照包
 
-- 独立浅克隆官方仓库到 `/workspace/t-v04-dsh`，`git fetch --depth 1 origin master` exit 0，`git checkout FETCH_HEAD` 后：
+- 独立浅克隆官方仓库到 `<历史工作区>/t-v04-dsh`，`git fetch --depth 1 origin master` exit 0，`git checkout FETCH_HEAD` 后：
   - `git rev-parse HEAD` → `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`
   - `git log -1 --format='%H%n%ci%n%s'` → commit 时间 `2026-12-17 19:31:37 +0800`，主题 `Merge pull request #10732 from deepseek-harness/worktree-sync-release-dsh-0.3.0-0.3.0-rc.4-to-master`
   - `git status --short` 为空（未修改源码）
 - 内容检查：
   - `git ls-tree --name-only HEAD packages/experimental/ | wc -l` → `83`
   - `git ls-tree --name-only HEAD packages/experimental/ | grep -i dao | wc -l` → `0`
-  - `git ls-tree -r --name-only HEAD | grep -E 'packages/experimental/(dao|client-ui-dao)|docs/plans/.*dao' | wc -l` → `0`
-  - `git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'` → `0`
+  - `git ls-tree -r --name-only HEAD | grep -E 'packages/experimental/(dao|client-ui-dao)|docs/plans/.*dao' | wc -l` → `0` 【外部历史】
+  - `git ls-tree --name-only HEAD docs/ | grep -c '^docs/plans'` → `0` 【外部历史】
   - 根 `package.json`：`version` `0.3.0-rc.4`、`packageManager` `pnpm@11.28.5`、`engines.node` `^24.22.3 || >=26.13.1`
-- 参照本体独立核对：解压共享目录中的 `dao-rust-handoff-2026-12-19.zip` 至 `/workspace/t-v04-handoff`，按 `MANIFEST.json` 逐文件校验：`manifest_count=282 ok=282 missing=0 mismatch=0`；`source.commit = f021872327827989da576a8d7e58def98444ec55`；`find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l` → `9`（9 个 TS 参照包）。
+- 参照本体独立核对：解压共享目录中的 `dao-rust-handoff-2026-12-19.zip` 至 `<历史工作区>/t-v04-handoff`，按 `MANIFEST.json` 逐文件校验：`manifest_count=282 ok=282 missing=0 mismatch=0`；`source.commit = f021872327827989da576a8d7e58def98444ec55`；`find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l` → `9`（9 个 TS 参照包）。
 
 ### 6.3 文档是否把替代版本当等价基线
 
-- 文档 §5.4 明确指出：替代 commit 与目标 commit 不是同一提交；公开最新 `0` 个 `dao-*` 包、无 `docs/plans`、版本线不同；**DAO 重写的行为基线仍为参照本体（源 commit `f0218723…`）**，官方最新仅作公开参考快照，不得替代，也无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。
+- 文档 §5.4 明确指出：替代 commit 与目标 commit 不是同一提交；公开最新 `0` 个 `dao-*` 包、无 `docs/plans`、版本线不同；**DAO 重写的行为基线仍为参照本体（源 commit `f0218723…`）**，官方最新仅作公开参考快照，不得替代，也无法在其上运行原 TS 80 个 spec 或搭建 Q5 要求的可运行宿主基线。 【外部历史】
 - 未发现静默替换或把 `9e7a095…` 表述为等价基线的文字。**通过。**
 
 ### 6.4 复现命令
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
-rm -rf /workspace/t-v04-dsh && mkdir /workspace/t-v04-dsh && cd /workspace/t-v04-dsh
+rm -rf <历史工作区>/t-v04-dsh && mkdir <历史工作区>/t-v04-dsh && cd <历史工作区>/t-v04-dsh
 git init -q
 git remote add origin https://github.com/deepseek-ai/deepseek-harness.git
 git fetch --depth 1 origin f021872327827989da576a8d7e58def98444ec55; echo "fetch_target_exit=$?"
@@ -273,8 +274,8 @@ git show HEAD:package.json | grep -E '"version"|"node"|"packageManager"'
 git status --short
 
 # 参照本体
-rm -rf /workspace/t-v04-handoff && mkdir /workspace/t-v04-handoff && cd /workspace/t-v04-handoff
-unzip -q /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/dao-rust-handoff-2026-12-19.zip
+rm -rf <历史工作区>/t-v04-handoff && mkdir <历史工作区>/t-v04-handoff && cd <历史工作区>/t-v04-handoff
+unzip -q <历史工作区>/rust-rewrite/dao-rust-handoff-2026-12-19.zip
 python3 - <<'PY'
 import json, hashlib, pathlib
 m = json.load(open('MANIFEST.json'))
@@ -304,8 +305,8 @@ find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l
 ## 8. 安全与边界（通过）
 
 - **密钥/敏感信息**：对交付目录全文检索 `api key|secret|password|token|BEGIN (RSA|OPENSSH|PRIVATE)|sk-...`、`AKIA...|ghp_...|authorization:|bearer|-----BEGIN`，零命中；无 `.env*` 文件。
-- **个人数据**：仅出现通用服务路径（`/home/trae`、`/workspace`）与参照本体 MANIFEST 记录的源路径元数据 `D:\deepseek`；未发现个人信息或未脱敏日志。
-- **DSH 源码与主仓库根**：交付内容仅包含环境报告与证据，无 DSH 源码修改；独立验证中浅克隆的 `/workspace/t-v04-dsh` 保持 `git status --short` 为空；共享 `rust-rewrite` 树内无 `.git` 目录；交付目录在验证前后 `sha256sum -c SHA256SUMS.txt` 均为 13/13 OK，未被修改。
+- **个人数据**：仅出现通用服务路径（`/home/trae`、`<历史工作区>`）与参照本体 MANIFEST 记录的源路径元数据 `D:\deepseek`；未发现个人信息或未脱敏日志。
+- **DSH 源码与主仓库根**：交付内容仅包含环境报告与证据，无 DSH 源码修改；独立验证中浅克隆的 `<历史工作区>/t-v04-dsh` 保持 `git status --short` 为空；共享 `rust-rewrite` 树内无 `.git` 目录；交付目录在验证前后 `sha256sum -c SHA256SUMS.txt` 均为 13/13 OK，未被修改。
 - 说明：实现方私有工作区不在本沙箱可见范围，以上基于共享交付目录、共享 `rust-rewrite` 树及独立复核结果核对。
 
 ## 9. 未闭合项、限制与复现命令
@@ -323,7 +324,7 @@ find . -path '*/package.json' -not -path '*/node_modules/*' | wc -l
 
 - **O1**：F-03 子项 2（`sudo apt-get install -y build-essential`）缺少原始退出码，原因是经 `| tail` 管道丢失；实现方已如实披露未伪造，后续取证建议避免用管道吞掉退出码（可用 `set -o pipefail` 或 `PIPESTATUS[0]`）。
 - **O2**：`FILES.tsv` 与 `SHA256SUMS.txt` 均列出 13 个内容文件，不含自身；`FILES.tsv` 也未列 `SHA256SUMS.txt`（目录实际 15 文件）。文档 §9.1 已完整列出 15 个对象，`sha256sum -c` 13/13 OK，属口径说明而非缺陷。
-- **O3**：文档 §2.2 的"干净环境复核"（`env -i HOME=/home/trae PATH=/usr/local/bin:/usr/bin:/bin`）未存入 `evidence/env-versions.txt`，仅出现在报告正文；不影响版本事实结论，但证据可追溯性可再加强。
+- **O3**：文档 §2.2 的"干净环境复核"（`env -i HOME=/home/trae PATH=/usr/local/bin:/usr/bin:/bin`）未存入 `evidence/env-versions.txt`，仅出现在报告正文；不影响版本事实结论，但证据可追溯性可再加强。 【外部历史】
 - **O4**：当前 `pnpm 10.12.4` 与公开 DSH 根清单声明的 `pnpm@11.28.5` 不一致；文档 §7.4 已标注，仅在后续运行公开仓工具链时可能需要升级。
 
 ### 9.3 限制声明

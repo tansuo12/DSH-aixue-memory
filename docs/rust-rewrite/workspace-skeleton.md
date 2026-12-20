@@ -6,7 +6,7 @@
 | 责任角色 | 后端 |
 | 同步日期 | 2026-12-20（Asia/Shanghai） |
 | 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 |
-| 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deliveries/T-L03/T-L03-ci-gate.patch`（SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）、T-I11 账本补丁 `T-I11-sqlite-ledger.patch`、T-I10 骨架补丁 |
+| 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deliveries/T-L03/T-L03-ci-gate.patch`（SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）、T-I11 账本补丁 `T-I11-sqlite-ledger.patch`、T-I10 骨架补丁 【外部历史】 |
 | 结论 | 当前基线（根提交 `6be4456`）workspace 含 **8 个成员 crate**；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤60**、UI 新增运行时 npm 依赖 **0**。基线实测（易变计数以 CI 输出为准）：第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**16**（直接 3 + 纯传递 13）、tier2 全量审计（许可证覆盖，lockfile 外部）**60**（默认目标 normal 16 + 可选 embedding/TLS Linux normal 13 + Windows 目标可选 normal 1 + 非目标条件边 normal 25 + build-only 5）、tier3 实际编译复核 **16**（与 tier1 MATCH）；三档均 ≤60；`Cargo.lock` 共 **68 包 = 8 工作区 + 60 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；基线 `check-license-policy.py` 输出 `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`；8 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；SPDX 头门禁基线 `187/187`；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测；**许可证清单与拒绝族待用户最终确认** |
 
 ---
@@ -19,7 +19,7 @@
 4. **许可证与审计跑通（T-L03 v4 沿用 T-B04 策略，全特性覆盖 F-06）**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 及任何未列入白名单的许可证；`cargo-deny 0.22.3` 已移除 `[licenses] deny`，拒绝由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证。**许可证门禁统一 `--all-features`**：`deny.toml` `[graph] all-features = true`；`scripts/check-license-policy.py` 读取 `cargo metadata --locked --all-features` 并输出 `packages_checked` 与 `gathered_crates`（基线实测：68 包 = 8 工作区 + 60 外部、`gathered_crates=43`；以 CI 输出为准；旧 T-I23 6 成员 66 包 / gathered 41 为历史口径，已被当前基线取代）；`scripts/test-license-policy.sh` 实测 GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL、optional-feature GPL（exit 4）与 MIT 正对照（exit 0）。`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]` 覆盖冻结平台矩阵；`cargo deny --all-features check advisories bans licenses sources` 四类 ok；`cargo-audit 0.23.0` 扫描 `Cargo.lock` 0 漏洞（基线 68 包；以 CI 输出为准）。**许可证清单与拒绝族待用户最终确认**（wasm-only / 非目标条件边不在 `cargo deny` 目标图，其许可证仍登记于 §5.2 与 `ledger-format.md` §7）。
 5. **CI 仅 Linux x64**：`.github/workflows/ci.yml` 只有 `linux-x64` 一个 job；Windows x64 不纳入 CI，运行时行为由用户本地实测；`deny.toml` 已把 Windows x64 纳入许可证/依赖图检查，但不等于 Windows 构建/运行已验证。
 6. **`unsafe` 为零**：8 个 crate 根部全部 `#![forbid(unsafe_code)]`，`scripts/check-unsafe.sh` 通过（基线 `crates_checked=8`、`forbid_unsafe_code=OK (8/8)`、`unsafe` token 0；以 CI 输出为准）；平台适配例外申请路径见 §8。
-7. **基线可重复**：当前基线为根提交 `6be4456`（275 文件 / 5,426,469 字节）；文档更新补丁可干净应用且仅改文档行。历史链 T-I10→…→T-L03 v4 的干净目录验证见 `deliveries/T-L03/evidence/` 历史快照。
+7. **基线可重复**：当前基线为根提交 `6be4456`（275 文件 / 5,426,469 字节）；文档更新补丁可干净应用且仅改文档行。历史链 T-I10→…→T-L03 v4 的干净目录验证见 `deliveries/T-L03/evidence/` 历史快照。 【外部历史】
 8. **范围边界**：T-I10 交付骨架；T-I11 在 `dao-core` 增加新格式 SQLite 账本（Q3=B：定义新格式，不做旧格式原地读取）；T-I12 冷检索/BM25；T-I13 迁移工具；T-I14 记忆核心；T-I15 基底/闭合/遗忘/P2；T-I16 配置体系；T-I17 sidecar 与 IPC 协议；T-I18 独立形态；T-I22 账本生命周期；T-I23 向量/embedding；T-I24 工具注册；T-I25 MCP 工具；T-L03 只落地 CI 门禁与许可证策略验证，不改业务代码、不新增依赖。本文件不代表完整记忆系统已可用。
 
 ### 验收条件对照（T-I10 原始条件 + 后续同步状态）
@@ -374,7 +374,7 @@ pending_user_confirmation=true (许可证清单与拒绝族待用户最终确认
 RESULT=PASS  exit=0
 ```
 
-说明：`cargo-deny 0.22.3` 配置中写入 `[licenses] deny` 会触发 `error[deprecated]: this key has been removed` 且配置校验失败（exit 1），故拒绝只能通过白名单默认拒绝实现，并由上述负向样例实际证明。负向样例历史原始日志与退出码见 `deliveries/T-L03/evidence/`（T-L03 v4 补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）；当前基线复验以 CI 输出为准。
+说明：`cargo-deny 0.22.3` 配置中写入 `[licenses] deny` 会触发 `error[deprecated]: this key has been removed` 且配置校验失败（exit 1），故拒绝只能通过白名单默认拒绝实现，并由上述负向样例实际证明。负向样例历史原始日志与退出码见 `deliveries/T-L03/evidence/`（T-L03 v4 补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）；当前基线复验以 CI 输出为准。 【外部历史】
 
 结论：四类检查全部 ok，无漏洞；`cargo audit` 扫描的 68 个 lockfile 包 = 8 个工作区成员 + 60 个外部包，许可证清单与拒绝族**待用户最终确认**。
 
@@ -383,14 +383,14 @@ RESULT=PASS  exit=0
 - 目的：切断「每来一个新任务就要补固定文件清单的许可头」循环；独立于 `check-license-policy.py`（未改其包许可证逻辑）。
 - `scripts/check-spdx-headers.py` 动态扫描 `crates/**/*.rs`、`scripts/**/*.py`、`scripts/**/*.sh`，排除 `tests/fixtures/` 下数据文件与 `target/`；要求每个文件首 5 行同时含 `SPDX-License-Identifier:` 与 `Copyright (c) 2026 DSH-DAO`；缺失则列出文件并 exit 非零。
 - 正向（基线根提交 `6be4456` 实测）：`scanned_files=187`、`spdx_header_files=OK (187/187)`、`RESULT=PASS`、exit 0；易变计数以 CI 输出为准。
-- 负向（T-L03 v4 历史证据，临时副本删除任一文件两行头）：`spdx_header_files=FAIL`、列出命中文件、exit 1；恢复后 `OK`、exit 0。原始输出见 `deliveries/T-L03/evidence/spdx-headers-positive.log`、`spdx-headers-negative.log`、`spdx-headers-restored.log`（历史 68 文件链快照；当前基线复验以 CI 输出为准）。
+- 负向（T-L03 v4 历史证据，临时副本删除任一文件两行头）：`spdx_header_files=FAIL`、列出命中文件、exit 1；恢复后 `OK`、exit 0。原始输出见 `deliveries/T-L03/evidence/spdx-headers-positive.log`、`spdx-headers-negative.log`、`spdx-headers-restored.log`（历史 68 文件链快照；当前基线复验以 CI 输出为准）。 【外部历史】
 
 ### 6.5 可选 feature 覆盖（F-06 修复，T-L03 v4）
 
 - 问题：默认图看不到 optional feature 依赖，藏在 optional feature 中的 GPL 依赖可绕过门禁。
 - 修复：`deny.toml` `[graph] all-features = true`；`verify.sh`/CI 的 `cargo deny` 显式加 `--all-features --log-level info`；`check-license-policy.py` 使用 `cargo metadata --locked --all-features` 并输出 `packages_checked` 与 `gathered_crates`；`test-license-policy.sh` 增加 optional-feature GPL 负向样例与 optional MIT 正对照。
 - 当前 8 成员基线（根提交 `6be4456`）实测：`packages_checked=68 (workspace=8 external=60)`、`external_packages=60`、`all_package_licenses_allowed=OK (68 packages)`、`gathered_crates=43`；60 个外部包全部通过 7 项白名单（其中 `embedding` 可选特性带入 Linux x64 normal 13 个、Windows x64 可选 1 个）。旧 T-I23 6 成员链的 `66 包 / gathered 41` 为历史口径，已被取代。
-- optional 负向：根 crate `MIT` + optional dependency `GPL-3.0-only`，`cargo deny --all-features --color never check licenses` exit **4**，输出 `rejected: license is not explicitly allowed` 并指出 `optional-dep`；optional MIT 正对照 exit **0**。原始输出见 `deliveries/T-L03/evidence/t-i23-license-policy.log`、`t-i23-cargo-deny-info.log`、`license-samples.log`（历史证据；当前基线以 CI 输出为准）。
+- optional 负向：根 crate `MIT` + optional dependency `GPL-3.0-only`，`cargo deny --all-features --color never check licenses` exit **4**，输出 `rejected: license is not explicitly allowed` 并指出 `optional-dep`；optional MIT 正对照 exit **0**。原始输出见 `deliveries/T-L03/evidence/t-i23-license-policy.log`、`t-i23-cargo-deny-info.log`、`license-samples.log`（历史证据；当前基线以 CI 输出为准）。 【外部历史】
 
 ---
 
@@ -449,13 +449,13 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 前置：当前基线为根提交 `6be4456`（8 成员树，树 `a8b4965…`）；主仓库只读，不直接修改、提交或推送。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
 cd <工作区根目录>
 git apply --check "$DELIVERY/T-I11/T-G18-doc-sync.patch"   # 与 T-L03 下同名补丁内容一致
 git apply "$DELIVERY/T-I11/T-G18-doc-sync.patch"
 ```
 
-夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `/workspace/fixtures/...` → 共享 T-B02 绝对路径）。历史链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4）的补丁应用步骤与日志保留在各自 `deliveries/` 供追溯，不再作为当前 8 成员基线的应用步骤。
+夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。历史链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4）的补丁应用步骤与日志保留在各自 `deliveries/` 供追溯，不再作为当前 8 成员基线的应用步骤。
 
 ### 9.3 应用后验证命令与期望
 
@@ -534,7 +534,7 @@ T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`�
 1. **许可证清单与拒绝族待用户最终确认**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 等 copyleft（T-L03 v4 沿用 T-B04 策略，尚未获最终批准）；后续新增依赖须登记并取得用户最终确认。
 2. **跨平台审计边界**：`deny.toml` 目标图为 Linux x64 + Windows x64 MSVC；`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 基线实测 tier1/3=16、tier2=60；wasm-only / macOS / WASI / `cfg(any())` / Windows aarch64 等非目标条件边（25 个外部包，含 `unicode-ident` 的 `Unicode-3.0`）不在 deny 目标图中、未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 扫描全量 68 个 lockfile 包。Windows x64 未做本地构建/运行实测、未纳入 CI。
 3. **本卡范围边界**：T-I11 只实现新格式账本格式与读写语义；旧格式原地读取与迁移工具属 T-I13；outbox 状态机、erasure purge、alias purge、单写者拒绝、Windows 说明属 T-I22；业务工具/Remote/UI/回忆/冷库等属后续任务。
-4. **T-I10 历史交付**：`deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与当前基线（根提交 `6be4456`）为准。
+4. **T-I10 历史交付**：`docs/deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与当前基线（根提交 `6be4456`）为准。
 5. **系统级安装不跨沙箱保留**：新沙箱需按 §9.1 重新安装工具链；不影响源码与补丁可重复应用。
 6. **文档易变计数**：成员/包/测试/SPDX 等计数会随代码增长；本文件已改为「基线实测 + 以 CI 输出为准」双写，后续不再把旧快照数字当当前事实。
 
@@ -542,6 +542,6 @@ T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`�
 
 ## 12. 交付物与证据清单
 
-当前基线文档同步（G18-01/G18-02）交付：更新后的 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/ledger-format.md` 与可干净应用补丁 `T-G18-doc-sync.patch`，随共享交付目录 `deliveries/T-I11/`（两份文档）与 `deliveries/T-L03/`（`workspace-skeleton.md`）的 `FILES.tsv`/`SHA256SUMS.txt` 一并登记。
+当前基线文档同步（G18-01/G18-02）交付：更新后的 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/ledger-format.md` 与可干净应用补丁 `T-G18-doc-sync.patch`，随共享交付目录 `docs/deliveries/T-I11/`（两份文档）与 `docs/deliveries/T-L03/`（`workspace-skeleton.md`）的 `FILES.tsv`/`SHA256SUMS.txt` 一并登记。
 
 历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

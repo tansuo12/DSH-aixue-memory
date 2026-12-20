@@ -6,7 +6,7 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件，35 文件）→ T-L03 v4（`8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`，119013B；v3 已作废）→ T-I14 记忆核心修订件（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）；**本行为 T-I23 补丁应用基线（止于 T-I15），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
 | 输入 | 参照包 `dao-memory`（`vector-index.ts`、`vector-index-file.ts`、`alias-vector-index.ts`、`embedding.ts`、`wake-semantic.ts` 及 `tests/vector-index.spec.ts`、`tests/alias-vector-index.spec.ts`、`tests/embedding.spec.ts`、`tests/wake-semantic.spec.ts`、`tests/wake-semantic-multilingual.spec.ts`、`tests/fixtures/wake-semantic-multilingual.json`）；T-C01 §4.4/§5.1（embedding）/§6.5/§7 行 29/37/64/69/70；T-I10/T-I11/T-I12/T-I16/T-L03/T-I14/T-I15 当前交付件；T-V23 独立验证报告（F-01/F-02/F-03/F-05/F-07/F-08/F-04）；T-B02 合成夹具（vector-index / alias-vector / corrupted，只读） |
-| 唯一主交付物 | 可干净应用补丁 `T-I23-vectors-embedding.patch`（交付副本 `deliveries/T-I23/T-I23-vectors-embedding.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 |
+| 唯一主交付物 | 可干净应用补丁 `T-I23-vectors-embedding.patch`（交付副本 `deliveries/T-I23/T-I23-vectors-embedding.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 【外部历史】 |
 | 依赖 | T-I10、T-I14、T-I16、T-I15（顺序 T-I15 → T-I23；以基线链当前件为准） |
 | 允许操作 | 仅后端实现/测试/补丁；新增/修改 `dao-memory` 向量、别名向量、embedding、语义唤醒模块与测试；HTTP/TLS 作为可选 feature；不改主仓库根、不合并、不修改他人交付物 |
 | 结论 | 向量索引 v2、别名向量 v1（默认容量 20000）、4 Provider embedding 客户端（默认关闭、无网络 I/O，HTTP/TLS 受 `embedding` feature 门控）、语义唤醒通道与多语向量行为全部落地并通过测试；T-V23 FAIL 项 F-01/F-02/F-03/F-05/F-07/F-08/F-04 已修复，并 rebase 到 T-I15（`aa9692e6…`）；新增稳定错误码 0；`unsafe` 0；未新增任何外部 crate（含 optional）；新增 93 个测试（默认构建 85 + `embedding` feature 8），在 T-I15 基线（277）之上全工作区默认 `362 passed / 0 failed / 1 ignored`、`--all-features` `370 passed / 0 failed / 1 ignored`；依赖/unsafe/deny/audit/SPDX/license-policy 门禁通过；Windows、真实外部端点/HTTPS 未实测（详见 §8） |
@@ -22,7 +22,7 @@
 | 3 | 依赖 | T-I10、T-I14、T-I16；T-I12 冷索引与 T-I22 为链上基线 |
 | 4 | 允许操作 | 仅后端实现/测试/补丁；新增 `dao-memory` 模块与测试；`embedding` HTTP/TLS 作为可选 feature（启用时直接依赖 5 ≤ 14）；不引入 tokio/sqlx/N-API；不改主仓库根、不合并 |
 | 5 | 验收条件 | 卡片 5 条：①向量索引 v2 与别名向量 v1 文件头/版本/模型/维度/scope 分区/容量/淘汰/损坏与旧 v1 兼容及向量空间隔离；②embedding 默认关闭且未启用不产生网络 I/O，4 Provider 配置/环境回退/凭据仅引用/批处理/重试/缓存/归一化/维度/`truncate`/稳定错误码；③语义唤醒相似度下限/RRF/门控/超时/缓存回退/多语向量身份与宽度；④依赖预算/unsafe/日志脱敏；⑤补丁干净可应用 + 手工步骤（独立验证 T-V23 待执行） |
-| 6 | 唯一主交付物 | `deliveries/T-I23/T-I23-vectors-embedding.patch` |
+| 6 | 唯一主交付物 | `deliveries/T-I23/T-I23-vectors-embedding.patch` 【外部历史】 |
 | 7 | 责任角色 | `dsh-backend` |
 
 ---
@@ -212,9 +212,9 @@ $ cargo audit                # exit 0，扫描 67 crate dependencies（7 工作�
 ### 7.1 应用补丁（主仓库根只读，按基线链顺序）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-t23 && mkdir -p /workspace/dsh-dao-rust-t23
-cd /workspace/dsh-dao-rust-t23
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-t23 && mkdir -p <历史工作区>/dsh-dao-rust-t23
+cd <历史工作区>/dsh-dao-rust-t23
 for p in \
   T-I10/T-I10-workspace-skeleton.patch \
   T-I11/T-I11-sqlite-ledger.patch \
@@ -290,4 +290,4 @@ git apply -R "$DELIVERY/T-I23/T-I23-vectors-embedding.patch"
 | F-07 | 响应头读取按剩余预算限长（≤64 KiB），不再出现 64 KiB + 4 KiB 越界窗口 | `embedding_http::rejects_oversized_response_headers_at_the_exact_limit` |
 | F-08 | 文档哈希/计数按最终件更新；链与计数不再自相矛盾 | 本文件与 `FILES.tsv`/`SHA256SUMS.txt` |
 | F-04 | 删除旧链 `85833e…` 验证声明，只保留当前可复现新链（T-I15 基线） | §7 手工步骤与 §6 证据 |
-| Rebase | 按 `T-I15 → T-I23` 重放：`Cargo.lock` 手工合并（保留 `dao-substrate` 成员与 T-I23 依赖新增，外部包仍 60）；`dao-memory/Cargo.toml` 合并 T-I15 description/`dao-substrate` 与本卡 features/可选依赖；`lib.rs` 合并 T-I15 模块导出与本卡模块导出；`service.rs` 无冲突 | `evidence/rebase-conflict.log`、`evidence/clean-apply.log` |
+| Rebase | 按 `T-I15 → T-I23` 重放：`Cargo.lock` 手工合并（保留 `dao-substrate` 成员与 T-I23 依赖新增，外部包仍 60）；`dao-memory/Cargo.toml` 合并 T-I15 description/`dao-substrate` 与本卡 features/可选依赖；`lib.rs` 合并 T-I15 模块导出与本卡模块导出；`service.rs` 无冲突 | `evidence/rebase-conflict.log`、`evidence/clean-apply.log` 【外部历史】 |

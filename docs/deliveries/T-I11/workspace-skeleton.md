@@ -5,7 +5,7 @@
 | 任务卡 | T-I10 Rust 工作区骨架与依赖预算；本文件由 T-I11 同步至当前权威状态（并完成 T-G11-03 清理） |
 | 责任角色 | 后端 |
 | 同步日期 | 2026-12-20（Asia/Shanghai） |
-| 权威副本 | `deliveries/T-I11/workspace-skeleton.md`（与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `deliveries/T-I10/` 供追溯 |
+| 权威副本 | `docs/deliveries/T-I11/workspace-skeleton.md`（与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `docs/deliveries/T-I10/` 供追溯 |
 | 唯一主交付物 | T-I10 骨架补丁；T-I11 账本补丁 `T-I11-sqlite-ledger.patch`（本文件随 T-I11 补丁更新） |
 | 结论 | workspace 含 4 个成员 crate；工具链固定 1.100.1 / edition 2024；T-I11 后第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）：**硬预算（判定用，目标过滤 normal 外部）16**（直接 3 + 纯传递 13）、**全量审计（许可证覆盖，lockfile 外部）31**（16 目标 + 10 非目标 normal + 5 build-only）、**实际编译复核 16**（tier3 与 tier1 MATCH；Windows 目标 `--target x86_64-pc-windows-msvc` 同为 16/31/16）；未过滤的 26 仅用于解释差额、不作判定；三档均 ≤60；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；4 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测 |
 
@@ -91,7 +91,7 @@ cargo-audit-audit 0.23.0
 │   └── bins/
 │       └── dao-standalone/                 # 独立形态可执行体（骨架/占位）
 └── docs/rust-rewrite/
-    ├── workspace-skeleton.md               # 本文件（权威副本在 deliveries/T-I11/）
+    ├── workspace-skeleton.md               # 本文件（权威副本在 docs/deliveries/T-I11/）
     └── ledger-format.md                    # T-I11 新格式账本规范（含 U-04/U-05、T-G11-08 三档口径与 T-G11 修复）
 ```
 
@@ -148,10 +148,10 @@ external_packages=31   # check-deps tier2 lock audit=31; tier1 target normal=16;
 
 ```text
 $ cargo check --workspace --all-targets --locked
-    Checking dao-core v0.1.0 (/workspace/dsh-dao-rust-clean/crates/core/dao-core)
-    Checking dao-ipc-protocol v0.1.0 (/workspace/dsh-dao-rust-clean/crates/adapters/dao-ipc-protocol)
-    Checking dao-plugin-sidecar v0.1.0 (/workspace/dsh-dao-rust-clean/crates/adapters/dao-plugin-sidecar)
-    Checking dao-standalone v0.1.0 (/workspace/dsh-dao-rust-clean/crates/bins/dao-standalone)
+    Checking dao-core v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/core/dao-core)
+    Checking dao-ipc-protocol v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/adapters/dao-ipc-protocol)
+    Checking dao-plugin-sidecar v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/adapters/dao-plugin-sidecar)
+    Checking dao-standalone v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/bins/dao-standalone)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s
 exit=0
 ```
@@ -197,7 +197,7 @@ T-I10 骨架期第三方运行时直接依赖为 0；T-I11 为 `dao-core` 新格
 
 新增许可证口径：`foldhash 0.2.0` 为 `Zlib`，`tinyvec 1.13.3` 为 `Zlib OR Apache-2.0 OR MIT`，`memchr 2.8.4` 为 `Unlicense OR MIT`，`unicode-ident 1.0.27` 为 `(MIT OR Apache-2.0) AND Unicode-3.0`（非 Linux 目标 normal 链，Linux/Windows 目标不编译）；`deny.toml` 的 `[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]` 覆盖冻结平台矩阵，因此 `[licenses] allow` 仅需追加 `Zlib`；wasm 目标未覆盖说明见 §6。
 
-**逐包明细唯一入口**：完整 **31 包全量明细表**（包名/版本/用途类别 normal 或 build-only/许可证，含 5 个 build-only 包）见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」；脚本原始逐包输出（tier1/tier2/tier3）见 `evidence/deps.log`。本文件 §5.2/§5.3 仅保留口径说明与汇总数字，不重复逐包列表。
+**逐包明细唯一入口**：完整 **31 包全量明细表**（包名/版本/用途类别 normal 或 build-only/许可证，含 5 个 build-only 包）见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」；脚本原始逐包输出（tier1/tier2/tier3）见 `evidence/deps.log`。本文件 §5.2/§5.3 仅保留口径说明与汇总数字，不重复逐包列表。 【外部历史】
 
 > 后续新增第三方依赖前必须：登记名称/版本/用途/许可证 → 用户确认许可证清单 → 更新 `deny.toml` 与本节清单；当前**许可证清单待用户确认**（T-I11 临时将 `Zlib` 加入 `deny.toml` 白名单以通过审计，新增依赖的许可证清单需用户确认）。
 
@@ -216,7 +216,7 @@ python3 scripts/check-deps.py --target x86_64-pc-windows-msvc   # 可选：Windo
 - **tier2 全量审计口径（许可证/供应链覆盖用，非判定用）**：`Cargo.lock` 全部外部包（含 build-only 与非目标包）；按 ≤60 做保守上限比对。
 - **tier3 实际编译口径（独立复核用）**：`cargo tree --workspace --locked --edges normal --target TARGET` 的唯一外部包；必须与 tier1 匹配（`MATCH/MISMATCH`）。
 
-真实输出摘要（exit=0，完整输出见 `evidence/deps.log`）：
+真实输出摘要（exit=0，完整输出见 `evidence/deps.log`）： 【外部历史】
 
 ```text
 $ python3 scripts/check-deps.py
@@ -245,7 +245,7 @@ RESULT=PASS
 exit=0
 ```
 
-三档数字汇总：`TARGET=x86_64-unknown-linux-gnu`；**tier1 硬预算（判定）direct=3 ≤10、external=16 ≤60（PASS）**；**tier2 全量审计 lock 外部=31 ≤60（PASS）**；**tier3 实际编译 external=16 ≤60（PASS，与 tier1 MATCH）**；`--target x86_64-pc-windows-msvc` 实测同样 tier1 direct=3 / external=16、tier2=31、tier3=16 MATCH、RESULT=PASS；`forbidden_dependencies=none`；`dependency_rust_version_compat=OK`（31 个 lock 外部包 `rust-version ≤1.100.1`）。未过滤的 metadata normal 计数 26（16 目标 + 10 非目标）只解释差额、不作判定；T-I10 骨架期 `direct=0 / transitive=0` 的旧输出仅保留在 `deliveries/T-I10/evidence/` 历史快照中，不再作为当前口径。**逐包 31 包明细不在本节展开：唯一权威明细表见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」（含 5 个 build-only：`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg` 的版本与许可证）；脚本原始输出见 `evidence/deps.log`。**
+三档数字汇总：`TARGET=x86_64-unknown-linux-gnu`；**tier1 硬预算（判定）direct=3 ≤10、external=16 ≤60（PASS）**；**tier2 全量审计 lock 外部=31 ≤60（PASS）**；**tier3 实际编译 external=16 ≤60（PASS，与 tier1 MATCH）**；`--target x86_64-pc-windows-msvc` 实测同样 tier1 direct=3 / external=16、tier2=31、tier3=16 MATCH、RESULT=PASS；`forbidden_dependencies=none`；`dependency_rust_version_compat=OK`（31 个 lock 外部包 `rust-version ≤1.100.1`）。未过滤的 metadata normal 计数 26（16 目标 + 10 非目标）只解释差额、不作判定；T-I10 骨架期 `direct=0 / transitive=0` 的旧输出仅保留在 `deliveries/T-I10/evidence/` 历史快照中，不再作为当前口径。**逐包 31 包明细不在本节展开：唯一权威明细表见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」（含 5 个 build-only：`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg` 的版本与许可证）；脚本原始输出见 `evidence/deps.log`。** 【外部历史】
 
 计数方法补充：tier1 使用 `cargo metadata --format-version 1 --locked --filter-platform TARGET` 的解析图，按 `dep_kinds.kind == null` 仅统计 normal 运行时边；tier2 直接解析 `Cargo.lock` 的 `[[package]]` 并排除工作区成员；tier3 解析 `cargo tree --workspace --locked --edges normal --target TARGET --prefix none --format '{p}'` 的唯一外部包。`--features embedding,tls` 或 `--all-features` 时直接上限自动切到 14；当前默认结果满足用户硬约束。脚本同时校验成员 `edition=2024`/`rust-version=1.100.1`、禁用依赖与 lockfile 全部外部依赖的 `rust-version ≤ 1.100.1`。
 
@@ -275,7 +275,7 @@ exit=0
 $ cargo deny --version
 cargo-deny 0.22.3
 $ cargo deny --log-level info check
-... using config from /workspace/dsh-dao-rust/deny.toml
+... using config from <历史工作区>/dsh-dao-rust/deny.toml
 ... gathered 25 crates
  advisories ok: 0 errors, 0 warnings, 0 notes
        bans ok: 0 errors, 0 warnings, 0 notes
@@ -298,7 +298,7 @@ $ cargo audit --json
 exit=0
 ```
 
-结论：四类检查全部 ok，无漏洞；`cargo audit` 扫描的 35 个 lockfile 包 = 4 个工作区成员 + 31 个外部包（对应 tier2 全量审计口径：16 目标 normal + 10 非目标 normal + 5 build-only），许可证覆盖按 31 登记；T-I10 骨架期原始日志保留在 `deliveries/T-I10/evidence/`（已 SUPERSEDED）；**许可证清单待用户确认**。
+结论：四类检查全部 ok，无漏洞；`cargo audit` 扫描的 35 个 lockfile 包 = 4 个工作区成员 + 31 个外部包（对应 tier2 全量审计口径：16 目标 normal + 10 非目标 normal + 5 build-only），许可证覆盖按 31 登记；T-I10 骨架期原始日志保留在 `deliveries/T-I10/evidence/`（已 SUPERSEDED）；**许可证清单待用户确认**。 【外部历史】
 
 ---
 
@@ -357,8 +357,8 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 前置：空仓库/功能分支；不修改主仓库根与参照本体；T-I10 交付目录已标记 SUPERSEDED，当前权威文档与补丁为 T-I11 交付。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-mkdir -p /workspace/dsh-dao-rust-clean && cd /workspace/dsh-dao-rust-clean
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+mkdir -p <历史工作区>/dsh-dao-rust-clean && cd <历史工作区>/dsh-dao-rust-clean
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
@@ -366,12 +366,12 @@ git apply --check "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 ```
 
-夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `/workspace/fixtures/...` → 共享 T-B02 绝对路径）。
+夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。
 
 ### 9.3 应用后验证命令与期望
 
 ```bash
-cd /workspace/dsh-dao-rust-clean
+cd <历史工作区>/dsh-dao-rust-clean
 export PATH="$HOME/.cargo/bin:$PATH"
 cargo check --workspace --all-targets --locked        # exit 0
 cargo test --workspace --locked                       # exit 0（测试用例计数以 ledger-lifecycle.md 为准）
@@ -408,7 +408,7 @@ git apply -R "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 
 ## 10. 干净目录验证结果（T-I11 当前）
 
-在空 git 仓库 `/workspace/dsh-dao-rust-clean` 依次应用 T-I10 与 T-I11 补丁后复跑：
+在空 git 仓库 `<历史工作区>/dsh-dao-rust-clean` 依次应用 T-I10 与 T-I11 补丁后复跑：
 
 ```text
 $ git apply --check/apply T-I10-workspace-skeleton.patch   # check=0, apply=0
@@ -430,11 +430,11 @@ $ cargo deny check
   advisories ok, bans ok, licenses ok, sources ok  exit=0
 $ cargo audit
   Scanning Cargo.lock for vulnerabilities (35 crate dependencies); 0 vulnerabilities  exit=0
-$ cmp docs/rust-rewrite/ledger-format.md <deliveries/T-I11/ledger-format.md>       # exit=0
-$ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-I11/workspace-skeleton.md> # exit=0
+$ cmp docs/rust-rewrite/ledger-format.md <docs/deliveries/T-I11/ledger-format.md>       # exit=0
+$ cmp docs/rust-rewrite/workspace-skeleton.md <docs/deliveries/T-I11/workspace-skeleton.md> # exit=0
 ```
 
-原始日志与退出码见 `deliveries/T-I11/evidence/`（`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt` 等）；T-I10 历史原始日志保留在 `deliveries/T-I10/evidence/`（SUPERSEDED）。
+原始日志与退出码见 `deliveries/T-I11/evidence/`（`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt` 等）；T-I10 历史原始日志保留在 `deliveries/T-I10/evidence/`（SUPERSEDED）。 【外部历史】
 
 ---
 
@@ -443,14 +443,14 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-I11/workspace-skelet
 1. **许可证清单待用户确认**：`deny.toml` 临时 `allow = ["MIT", "Zlib"]`；新增依赖（rusqlite/bundled SQLite 3.54.1、serde_json、unicode-normalization 与传递包）的许可证清单需用户确认。
 2. **跨平台审计边界**：`deny.toml` 目标图为 Linux x64 + Windows x64 MSVC；`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 实测同样 tier1/3=16、tier2=31；wasm-only / 非目标 normal 链（含 `unicode-ident` 的 `Unicode-3.0`）不在 deny 目标图中、未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 扫描全量 35 个 lockfile 包。Windows x64 未做本地构建/运行实测、未纳入 CI。
 3. **本卡范围边界**：T-I11 只实现新格式账本格式与读写语义；旧格式原地读取与迁移工具属 T-I13；outbox 状态机、erasure purge、alias purge、单写者拒绝、Windows 说明已转 T-I22；业务工具/Remote/UI/回忆/冷库等属后续任务。
-4. **T-I10 历史交付**：`deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与 `deliveries/T-I11/` 为准。
+4. **T-I10 历史交付**：`docs/deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与 `docs/deliveries/T-I11/` 为准。
 5. **系统级安装不跨沙箱保留**：新沙箱需按 §9.1 重新安装工具链；不影响源码与补丁可重复应用。
 
 ---
 
 ## 12. 交付物与证据清单（T-I11 权威）
 
-交付副本目录 `deliveries/T-I11/` 实际包含：
+交付副本目录 `docs/deliveries/T-I11/` 实际包含：
 
 - `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架的增量补丁）
 - `ledger-format.md`（T-I11 新格式账本规范，含 U-04/U-05、T-G11-08 三档口径与 T-G11 修复）

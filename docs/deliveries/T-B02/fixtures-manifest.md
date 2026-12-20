@@ -5,9 +5,9 @@
 | 项 | 值 |
 |---|---|
 | 任务 | T-B02：合成旧数据夹具（责任角色：后端） |
-| 唯一主交付物 | `fixtures/rust-rewrite-synthetic/`（生成脚本、夹具文件、两次 SHA-256 清单）+ `docs/rust-rewrite/fixtures-manifest.md` |
+| 唯一主交付物 | `fixtures/rust-rewrite-synthetic/`（生成脚本、夹具文件、两次 SHA-256 清单）+ `docs/deliveries/T-B02/fixtures-manifest.md` |
 | 生成脚本 | `fixtures/rust-rewrite-synthetic/generate.py`（仅 Python 标准库，离线可重跑） |
-| 合成夹具根目录 | `fixtures/rust-rewrite-synthetic/synthetic/` |
+| 合成夹具根目录 | `fixtures/rust-rewrite-synthetic/synthetic/` 【外部历史】 |
 | 固定随机种子 | `20261219` |
 | 夹具文件数 | 93 个载荷夹具 + `index.json` + `.synthetic-fixtures.json` = 95 个文件 |
 | 合成目录总字节数 | 723,787 bytes |
@@ -49,11 +49,12 @@ fixtures/rust-rewrite-synthetic/
     ├── sha256-run1.txt                 # 第 1 次生成后 95 个文件的 SHA-256 清单
     ├── sha256-run2.txt                 # 第 2 次生成后 95 个文件的 SHA-256 清单
     └── verification-log.txt            # 两次校验命令与原始输出记录
-docs/rust-rewrite/fixtures-manifest.md  # 本文档
+docs/deliveries/T-B02/fixtures-manifest.md  # 本文档
 ```
 
 真实夹具预留路径（本任务不创建、不写入）：
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```
 fixtures/rust-rewrite-real/             # 真实旧数据夹具专用目录，自带 index.json 与 manifest.sha256
 ```
@@ -63,10 +64,10 @@ fixtures/rust-rewrite-real/             # 真实旧数据夹具专用目录，�
 | 文件 | SHA-256 |
 |---|---|
 | `fixtures/rust-rewrite-synthetic/generate.py` | `355942e035759d51cb3d340f9ad5462871d6af39d488fcb85f984769359d9031` |
-| `fixtures/rust-rewrite-synthetic/synthetic/index.json` | `3d704eb8eda551b74e70a6c1692d10e8c861c2945cc0c402ba0177e7f9e32c81` |
-| `fixtures/rust-rewrite-synthetic/manifests/sha256-run1.txt` | `007b3d2f0195a5450ed77d69c8186d8aa7659c17a7eb344292bb279e836b9b14` |
-| `fixtures/rust-rewrite-synthetic/manifests/sha256-run2.txt` | `007b3d2f0195a5450ed77d69c8186d8aa7659c17a7eb344292bb279e836b9b14` |
-| `fixtures/rust-rewrite-synthetic/manifests/verification-log.txt` | `f2f147f9780fac504d31abc00f71b4ed34db78cc8c85118639652c54db0b1b35` |
+| `fixtures/rust-rewrite-synthetic/synthetic/index.json` | `3d704eb8eda551b74e70a6c1692d10e8c861c2945cc0c402ba0177e7f9e32c81` 【外部历史】 |
+| `fixtures/rust-rewrite-synthetic/manifests/sha256-run1.txt` | `007b3d2f0195a5450ed77d69c8186d8aa7659c17a7eb344292bb279e836b9b14` 【外部历史】 |
+| `fixtures/rust-rewrite-synthetic/manifests/sha256-run2.txt` | `007b3d2f0195a5450ed77d69c8186d8aa7659c17a7eb344292bb279e836b9b14` 【外部历史】 |
+| `fixtures/rust-rewrite-synthetic/manifests/verification-log.txt` | `f2f147f9780fac504d31abc00f71b4ed34db78cc8c85118639652c54db0b1b35` 【外部历史】 |
 | `synthetic/ledger/ledger-v12-natural.json` | `ea214581c6697abfe418448c81d1b8c35459e78f76cf666442e860ee55d29bf9` |
 | `synthetic/cold/cold-natural.sqlite` | `d4200b7232dd842b9e29ec95a172a934a4381969bb81bc9c006cf5d66bf8ad1e` |
 | `synthetic/p2/p2-natural.json` | `f47eab903e5c3aae2a17eca768c76d627f398a84d3dcfaf0aaa2a12645c51636` |
@@ -88,15 +89,15 @@ diff -u manifests/sha256-run1.txt manifests/sha256-run2.txt
 第 1 次：
 
 ```text
-generated 95 files in /workspace/fixtures/rust-rewrite-synthetic/synthetic
-wrote manifest /workspace/fixtures/rust-rewrite-synthetic/manifests/sha256-run1.txt (95 entries)
+generated 95 files in <历史工作区>/fixtures/rust-rewrite-synthetic/synthetic
+wrote manifest <历史工作区>/fixtures/rust-rewrite-synthetic/manifests/sha256-run1.txt (95 entries)
 ```
 
 第 2 次（重新生成，脚本先写临时目录再替换自身合成目录）：
 
 ```text
-generated 95 files in /workspace/fixtures/rust-rewrite-synthetic/synthetic
-wrote manifest /workspace/fixtures/rust-rewrite-synthetic/manifests/sha256-run2.txt (95 entries)
+generated 95 files in <历史工作区>/fixtures/rust-rewrite-synthetic/synthetic
+wrote manifest <历史工作区>/fixtures/rust-rewrite-synthetic/manifests/sha256-run2.txt (95 entries)
 ```
 
 校验命令与输出：
@@ -170,7 +171,7 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 
 ## 5. 正常与边界夹具清单
 
-说明：`来源 schema` 列给出参照本体内文件与行号；路径均相对于 `fixtures/rust-rewrite-synthetic/synthetic/`。每条的完整证书（sha256、bytes、场景与预期读取结果）也保存在 `synthetic/index.json`。
+说明：`来源 schema` 列给出参照本体内文件与行号；路径均相对于 `fixtures/rust-rewrite-synthetic/synthetic/`。每条的完整证书（sha256、bytes、场景与预期读取结果）也保存在 `synthetic/index.json`。 【外部历史】
 
 ### 5.1 账本（v9–v12，六表）
 
@@ -457,15 +458,16 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 
 ### 7.1 分离原则
 
-1. 合成夹具只存在于 `fixtures/rust-rewrite-synthetic/synthetic/`，其清单只对应合成内容；真实夹具只放入预留目录 `fixtures/rust-rewrite-real/`，使用自己的 `manifest.sha256` 与 `index.json`，**不得复制覆盖合成目录，也不得把真实数据混入合成目录**。
+1. 合成夹具只存在于 `fixtures/rust-rewrite-synthetic/synthetic/`，其清单只对应合成内容；真实夹具只放入预留目录 `fixtures/rust-rewrite-real/`，使用自己的 `manifest.sha256` 与 `index.json`，**不得复制覆盖合成目录，也不得把真实数据混入合成目录**。 【外部历史】
 2. 生成脚本对输出目录有防误覆盖保护：拒绝路径包含 `rust-rewrite-real`；拒绝替换没有 `.synthetic-fixtures.json` 标记的非空目录；仅在带标记的合成目录内做原子重建。
 3. 两份清单始终并行保留：任何测试报告必须注明使用了 `real` 还是 `synthetic`；缺失真实夹具时回退合成夹具，相关迁移/验收结论按任务图要求标为 **L2-受限**（完成门保持关闭）。
 
 ### 7.2 替换步骤（按类别增量）
 
-1. 创建预留真实目录并保持与合成相同的类别布局，例如 `fixtures/rust-rewrite-real/ledger/`、`cold/`、`working-memory/` 等；每批只放一个类别，先不改动其他类别。
+1. 创建预留真实目录并保持与合成相同的类别布局，例如 `fixtures/rust-rewrite-real/ledger/`、`cold/`、`working-memory/` 等；每批只放一个类别，先不改动其他类别。 【外部历史】
 2. 将用户提供的真实旧数据放入对应类别路径；如需脱敏，只在真实目录内脱敏，并在真实 `index.json` 记录 `source=real`、来源提交/日期、脱敏说明；不得伪造真实来源。
 3. 为真实目录生成独立清单：
+   > 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
    ```bash
    cd fixtures/rust-rewrite-real
    find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256
@@ -492,5 +494,5 @@ $ cd synthetic && sha256sum -c ../manifests/sha256-run1.txt
 ## 10. 交付与校验入口
 
 - 交付目录：`fixtures/rust-rewrite-synthetic/`（含 `generate.py`、`synthetic/` 95 个文件、`manifests/` 3 个文件）。
-- 清单文档：`docs/rust-rewrite/fixtures-manifest.md`。
-- 同步副本：`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/`（含 `rust-rewrite-synthetic/` 与 `fixtures-manifest.md`）。
+- 清单文档：`docs/deliveries/T-B02/fixtures-manifest.md`。
+- 同步副本：`<历史工作区>/rust-rewrite/deliveries/T-B02/`（含 `rust-rewrite-synthetic/` 与 `fixtures-manifest.md`）。

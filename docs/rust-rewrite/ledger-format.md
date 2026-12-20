@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 前置输入 | T-I10 工作区骨架（`deliveries/T-I10/`）、T-C01 契约基线（`deliveries/T-C01/contract-baseline.md`）、参照本体 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 |
+| 前置输入 | T-I10 工作区骨架（`docs/deliveries/T-I10/`）、T-C01 契约基线（`docs/deliveries/T-C01/contract-baseline.md`）、参照本体 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 【外部历史】 |
 | 唯一主交付物 | 可干净应用补丁 `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架增量）+ 本文件 `docs/rust-rewrite/ledger-format.md` |
 | 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用。**G18-02 同步**：§1.1/§6.3/§7/§8.2 的依赖与许可证计数已按当前 8 成员基线（根提交 `6be44566bb9477b7ea39241e0722de756df6cfe6`）重新核对；易变计数以 CI 输出为准；§7 已补全为 60 个外部包明细快照（机器权威为 `Cargo.lock` + CI 输出） |
 
@@ -310,8 +310,8 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 
 1. 环境变量 `DAO_SYNTHETIC_FIXTURES`：若该目录下存在 `ledger/` 则直接使用，否则追加 `/synthetic`（可指向 `rust-rewrite-synthetic` 或 `synthetic` 目录）；
 2. 仓库内 `CARGO_MANIFEST_DIR/../../../fixtures/rust-rewrite-synthetic/synthetic`（若后续已集成 T-B02）；
-3. `/workspace/fixtures/rust-rewrite-synthetic/synthetic`；
-4. 共享交付绝对路径 `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic`。
+3. `<历史工作区>/fixtures/rust-rewrite-synthetic/synthetic`；
+4. 共享交付绝对路径 `<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic`。
 
 测试仅使用 `synthetic/`（合成夹具）；未使用真实夹具，相关结论不冒充真实旧数据验证（真实迁移验收属 T-I13/后续任务）。
 
@@ -334,7 +334,7 @@ $ cargo audit --version
 cargo-audit-audit 0.23.0
 ```
 
-`cargo check --workspace --all-targets --locked`（exit=0；输出见交付 `evidence/cargo-check.log`）。
+`cargo check --workspace --all-targets --locked`（exit=0；输出见交付 `evidence/cargo-check.log`）。 【外部历史】
 
 `cargo test --workspace --locked` 实际摘要（**T-I11 基线层**）：
 
@@ -358,7 +358,7 @@ test result: ok. 13 passed; 0 failed; 0 ignored
 exit=0
 ```
 
-`python3 scripts/check-deps.py`（当前 8 成员基线根提交 `6be4456` 复跑 exit=0，T-G11-08 三档口径；易变计数以 CI 输出为准；T-I11 历史输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）：
+`python3 scripts/check-deps.py`（当前 8 成员基线根提交 `6be4456` 复跑 exit=0，T-G11-08 三档口径；易变计数以 CI 输出为准；T-I11 历史输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）： 【外部历史】
 
 ```text
 TARGET=x86_64-unknown-linux-gnu
@@ -385,11 +385,11 @@ dependency_rust_version_compat=OK (all 60 lockfile external dependencies rust-ve
 RESULT=PASS
 ```
 
-Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 基线实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=60 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`；`--all-features`（Linux x64）实测 `direct=5 (limit=14) / external=29`、`tier2=60`、`tier3=29 MATCH`、`RESULT=PASS`（以 CI 输出为准；T-I11 历史记录见 `evidence/deny-targets.log`）。
+Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows-msvc` 基线实测同样 `tier1 direct=3 / external=16 PASS`、`tier2 external=60 PASS`、`tier3 external=16 PASS` 且 `tier3_crosscheck_vs_tier1=MATCH PASS`、`RESULT=PASS`；`--all-features`（Linux x64）实测 `direct=5 (limit=14) / external=29`、`tier2=60`、`tier3=29 MATCH`、`RESULT=PASS`（以 CI 输出为准；T-I11 历史记录见 `evidence/deny-targets.log`）。 【外部历史】
 
 `bash scripts/check-unsafe.sh`（exit=0）：`crates_checked=8`、`forbid_unsafe_code=OK (8/8 crate roots)`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
 
-`cargo deny --all-features --log-level info check advisories bans licenses sources`（基线复跑 exit=0）：`advisories ok, bans ok, licenses ok, sources ok`（`gathered 43 crates`；`licenses ok: 0 errors, 0 warnings, 45 notes`）；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`（T-G11-09）。以上为当前 8 成员基线复跑；T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 策略后的许可证配置、当前 8 工作区 + 60 外部包（68 包）判定与负向证明以 `workspace-skeleton.md` §6、CI 输出与 `deliveries/T-L03/evidence/` 历史证据为准。
+`cargo deny --all-features --log-level info check advisories bans licenses sources`（基线复跑 exit=0）：`advisories ok, bans ok, licenses ok, sources ok`（`gathered 43 crates`；`licenses ok: 0 errors, 0 warnings, 45 notes`）；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`（T-G11-09）。以上为当前 8 成员基线复跑；T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 策略后的许可证配置、当前 8 工作区 + 60 外部包（68 包）判定与负向证明以 `workspace-skeleton.md` §6、CI 输出与 `deliveries/T-L03/evidence/` 历史证据为准。 【外部历史】
 
 `cargo audit`（基线复跑 exit=0）：`Scanning Cargo.lock for vulnerabilities (68 crate dependencies)`，0 漏洞；`--json` 中 `"lockfile":{"dependency-count":68}`、`"vulnerabilities":{"found":false,"count":0}`。
 
@@ -471,7 +471,7 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
 | `pkg-config` | 0.3.34 | build-only | MIT OR Apache-2.0 |
 | `shlex` | 2.0.1 | build-only | MIT OR Apache-2.0 |
 | `vcpkg` | 0.2.15 | build-only | MIT/Apache-2.0 |
-- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖冻结平台矩阵（Linux x64 CI + Windows x64 必含平台）。**T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 将白名单精确为 7 项（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）并显式拒绝 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` 等 copyleft**（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）；当前配置、逐包判定与输出以 `workspace-skeleton.md` §6、`deny.toml` 与 CI 输出为准（历史证据见 `deliveries/T-L03/evidence/`），**许可证清单与拒绝族待用户最终确认**。`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 基线实测 tier1/3=16、tier2=60 MATCH。**仍未覆盖部分**：`wasm32-*` 目标（wasm-only 可选链与 25 个非目标条件边中的 `unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0` 等）不在 deny 目标图中，未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 按 `Cargo.lock` 全量扫描（68 包）含这些包的漏洞公告。
+- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖冻结平台矩阵（Linux x64 CI + Windows x64 必含平台）。**T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 将白名单精确为 7 项（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）并显式拒绝 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` 等 copyleft**（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）；当前配置、逐包判定与输出以 `workspace-skeleton.md` §6、`deny.toml` 与 CI 输出为准（历史证据见 `deliveries/T-L03/evidence/`），**许可证清单与拒绝族待用户最终确认**。`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 基线实测 tier1/3=16、tier2=60 MATCH。**仍未覆盖部分**：`wasm32-*` 目标（wasm-only 可选链与 25 个非目标条件边中的 `unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0` 等）不在 deny 目标图中，未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 按 `Cargo.lock` 全量扫描（68 包）含这些包的漏洞公告。 【外部历史】
 - 无 `tokio` / `sqlx` / `napi` / `napi-derive`；无 UI/npm 新增依赖；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
 
 ---
@@ -480,7 +480,7 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
 
 ### 8.1 环境复现（新沙箱）
 
-按 `deliveries/T-B01/env-baseline.md` §8：
+按 `docs/deliveries/T-B01/env-baseline.md` §8：
 
 ```bash
 PROXY=http://127.0.0.1:18080
@@ -501,11 +501,11 @@ rustc --version && cargo --version && cargo deny --version && cargo audit --vers
 
 ### 8.2 应用补丁与验证
 
-前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；当前 8 成员基线为根提交 `6be4456`（树 `a8b4965…`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。
+前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；当前 8 成员基线为根提交 `6be4456`（树 `a8b4965…`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。 【外部历史】
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-mkdir -p /workspace/dsh-dao-rust-clean && cd /workspace/dsh-dao-rust-clean
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+mkdir -p <历史工作区>/dsh-dao-rust-clean && cd <历史工作区>/dsh-dao-rust-clean
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
@@ -516,7 +516,7 @@ git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 夹具定位：若共享目录路径不同，可设置 `DAO_SYNTHETIC_FIXTURES=/path/to/rust-rewrite-synthetic/synthetic`；或把 T-B02 夹具复制到仓库 `fixtures/rust-rewrite-synthetic/`（测试按 §6.2 顺序解析）。
 
 ```bash
-cd /workspace/dsh-dao-rust-clean
+cd <历史工作区>/dsh-dao-rust-clean
 export PATH="$HOME/.cargo/bin:$PATH"
 cargo check --workspace --all-targets --locked
 cargo test --workspace --locked
@@ -551,7 +551,7 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 
 ## 9. 交付物与证据
 
-交付副本目录 `deliveries/T-I11/` 实际包含（与 `FILES.tsv`/`SHA256SUMS.txt` 一致）：
+交付副本目录 `docs/deliveries/T-I11/` 实际包含（与 `FILES.tsv`/`SHA256SUMS.txt` 一致）：
 
 - `T-G18-doc-sync.patch`（G18-01/G18-02 文档同步补丁，可干净应用于根提交 `6be4456`；仅改 `docs/rust-rewrite/workspace-skeleton.md` 与 `docs/rust-rewrite/ledger-format.md`）
 - `T-I11-sqlite-ledger.patch`（T-I11 阶段基于 T-I10 骨架的增量补丁，历史交付文件名）
@@ -560,4 +560,4 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 - `evidence/`（19 个 T-I11 阶段历史证据文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
-（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】

@@ -4,8 +4,8 @@
 |---|---|
 | 任务卡 | T-I17 sidecar JSON-RPC 协议与可执行体（责任角色：后端） |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12(`f67907e8…`) → T-I16 → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) → T-I25(`a7af5c40…`)；**本行为 T-I17 补丁应用基线（止于 T-I25，T-I13/T-I18 为其后链），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
-| 唯一主交付物（总任务卡原名） | `deliveries/T-I17/T-I17-sidecar-rpc.patch` |
-| 本链交付文件名（用户指定） | `deliveries/T-I17/T-I17-sidecar-ipc.patch`（同内容补丁；说明文档 `sidecar-ipc.md`） |
+| 唯一主交付物（总任务卡原名） | `deliveries/T-I17/T-I17-sidecar-rpc.patch` 【外部历史】 |
+| 本链交付文件名（用户指定） | `deliveries/T-I17/T-I17-sidecar-ipc.patch`（同内容补丁；说明文档 `sidecar-ipc.md`） 【外部历史】 |
 | 变更范围 | 实现 `crates/adapters/dao-ipc-protocol`（协议/帧/能力 token/随机源）与 `crates/adapters/dao-plugin-sidecar`（可执行体/服务装配/传输/生命周期），新增测试与本说明；修改两 crate 的 `Cargo.toml` 与 `Cargo.lock`（仅工作区内部依赖边与既有 `serde_json` 直连，**零新增外部 crate**）；不修改 `dao-core`/`dao-config`/`dao-memory`/`dao-substrate`/`dao-mcp` 行为 |
 | 结论 | 自检通过：协议版本、能力 token 拒绝顺序、半包/粘包/超长/脏帧/并发/断连/重启、单实例锁、TCP 令牌错误/缺失/重放、权限位、错误码映射、默认与 all-features 全量测试、deps/unsafe/SPDX/license/deny/audit 均有原始日志；**独立验证归 T-V17，本文件不构成独立验证结论**；Windows 实机未测、真实 DSH 插件未接，详见 §9 |
 
@@ -20,14 +20,14 @@
 3. **依赖**：T-I10、T-I11、T-I12、T-I14、T-I15、T-I16、T-I23、T-I24（本链已叠加 T-I25）；未引入 tokio/N-API/新 crate。
 4. **允许操作**：仅后端实现/协议定义/测试/补丁；同步核心无 tokio；不引入 N-API；按补丁交付；不改主仓库根、不合并、不建分支/PR。
 5. **验收条件**：见 §1 逐条对照（协议版本/错误码/能力 token 拒绝顺序与不提交、生命周期/单写者锁/输出规则、独立启动覆盖 admin/召回/工具/配置/状态方法、有界队列与关停、依赖/unsafe/上限、与 T-I20 兼容口径、不替代 T-I25、补丁干净与手工步骤、独立验证 T-V17）。
-6. **唯一主交付物**：`deliveries/T-I17/T-I17-sidecar-ipc.patch`（本链按用户指定命名；`sidecar-ipc.md` 为随附说明/七项工件）。
+6. **唯一主交付物**：`deliveries/T-I17/T-I17-sidecar-ipc.patch`（本链按用户指定命名；`sidecar-ipc.md` 为随附说明/七项工件）。 【外部历史】
 7. **责任角色**：`dsh-backend`。
 
 ---
 
 ## 1. 验收条件对照（自检口径）
 
-| 卡内验收项 | 落地与自检证据（详见 `deliveries/T-I17/evidence/`） |
+| 卡内验收项 | 落地与自检证据（详见 `deliveries/T-I17/evidence/`） 【外部历史】 |
 |---|---|
 | 1. JSON-RPC DTO/方法/版本协商/取消/大小与并发上限/错误信封/能力 token（签名+过期+scope）及拒绝顺序全部有测试；被拒绝/取消调用不得提交 | `dao-ipc-protocol` 26 个单测（SHA-256/HMAC 向量、帧半包/粘包/超长、JSON-RPC 信封、随机源 fail-closed、能力 token 签名/过期/scope/拒绝顺序/提交回调不触发）；`dao-plugin-sidecar` 7 组服务测试与 9 组服务循环测试（`tests/service_methods.rs`、`tests/server_transport.rs`，含“完整帧+下一帧半包不阻塞”回归）；二进制黑盒 `tests/binary_lifecycle.rs` 校验仅合法 `write_facet` 在账本产生 1 条 ingest、断连（5/20 个排队写）0 条 ingest、空载 CPU 不空转、其余拒绝/取消/过期/跨 scope/篡改均 0 条 |
 | 2. 生命周期：stdin/管道 EOF、父进程退出/强杀、优雅关停、孤儿回收设计、单写者锁第二实例拒绝、stdout/stderr 规则 | `tests/binary_lifecycle.rs`：`--watch-stdin` EOF 退出、`--parent-pid` 已死亡退出、`kill()` 后同路径重启清理陈旧 socket、双实例第二个非零退出且 stderr 含 `already running`（无私有路径）；`tests/server_transport.rs` 覆盖 RPC `shutdown` 后退出并停止 accept、`idle_timeout`；stdout 为空、stderr 无正文/凭据/绝对路径断言；MCP stdout 仅协议帧由 T-I25 既有测试保持（本卡未改 `dao-mcp`） |
@@ -258,7 +258,7 @@
 - **依赖**：零新增外部 crate/feature。`dao-ipc-protocol` 新增对工作区既有 `serde_json = "1.0.157"` 的直连（已在外层依赖计数与白名单中）；`dao-plugin-sidecar` 新增对工作区内部 `dao-config`/`dao-memory` 与既有 `serde_json` 的依赖；`Cargo.lock` 仅更新这两个包的依赖列表，无新包版本。
 - **unsafe**：两个 crate 根部 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 为 0。
 - **SPDX**：所有新增/修改 `.rs` 首部含 `// SPDX-License-Identifier: MIT` 与 `// Copyright (c) 2026 DSH-DAO`。
-- 门禁日志：`scripts/check-deps.py`、`scripts/check-unsafe.sh`、`scripts/check-spdx-headers.py`、`scripts/check-license-policy.py`、`cargo deny --all-features …`、`cargo audit`（见 `deliveries/T-I17/evidence/`）。
+- 门禁日志：`scripts/check-deps.py`、`scripts/check-unsafe.sh`、`scripts/check-spdx-headers.py`、`scripts/check-license-policy.py`、`cargo deny --all-features …`、`cargo audit`（见 `deliveries/T-I17/evidence/`）。 【外部历史】
 
 ---
 
@@ -305,7 +305,7 @@ git apply -R T-I17-sidecar-ipc.patch
 
 ## 11. 验证证据索引
 
-交付目录 `deliveries/T-I17/evidence/` 保存原始日志：环境版本、正/反向干净 apply 与树对比、协议与 sidecar 测试、全量默认/all-features 测试计数、`cargo metadata --locked`、依赖预算、unsafe、SPDX、license policy、cargo-deny、cargo-audit、权限/令牌/生命周期相关测试输出。独立验证者可按上述命令复跑。
+交付目录 `deliveries/T-I17/evidence/` 保存原始日志：环境版本、正/反向干净 apply 与树对比、协议与 sidecar 测试、全量默认/all-features 测试计数、`cargo metadata --locked`、依赖预算、unsafe、SPDX、license policy、cargo-deny、cargo-audit、权限/令牌/生命周期相关测试输出。独立验证者可按上述命令复跑。 【外部历史】
 
 ---
 
@@ -326,7 +326,7 @@ git apply -R T-I17-sidecar-ipc.patch
 | F-02 随机源 fail-open | 握手服务端 nonce 生成失败即拒绝握手且不消耗令牌，删除零值回退；启动期随机源错误传播并拒绝启动；新增故障注入随机源辅助函数 | `auth.rs`、`random.rs`；`handshake_fails_closed_when_random_source_fails`、`random_source_failure_is_fail_closed_without_zero_fallback`；文档 §3.2 |
 | F-03 畸形通知回 `id:null` | `ParsedMessage::Invalid` 增加 `is_notification`；通知（无 id）一律不回包，只记 stderr；非致命保持连接，致命断开 | `jsonrpc.rs`、`server.rs`；`server_transport.rs` 畸形通知测试、`binary_lifecycle.rs::malformed_notifications_only_log_to_stderr_without_reply`；文档 §4.1 |
 | F-04 畸形 scope/cancelled 抢占拒绝顺序 | ADR 入口先宽松提取 token/scope/cancelled 并授权，授权后才校验字段类型；坏令牌/过期/跨 scope 优先返回 ADR 拒绝码 | `service.rs`；`service_methods.rs::adr_authorization_precedes_parameter_validation`；文档 §4.6 |
-| F-05 测试数量表述不实 | 更正首轮实际新增 54、删除 1（说明占位测试与可删原因）、净增 53；加修复 5 与 R-01 2 后合计新增 61、删除 1、净增 60，最终 493/501 | §12 与 `evidence/summary-counts.log` |
+| F-05 测试数量表述不实 | 更正首轮实际新增 54、删除 1（说明占位测试与可删原因）、净增 53；加修复 5 与 R-01 2 后合计新增 61、删除 1、净增 60，最终 493/501 | §12 与 `evidence/summary-counts.log` 【外部历史】 |
 | R-01 半包阻塞已完成帧 | `pending` 非空时无论缓冲区是否有下一帧半包均使用 1ms 有界短超时轮询，超时即分发已完成帧；空闲时阻塞读不忙等；保留 EOF 未完成尾帧丢弃与断连取消语义 | `server.rs`；`server_transport.rs::complete_frame_with_partial_next_frame_responds_and_eof_closes`（①完整帧+1 字节→第一帧有界响应、②补齐第二帧正常、③完整帧+半帧+EOF 先响应后关闭）；`binary_lifecycle.rs::idle_server_cpu_does_not_spin`（④）；文档 §4.1 |
 
 ## 14. 结论与待办

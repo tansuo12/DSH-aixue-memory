@@ -4,9 +4,9 @@
 |---|---|
 | 任务卡 | T-I16 — 配置体系、版本迁移与 persona/skill 个性化扩展 |
 | 责任角色 | 后端 |
-| 契约基线 | `deliveries/T-C01/contract-baseline.md` §5（配置字段与默认值）、§8（设计总纲核验条目） |
-| 基线链路 | T-I10 工作区骨架 + T-I11/T-I22 当前账本交付（`deliveries/T-I10/`、`deliveries/T-I11/`、`deliveries/T-I22/` 当前件）；补丁在此基础上新增核心 crate `crates/core/dao-config` |
-| 唯一主交付物 | `deliveries/T-I16/T-I16-config-extensions.patch`（同目录说明文档与证据） |
+| 契约基线 | `docs/deliveries/T-C01/contract-baseline.md` §5（配置字段与默认值）、§8（设计总纲核验条目） |
+| 基线链路 | T-I10 工作区骨架 + T-I11/T-I22 当前账本交付（`docs/deliveries/T-I10/`、`docs/deliveries/T-I11/`、`docs/deliveries/T-I22/` 当前件）；补丁在此基础上新增核心 crate `crates/core/dao-config` |
+| 唯一主交付物 | `deliveries/T-I16/T-I16-config-extensions.patch`（同目录说明文档与证据） 【外部历史】 |
 | 结论 | 统一配置模型、严格 JSON、`configVersion` 与 v0→v1 迁移、参照本体字段 schema/默认值/边界、策略预设、embedding 解析与凭据脱敏、persona/工具预设、skill 配置加载面、13 个扩展点契约与注册表全部落地并测试通过；独立形态零 JS/YAML 求值 |
 
 > 本文件随 T-I16 补丁写入仓库 `docs/rust-rewrite/config-extensions.md`；共享交付目录保留同名副本。
@@ -48,7 +48,7 @@
     "dao-memory": {
       "strategy": "balanced",
       "topK": 5,
-      "scope": { "tenantId": "local", "workspaceId": "/workspace", "ownerId": "host" },
+      "scope": { "tenantId": "local", "workspaceId": "<历史工作区>", "ownerId": "host" },
       "embedding": {
         "enabled": false,
         "provider": "openai",
@@ -442,7 +442,7 @@ cargo deny check
 cargo audit
 ```
 
-真实输出与干净仓库复验记录见 `deliveries/T-I16/evidence/`。
+真实输出与干净仓库复验记录见 `deliveries/T-I16/evidence/`。 【外部历史】
 
 ---
 
@@ -453,7 +453,7 @@ cargo audit
 - 新增 crate `dao-config`：edition 2024、`rust-version = "1.100.1"`、MIT、`#![forbid(unsafe_code)]`。
 - T-I16 新增直接依赖 1 个：`serde_json = "1.0.157"`（MIT OR Apache-2.0），用于严格 JSON 解析/序列化；未引入 YAML/JS 引擎、HTTP/TLS、`tokio`、`sqlx`、N-API。该版本已在基线链（T-I11 账本）的 `Cargo.lock` 中，本补丁只在 `dao-config` 声明并重新生成 `Cargo.lock`（新增 `dao-config` 成员条目，无新增外部 crate 版本）。
 - 许可头：T-I16 新增的全部 `.rs` 源文件（`crates/core/dao-config/src/*.rs` 与 `tests/*.rs`）首两行为 `// SPDX-License-Identifier: MIT` 与 `// Copyright (c) 2026 DSH-DAO`；`tests/error_codes.rs::new_source_files_carry_spdx_and_copyright_header` 在 `cargo test` 中自检。当前基线链未包含 T-L01 的 `scripts/check-license-registry.py`，交付证据中以等价扫描命令（见 §12.3）自检并保留原始输出；待 T-L01 脚本并入后可直接复跑。
-- 基线链（T-I10 + T-I11 + T-I22）合并后，`scripts/check-deps.py` 口径：运行时直接依赖 3（`rusqlite`、`serde_json`、`unicode-normalization`，≤10）、运行时外部合计 16（≤60）、锁文件外部合计 31（≤60），全部 `rust-version <= 1.100.1`；`cargo deny`（T-L03 沿用 T-B04 的 7 项 SPDX 白名单 + copyleft 拒绝族；许可证清单与拒绝族待用户最终确认）与 `cargo audit` 均 0 错误、0 漏洞；`unsafe` 扫描 5/5 crate 根部 `#![forbid(unsafe_code)]`、token 0。依赖预算、`unsafe` 扫描检测结果见 `deliveries/T-I16/evidence/`。
+- 基线链（T-I10 + T-I11 + T-I22）合并后，`scripts/check-deps.py` 口径：运行时直接依赖 3（`rusqlite`、`serde_json`、`unicode-normalization`，≤10）、运行时外部合计 16（≤60）、锁文件外部合计 31（≤60），全部 `rust-version <= 1.100.1`；`cargo deny`（T-L03 沿用 T-B04 的 7 项 SPDX 白名单 + copyleft 拒绝族；许可证清单与拒绝族待用户最终确认）与 `cargo audit` 均 0 错误、0 漏洞；`unsafe` 扫描 5/5 crate 根部 `#![forbid(unsafe_code)]`、token 0。依赖预算、`unsafe` 扫描检测结果见 `deliveries/T-I16/evidence/`。 【外部历史】
 - 选择 `serde_json` 的理由：严格 JSON 是独立形态配置的硬边界；复用已在账本分支使用的成熟解析器，避免自写解析器引入边界缺陷。
 
 ### 11.2 风险与遗留
@@ -474,6 +474,7 @@ cargo audit
 - 工具链：Rust 1.100.1（`rust-toolchain.toml`）、`gcc`/`make`（`rusqlite` bundled 需要 C 编译链）、`python3`、`cargo-deny`、`cargo-audit`。
 - 基线链以各交付目录当前件为准，按顺序应用：
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
 git apply --check deliveries/T-I10/T-I10-workspace-skeleton.patch
 git apply deliveries/T-I10/T-I10-workspace-skeleton.patch
@@ -518,7 +519,7 @@ PY
 
 ### 12.4 回退
 
-仅回退本卡：`git apply -R deliveries/T-I16/T-I16-config-extensions.patch`（随后按需 `git checkout -- Cargo.lock`）；回退顺序与基线补丁相反。
+仅回退本卡：`git apply -R deliveries/T-I16/T-I16-config-extensions.patch`（随后按需 `git checkout -- Cargo.lock`）；回退顺序与基线补丁相反。 【外部历史】
 
 ---
 

@@ -6,8 +6,8 @@
 | 责任角色 | 合规（dsh-consistency-governor） |
 | 日期 | 2026-12-20 |
 | 复核性质 | 文档事实与熵治理；**不做实现验证**（未构建、未运行 TS spec；运行时等价性归 T-V20/T-V30） |
-| 被审 1 | `deliveries/T-C01/contract-baseline.md`（126015 B / 1264 行，sha256 `cf97e317…f5f0748`） |
-| 被审 2 | `deliveries/T-C02/ui-contract-baseline.md`（69215 B / 949 行，sha256 `5facb1d0…8bb8d9c`） |
+| 被审 1 | `docs/deliveries/T-C01/contract-baseline.md`（126015 B / 1264 行，sha256 `cf97e317…f5f0748`） |
+| 被审 2 | `docs/deliveries/T-C02/ui-contract-baseline.md`（69215 B / 949 行，sha256 `5facb1d0…8bb8d9c`） |
 | 结论 | **不干净：1 项阻塞、11 项非阻塞**。两份基线的可核验事实（计数、契约集合、指纹、追溯表）与参照本体一致；问题集中在「与 2026-12-20 裁定记录的同步」与「引用证据链精度」 |
 
 ---
@@ -35,7 +35,7 @@
 | T-C02 裁定记录 | `5d0b476e…f63c15f` | 同 | 一致，11237 B |
 | 参照本体压缩包 | T-C02 头声明 `bcee2666…83163c` | 同 | 一致 |
 
-参照本体解压至工作区副本 `governance/T-G20/handoff/`（283 文件：参照本体 270 + `docs/` 11 + 根 README + MANIFEST；`MANIFEST.json.files` 计 282 项，与 v8 §4.1/§0.3 一致）。**未写回共享目录。**
+参照本体解压至工作区副本 `governance/T-G20/handoff/`（283 文件：参照本体 270 + `docs/` 11 + 根 README + MANIFEST；`MANIFEST.json.files` 计 282 项，与 v8 §4.1/§0.3 一致）。**未写回共享目录。** 【外部历史】
 
 ### 2.2 检索方法与命令（全部只读）
 
@@ -126,7 +126,7 @@
 ### G20-07（非阻塞）输入文档路径与自定 `docs/` 约定冲突
 
 - **位置**：T-C01 L8–L10（输入文档 v8 / 方案 A / 任务图）。
-- **证据**：§路径约定称「`docs/...` 指参照本体内 `docs/...`」；参照本体 `docs/` 仅 11 份历史文档（`docs/plans/*` 8 + `docs/subsystems/*` 3），**不含** `dao-rust-intent-clarification-2026-12-19.md`、`dao-rust-proposal-2026-12-19.md`、`dao-rust-task-graph-routing-2026-12-19.md`（后三者在团队共享 `rust-rewrite/docs/`）。`audit_refs2.py` 按约定解析判 `NO-SUCH-FILE`。
+- **证据**：§路径约定称「`docs/...` 指参照本体内 `docs/...`」；参照本体 `docs/` 仅 11 份历史文档（`docs/plans/*` 8 + `docs/subsystems/*` 3），**不含** `dao-rust-intent-clarification-2026-12-19.md`、`dao-rust-proposal-2026-12-19.md`、`dao-rust-task-graph-routing-2026-12-19.md`（后三者在团队共享 `rust-rewrite/docs/`）。`audit_refs2.py` 按约定解析判 `NO-SUCH-FILE`。 【外部历史】
 - **影响**：T-V01/T-V02 在不持有团队 docs 的环境按约定无法取得基准文档；跨环境复核不可复现。
 - **建议修复角色**：T-C01 作者（dsh-backend）；或在文档中明确「团队 docs 与参照本体 docs 两类前缀」。
 
@@ -194,14 +194,14 @@
 1. 未运行任何 TS spec、未构建、未安装依赖；「行为等价」不在本报告结论范围内（任务边界：测试角色负责行为，治理只答事实漂移与熵）。
 2. 未核对 T-C01 §5.10 策略预设表的全部 37×3 数值与 `strategy.ts` 逐格比对（只核对 preset 数量、字段集合与 UI 侧 37 值一致性）；未逐条核对 `dao-memory` 103 字段的每个默认值常量（核对了表内抽样与全部行号存在性/非空，未核对每个默认值语义）。
 3. 未核对 T-C02 §9.3 七态状态机、§3.2 每个字段的类型细节（只核对类型名集合与数量）。
-4. 未对 `docs/plans/*` 11 份历史文档做漂移比对（不属于本次两份基线的直接基准）。
+4. 未对 `docs/plans/*` 11 份历史文档做漂移比对（不属于本次两份基线的直接基准）。 【外部历史】
 5. 未核对共享目录其它交付物（`T-C01-contract-baseline.patch`、`T-C02` 补丁内容）；补丁是否与 md 一致属交付物一致性，未在本次范围内展开。
 
 ---
 
 ## 附录 A：复核脚本与关键输出
 
-脚本（只读，位于工作区）：`governance/T-G20/tools/verify_refs.py`、`verify_content.py`、`audit_refs2.py`；参照本体副本 `governance/T-G20/handoff/`。
+脚本（只读，位于工作区）：`governance/T-G20/tools/verify_refs.py`、`verify_content.py`、`audit_refs2.py`；参照本体副本 `governance/T-G20/handoff/`。 【外部历史】
 
 ```text
 # 1) T-C01 自带自检复跑（脚本按末围栏抽取）
@@ -287,4 +287,4 @@ $ sha256sum dao-rust-handoff-2026-12-19.zip  # bcee2666…83163c，与 T-C02 头
 
 ---
 
-[Context: 已用约 74%；状态摘要：T-G20 已完成两份基线的全量引用解析（703+19 处）、143 项结构与集合核对、48 处内容抽样、18 项指纹与 4 项哈希复算，产出 1 阻塞 + 11 非阻塞发现；后续若继续执行 T-G10/T-G30，建议新开上下文并只携带本报告路径与「G20-01 阻塞、G20-03/04 需在 T-G10 前清零」两项结论；压缩建议：无需保留本轮的参照本体全文与源码片段，仅保留 `governance/T-G20/tools/*.py` 与报告。]
+[Context: 已用约 74%；状态摘要：T-G20 已完成两份基线的全量引用解析（703+19 处）、143 项结构与集合核对、48 处内容抽样、18 项指纹与 4 项哈希复算，产出 1 阻塞 + 11 非阻塞发现；后续若继续执行 T-G10/T-G30，建议新开上下文并只携带本报告路径与「G20-01 阻塞、G20-03/04 需在 T-G10 前清零」两项结论；压缩建议：无需保留本轮的参照本体全文与源码片段，仅保留 `governance/T-G20/tools/*.py` 与报告。] 【外部历史】

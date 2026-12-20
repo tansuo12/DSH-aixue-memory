@@ -5,7 +5,7 @@
 | 任务卡 | T-I18 独立形态装配（CLI/严格配置/MCP 集成/本地 RPC）（责任角色：后端 `dsh-backend`） |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12(`f67907e8…`) → T-I16 → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) → T-I25(`a7af5c40…`) → T-I17(`fc7b31e5…`，已通过 T-V17) → **T-I13(`aafc214c6d33431685d8bfa80bb25fb64cb26d8548a3bbb8aa8871ea79f1a408`，294467 B，前置依赖)** → T-I18 |
 | 前置依赖 | **T-I13 迁移工具（独立补丁 `aafc214c…`，先于本补丁应用）**；本补丁不修改、不内嵌 T-I13 的迁移库/CLI/测试/文档，也不改动 T-I13 的 `Cargo.lock` 包条目；迁移引擎通过工作区库依赖直接调用 `dao-core::migration` 公开接口（`migrate/verify/verify_with_input_overrides/rollback/export/inspect_status`、`MigrateOptions`、`MigrationError`、`INPUT_CATEGORIES`），由 `dao-standalone` 内薄适配层保持原有 CLI 参数/JSON 输出/退出码契约；不复制迁移引擎、不启动子进程、不新增 T-I13 接口 |
-| 唯一主交付物 | `deliveries/T-I18/T-I18-standalone.patch`（说明文档 `deliveries/T-I18/standalone.md`，仓库内 `docs/rust-rewrite/standalone.md` 同内容） |
+| 唯一主交付物 | `deliveries/T-I18/T-I18-standalone.patch`（说明文档 `deliveries/T-I18/standalone.md`，仓库内 `docs/rust-rewrite/standalone.md` 同内容） 【外部历史】 |
 | 变更范围 | 新增 `dao-memory::assembly` 真实装配层；重写 `dao-mcp` 入口接线真实依赖；实现 `dao-standalone` CLI/MCP/本地 RPC 与 T-I13 迁移库调用适配（`src/migration.rs`）；`dao-plugin-sidecar` 新增 `SidecarService::from_parts` 复用；新增 11 个默认（12 个 all-features）测试与本文档；**不修改 T-I13 任何源码/测试/文档** |
 | 硬约束 | 零新增外部 crate/feature（tier2 维持 60/60）；无 `unsafe`；无新增稳定错误码；日志/错误不含正文、凭据、绝对私有路径；SPDX 头齐全 |
 | 结论 | 自检通过：真实端到端配置→账本→冷索引→向量/embedding→12 工具→MCP stdio、失败矩阵、开关组合、重启与单实例锁、迁移命令委托、默认/all-features 全量测试与全部门禁；**独立验证归 T-V18，本文件不构成独立验证结论**；Windows 实机与真实 DSH 宿主未测（见 §9） |
@@ -19,7 +19,7 @@
 3. **依赖**：T-I13（独立前置补丁）、T-I16、T-I17、T-I25。
 4. **允许操作**：后端实现/测试/补丁；不引入 JS/YAML 引擎；不引入重型 CLI 库；不修改主仓库根、不合并。
 5. **验收条件**：见 §1 逐条对照。
-6. **唯一主交付物**：`deliveries/T-I18/T-I18-standalone.patch`。
+6. **唯一主交付物**：`deliveries/T-I18/T-I18-standalone.patch`。 【外部历史】
 7. **责任角色**：`dsh-backend`。
 
 ---
@@ -31,7 +31,7 @@
 | 1. CLI 子命令与退出码/stdout/stderr 契约有测试；MCP 命令 stdout 仅协议帧；配置校验失败定位字段且无 JS/YAML 求值 | `crates/bins/dao-standalone/tests/cli.rs`（4 组）：`--help`/无参数/未知命令退出码；`config validate` 输出 JSON 与字段路径错误；`mcp` 子命令 stdout 逐行协议帧、stderr 干净/前缀固定；严格 JSON 拒绝注释/尾逗号（`tests/assembly.rs::config_strict_json_v0_migration_and_field_locating`）；`str::json` 仅 `serde_json`，零 JS/YAML 引擎 |
 | 2. MCP 集成复用 T-I25，不复制第二套工具逻辑；通过 T-I25 契约与 `dao-memory-mcp` 3 spec 行为对照 | `dao-mcp` 与 `dao-standalone mcp` 均调用同一 `assembly::load_and_assemble_with` 与 T-I25 `MemoryMcpServer`；`tests/mcp_e2e.rs` 与 `tests/assembly.rs` 验证 initialize/tools list(6)/tools call/scope 参数拒绝/remember 仅候选/forget 仅撤回本连接候选；冷索引仅 memory；T-I25 既有 29 测试继续通过（二进制测试改为提供严格配置与显式路径） |
 | 3. migrate/verify/rollback 命令调用 T-I13 能力并遵循 dry-run 默认、备份/回滚；本地 RPC 与 T-I17 协议版本一致 | `dao-standalone` 直接依赖工作区 `dao-core::migration` 公开库接口（`src/migration.rs` 仅做参数/输出适配，不复制迁移逻辑、不 spawn 子进程、不新增接口）；`tests/cli.rs::migration_commands_delegate_to_t_i13_real_surface` 在真实新库上执行 migrate dry-run/confirm/verify/status/export/rollback/版本拒绝；`serve` 复用 `SidecarService::from_parts` 与 `dao-ipc-protocol::PROTOCOL_VERSION`，测试断言 `initialize` 返回 `dsh-dao-sidecar` / `1.0` |
-| 4. 依赖/unsafe/密钥检查通过；补丁干净可应用+手工步骤；独立验证 T-V18 通过 | `evidence/deps*.log`（tier2 60/60 未变、direct 3/5）、`unsafe.log`（8/8 forbid、0 token）、`spdx.log`（186/186）、`license-policy.log`、`cargo-deny.log`、`cargo-audit.log`；正向/反向 `git apply --check/--apply` 见 `clean-apply.log`；手工步骤见 §10；**T-V18 由测试角色另行执行，本文档不宣称已通过** |
+| 4. 依赖/unsafe/密钥检查通过；补丁干净可应用+手工步骤；独立验证 T-V18 通过 | `evidence/deps*.log`（tier2 60/60 未变、direct 3/5）、`unsafe.log`（8/8 forbid、0 token）、`spdx.log`（186/186）、`license-policy.log`、`cargo-deny.log`、`cargo-audit.log`；正向/反向 `git apply --check/--apply` 见 `clean-apply.log`；手工步骤见 §10；**T-V18 由测试角色另行执行，本文档不宣称已通过** 【外部历史】 |
 
 ---
 

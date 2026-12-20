@@ -4,10 +4,10 @@
 |---|---|
 | 任务卡 | T-V24 独立验证 12 个模型工具（责任角色：`dsh-test-engineer`；独立于实现者） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I24/`：18 文件 / 405303B；补丁 `T-I24-tools-registry.patch` 268848B / `11ecf0a91b8d69da03c689114cf64205263f878dee404a44fd293caafa04583c`；文档 `tools-registry.md` 27597B / `9f4406a745954014033b632999b412a9502f97275f34a4be8b0b4e4b1fbf92a8`；`FILES.tsv` `7795d652…`；`SHA256SUMS.txt` `55e2e37a…`；`evidence/` 14 份 |
+| 被验对象 | `deliveries/T-I24/`：18 文件 / 405303B；补丁 `T-I24-tools-registry.patch` 268848B / `11ecf0a91b8d69da03c689114cf64205263f878dee404a44fd293caafa04583c`；文档 `tools-registry.md` 27597B / `9f4406a745954014033b632999b412a9502f97275f34a4be8b0b4e4b1fbf92a8`；`FILES.tsv` `7795d652…`；`SHA256SUMS.txt` `55e2e37a…`；`evidence/` 14 份 【外部历史】 |
 | 当前链 | T-I10 → T-I11 → T-I22 → T-I12(`f67907e8…`) → T-I16(`e03ba31f…`) → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) |
 | 环境 | Linux x86_64（6.18.5），rustc/cargo 1.100.1，cargo-deny 0.22.3，cargo-audit 0.23.0，Python 3.13.5，python-zig 0.16.0；`CARGO_NET_OFFLINE=true`；无系统 gcc，临时 zig cc/ar 包装仅用于环境适配（不进入仓库） |
-| 唯一主交付物 | 本文件 `verification/T-V24-tools-verify.md` + `verification/T-V24-evidence/` |
+| 唯一主交付物 | 本文件 `verification/T-V24-tools-verify.md` + `verification/T-V24-evidence/` 【外部历史】 |
 
 ---
 
@@ -29,14 +29,14 @@
 | 8 | 测试自数（404/412、新增 42、既有未删改）与门禁 | 通过 | 0（`cargo test` 默认与 all-features exit 0；7 项门禁 exit 0） |
 | 9 | 错误码（新增 0；两码在既有 `MEMORY_*` 40 内） | 通过 | 0（`errorcodes-structure.log` 扫描 + `probe_error_codes_baseline`） |
 
-> 仅报告不修复：未修改共享盘任何交付物；所有复跑在 `/workspace/tv24/` 独立副本进行。
+> 仅报告不修复：未修改共享盘任何交付物；所有复跑在 `<历史工作区>/tv24/` 独立副本进行。
 
 ---
 
 ## 2. 范围与任务
 
 - **验证范围**：T-I24 交付物取件与清单、新链/整链应用、契约对照、P2 门控与零副作用、能力守卫、参数校验与脱敏、语义边界（`remember`/`forget`/展开预算/facet 列表/trace 源失败/向量缓存复用）、并发与幂等（含跨进程单写者）、测试自数、门禁（deps/unsafe/SPDX/许可证正负向/deny/audit）、稳定错误码。
-- **只读验证**：共享盘交付物未改动；链在 `/workspace/tv24/chain_base`、`chain_final`、`chain_replay` 重建；独立探针仅加入 `/workspace/tv24/chain_probe`（副本）的 `tests/probe_t24.rs`，未进入任何交付包。
+- **只读验证**：共享盘交付物未改动；链在 `<历史工作区>/tv24/chain_base`、`chain_final`、`chain_replay` 重建；独立探针仅加入 `<历史工作区>/tv24/chain_probe`（副本）的 `tests/probe_t24.rs`，未进入任何交付包。
 - **非范围**：不修复；不覆盖 Windows；不接真实 Cordis/DSH 宿主、真实 Agent Session、真实 MCP 传输（由 T-I25/T-V25 及后续适配任务承接）；不做性能基准。
 
 ---
@@ -44,7 +44,7 @@
 ## 3. 交付物
 
 - 报告：`verification/T-V24-tools-verify.md`
-- 证据目录：`verification/T-V24-evidence/`（`SHA256SUMS.txt` 同目录）
+- 证据目录：`verification/T-V24-evidence/`（`SHA256SUMS.txt` 同目录） 【外部历史】
   - `delivery-integrity.log`、`chain-apply.log`、`cargo-check.log`
   - `cargo-test-default.log`、`cargo-test-allfeatures.log`、`summary-counts.log`
   - `test-list-base.log`、`test-list-final.log`、`tests-base.txt`、`tests-final.txt`、`tests-final-allfeatures.txt`
@@ -56,15 +56,16 @@
 
 ### 4.1 取件哈希/清单、共享盘 cmp、干净链 — 通过
 
-`evidence/delivery-integrity.log`、`evidence/chain-apply.log`：
+`evidence/delivery-integrity.log`、`evidence/chain-apply.log`： 【外部历史】
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```text
 files=18 bytes=405303
 cd deliveries/T-I24 && sha256sum -c SHA256SUMS.txt：17/17 OK，exit 0
 FILES.tsv：16 数据行，bad=0；actual=16；missing=[] extra=[]
 patch 11ecf0a91b8d69da03c689114cf64205263f878dee404a44fd293caafa04583c（268848B）
 doc   9f4406a745954014033b632999b412a9502f97275f34a4be8b0b4e4b1fbf92a8（27597B）
-共享盘 deliveries/T-I24 vs /workspace/tv24/delivery：diff -rq exit 0
+共享盘 deliveries/T-I24 vs <历史工作区>/tv24/delivery：diff -rq exit 0
 共享盘 T-I14(650d533f…)/T-L03 v4(8ea044d5…) vs implementer 共享副本 cmp exit 0
 ```
 
@@ -82,7 +83,7 @@ T-I24 reapply CHECK=0 APPLY=0
 
 ### 4.2 契约对照 — 通过
 
-依据 `deliveries/T-C01/contract-baseline.md` §3.1/§6.4 与 T-I14 `tools.rs` 的 `tool_contracts()`/`all_twelve_tool_specs()`。独立探针 `probe_contract_12_tools_schema_and_semantics`（`probe-t24.log`）硬编码 T-C01 §3.1 表逐工具比对，并断言 `registry.all_specs() == all_twelve_tool_specs()`、每条注册项与 `tool_contracts()` 的 spec/capability/p2 标记逐项相等：
+依据 `docs/deliveries/T-C01/contract-baseline.md` §3.1/§6.4 与 T-I14 `tools.rs` 的 `tool_contracts()`/`all_twelve_tool_specs()`。独立探针 `probe_contract_12_tools_schema_and_semantics`（`probe-t24.log`）硬编码 T-C01 §3.1 表逐工具比对，并断言 `registry.all_specs() == all_twelve_tool_specs()`、每条注册项与 `tool_contracts()` 的 spec/capability/p2 标记逐项相等：
 
 ```text
 PROBE_CONTRACT registered=12 exposed=12 schema_and_render=PASS
@@ -191,7 +192,7 @@ PROBE_CROSS_PROCESS rust_holds_python=BLOCKED python_holds_rust=LEDGER_WRITER_LO
 
 ### 4.8 测试自数与门禁 — 通过
 
-`evidence/summary-counts.log`、`cargo-test-*.log`、`test-list-*.log`、`gates.log`：
+`evidence/summary-counts.log`、`cargo-test-*.log`、`test-list-*.log`、`gates.log`： 【外部历史】
 
 ```text
 cargo check --workspace --all-targets --locked：exit 0，0 warning/error
@@ -231,7 +232,7 @@ dao-memory：默认 169 → 211（+42）；all-features 219（+8 embedding_http�
 
 ### 4.9 错误码 — 通过
 
-`evidence/errorcodes-structure.log` + `probe_error_codes_baseline`：
+`evidence/errorcodes-structure.log` + `probe_error_codes_baseline`： 【外部历史】
 
 ```text
 baseline_6_1_count=40
@@ -256,9 +257,9 @@ PROBE_ERROR_CODES capability_denied=baseline trace_unavailable=baseline new_stab
 |---|---|---|---|
 | D-01 | 信息（已披露差异） | `Ledger` 适配的 `listFacetSchemas` 通过 scope 内活跃根发现 facetId，再查 schema：仅存在 schema 而无活跃记忆（或仅 superseded 根）的 facet 不列出；TS 参照按 schema 表前缀扫描会列出。与 `tools-registry.md` §4/§7、提示词及 T-I24 卡边界一致，已写入文档与实现测试 | 不修；维持已披露口径 |
 | D-02 | 信息（按卡要求映射） | `trace` 源 `read_events` 失败在 Rust 返回文本 `MEMORY_TRACE_UNAVAILABLE: <detail>`（TS 为抛异常）；与交付文档 §4 一致，正是 T-V24 第 6 项要求核对的映射 | 不修 |
-| D-03 | 低（任务图文档命名漂移，非 T-I24 交付代码） | `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` 中 T-I24 卡写主交付物 `T-I24-model-tools.patch`、T-V24 卡写 `deliveries/T-V24/T-V24-model-tools-verify.md`；实际交付/本报告按用户任务书为 `T-I24-tools-registry.patch` 与 `verification/T-V24-tools-verify.md`。交付文档与补丁内部一致，无功能影响 | 交治理角色后续统一任务图命名 |
+| D-03 | 低（任务图文档命名漂移，非 T-I24 交付代码） | `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` 中 T-I24 卡写主交付物 `T-I24-model-tools.patch`、T-V24 卡写 `deliveries/T-V24/T-V24-model-tools-verify.md`；实际交付/本报告按用户任务书为 `T-I24-tools-registry.patch` 与 `verification/T-V24-tools-verify.md`。交付文档与补丁内部一致，无功能影响 | 交治理角色后续统一任务图命名 【外部历史】 |
 | D-04 | 信息（覆盖说明） | `MemoryToolRegistry` 含 `Box<dyn ToolStore>`（非 `Send`），无法跨线程共享同一 registry；`invoke(&mut self)` 提供编译期串行约束。单写者约束在账本层独立验证（线程 1/7 + 跨进程双向 flock） | 不修；见未覆盖项 |
-| D-05 | 信息（证据备注） | 交付 `evidence/` 中 `clean-apply.log` 等记录了实现者环境路径 `/workspace/ti24/...`；本次在独立路径复跑得到相同结果（4.1） | 不修 |
+| D-05 | 信息（证据备注） | 交付 `evidence/` 中 `clean-apply.log` 等记录了实现者环境路径 `<历史工作区>/ti24/...`；本次在独立路径复跑得到相同结果（4.1） | 不修 |
 
 ---
 
@@ -279,4 +280,4 @@ PROBE_ERROR_CODES capability_denied=baseline trace_unavailable=baseline new_stab
 2. 交治理角色处理 D-03 任务图命名漂移（结论性注记，不阻断实现验收）。
 3. T-V24 未覆盖的真实宿主接线、MCP 传输与 Windows 实测，分别由后续任务（T-I25/T-V25、T-I19/T-V19、T-V30）承接。
 
-[Context: 约 66%｜状态摘要：T-V24 独立验证完成，结论 PASS；取件/链正反向重放、12 工具契约、P2 门控零副作用（内容/mtime/目录/线程/gate=None）、能力守卫、参数校验与脱敏、remember/forget/预算/facet/trace/向量缓存、线程+跨进程单写者、404/412 与 42 新增、全部门禁与错误码 0 新增均独立通过；仅 D-03 任务图命名漂移注记与未覆盖项（Windows、真实宿主、MCP 传输）。报告与证据已落盘 `verification/T-V24-tools-verify.md` 与 `verification/T-V24-evidence/`。]
+[Context: 约 66%｜状态摘要：T-V24 独立验证完成，结论 PASS；取件/链正反向重放、12 工具契约、P2 门控零副作用（内容/mtime/目录/线程/gate=None）、能力守卫、参数校验与脱敏、remember/forget/预算/facet/trace/向量缓存、线程+跨进程单写者、404/412 与 42 新增、全部门禁与错误码 0 新增均独立通过；仅 D-03 任务图命名漂移注记与未覆盖项（Windows、真实宿主、MCP 传输）。报告与证据已落盘 `verification/T-V24-tools-verify.md` 与 `verification/T-V24-evidence/`。] 【外部历史】

@@ -3,10 +3,10 @@
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-G11 — T-I11 账本的治理复核（责任角色：合规/一致性，只发现不修复） |
-| 复核对象（任务钉住快照） | `deliveries/T-I11/`：补丁 `T-I11-sqlite-ledger.patch` sha256 `942c2781…`、`ledger-format.md` sha256 `3814ca23…`（35408B）、21 文件 326826B；独立验证 `governance/T-V11/T-V11-ledger-verify.md`（42169B / `82ce8158…`）；前置骨架 `deliveries/T-I10/`；契约基线 `deliveries/T-C01/contract-baseline.md`（当前版 `8489a997…`）；合成夹具 `deliveries/T-B02/`；任务图 `docs/dao-rust-task-graph-routing-2026-12-19.md` |
+| 复核对象（任务钉住快照） | `docs/deliveries/T-I11/`：补丁 `T-I11-sqlite-ledger.patch` sha256 `942c2781…`、`ledger-format.md` sha256 `3814ca23…`（35408B）、21 文件 326826B；独立验证 `governance/T-V11/T-V11-ledger-verify.md`（42169B / `82ce8158…`）；前置骨架 `docs/deliveries/T-I10/`；契约基线 `docs/deliveries/T-C01/contract-baseline.md`（当前版 `8489a997…`）；合成夹具 `docs/deliveries/T-B02/`；任务图 `docs/dao-rust-task-graph-routing-2026-12-19.md` 【外部历史】 |
 | 复核日期 | 2026-12-20（Asia/Shanghai） |
 | 唯一主交付物 | `governance/T-G11/T-G11-governance-review.md`（本文件） |
-| 执行方式 | 只读复核；在 `/workspace/work/tree` 由 T-I10 骨架 + T-I11 补丁重建 30 文件源码树（`git apply` exit 0；`sha256sums-clean.txt` 30/30 OK），对照参照本体源码、T-C01、T-V11、T-B02 夹具与任务图；未修改任何交付文件 |
+| 执行方式 | 只读复核；在 `<历史工作区>/work/tree` 由 T-I10 骨架 + T-I11 补丁重建 30 文件源码树（`git apply` exit 0；`sha256sums-clean.txt` 30/30 OK），对照参照本体源码、T-C01、T-V11、T-B02 夹具与任务图；未修改任何交付文件 |
 | 结论 | **有阻塞级治理发现，不建议按“已验证通过”归档。** 发现 14 组（高 3、中 8、低 3）：核心实现与契约基线/DDL/错误码/长度上限高度一致，但存在（A）任务图验收条件与 T-I11/T-V11 实际证据范围缺口，（B）共享交付在复核期间被改写导致快照/补丁/验证报告脱节，（C）`workspace-skeleton.md` 与 `ledger-format.md` 文档漂移与覆盖声明夸大，（D）依赖计数口径与 `deny.toml` targets 跨平台审计遮蔽风险 |
 
 ---
@@ -15,10 +15,10 @@
 
 - 逐项核对：`ledger-format.md`（以下行号除特别注明外均针对任务钉住的 `3814ca23` 版本，即补丁内 `docs/rust-rewrite/ledger-format.md`，488 行）↔ `schema.rs` / `store.rs` / `model.rs` / `error.rs` / `governance.rs` / 测试 ↔ 参照本体 `dao-memory-store/src/{contracts,governance,alias,memory-store}.ts`、`dao-memory-cold/src/sqlite-store.ts` ↔ T-C01 §4.1/§5.2/§6.1/§6.2/§6.6 ↔ 任务图 T-I11/T-V11 ↔ T-B02 夹具与 manifest。
 - 独立执行的命令（本复核沙箱）：
-  - `git apply --check/apply` T-I10 + T-I11 补丁；`sha256sum -c deliveries/T-I11/evidence/sha256sums-clean.txt`（30/30 OK，exit 0）；
-  - `sha256sum -c deliveries/T-I11/SHA256SUMS.txt`（当前文件 19/19 OK）；
+  - `git apply --check/apply` T-I10 + T-I11 补丁；`sha256sum -c deliveries/T-I11/evidence/sha256sums-clean.txt`（30/30 OK，exit 0）； 【外部历史】
+  - `sha256sum -c deliveries/T-I11/SHA256SUMS.txt`（当前文件 19/19 OK）； 【外部历史】
   - `cargo metadata --locked --offline --format-version 1`、`cargo tree --workspace --locked --offline --edges normal [--target x86_64-unknown-linux-gnu]`；
-  - `python3 scripts/check-deps.py`（重跑输出与交付 `evidence/deps.log` 逐字节一致，`diff` 无输出，exit 0）；
+  - `python3 scripts/check-deps.py`（重跑输出与交付 `evidence/deps.log` 逐字节一致，`diff` 无输出，exit 0）； 【外部历史】
   - `bash scripts/check-unsafe.sh`（RESULT=PASS，exit 0）；
   - Python 解析脚本比对 T-C01 §6.1/§6.2 与 `ledger-format.md` §5.3/§5.4 的集合与顺序；
   - Python `sqlite3` 探针验证 `PRAGMA quick_check(1)` 对绕过 CHECK 写入的坏行检测，以及 `INSERT OR REPLACE` 在 `lang` 大小写变化时的 alias 身份替换行为。
@@ -33,20 +33,20 @@
 ### T-G11-01【高】T-I11/T-V11 验收条件与实际实现/验证范围不对齐，T-V11 仍判“通过、0 个验收失败项”
 
 - **位置**：
-  - 任务图 `docs/dao-rust-task-graph-routing-2026-12-19.md:282-306`（T-I11/T-V11 验收条件 1/2）；
+  - 任务图 `docs/dao-rust-task-graph-routing-2026-12-19.md:282-306`（T-I11/T-V11 验收条件 1/2）； 【外部历史】
   - `ledger-format.md:25-30`（§1.2 明确不做）、`ledger-format.md:258-260`（§5.5 尚未实现）；
   - `governance/T-V11/T-V11-ledger-verify.md:12,18-27,371`（结论“通过”、U-02 列未实现项）。
 - **证据**：
   - 任务图 T-I11 验收条件 1 要求“outbox 租约/退避/死信/`reconcile`、erasure 先规则后标记再清理/崩溃恢复、别名治理/purge 级联、容量硬上限与结构化错误全部有测试并与 TS 契约一致”；验收条件 2 要求“大小写敏感键与单写者锁测试（第二写者拒绝）通过；Windows 相关路径/锁行为有代码与测试说明（Windows 实测由 T-V30）”。
   - `ledger-format.md:27-30` 写明“不实现迁移工具…不预判…”，`ledger-format.md:260` 明确：“尚未实现（属后续任务）：outbox lease/extract/stage/settle/complete/fail/reconcile 状态机、purge、回忆/冷库/业务工具等”；`store.rs` 无 `lease/extract/stage/settle/complete/fail/reconcile/purge` 方法；全文 `grep -n 'Windows' docs/rust-rewrite/ledger-format.md` 无命中，`ledger-format.md` 无 ledger 路径/锁行为说明。
   - 任务图 T-V11 验收条件 2 要求覆盖“outbox 重启/死信、别名级联、…单写者拒绝”；T-V11 报告 §3.4 仅验证 busy 等待/重试耗尽冲突，未覆盖 outbox 重启/死信、alias purge 级联；T-V11 U-02 将上述缺失列为“后续任务范围未实现”，但报告头部仍判“通过（8 项验证全部通过，0 个验收失败项）”。
-  - 任务图 T-I11 唯一主交付物为 `patches/T-I11-sqlite-store.patch`，实际为 `deliveries/T-I11/T-I11-sqlite-ledger.patch`；T-V11 唯一主交付物为 `verification/T-V11-store-verify.md`，实际为 `governance/T-V11/T-V11-ledger-verify.md`（见 T-G11-11）。
+  - 任务图 T-I11 唯一主交付物为 `patches/T-I11-sqlite-store.patch`，实际为 `deliveries/T-I11/T-I11-sqlite-ledger.patch`；T-V11 唯一主交付物为 `verification/T-V11-store-verify.md`，实际为 `governance/T-V11/T-V11-ledger-verify.md`（见 T-G11-11）。 【外部历史】
 - **影响**：按当前任务图验收正文，T-I11/T-V11 存在未实现/未验证的验收项却被判定通过，后续 T-I12/T-I13/T-I14 会依赖未落地的 outbox/erasure purge 行为；若实际是“范围缩窄”，缺正式裁定记录，属于流程与事实双重漂移。
 - **建议归属任务**：`dsh-eng-manager` 提交 T-C02/人工裁定：要么将 T-I11 验收条件正式缩窄并登记未实现项到后续任务，要么退回 T-I11 补齐 outbox/purge/Windows 说明并发起 T-V11 增补验证；不得由治理代改验收条件。
 
 ### T-G11-02【高】共享 T-I11 交付在复核过程中被改写，与任务钉住快照及补丁内文档不一致
 
-- **位置**：共享 `deliveries/T-I11/ledger-format.md`、`FILES.tsv`、`SHA256SUMS.txt` 与补丁 `T-I11-sqlite-ledger.patch` 内 `docs/rust-rewrite/ledger-format.md`。
+- **位置**：共享 `docs/deliveries/T-I11/ledger-format.md`、`FILES.tsv`、`SHA256SUMS.txt` 与补丁 `T-I11-sqlite-ledger.patch` 内 `docs/rust-rewrite/ledger-format.md`。
 - **证据**：
   - 复核开始时读取与 `sha256sum`：`ledger-format.md` 为 `3814ca23a2b92bf66f45f21b00df888cad1cb0c09efbc83ba3c8bbaca009cb0a`（35408B，21 文件合计 326826B，与任务卡、T-V11 一致）。
   - 复核过程中共享文件被改写：`stat` 显示 `ledger-format.md` `2026-12-20 02:24:00` 变为 36785B；`FILES.tsv`/`SHA256SUMS.txt` `02:24:38` 更新；现在 `sha256sum` 为 `e264905fe9c8365bd6d652a2e24b7278d58fc605e5e9843989d15b5e7324c1c8`，21 文件合计 **328203B**（+1377B）。
@@ -108,17 +108,17 @@
 
 - **位置**：`ledger-format.md:291-297` vs `tests/common/mod.rs:43-74`（尤其 `54-65`）；`T-V11-ledger-verify.md:195`。
 - **证据**：
-  - 文档 §6.2 列顺序为：①`DAO_SYNTHETIC_FIXTURES`；②仓库内 `fixtures/rust-rewrite-synthetic/synthetic`；③共享 T-B02 绝对路径，共 3 项。
-  - `common/mod.rs:54-65` 实际构造 4 个候选：env（若目录下无 `ledger/` 则追加 `synthetic`）、`CARGO_MANIFEST_DIR/../../../fixtures/rust-rewrite-synthetic/synthetic`、`/workspace/fixtures/rust-rewrite-synthetic/synthetic`、共享 T-B02 绝对路径；判定条件是 `candidate.join("ledger/ledger-v12-natural.json").is_file()`。
-  - T-V11 报告 `195` 自己也写出 4 个来源（多了 `/workspace/fixtures/...`），与交付 doc 不一致。
-- **影响**：文档与代码夹具解析顺序不一致；在 `/workspace/fixtures` 存在旧夹具时，测试可能读到非任务预期的夹具而文档读者无法预知优先级。
-- **建议归属任务**：T-I11 文档同步 §6.2（补第 2 项 `/workspace/fixtures/...` 及 env fallback 规则）；或将 `common/mod.rs` 收敛到文档的 3 项（需要改代码时由 T-I11 执行）。
+  - 文档 §6.2 列顺序为：①`DAO_SYNTHETIC_FIXTURES`；②仓库内 `fixtures/rust-rewrite-synthetic/synthetic`；③共享 T-B02 绝对路径，共 3 项。 【外部历史】
+  - `common/mod.rs:54-65` 实际构造 4 个候选：env（若目录下无 `ledger/` 则追加 `synthetic`）、`CARGO_MANIFEST_DIR/../../../fixtures/rust-rewrite-synthetic/synthetic`、`<历史工作区>/fixtures/rust-rewrite-synthetic/synthetic`、共享 T-B02 绝对路径；判定条件是 `candidate.join("ledger/ledger-v12-natural.json").is_file()`。
+  - T-V11 报告 `195` 自己也写出 4 个来源（多了 `<历史工作区>/fixtures/...`），与交付 doc 不一致。
+- **影响**：文档与代码夹具解析顺序不一致；在 `<历史工作区>/fixtures` 存在旧夹具时，测试可能读到非任务预期的夹具而文档读者无法预知优先级。
+- **建议归属任务**：T-I11 文档同步 §6.2（补第 2 项 `<历史工作区>/fixtures/...` 及 env fallback 规则）；或将 `common/mod.rs` 收敛到文档的 3 项（需要改代码时由 T-I11 执行）。
 
 ### T-G11-08【中】依赖计数口径混乱：26 / 31 / 16 混用，26 含 10 个 Linux/Windows 不编译项，文档归属标注不准
 
-- **位置**：`ledger-format.md:375-401`；`workspace-skeleton.md:252-254,314`；`deny.toml:7-10`；`scripts/check-deps.py:34-36`；交付 `evidence/deps.log`；T-V11 U-05（`T-V11-ledger-verify.md:374`）。
+- **位置**：`ledger-format.md:375-401`；`workspace-skeleton.md:252-254,314`；`deny.toml:7-10`；`scripts/check-deps.py:34-36`；交付 `evidence/deps.log`；T-V11 U-05（`T-V11-ledger-verify.md:374`）。 【外部历史】
 - **证据**（本沙箱独立实测）：
-  - `python3 scripts/check-deps.py` 重跑与 `evidence/deps.log` 逐字节一致：`direct_runtime_dependencies=3`、`transitive_dependencies_unique_external=26`（列出 23 个 `transitive` 包）。
+  - `python3 scripts/check-deps.py` 重跑与 `evidence/deps.log` 逐字节一致：`direct_runtime_dependencies=3`、`transitive_dependencies_unique_external=26`（列出 23 个 `transitive` 包）。 【外部历史】
   - `cargo metadata --locked --offline` 解析：`Cargo.lock` 35 包 = 4 工作区 + 31 外部；外部 5 个 build-only 包为 `cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`（31=26+5）。
   - `cargo tree --workspace --locked --offline --edges normal --target x86_64-unknown-linux-gnu` 实际编译外部包 **16**（3 直接 + 13 传递）；`cargo tree`（默认 host）同为 16。
   - 26 与 16 的差额 10 个包来自 `check-deps.py` 的 `is_normal_dep` 只判断 `dep_kinds.kind is None`、不判断 `target`：4 个 wasm 目标包（`sqlite-wasm-rs`、`rsqlite-vfs`、`thiserror`、`thiserror-impl`，元数据边 `libsqlite3-sys -> sqlite-wasm-rs` 的 target 为 `cfg(all(target_family = "wasm", target_os = "unknown"))`）+ 6 个仅经 `cfg(any())`（恒假）边可达的包（`serde`、`serde_derive`、`proc-macro2`、`quote`、`syn`、`unicode-ident`；元数据边 `serde_json -> serde`、`serde_core -> serde_derive` 的 target 均为 `cfg(any())`）。
@@ -129,7 +129,7 @@
 
 ### T-G11-09【中】`deny.toml` 的 `[graph] targets` 仅 Linux x64，会掩盖 Windows/wasm 目标依赖的许可证与安全审计
 
-- **位置**：`deny.toml:3-10,15-16,23-35`；`workspace-skeleton.md:326-333,340-362`；`deliveries/T-I11/evidence/cargo-deny.log`；T-C01 `contract-baseline.md:20`（平台矩阵含 Windows x64 必含）。
+- **位置**：`deny.toml:3-10,15-16,23-35`；`workspace-skeleton.md:326-333,340-362`；`deliveries/T-I11/evidence/cargo-deny.log`；T-C01 `contract-baseline.md:20`（平台矩阵含 Windows x64 必含）。 【外部历史】
 - **证据**：
   - `deny.toml:7-10`：`[graph] targets = ["x86_64-unknown-linux-gnu"]`；注释 `5`：“仅按 CI 目标 Linux x64 解析依赖图，排除 libsqlite3-sys 的 wasm-only 可选依赖链”。`deny.toml:3` 与 `ledger-format.md:402`、`workspace-skeleton.md:256,326` 明确“许可证清单待用户确认”，且 `allow = ["MIT", "Zlib"]`（`deny.toml:16`）确实已登记 `Zlib` 并标注待确认——**这一点已如实登记**。
   - 但 `[graph] targets` 限制下，`cargo deny` 只检查 Linux x64 依赖图；`workspace-skeleton.md:346,360` 的 cargo-deny 日志显示 `gathered 25 crates`、`licenses ok … 25 notes`，而 `Cargo.lock` 有 35 包、外部 31 包；被排除的 wasm 链中含 `unicode-ident 1.0.27` 许可证 `(MIT OR Apache-2.0) AND Unicode-3.0`（`ledger-format.md:400`）等不在 `allow=["MIT","Zlib"]` 简单白名单内的表达式，未接受本次 license/advisory/bans/sources 检查。
@@ -139,7 +139,7 @@
 
 ### T-G11-10【中】新码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 已在当前 T-C01 §6.6 裁定登记，但任务钉住文档/T-V11 仍表述为待确认，口径滞后
 
-- **位置**：`deliveries/T-C01/contract-baseline.md:594-602,819`（当前版 `8489a997…`）；`ledger-format.md:179`（3814ca23 版本）；`T-V11-ledger-verify.md:259,373`（U-04）；共享当前 `ledger-format.md:179,226-231`（e264905f 版本）。
+- **位置**：`docs/deliveries/T-C01/contract-baseline.md:594-602,819`（当前版 `8489a997…`）；`ledger-format.md:179`（3814ca23 版本）；`T-V11-ledger-verify.md:259,373`（U-04）；共享当前 `ledger-format.md:179,226-231`（e264905f 版本）。
 - **证据**：
   - 当前 T-C01 §6.6 写有：“归属说明（U-04 裁定，2026-12-20）：新格式账本需要可辨别的版本拒绝码；硬塞进 `MEMORY_*` 会语义错位。该码为新格式新增、来源 T-I11、非旧基线码，不计入 §6.1 的 40 个 `MEMORY_*`…”；§9.1 计数行也登记 `ledger_new_codes = 1`。
   - 任务钉住 `ledger-format.md:179` 仅解释“新格式自有稳定码，不属于基线 40 个……因参照本体未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码”，未引用 T-C01 §6.6；T-V11 U-04（`373`）仍写“若契约维护者要求必须复用基线码，则需重新确认错误码映射”，并将 U-04 登记为待确认；但 T-C01 mtime `02:23:09`、T-V11 mtime `02:20:50`，即 T-V11 生成早于基线 U-04 裁定。
@@ -149,10 +149,10 @@
 
 ### T-G11-11【中】交付命名/证据清单与任务图、实际目录不一致（含不存在的 `clean-verify.log`）
 
-- **位置**：任务图 `282-306`；`ledger-format.md:479-488`（尤其 `485`）；共享 `deliveries/T-I11/` 实际文件清单（21 文件）。
+- **位置**：任务图 `282-306`；`ledger-format.md:479-488`（尤其 `485`）；共享 `docs/deliveries/T-I11/` 实际文件清单（21 文件）。
 - **证据**：
-  - 任务图 T-I11 唯一主交付物写 `patches/T-I11-sqlite-store.patch`，实际交付是 `deliveries/T-I11/T-I11-sqlite-ledger.patch`；T-V11 唯一主交付物写 `verification/T-V11-store-verify.md`，实际是 `governance/T-V11/T-V11-ledger-verify.md`。
-  - `ledger-format.md:485` 列举交付证据含 `clean-verify.log`，但 `find deliveries/T-I11 -type f` 的 21 个文件中无 `clean-verify.log`（evidence 17 个文件为 exit/log/json/txt 与 `sha256sums-clean.txt`，无 clean-verify）；`workspace-skeleton.md:569,589` 仍引用 T-I10 的 `clean-verify.log`（属于 T-I10 历史内容，但被 T-I11 补丁保留在文档中，与 T-I11 交付清单混读时造成混淆）。
+  - 任务图 T-I11 唯一主交付物写 `patches/T-I11-sqlite-store.patch`，实际交付是 `deliveries/T-I11/T-I11-sqlite-ledger.patch`；T-V11 唯一主交付物写 `verification/T-V11-store-verify.md`，实际是 `governance/T-V11/T-V11-ledger-verify.md`。 【外部历史】
+  - `ledger-format.md:485` 列举交付证据含 `clean-verify.log`，但 `find docs/deliveries/T-I11 -type f` 的 21 个文件中无 `clean-verify.log`（evidence 17 个文件为 exit/log/json/txt 与 `sha256sums-clean.txt`，无 clean-verify）；`workspace-skeleton.md:569,589` 仍引用 T-I10 的 `clean-verify.log`（属于 T-I10 历史内容，但被 T-I11 补丁保留在文档中，与 T-I11 交付清单混读时造成混淆）。
 - **影响**：按任务图/文档路径取交付物会找不到；证据清单与目录不一致削弱可审计性；`clean-verify.log` 缺失说明文档描述未按实际交付更新（或文件遗漏）。
 - **建议归属任务**：T-I11 文档/交付清单负责人补正（或补交/改名并更新 `FILES.tsv`/`SHA256SUMS.txt`）；T-V11 报告路径/任务图由 `dsh-eng-manager` 统一口径。
 
@@ -220,7 +220,7 @@
 
 ## 4. 风险与未决
 
-1. **快照持续漂移风险**：共享 `deliveries/T-I11/` 在本复核期间已被外部改写（T-G11-02）；若后续再有写入，本报告与 T-V11 的哈希基线会继续失效，建议 `dsh-eng-manager` 立即冻结该目录或由交付负责人发布带版本号的新快照，并停止就地修改。
+1. **快照持续漂移风险**：共享 `docs/deliveries/T-I11/` 在本复核期间已被外部改写（T-G11-02）；若后续再有写入，本报告与 T-V11 的哈希基线会继续失效，建议 `dsh-eng-manager` 立即冻结该目录或由交付负责人发布带版本号的新快照，并停止就地修改。
 2. **验收口径未决**：T-I11 任务图要求 outbox 状态机/erasure purge/Windows 说明，交付明确不做；需人工/manager 裁定是缩范围还是补做（T-G11-01）。在裁定前，T-V11 的“通过”不应作为下游任务的完整依赖依据。
 3. **许可证跨平台风险**：`Zlib` 已登记待确认，但 `[graph] targets` 仅 Linux；Windows x64 为必含平台，需补 Windows 目标许可证/漏洞检查或取得用户对目标过滤的明确接受（T-G11-09）。
 4. **未复跑测试**：本沙箱无 C 链接器，未能独立跑 `cargo test`；交付 21 passed 与 `cargo deny/audit` 结果仅来自 `evidence/` 与 T-V11 自述，建议在具备 gcc/cc 的验证环境按 T-V11 §5 再跑一次并留存新日志（尤其若 T-G11-02 的新文档被采纳）。
@@ -247,5 +247,5 @@
 
 ## 6. 复核证据边界声明
 
-- 本报告所有行号：源码/测试行号针对 `/workspace/work/tree`（T-I10 骨架 + `T-I11-sqlite-ledger.patch` 942c2781 应用后的重建树）；`ledger-format.md` 行号针对任务钉住的 `3814ca23` 版本（补丁内文档）。共享当前 `ledger-format.md` 已变为 `e264905f`（499 行），其相对差异见 T-G11-02，引用时请以“钉住快照/补丁内文档”为准。
+- 本报告所有行号：源码/测试行号针对 `<历史工作区>/work/tree`（T-I10 骨架 + `T-I11-sqlite-ledger.patch` 942c2781 应用后的重建树）；`ledger-format.md` 行号针对任务钉住的 `3814ca23` 版本（补丁内文档）。共享当前 `ledger-format.md` 已变为 `e264905f`（499 行），其相对差异见 T-G11-02，引用时请以“钉住快照/补丁内文档”为准。
 - 本报告由合规/一致性角色只读产出，未修改任何交付物、契约基线、夹具、任务图或 T-V11 报告；后续修复须由对应责任角色执行，修复后按治理闭环全量重扫。

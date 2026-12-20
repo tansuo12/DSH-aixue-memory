@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 任务卡 | T-I13 一次性迁移工具与回滚/反向导出（`docs/dao-rust-task-graph-routing-2026-12-19.md` §5.3；rev2 依赖更新为 T-I11、T-I22、T-I12） |
+| 任务卡 | T-I13 一次性迁移工具与回滚/反向导出（`docs/dao-rust-task-graph-routing-2026-12-19.md` §5.3；rev2 依赖更新为 T-I11、T-I22、T-I12） 【外部历史】 |
 | 责任角色 | 后端（dsh-backend） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件）→ T-L03 v4 CI/许可门禁（`8ea044d5…`）→ T-I14 记忆核心（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）→ T-I23 向量/embedding（`74e18c59…`）→ T-I24 工具注册（`11ecf0a9…`）→ T-I25 MCP 工具（`a7af5c40…`）→ T-I17 sidecar IPC（`fc7b31e5…`）；**本行为 T-I13 补丁应用基线（止于 T-I17，T-I13/T-I18 为其后链），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
 | 工具链 | Rust 1.100.1 / edition 2024，固定 `rust-toolchain.toml` |
@@ -14,11 +14,11 @@
 | 工件 | 内容 |
 |---|---|
 | 目标 | 将旧格式存储（domain v9–v12 逻辑表账本、独立 erasure/outbox 表转储、冷索引三表 SQLite、工作记忆/摘要、向量/别名向量、usage-counter、P2 快照、agent-state、forgetting proposals）一次性迁移到新 SQLite 格式（账本 `formatVersion = 1` / `domainVersion = 12` + 冷索引三表），提供 dry-run、备份、独占锁、计数/哈希校验、erasure 优先、幂等、失败不推进、回滚与反向导出。 |
-| 输入 | T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/synthetic`，只读参照）；参照本体 contracts/旧存储源码（只读）；T-I11/T-I22/T-I12/T-I16 及后续链上交付件；T-C01 契约基线。**真实旧数据夹具与旧存储布局说明缺失（外部硬阻塞）。** |
+| 输入 | T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/synthetic`，只读参照）；参照本体 contracts/旧存储源码（只读）；T-I11/T-I22/T-I12/T-I16 及后续链上交付件；T-C01 契约基线。**真实旧数据夹具与旧存储布局说明缺失（外部硬阻塞）。** 【外部历史】 |
 | 依赖 | T-I11、T-I22、T-I12（rev2 任务图）；工作区构建链含 T-I16、T-L03 v4、T-I14/T-I15/T-I23/T-I24/T-I25/T-I17。 |
 | 允许操作 | 在本地工作区新增 `dao-core::migration` 库、`dao-migrate` CLI、测试与 `docs/rust-rewrite/migration.md`；按补丁交付；不修改旧数据原文件（只读）；不引入通用迁移框架；不改主仓库根、不建分支/PR、不合并。 |
 | 验收条件 | ① 支持旧格式 v12 与 v9–v11 读取转化，erasure 规则先迁移且隐藏记录不可读，冲突/别名/outbox/容量语义保持；② dry-run 默认、失败不推进水位、备份/计数/哈希/幂等/反向导出/回滚测试通过，迁移错误码独立于 `MEMORY_*`；③ 合成夹具仅产出 **L2-受限** 证据并升级用户（真实夹具缺失）；④ 独立验证 T-V13 通过（由测试角色另行执行）。 |
-| 唯一主交付物 | `deliveries/T-I13/T-I13-migration.patch`（含库/CLI/测试/文档与手工步骤）；交付目录另附本文件副本 `deliveries/T-I13/migration.md`（七项工件、映射表、限制、验证证据）。 |
+| 唯一主交付物 | `deliveries/T-I13/T-I13-migration.patch`（含库/CLI/测试/文档与手工步骤）；交付目录另附本文件副本 `deliveries/T-I13/migration.md`（七项工件、映射表、限制、验证证据）。 【外部历史】 |
 | 责任角色 | 后端（dsh-backend）；独立验证归 T-V13。 |
 
 ## 2. 范围与非目标
@@ -267,6 +267,7 @@ $ dao-migrate status --target ./corrupt-manifest
 
 ### 10.1 应用补丁与构建
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
 git apply --check deliveries/T-I13/T-I13-migration.patch
 git apply deliveries/T-I13/T-I13-migration.patch
@@ -329,7 +330,7 @@ T-I10（`09e56adf…`）→ T-I11（`0e2e6784…`）→ T-I22（`9cc57cd5…`）
 - 预期且实际的冲突点仅 `Cargo.lock`（上下文相邻包因后续卡片新增 `dao-memory` 等成员而变化）；手工按字母序把 `dao-migrate` 包条目插入 `dao-memory` 与 `dao-plugin-sidecar` 之间，未改动任何依赖集合。
 - `Cargo.toml`（workspace members）与 `crates/core/dao-core/src/lib.rs`（`pub mod migration;`）由 `git apply` 按偏移上下文干净合并（因子后续卡片新增成员/模块）。
 - **未改迁移逻辑、错误码与测试语义**；另为本任务新增的 9 个 Rust 文件补齐统一 SPDX/版权头（`// SPDX-License-Identifier: MIT` + `// Copyright (c) 2026 DSH-DAO`），`dao-migrate/src/main.rs` 保留 crate 级 `#![forbid(unsafe_code)]`，`dao-core` 已有 crate 级 `#![forbid(unsafe_code)]`。
-- 应用结果：`git apply --check`/apply exit 0；`-R --check`、实际 `-R`、再 apply、再 `-R --check` 全 exit 0（见 `evidence/clean-apply.log`）。
+- 应用结果：`git apply --check`/apply exit 0；`-R --check`、实际 `-R`、再 apply、再 `-R --check` 全 exit 0（见 `evidence/clean-apply.log`）。 【外部历史】
 
 ### 11.2 全量测试与门禁
 
@@ -365,7 +366,7 @@ T-I10（`09e56adf…`）→ T-I11（`0e2e6784…`）→ T-I22（`9cc57cd5…`）
 | F-01 对抗（export 拒绝篡改） | 篡改 ledger 行（同计数不同哈希）或删除行（计数变化）后：`export --confirm` 退出码 1，stderr `MIGRATION_VERIFY_FAILED`（`export refused: target integrity check failed: ...`），预置空输出目录保持为空、无 staging 残留；dry-run export 同样拒绝 |
 | F-02 状态诊断 | `migration-manifest.json` 损坏时 `status` 退出码 0，输出 `state="invalid"` 且 `detail` 保留 manifest 解析错误；`verify` 仍报 `MIGRATION_TARGET_INVALID` |
 
-原始命令输出与日志随交付存于 `deliveries/T-I13/evidence/`（含默认/all-features 的 `cargo-test*.log`、`cargo-check*.log`、`deps*.log`，`unsafe.log`、`spdx.log`、`license-policy*.log`、`deny.log`、`audit.log`，`clean-apply.log`、`chain-baseline-apply.log`、`env-versions.txt`、`tree-sha256.txt`，以及迁移 CLI 原始输出与源哈希/mtime 对比）。
+原始命令输出与日志随交付存于 `deliveries/T-I13/evidence/`（含默认/all-features 的 `cargo-test*.log`、`cargo-check*.log`、`deps*.log`，`unsafe.log`、`spdx.log`、`license-policy*.log`、`deny.log`、`audit.log`，`clean-apply.log`、`chain-baseline-apply.log`、`env-versions.txt`、`tree-sha256.txt`，以及迁移 CLI 原始输出与源哈希/mtime 对比）。 【外部历史】
 
 ### 11.4 T-V13 复审整改对照
 

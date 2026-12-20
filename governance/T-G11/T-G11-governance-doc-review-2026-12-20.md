@@ -15,8 +15,8 @@
 
 ### 1.1 `ledger-format.md §7` 31 包全量明细表
 
-- 位置：`deliveries/T-I11/ledger-format.md:393-440`（表头 `402-406`，数据行 `408-438`）。
-- 独立解析结果（Python 解析 Markdown 表 + 对照 `Cargo.lock` / `evidence/deps.log`）：
+- 位置：`docs/deliveries/T-I11/ledger-format.md:393-440`（表头 `402-406`，数据行 `408-438`）。
+- 独立解析结果（Python 解析 Markdown 表 + 对照 `Cargo.lock` / `evidence/deps.log`）： 【外部历史】
 
 ```text
 rows=31, unique names=31
@@ -31,19 +31,19 @@ lock externals=31；missing_in_doc=[]；extra_in_doc=[]；version_mismatches=[]
 deps.log tier2-lock=31；license_mismatches=[]；deps/docs 集合双向一致
 ```
 
-- 版本与 `Cargo.lock` 31 个外部包逐项一致（`rusqlite` 行含 `bundled/libsqlite3-sys/SQLite` 附注，主版本 0.44.0 一致）；许可证与 `evidence/deps.log` 的 31 条 `tier2-lock` 逐项一致（含 `foldhash` Zlib、`unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0`、5 个 build-only 的版本与许可证）。
-- `workspace-skeleton.md` 已改为单向指引：`:212` 与 `:260` 明确“逐包 31 包明细唯一权威表见 `docs/rust-rewrite/ledger-format.md` §7”，本文件 §5.2/§5.3 仅保留口径与汇总；独立 grep 确认 `workspace-skeleton.md` 中无 `bitflags/foldhash/serde_core/cc/vcpkg/sqlite-wasm-rs` 等逐包表格行（`none`）。`ledger-format.md:356` 亦改为“口径说明与汇总见 workspace §5.3，脚本逐包输出见 evidence/deps.log”，不再反向要求 workspace §5.3 提供逐包表。
+- 版本与 `Cargo.lock` 31 个外部包逐项一致（`rusqlite` 行含 `bundled/libsqlite3-sys/SQLite` 附注，主版本 0.44.0 一致）；许可证与 `evidence/deps.log` 的 31 条 `tier2-lock` 逐项一致（含 `foldhash` Zlib、`unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0`、5 个 build-only 的版本与许可证）。 【外部历史】
+- `workspace-skeleton.md` 已改为单向指引：`:212` 与 `:260` 明确“逐包 31 包明细唯一权威表见 `docs/rust-rewrite/ledger-format.md` §7”，本文件 §5.2/§5.3 仅保留口径与汇总；独立 grep 确认 `workspace-skeleton.md` 中无 `bitflags/foldhash/serde_core/cc/vcpkg/sqlite-wasm-rs` 等逐包表格行（`none`）。`ledger-format.md:356` 亦改为“口径说明与汇总见 workspace §5.3，脚本逐包输出见 evidence/deps.log”，不再反向要求 workspace §5.3 提供逐包表。 【外部历史】
 - `deny.toml:5-6` 注释的 6 个包名 `serde、serde_derive、proc-macro2、quote、syn、unicode-ident` 与 `cargo metadata` 中“10 个非 Linux 目标 normal 包减去 wasm 4 个（sqlite-wasm-rs/rsqlite-vfs/thiserror/thiserror-impl）”的 6 个包集合完全一致。措辞小注：元数据中直接 `cfg(any())` 边只有 `serde_json -> serde` 与 `serde_core -> serde_derive` 两条，其余 4 个经 `serde_derive`/wasm 链可达；注释把 6 个统称“cfg(any()) 条件边”略不精确，但包名集合与分类正确，不影响 deny 目标口径。
 
 ### 1.2 口径一致性
 
-`ledger-format.md` 与 `workspace-skeleton.md` 中 3/16/31/16/26、Windows 16/31/16、deny 双目标、`wasm32-*` 未覆盖与 Zlib 待确认口径一致；本沙箱重跑 `check-deps.py` 与 `evidence/deps.log` `diff` 无差异（Linux tier1 3/16、tier2 31、tier3 16 MATCH；此前 Windows 同值）。R-01 判定：**闭合**。
+`ledger-format.md` 与 `workspace-skeleton.md` 中 3/16/31/16/26、Windows 16/31/16、deny 双目标、`wasm32-*` 未覆盖与 Zlib 待确认口径一致；本沙箱重跑 `check-deps.py` 与 `evidence/deps.log` `diff` 无差异（Linux tier1 3/16、tier2 31、tier3 16 MATCH；此前 Windows 同值）。R-01 判定：**闭合**。 【外部历史】
 
 ---
 
 ## 2. R-03 核对结果：已闭合
 
-- 位置：`deliveries/T-I11/ledger-format.md:97`（对照 `deliveries/T-C01` 来源 `contracts.ts:307-333`、`model.rs:1372-1418`、`schema.rs:94-109`）。
+- 位置：`docs/deliveries/T-I11/ledger-format.md:97`（对照 `docs/deliveries/T-C01` 来源 `contracts.ts:307-333`、`model.rs:1372-1418`、`schema.rs:94-109`）。
 - 逐项核对：
   - 必填 7 项：`operationId/tenantId/sourceRef/extractorVersion` 非空、`changeReason` 1..256、`status` 枚举、`attempt ≥ 0`，与 `ingestRecordSchema` 必填字段一一对应；
   - 可选 7 项：`candidate`、`candidates`（≤8）、`dedupe`、`leaseUntil`、`nextAttemptAt`、`resultRevisionId`（允许空串）、`error`（≤512），全部标明 `.optional()`/可空，与契约完全对应；
@@ -54,13 +54,13 @@ deps.log tier2-lock=31；license_mismatches=[]；deps/docs 集合双向一致
 
 ## 3. 契约基线核对结果：通过
 
-- 位置：`deliveries/T-C01/contract-baseline.md`（与 `docs/contract-baseline.md` 同为 `131470B / cb4ee34…`；`T-C01-contract-baseline.patch` 独立应用后重建文件哈希同为 `cb4ee34…`，`cmp` exit 0）。
+- 位置：`docs/deliveries/T-C01/contract-baseline.md`（与 `docs/deliveries/T-C01/contract-baseline.md` 同为 `131470B / cb4ee34…`；`T-C01-contract-baseline.patch` 独立应用后重建文件哈希同为 `cb4ee34…`，`cmp` exit 0）。
 - §6.6（`:594-606`）：
   - 标题“新格式账本稳定错误码（5 个，新格式新增，来源 T-I11/T-I22，非旧基线码）”；
   - 5 行齐全：`LEDGER_FORMAT_VERSION_UNSUPPORTED`（来源 T-I11）、`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED`（后 4 个均来源 T-I22、标注“新格式新增……非旧基线码”）；
   - `:598` 明确 T-I22 的 `MEMORY_PURGE_INCOMPLETE`/`MEMORY_SCOPE_DENIED` 按 §6.1 #29/#32 使用，不新增码。
 - §6.1 独立性：独立解析 §6.1 得 **40 个 `MEMORY_*` 唯一码，0 个 `LEDGER_*`**，未混入新码。
-- §9.1 计数行 `:825` 为 **5**，逐项列明来源 T-I11/T-I22；§9.2 脚本 `ledger_new_codes`（`:1095-1107`）为 5 个并断言来源/非旧基线码；本沙箱抽出文档内嵌自检脚本实跑（`HANDOFF=/workspace/work/handoff DOC=.../contract-baseline.md`）：
+- §9.1 计数行 `:825` 为 **5**，逐项列明来源 T-I11/T-I22；§9.2 脚本 `ledger_new_codes`（`:1095-1107`）为 5 个并断言来源/非旧基线码；本沙箱抽出文档内嵌自检脚本实跑（`HANDOFF=<历史工作区>/work/handoff DOC=.../contract-baseline.md`）：
   ```text
   OK: T-C01 static checks passed
   codes: MEMORY=40 ledger_new=5 governance=21 refusal=4 embedding=10
@@ -78,21 +78,21 @@ deps.log tier2-lock=31；license_mismatches=[]；deps/docs 集合双向一致
 2. **T-V30 承接项**：任务图 `:606-618` 依赖 `T-V21、T-V22`、输入含 T-I22 `ledger-lifecycle.md` 与 T-V22 报告、验收条件 3（`:615`）逐项覆盖 T-I22 §6.3（`:308-315`）6 项未验证清单并加入 WAL/-shm 共享/清理项；与裁定记录 §6.3（`:152-159`）所列逐项一致。
 3. **T-I22→T-V22→T-G10 依赖链**：任务图关键路径 `:172`、T-G10 输入（`:623`）与依赖（`:624` 含 T-V22）、裁定记录 `:39,164` 一致；T-G10 未通过 T-V22 前不得判干净已写明。
 4. **T-I22 补丁基线版本差**：任务图 `:368` 与裁定记录 §6.2（`:145-150`）一致；T-I22 当前 `ledger-lifecycle.md` `d41fdfd9…`、补丁 `8e147f26…` 与裁定记录 §6.4 `:165` 快照一致；在最终 T-I11 树上 `git apply --check T-I22-ledger-lifecycle.patch` exit 0（本沙箱独立验证）。
-5. **目录卫生**：T-I10 目录无 `workspace-skeleton.md`（`find` 仅命中历史补丁文件 `T-I10-workspace-skeleton.patch`）；全共享仅 `deliveries/T-I11/workspace-skeleton.md` 权威副本；T-I11 `FILES.tsv` 22 数据行逐项字节/SHA 匹配、24 文件=22+FILES/SHA 自身、`SHA256SUMS.txt` 22/22 OK；最终 docs 引用的 19 个 evidence 文件全部存在，无 `clean-verify.log` 等幽灵引用（仅 `ledger-format.md:526` 保留“已移除”说明）。
+5. **目录卫生**：T-I10 目录无 `workspace-skeleton.md`（`find` 仅命中历史补丁文件 `T-I10-workspace-skeleton.patch`）；全共享仅 `docs/deliveries/T-I11/workspace-skeleton.md` 权威副本；T-I11 `FILES.tsv` 22 数据行逐项字节/SHA 匹配、24 文件=22+FILES/SHA 自身、`SHA256SUMS.txt` 22/22 OK；最终 docs 引用的 19 个 evidence 文件全部存在，无 `clean-verify.log` 等幽灵引用（仅 `ledger-format.md:526` 保留“已移除”说明）。
 
 ### 4.2 发现 DR-01【低，管理台账内部矛盾】裁定记录 §1.3 的 T-I22 唯一主交付物仍为旧口径
 
-- **位置**：`docs/dao-rust-adjudication-t-g11-2026-12-20.md:37` vs `:161-164`、`docs/dao-rust-task-graph-routing-2026-12-19.md:378`。
+- **位置**：`docs/dao-rust-adjudication-t-g11-2026-12-20.md:37` vs `:161-164`、`docs/dao-rust-task-graph-routing-2026-12-19.md:378`。 【外部历史】
 - **证据**：
   - 裁定记录 `:37` 仍写：“**T-I22**：……唯一主交付物 `patches/T-I22-ledger-lifecycle.patch`（含 `docs/rust-rewrite/ledger-lifecycle.md` 说明）”。
-  - 同一文件 §6.4 `:161-164`：“`ledger-lifecycle.md` 为 T-I22 唯一主交付物” / “任务图 T-I22 唯一主交付物**改为** `docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `deliveries/T-I22/ledger-lifecycle.md`；实现载体为 patch）”。
+  - 同一文件 §6.4 `:161-164`：“`ledger-lifecycle.md` 为 T-I22 唯一主交付物” / “任务图 T-I22 唯一主交付物**改为** `docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `docs/deliveries/T-I22/ledger-lifecycle.md`；实现载体为 patch）”。
   - 任务图 `:378` 已按 §6.4 写 `docs/rust-rewrite/ledger-lifecycle.md`（交付副本为唯一主文档，patch 为实现载体）；T-V22 `:382-383` 亦核验该文档。
 - **影响**：任务图本身与裁定记录 §6.4 一致；但裁定记录前半段仍保留相反口径，读者从 §1.3 取“T-I22 唯一主交付物”会得到与任务图/T-V22 不同的答案。属管理记录内部的未清理旧行。
 - **建议归属**：`dsh-eng-manager`（管理侧台账）；在 §1.3 第 37 行补“唯一主交付物见 §6.4 更新”或直接同步为 `docs/rust-rewrite/ledger-lifecycle.md`。
 
 ### 4.3 发现 DR-02【低，交叉文档指引缺口】T-I22 §7.2 仍写“待裁定/未在 §6.6 登记”，管理侧有裁定但 T-I22 内无指引
 
-- **位置**：`deliveries/T-I22/ledger-lifecycle.md:29,148,226-227,262,328-337,535,544`；`deliveries/T-C01/contract-baseline.md:603-606`（来源引用）；管理侧说明 `docs/dao-rust-adjudication-t-g11-2026-12-20.md:129-143`、任务图 `:8,390`。
+- **位置**：`docs/deliveries/T-I22/ledger-lifecycle.md:29,148,226-227,262,328-337,535,544`；`docs/deliveries/T-C01/contract-baseline.md:603-606`（来源引用）；管理侧说明 `docs/dao-rust-adjudication-t-g11-2026-12-20.md:129-143`、任务图 `:8,390`。 【外部历史】
 - **证据**：
   - T-I22 `:328-337` 标题/表格仍写“不在契约基线 `40+1` 内的新码（4 个，**待裁定**）”，行内状态均为“**待裁定**”；`:330` 称“未在 §6.6 登记的新格式码……建议由用户/经理裁定是否登记到 §6.6”；`:544` 仍写“**4 个新错误码待裁定**：……未在契约基线 §6.6 登记”。
   - 管理侧已有对应说明：裁定记录 §6.1（`:135-143`）裁定将 4 码登记为新格式码、§6 开头 `:131` 说明“按用户指示仅做管理侧裁定与文档同步；不修改 T-I22 实现或文档”；任务图 `:8` 顶部同步说明“4 个 `LEDGER_*` 新码已登记契约基线 §6.6”；T-V22 验收条件 4（`:390`）要求确认已登记。

@@ -31,7 +31,7 @@ T-I10: rows=42, 缺文件=[]，违规=[]；实际 46 文件 = 42 + FILES.tsv + S
 T-I11: rows=22, 缺文件=[]，违规=[]；实际 24 = 22 + 2 清单；SHA256SUMS 22/22 OK
 T-I22: rows=22, 缺文件=[]，违规=[]；实际 24 = 22 + 2 清单；SHA256SUMS 22/22 OK
 T-C01: 2 文件（patch 133396B / 355f2b4f…，contract-baseline 131867B）；T-C01 patch 应用到空仓库后
-       docs/rust-rewrite/contract-baseline.md = 3d69092d…（131867B），与交付 md cmp exit 0
+       docs/deliveries/T-C01/contract-baseline.md = 3d69092d…（131867B），与交付 md cmp exit 0
 ```
 
 > 注：T-I10 `T-I10-workspace-skeleton.patch` 实际 `57513B / 09e56adf…`；`FILES.tsv:11` 与 `SHA256SUMS.txt:10`、T-V10 `:75` 均一致。`4a1aef82…` 是历史旧文档快照（31369B），见 `SUPERSEDED.md:9,15`。
@@ -49,7 +49,7 @@ T-I22 补丁范围复核：12 个 `diff --git` = 8 新增（3 个新源码 `eras
 
 ### 2.3 目录卫生
 
-- T-I10 目录内无 `workspace-skeleton.md` 副本（`find deliveries/T-I10 -name workspace-skeleton.md` 无命中；仅历史补丁 `T-I10-workspace-skeleton.patch` 及 `SUPERSEDED.md` 指向权威 `deliveries/T-I11/workspace-skeleton.md`，`SUPERSEDED.md` 哈希 `9a303852…` 与 T-I10 清单一致）。
+- T-I10 目录内无 `workspace-skeleton.md` 副本（`find docs/deliveries/T-I10 -name workspace-skeleton.md` 无命中；仅历史补丁 `T-I10-workspace-skeleton.patch` 及 `SUPERSEDED.md` 指向权威 `docs/deliveries/T-I11/workspace-skeleton.md`，`SUPERSEDED.md` 哈希 `9a303852…` 与 T-I10 清单一致）。
 - 共享仅一份权威 `workspace-skeleton.md`（T-I11 / `8827f527…`）。
 - T-V22 报告 §2 条件 7 核对 T-I22 文档 49 处反引号文件引用 0 处无法解析；本复核抽查 T-I22 文档中 `evidence/*` 路径全部存在于交付目录，T-I11 文档无幽灵引用（`clean-verify.log` 仅保留“已移除”说明）。
 - `cargo` 依赖/unsafe 复跑：`check-deps.py` 三档 `direct=3 / tier1 external=16 / tier2=31 / tier3=16 MATCH`、`RESULT=PASS`；`check-unsafe.sh` `RESULT=PASS`（4/4 crate，token 0）。
@@ -72,19 +72,19 @@ T-I22 补丁范围复核：12 个 `diff --git` = 8 新增（3 个新源码 `eras
 
 #### G10-01【中｜锁定输入与共享事实不符】T-I10 补丁与 workspace-skeleton 的锁定哈希写错
 
-- **位置**：任务卡锁定输入；`deliveries/T-I10/FILES.tsv:11`、`SHA256SUMS.txt:10`、`deliveries/T-I10/SUPERSEDED.md:5,9,12,15`、`governance/T-V10/T-V10-workspace-skeleton-verify.md:70-75`。
+- **位置**：任务卡锁定输入；`deliveries/T-I10/FILES.tsv:11`、`SHA256SUMS.txt:10`、`docs/deliveries/T-I10/SUPERSEDED.md:5,9,12,15`、`governance/T-V10/T-V10-workspace-skeleton-verify.md:70-75`。 【外部历史】
 - **证据**：
-  - 实测 T-I10 补丁 `sha256sum deliveries/T-I10/T-I10-workspace-skeleton.patch` = `09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1`（57513B）；锁定输入写 `4a1aef82…`，而 `4a1aef82…` 是 `SUPERSEDED.md:9` 记录的旧 T-I10 `workspace-skeleton.md` 快照（31369B），不是补丁。
-  - 实测权威 `deliveries/T-I11/workspace-skeleton.md` = `8827f5277c25f7a3a4293ff5da58e21be0bf6e917f1a77db9f19aedda7c0fe52`（37081B）；锁定输入“文档版以 661742ea… 为准”错误，`661742ea…` 是 `SUPERSEDED.md:12` 已声明作废的 R-01/R-03 修订前版本（36609B）；同一任务卡 T-I11 段也写的是 `8827f527…`。
+  - 实测 T-I10 补丁 `sha256sum deliveries/T-I10/T-I10-workspace-skeleton.patch` = `09e56adfcbf27040ad088d187760783946920fb1d05b3ab37f7a572a8a1fd5e1`（57513B）；锁定输入写 `4a1aef82…`，而 `4a1aef82…` 是 `SUPERSEDED.md:9` 记录的旧 T-I10 `workspace-skeleton.md` 快照（31369B），不是补丁。 【外部历史】
+  - 实测权威 `docs/deliveries/T-I11/workspace-skeleton.md` = `8827f5277c25f7a3a4293ff5da58e21be0bf6e917f1a77db9f19aedda7c0fe52`（37081B）；锁定输入“文档版以 661742ea… 为准”错误，`661742ea…` 是 `SUPERSEDED.md:12` 已声明作废的 R-01/R-03 修订前版本（36609B）；同一任务卡 T-I11 段也写的是 `8827f527…`。
 - **影响**：按锁定输入无法校验 T-I10 补丁与 workspace 文档；下游若机械 `sha256sum -c` 会误报失败。不改变交付内容事实，但属复核基线/任务卡台账漂移。
 - **建议归属**：`dsh-eng-manager`（更正任务卡/输入台账：T-I10 补丁用 `09e56adf…`，workspace 用 `8827f527…`；`4a1aef82…`/`661742ea…` 仅标历史）。
 
 #### G10-02【中｜交付物口径】T-I22 文档“唯一主交付物”仍写“补丁 + 本文件”，与任务图/裁定记录不一致
 
-- **位置**：`deliveries/T-I22/ledger-lifecycle.md:8` vs `docs/dao-rust-task-graph-routing-2026-12-19.md:8,378`、`docs/dao-rust-adjudication-t-g11-2026-12-20.md:37,161-163`。
+- **位置**：`docs/deliveries/T-I22/ledger-lifecycle.md:8` vs `docs/dao-rust-task-graph-routing-2026-12-19.md:8,378`、`docs/dao-rust-adjudication-t-g11-2026-12-20.md:37,161-163`。 【外部历史】
 - **证据**：
   - `ledger-lifecycle.md:8`：“唯一主交付物 | 可干净应用补丁 `T-I22-ledger-lifecycle.patch`（……）+ 本文件 `docs/rust-rewrite/ledger-lifecycle.md`”。
-  - 任务图 `:8`：“T-I22 唯一主交付物为 `ledger-lifecycle.md`”；`:378`：“唯一主交付物：`docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `deliveries/T-I22/ledger-lifecycle.md`，T-I22 唯一主文档；实现载体为 `deliveries/T-I22/T-I22-ledger-lifecycle.patch`……）”。
+  - 任务图 `:8`：“T-I22 唯一主交付物为 `ledger-lifecycle.md`”；`:378`：“唯一主交付物：`docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `docs/deliveries/T-I22/ledger-lifecycle.md`，T-I22 唯一主文档；实现载体为 `deliveries/T-I22/T-I22-ledger-lifecycle.patch`……）”。 【外部历史】
   - 裁定记录 `:37,163` 同任务图；并已注明 §1.3 旧口径已按 §6.4 更正。
 - **影响**：T-I22 自身唯一主文档与裁定记录/任务图冲突；若按“唯一主交付物”校验提交物会出现两个口径。
 - **建议归属**：`dsh-eng-manager` + T-I22 文档负责人（将 line 8 改为“唯一主交付物：`docs/rust-rewrite/ledger-lifecycle.md`；实现载体：patch……”，如需改文档按交付规则重卷补丁/更新 FILES/SHA）。

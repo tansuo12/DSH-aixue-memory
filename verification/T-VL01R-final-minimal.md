@@ -4,12 +4,12 @@
 |---|---|
 | 任务 | T-VL01R 最终封版最小增量（只读核验；不整轮重来） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 取件时点 | 11:25:19 复制到 `/workspace/tvl01rRR/snapshot`（768 文件，逐文件 SHA-256 清单）；结束校验 11:29:04 |
+| 取件时点 | 11:25:19 复制到 `<历史工作区>/tvl01rRR/snapshot`（768 文件，逐文件 SHA-256 清单）；结束校验 11:29:04 |
 | 新 SECURITY | `0d22f0b14e1755e734f2cebaec08c20f9fa5fbc5356de84eba05552a65f87b4a` / 48851B（匹配） |
 | 新 T-L02 补丁 | `464c1d5f725920a4e35bac6a384278c3add07c080ede5e2e2eaa1b2b8fad0b29` / 49230B（匹配） |
 | T-L04 取件记录哈希 | `release-checklist.md`=`34c273e72de4e0e8af18c4d5838f2361784b7d2db2f0e80e5d0cf6ce756d2a90` / 53694B；`release-check.sh`=`5283613b58865edf877e1894226ef081c55d90377571174faaa3ed637fd583b1` / 44329B；`check-doc-consistency.sh`=`906da167…` / 5984B |
 | 其余冻结件（均匹配） | T-L03 v4 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562` / 119013B；T-L01 主 `0de9b95d…` / 44038B；T-L01 manifest `f26f743b…` / 1998B；T-I12 `f67907e8…` / 319947B；T-I14 `650d533f…` / 483433B；T-I15 `aa9692e6…` / 415272B；T-I23 `74e18c59…` / 400440B |
-| 证据目录 | `verification/T-VL01R-final-evidence/`（同步 `/workspace/verification/T-VL01R-final-evidence/`） |
+| 证据目录 | `verification/T-VL01R-final-evidence/`（同步 `<历史工作区>/verification/T-VL01R-final-evidence/`） 【外部历史】 |
 | 漂移 | **冻结件无漂移**：本地快照 `sha256sum -c` exit 0；12 件冻结件取件/结束与 live 全一致；live 与本快照 `diff -rq` 为空 |
 
 ## 0. 结论
@@ -88,7 +88,7 @@
 - 本沙箱环境：无 gcc，C2-04/C2-12/C2-05/C2-07 环境性 FAIL 已如实标注；未独立重跑 cargo test；L1-08、两条链 apply、引用、哈希、许可与冻结件检查均独立通过。
 - 仅余 F-07 等文档级 Low 旧基线/旧哈希文字，不影响许可与发布工件判定。
 
-## 7. 证据索引（`verification/T-VL01R-final-evidence/`）
+## 7. 证据索引（`verification/T-VL01R-final-evidence/`） 【外部历史】
 
 | 文件 | 内容 |
 |---|---|

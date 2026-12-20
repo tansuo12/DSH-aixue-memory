@@ -5,7 +5,7 @@
 | 任务卡 | T-I12 — 冷检索索引与 BM25（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 前置输入 | T-I10 骨架、T-I11 新格式账本、T-I22 账本生命周期、T-C01 契约基线（§4.2 冷索引三表、§5.3 冷配置、§6.1 `MEMORY_COLD_*`）、参照包 `dao-memory-cold` 9 个 spec、T-B02 合成夹具 |
-| 唯一主交付物 | 可干净应用补丁 `patches/T-I12-cold-index.patch`（交付副本 `deliveries/T-I12/T-I12-cold-index.patch`）；本文件 `docs/rust-rewrite/cold-index.md` 为接口/行为/验收说明 |
+| 唯一主交付物 | 可干净应用补丁 `patches/T-I12-cold-index.patch`（交付副本 `deliveries/T-I12/T-I12-cold-index.patch`）；本文件 `docs/rust-rewrite/cold-index.md` 为接口/行为/验收说明 【外部历史】 |
 | 结论 | 在 `dao-core` 新增 `cold` 模块：三表 SQLite 投影、分词器（NFKC/拉丁/CJK/UTF-16 语义）、BM25（k1=1.2、b=0.75）、显式 Session 证据 SHA-256 校验、评审队列、`openAt` 三策略与 `(recordedAt, revisionId)` 复合游标对账；无新增依赖、`unsafe` 为 0；新增 5 个测试文件共 **55** 个用例（T-V12 后新增 1 个 Unicode 17 Han 边界用例；54 原有冷测试全部保留通过）与 T-B02 `cold/` 夹具对接（自然/边界/损坏/0 字节/版本忽略/重启/擦除）；**D-01**（ECMAScript `Number::toString` 规范化数字 + Node 黄金值对照）、**D-02**（Unicode 17.0 `Script=Han` 静态区间表）已修复，**D-03** 已按裁定接受并记录于 §4.1；加基线后 `cargo test --workspace --locked` 共 **107 passed / 0 failed / 1 ignored**（见 §6 与交付证据日志） |
 
 ---
@@ -121,7 +121,7 @@ let status = service.status();
   - `version-error`（`PRAGMA user_version=99`）→ 被忽略、读取成功（冷契约无版本字段）；
   - `zero-bytes` → 视为新库创建三表，检索触发账本对账重建；与真实账本连接时从零重建成功。
 - **T-B02 账本夹具对接**：`ledger/ledger-v12-natural.json` 写入内存 `Ledger` 后经 `ColdLedger for Ledger` 扫描并驱动 `ColdService::search` 成功（验证账本报价→冷索引投影链路）。
-- 夹具定位沿用 `tests/common/mod.rs`：优先 `DAO_SYNTHETIC_FIXTURES`，其次仓库 `fixtures/rust-rewrite-synthetic/synthetic`、`/workspace/fixtures/...` 与共享交付路径；测试只读取夹具并复制到临时目录，不修改夹具文件。
+- 夹具定位沿用 `tests/common/mod.rs`：优先 `DAO_SYNTHETIC_FIXTURES`，其次仓库 `fixtures/rust-rewrite-synthetic/synthetic`、`<历史工作区>/fixtures/...` 与共享交付路径；测试只读取夹具并复制到临时目录，不修改夹具文件。 【外部历史】
 
 ---
 
@@ -143,7 +143,7 @@ let status = service.status();
 export PATH="$HOME/.cargo/bin:$PATH"
 export RUSTUP_HOME=$HOME/.rustup CARGO_HOME=$HOME/.cargo
 # 本沙箱无系统 gcc/cc，使用预装 python-zig 0.16 作为 CC/AR 编译 bundled SQLite（仅环境适配，不改仓库）：
-export CC=/workspace/t-i12/bin/cc AR=/workspace/t-i12/bin/ar
+export CC=<历史工作区>/t-i12/bin/cc AR=<历史工作区>/t-i12/bin/ar
 cargo test --workspace --locked
 python3 scripts/check-deps.py
 bash scripts/check-unsafe.sh
@@ -175,9 +175,9 @@ node crates/core/dao-core/tests/fixtures/generate-cold-han-ranges.mjs
 前置：干净工作区或功能分支；依次应用 T-I10 + T-I11 + T-I22 + T-I12 补丁（主仓库根只读，不合并）。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-t12 && mkdir -p /workspace/dsh-dao-rust-t12
-cd /workspace/dsh-dao-rust-t12
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-t12 && mkdir -p <历史工作区>/dsh-dao-rust-t12
+cd <历史工作区>/dsh-dao-rust-t12
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply       "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"

@@ -6,7 +6,7 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） |
 | 输入 | 参照本体 `packages/experimental/dao-memory`（`wake-event.ts`、`wake-scoring.ts`、`recall.ts`、`cold-block.ts`、`context-zones.ts`、`handoff.ts`、`pointer-section.ts`、`service.ts`、`source.ts`、`visibility.ts`、`wake-telemetry.ts`、`alias-labels.ts`、`alias-write.ts`、`alias-backfill.ts`、`working-memory.ts`、`working-memory-consolidation.ts`、`tool-specs.ts`、`tools.ts`、`p2-tools.ts`、`p2-terminal.ts`、`outbox.ts` 去重逻辑、`duplicate-clusters.ts`）、T-C01 契约基线、T-B02 合成夹具 |
-| 唯一主交付物 | 可干净应用补丁 `T-I14-memory-core.patch`（交付副本 `deliveries/T-I14/T-I14-memory-core.patch`）；本文件 `docs/rust-rewrite/memory-core.md` 为行为/差异/验证说明 |
+| 唯一主交付物 | 可干净应用补丁 `T-I14-memory-core.patch`（交付副本 `deliveries/T-I14/T-I14-memory-core.patch`）；本文件 `docs/rust-rewrite/memory-core.md` 为行为/差异/验证说明 【外部历史】 |
 | 变更范围（F-02） | **不只新增 crate**：新增 `crates/core/dao-memory/`（依赖 `dao-core`、`dao-config` 与基线已有的 `serde_json`；无新增外部依赖）与 `docs/rust-rewrite/memory-core.md`；并修改根 `Cargo.toml`（+1 行加入 workspace 成员）、`Cargo.lock`（+9 行新增 `dao-memory` 成员条目，无外部包版本变化）、`README.md`（+9/−6，合并 `dao-memory` 说明并保留 T-L03 的 SPDX 头门禁/许可证白名单/CI 门禁段落；F-02 裁定接受该 README 变更） |
 | 结论 | 在 `dao-memory` 落地范围 1–5：唤醒/召回（分词、打分、别名退化、召回/冷块字节与条数上限、`assemble_context`、每阶段展开上限、热路径只读不写盘）、别名与去重（64/256 上限、规范化、行去重键与写入、回填、候选去重键/词面相似判重、别名向量接口与调用点）、工作记忆与摘要（条目录入/读取/淘汰、Timeline/Focus、`summaries/` 摘要生产与读取、保留期清理）、12 工具契约骨架（由 T-I24 实现注册，本卡不注册）、以及账本/冷检索/配置接缝；新增 48 个行为与边界测试，全工作区（各 deliveries 当前件）`215 passed / 0 failed / 1 ignored`（216 个用例）；不新增稳定错误码；`unsafe` 0；门禁四项全部 PASS |
 
@@ -263,9 +263,9 @@ Scanning Cargo.lock for vulnerabilities (37 crate dependencies)
 ### 7.1 应用补丁（按基线链顺序，主仓库根只读）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-t14 && mkdir -p /workspace/dsh-dao-rust-t14
-cd /workspace/dsh-dao-rust-t14
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-t14 && mkdir -p <历史工作区>/dsh-dao-rust-t14
+cd <历史工作区>/dsh-dao-rust-t14
 git init -q
 for p in \
   T-I10/T-I10-workspace-skeleton.patch \

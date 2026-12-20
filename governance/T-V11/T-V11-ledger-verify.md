@@ -4,10 +4,10 @@
 |---|---|
 | 任务卡 | T-V11 — T-I11 SQLite 新格式账本 的独立验证 |
 | 责任角色 | 测试（独立于实现者） |
-| 被验证交付物（**当前最终版**） | `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I11/`（**24 文件 / 462753 字节**；补丁 `T-I11-sqlite-ledger.patch` **358505B / `281d4a48…`**；`ledger-format.md` **43939B / `7e2e997b…`**；`workspace-skeleton.md` **37081B / `8827f527…`**；`FILES.tsv` 2068B / `12847c85…`；`SHA256SUMS.txt` 1980B / `84a4ac44…`） |
+| 被验证交付物（**当前最终版**） | `<历史工作区>/rust-rewrite/deliveries/T-I11/`（**24 文件 / 462753 字节**；补丁 `T-I11-sqlite-ledger.patch` **358505B / `281d4a48…`**；`ledger-format.md` **43939B / `7e2e997b…`**；`workspace-skeleton.md` **37081B / `8827f527…`**；`FILES.tsv` 2068B / `12847c85…`；`SHA256SUMS.txt` 1980B / `84a4ac44…`） |
 | 状态指引（R-02） | **§1–§7 为历史快照**（首轮 / 中间态 / 旧最终版记录，均已被取代，不作现状依据）；**当前最终版以 §8 及 §9（本节，最终收口复核）为准**。已作废旧哈希：补丁 `942c2781…`、`1d941759…`、`68a04ce6…`、`60e9af86…` 及对应文档旧哈希 `3814ca23…`、`e264905f…`、`dea04434…`、`914ee72f…` 等。 |
-| 前置输入 | `deliveries/T-I10/`（骨架补丁）、`deliveries/T-B02/`（合成夹具）、`deliveries/T-B01/env-baseline.md` §8 |
-| 唯一主交付物 | `verification/T-V11-ledger-verify.md`（本文件） |
+| 前置输入 | `docs/deliveries/T-I10/`（骨架补丁）、`docs/deliveries/T-B02/`（合成夹具）、`docs/deliveries/T-B01/env-baseline.md` §8 |
+| 唯一主交付物 | `governance/T-V11/T-V11-ledger-verify.md`（本文件） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 执行环境 | 新任务沙箱，Linux x86_64，Debian GNU/Linux 13 (trixie)；开工时 `rustc`/`cargo`/`gcc`/`make` 不在 PATH；按 T-B01 §8 安装 `build-essential` 并启用预置 Rust 工具链后：`rustc 1.100.1 (20ddd0171 2026-11-25)`、`cargo 1.100.1 (3acc79c0c 2026-11-05)`、`gcc (Debian 14.2.0-19) 14.2.0`、`GNU Make 4.4.1`、`cargo-deny 0.22.3`、`cargo-audit 0.23.0` |
 | 结论（当前最终版） | **干净 / 通过**（最终收口稿 24 文件 / 462753B；`sha256sum -c` 22/22 OK；测试 22 passed / 0 failed / 1 ignored；R-01/R-03 闭合、R-02 已修头部；0 阻塞；历史 §1–§7 仅供追溯，以 §8 及 §9 为准） |
@@ -18,7 +18,7 @@
 
 **通过。** 本次全部结论均来自验证方在本沙箱独立执行的命令、退出码与独立探针，未引用实现方自述。
 
-1. **取件**：目录 21 文件 / 326826 字节与申报完全一致；`sha256sum -c SHA256SUMS.txt` 19/19 OK（exit 0）；`FILES.tsv` 19 条数据行字节数与 SHA-256 逐项一致；补丁与交付文档哈希分别为 `942c2781c6d93348bc8b68c0fbf77182ebae6d18a7805cc074ee8a8315435201`、`3814ca23a2b92bf66f45f21b00df888cad1cb0c09efbc83ba3c8bbaca009cb0a`，与任务卡申报前缀一致；应用补丁后仓库内 `ledger-format.md` 哈希同为 `3814ca23…`；`evidence/sha256sums-clean.txt` 在其干净工作区 30/30 OK。
+1. **取件**：目录 21 文件 / 326826 字节与申报完全一致；`sha256sum -c SHA256SUMS.txt` 19/19 OK（exit 0）；`FILES.tsv` 19 条数据行字节数与 SHA-256 逐项一致；补丁与交付文档哈希分别为 `942c2781c6d93348bc8b68c0fbf77182ebae6d18a7805cc074ee8a8315435201`、`3814ca23a2b92bf66f45f21b00df888cad1cb0c09efbc83ba3c8bbaca009cb0a`，与任务卡申报前缀一致；应用补丁后仓库内 `ledger-format.md` 哈希同为 `3814ca23…`；`evidence/sha256sums-clean.txt` 在其干净工作区 30/30 OK。 【外部历史】
 2. **干净构建**：空 git 仓库依次 `git apply --check` / `git apply` T-I10 与 T-I11 补丁，4 次退出均为 0（30 个文件）；`cargo check --workspace --all-targets --locked` 退出 0；`cargo test --workspace --locked` 退出 0，**21 passed / 0 failed / 0 ignored**（1+6+11+1+1+1，doc-tests 0）；交付源码无 `#[ignore]`、无 `#[should_panic]`、无 `cfg_attr(..., ignore)`。
 3. **格式事实**：实际建库物理表严格为六表 + `ledger_meta`（`aliases`、`erasure_rules`、`facet_schemas`、`ingest`、`ledger_meta`、`revisions`、`roots`），另有唯一索引 `aliases_identity` 与 2 个触发器；`ledger_meta` 为 `(formatVersion=1, domainVersion=12)`，`PRAGMA user_version=1`；独立构造 `formatVersion=2`、`domainVersion=11`、`user_version=2` 均返回稳定码 `LEDGER_FORMAT_VERSION_UNSUPPORTED`，缺表返回 `MEMORY_STORE_QUARANTINED`，非账本库返回 `LEDGER_FORMAT_VERSION_UNSUPPORTED`，0 字节文件可初始化为新账本，`user_version=0` + 合法 `ledger_meta` 可打开；文件型 PRAGMA 实测 `journal_mode=wal`、`synchronous=1`、`busy_timeout=5000`、`foreign_keys=1`、`user_version=1`，与 `ledger-format.md` §2.1/§4.1 一致。
 4. **事务与并发**：7 个写 API 均为 `&mut self`，全部经 `with_write_tx`（`BEGIN IMMEDIATE` / `COMMIT` / 失败 `ROLLBACK`）；`commit_revision` 的 root upsert 与 revision insert 在同一事务闭包内。独立探针在 root 已 upsert 后向 `revisions` 注入 `RAISE(ABORT)` 触发器，`commit_revision` 返回错误且 root 保持 generation=1/head=`rev-a-1`、失败 revision 不存在；batch 重复 root 失败后无半写残留。`SQLITE_BUSY` 等待/重试/耗尽返回 `MEMORY_CONFLICT` 的 3 类并发测试通过；崩溃恢复用真实子进程未提交事务实现，独立验证子进程确实执行了 root 与 revision 两次 INSERT 后 `exit(0)`，未提交行在重开后回滚且既有已提交数据完好。
@@ -49,7 +49,7 @@ $ cargo audit --version
 cargo-audit-audit 0.23.0
 ```
 
-与 `deliveries/T-I11/evidence/env-versions.txt` 实测版本一致；未更换其他 Rust 版本，未引入其他依赖。
+与 `deliveries/T-I11/evidence/env-versions.txt` 实测版本一致；未更换其他 Rust 版本，未引入其他依赖。 【外部历史】
 
 ---
 
@@ -58,7 +58,7 @@ cargo-audit-audit 0.23.0
 ### 3.1 取件（文件数 / 字节 / SHA-256 / FILES.tsv）
 
 ```bash
-D=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I11
+D=<历史工作区>/rust-rewrite/deliveries/T-I11
 cd "$D"
 find . -type f | wc -l                         # 21
 find . -type f -printf '%s\n' | awk '{s+=$1} END{print s}'   # 326826
@@ -80,9 +80,9 @@ sha256sum T-I11-sqlite-ledger.patch ledger-format.md
 ### 3.2 干净构建与测试（补丁应用 / check / test / ignore 检查）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/t-v11-verify/repo && mkdir -p /workspace/t-v11-verify/repo
-cd /workspace/t-v11-verify/repo && git init -q
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/t-v11-verify/repo && mkdir -p <历史工作区>/t-v11-verify/repo
+cd <历史工作区>/t-v11-verify/repo && git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"; echo $?   # 0
 git apply       "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"; echo $?   # 0
 git apply --check "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"; echo $?       # 0
@@ -193,7 +193,7 @@ PRAGMA user_version = 1
 
 **(1) 夹具定位与读取**
 
-`tests/common/mod.rs` 的 `fixture_root()` 按顺序解析：`DAO_SYNTHETIC_FIXTURES`（可指 `rust-rewrite-synthetic` 或 `synthetic`）→ 仓库内 `fixtures/rust-rewrite-synthetic/synthetic` → `/workspace/fixtures/...` → 共享 T-B02 绝对路径；找不到即 panic。`ledger_fixtures.rs` 直接读取 T-B02 `synthetic/` 下：
+`tests/common/mod.rs` 的 `fixture_root()` 按顺序解析：`DAO_SYNTHETIC_FIXTURES`（可指 `rust-rewrite-synthetic` 或 `synthetic`）→ 仓库内 `fixtures/rust-rewrite-synthetic/synthetic` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径；找不到即 panic。`ledger_fixtures.rs` 直接读取 T-B02 `synthetic/` 下： 【外部历史】
 
 - 8 个账本：`ledger/ledger-v{9,10,11,12}-{natural,boundary}.json`（逐记录写库、六表回读比较、`revision.to_json()` 与夹具原 JSON 相等、擦除/历史/retired alias 专项断言）；
 - 3 个损坏夹具：`corrupted/ledger/{out-of-range-records,out-of-range-erasure-alias-facet,dangling-head}.json`；
@@ -201,7 +201,7 @@ PRAGMA user_version = 1
 
 **(2) 独立夹具变异实验（证明不是硬编码期望值）**
 
-将 T-B02 需要的夹具复制到 `/workspace/t-v11-verify/fixcopy` 并设 `DAO_SYNTHETIC_FIXTURES` 指向副本：
+将 T-B02 需要的夹具复制到 `<历史工作区>/t-v11-verify/fixcopy` 并设 `DAO_SYNTHETIC_FIXTURES` 指向副本：
 
 | 实验 | 变异 | 预期 | 实测 |
 |---|---|---|---|
@@ -303,7 +303,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)
 # exit=0，0 vulnerabilities
 ```
 
-交付 `evidence/cargo-audit.json` 记录 `vulnerabilities: {found:false, count:0}`，与本次复跑一致。
+交付 `evidence/cargo-audit.json` 记录 `vulnerabilities: {found:false, count:0}`，与本次复跑一致。 【外部历史】
 
 **结果：通过（直接 3/10、传递 26 或 31/60、Zlib 已登记且待确认标注明确、deny/audit 全通过）。**
 
@@ -370,8 +370,8 @@ docs/rust-rewrite/ledger-format.md
 |---|---|---|---|
 | U-01 | 许可证清单待用户确认（新增 `foldhash` Zlib 及 rusqlite/bundled SQLite、serde_json、unicode-normalization 与传递包） | `deny.toml` 已临时允许 `MIT`+`Zlib` 并通过审计，但文档明确仍需用户确认；未冒充已确认 | `grep -n '许可证清单待用户确认' deny.toml docs/rust-rewrite/workspace-skeleton.md docs/rust-rewrite/ledger-format.md` |
 | U-02 | 后续任务范围未实现：旧格式原地读取/迁移（T-I13）、outbox 状态机/purge/回忆/冷库/p2/embedding/协议/CLI/sidecar/UI/业务工具/Remote；34 个基线 `MEMORY_*` 码与 3 个读侧拒绝码未实现 | 属本卡明确不做的范围，文档 §1.2/§5.3/§5.4/§5.5 逐条列出；需后续任务补齐，不代表完整记忆系统已可用 | `grep -c '未实现属后续任务' docs/rust-rewrite/ledger-format.md`（应为 38 行：§5.3 34 行 + §5.4 3 行 + §5.4 末尾说明 1 行）；`sed -n '25,31p;169,260p' docs/rust-rewrite/ledger-format.md` |
-| U-03 | T-B02 `corrupted/ledger/` 共 7 个损坏夹具中，测试直接读取 3 个（`out-of-range-records`、`out-of-range-erasure-alias-facet`、`dangling-head`）；`invalid-json`、`truncated`、`version-8`、`version-13` 由测试内构造等价损坏场景断言，未直接 `load_fixture` 这 4 个文件 | 主账本 v9–v12 8 个夹具与 3 个损坏夹具确为数据驱动（已做变异实验）；若验收要求「全部损坏夹具文件必须数据驱动读取」，此 4 项尚未闭合；当前断言码与场景语义一致 | `grep -rn 'load_fixture' crates/core/dao-core/tests`；`ls /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic/corrupted/ledger` |
-| U-04 | 版本不兼容错误码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 为新增稳定码，不在契约基线 40 个 `MEMORY_*` 内 | `ledger-format.md` §5.2 已说明理由（参照本体未定义格式版本错误码、Q3=B 需可辨别稳定拒绝码）；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。若契约维护者要求必须复用基线码，则需重新确认错误码映射 | `grep -n 'LEDGER_FORMAT_VERSION_UNSUPPORTED' docs/rust-rewrite/ledger-format.md crates/core/dao-core/src/ledger/error.rs`；`grep -n 'version-incompatible' /trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/fixtures-manifest.md` |
+| U-03 | T-B02 `corrupted/ledger/` 共 7 个损坏夹具中，测试直接读取 3 个（`out-of-range-records`、`out-of-range-erasure-alias-facet`、`dangling-head`）；`invalid-json`、`truncated`、`version-8`、`version-13` 由测试内构造等价损坏场景断言，未直接 `load_fixture` 这 4 个文件 | 主账本 v9–v12 8 个夹具与 3 个损坏夹具确为数据驱动（已做变异实验）；若验收要求「全部损坏夹具文件必须数据驱动读取」，此 4 项尚未闭合；当前断言码与场景语义一致 | `grep -rn 'load_fixture' crates/core/dao-core/tests`；`ls <历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic/corrupted/ledger` |
+| U-04 | 版本不兼容错误码 `LEDGER_FORMAT_VERSION_UNSUPPORTED` 为新增稳定码，不在契约基线 40 个 `MEMORY_*` 内 | `ledger-format.md` §5.2 已说明理由（参照本体未定义格式版本错误码、Q3=B 需可辨别稳定拒绝码）；T-B02 manifest 对 version-8/13 亦注明无对应 `MemoryErrorCode`、按硬拒绝验收。若契约维护者要求必须复用基线码，则需重新确认错误码映射 | `grep -n 'LEDGER_FORMAT_VERSION_UNSUPPORTED' docs/rust-rewrite/ledger-format.md crates/core/dao-core/src/ledger/error.rs`；`grep -n 'version-incompatible' <历史工作区>/rust-rewrite/deliveries/T-B02/fixtures-manifest.md` |
 | U-05 | 依赖清单文档口径小漂移：`Cargo.lock` 35 包 = 4 工作区 + 31 外部（含 `cc`/`find-msvc-tools`/`pkg-config`/`shlex`/`vcpkg` 5 个 build-only 包）；§5.2/§7 按 `check-deps.py` normal 边列 26 个，未逐项列出 5 个 build 包，且「Cargo.lock 还包含 wasm-only 链」易被读成 26 之外（实际 wasm 链已在 26 内） | 不影响预算（最保守 31 ≤ 60、直接 3 ≤ 10）；建议治理复核时统一清单口径与措辞，属于文档一致性小项 | `python3 scripts/check-deps.py`；`grep -n 'Cargo.lock 还包含\|外部依赖去重总数' docs/rust-rewrite/workspace-skeleton.md`；用 `cargo metadata --locked` 统计外部包=31 |
 | U-06 | 两处测试表达/覆盖说明需知悉：① `duplicate_keys_foreign_keys_and_atomic_commit` 注释称「重复 revisionId 在 root 更新后失败并回滚」，实际实现先查重复再 `upsert_root`，该用例本身未在 root 更新后触发失败（回滚已由该测试的 dangling/孤儿批次用例及本次独立触发器探针验证）；② `crash_child_helper` 在正常套件无 env 时直接返回，作为 1 个通过用例计入 21，其真实写入在父测试 spawn 的子进程中执行（本次独立验证子进程确会因缺表/触发器阻断而退出 101） | 实现行为正确、回滚与崩溃恢复均有独立证据；仅测试注释/用例计数口径不够直观，非阻塞 | `grep -n 'Duplicate revision id' crates/core/dao-core/tests/ledger_fixtures.rs`；`sed -n '127,199p' crates/core/dao-core/tests/ledger_concurrency.rs` |
 
@@ -392,7 +392,7 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 cargo deny --version && cargo audit --version
 
 # 1) 取件
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
 cd "$DELIVERY/T-I11"
 find . -type f | wc -l
 find . -type f -printf '%s\n' | awk '{s+=$1} END{print s}'
@@ -400,7 +400,7 @@ sha256sum -c SHA256SUMS.txt
 sha256sum T-I11-sqlite-ledger.patch ledger-format.md
 
 # 2) 干净应用、构建与测试
-rm -rf /workspace/t-v11-verify/repo && mkdir -p /workspace/t-v11-verify/repo && cd /workspace/t-v11-verify/repo
+rm -rf <历史工作区>/t-v11-verify/repo && mkdir -p <历史工作区>/t-v11-verify/repo && cd <历史工作区>/t-v11-verify/repo
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch" && git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply --check "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch" && git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
@@ -422,10 +422,10 @@ cargo audit --json
 # 4) 独立探针（临时加 tests/verify_probe.rs，运行后删除；验证 schema/PRAGMA/版本/回滚/上限/busy）
 cargo test -p dao-core --test verify_probe --locked
 
-# 5) 夹具变异（复制夹具到 /workspace/t-v11-verify/fixcopy 并改 env 指向）
-DAO_SYNTHETIC_FIXTURES=/workspace/t-v11-verify/fixcopy \
+# 5) 夹具变异（复制夹具到 <历史工作区>/t-v11-verify/fixcopy 并改 env 指向）
+DAO_SYNTHETIC_FIXTURES=<历史工作区>/t-v11-verify/fixcopy \
   cargo test -p dao-core --test ledger_fixtures --locked -- --exact fixtures_v9_to_v12_natural_and_boundary_load_and_roundtrip
-DAO_SYNTHETIC_FIXTURES=/workspace/t-v11-verify/fixcopy \
+DAO_SYNTHETIC_FIXTURES=<历史工作区>/t-v11-verify/fixcopy \
   cargo test -p dao-core --test ledger_fixtures --locked -- --exact corrupted_fixture_records_are_rejected_with_stable_codes
 
 # 6) 崩溃子进程独立复核
@@ -450,17 +450,17 @@ grep -RniE '(\.env|api[_-]?key|secret|password|BEGIN (RSA|OPENSSH|PRIVATE)|token
 
 验证方原始输出保存在本沙箱（非交付物，供复核）：
 
-- `/workspace/t-v11-verify/cargo-check.log`（`cargo check --workspace --all-targets --locked`，exit 0）
-- `/workspace/t-v11-verify/cargo-test.log`、`/workspace/t-v11-verify/final-test.log`（21 passed / 0 failed）
-- `/workspace/t-v11-verify/cargo-deny.log`（四类 ok，exit 0）
-- `/workspace/t-v11-verify/cargo-audit.log`（1663 advisories，35 lock 包，0 漏洞）
-- `/workspace/t-v11-verify/cargo-tree.log`、`metadata.json`（依赖树与元数据）
-- `/workspace/t-v11-verify/probe.log`（独立探针 5 passed；`verify_probe.rs` 运行后已从验证副本移除）
-- `/workspace/t-v11-verify/repo/`（T-I10 + T-I11 干净应用副本，30 文件）
-- `/workspace/t-v11-verify/fixcopy/`（夹具变异实验副本）
-- `/workspace/t-v11-verify/crash-check*/`（崩溃子进程独立复核用的 SQLite 文件）
+- `<历史工作区>/t-v11-verify/cargo-check.log`（`cargo check --workspace --all-targets --locked`，exit 0）
+- `<历史工作区>/t-v11-verify/cargo-test.log`、`<历史工作区>/t-v11-verify/final-test.log`（21 passed / 0 failed）
+- `<历史工作区>/t-v11-verify/cargo-deny.log`（四类 ok，exit 0）
+- `<历史工作区>/t-v11-verify/cargo-audit.log`（1663 advisories，35 lock 包，0 漏洞）
+- `<历史工作区>/t-v11-verify/cargo-tree.log`、`metadata.json`（依赖树与元数据）
+- `<历史工作区>/t-v11-verify/probe.log`（独立探针 5 passed；`verify_probe.rs` 运行后已从验证副本移除）
+- `<历史工作区>/t-v11-verify/repo/`（T-I10 + T-I11 干净应用副本，30 文件）
+- `<历史工作区>/t-v11-verify/fixcopy/`（夹具变异实验副本）
+- `<历史工作区>/t-v11-verify/crash-check*/`（崩溃子进程独立复核用的 SQLite 文件）
 
-验证副本路径：`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/governance/T-V11/T-V11-ledger-verify.md`。
+验证副本路径：`<历史工作区>/rust-rewrite/governance/T-V11/T-V11-ledger-verify.md`。
 
 ---
 
@@ -472,7 +472,7 @@ grep -RniE '(\.env|api[_-]?key|secret|password|BEGIN (RSA|OPENSSH|PRIVATE)|token
 
 | 项 | 新事实/实测 |
 |---|---|
-| `deliveries/T-I11/` | **23 文件 / 373043 字节**（新增顶层 `workspace-skeleton.md` 与 `evidence/doc-cmp.log`） |
+| `docs/deliveries/T-I11/` | **23 文件 / 373043 字节**（新增顶层 `workspace-skeleton.md` 与 `evidence/doc-cmp.log`） 【外部历史】 |
 | `T-I11-sqlite-ledger.patch` | 282002 B / sha256 `1d9417593ecc30fe82af082cd279c982292ece33875089ef85862fb9aac7521c` |
 | `ledger-format.md` | 36785 B / sha256 `e264905fe9c8365bd6d652a2e24b7278d58fc605e5e9843989d15b5e7324c1c8` |
 | `workspace-skeleton.md` | 36414 B / sha256 `5de438b3746b13cb5ce5627f2eb46cb60a8e5dcb2014ca058568ef4bc5bad586` |
@@ -485,9 +485,9 @@ grep -RniE '(\.env|api[_-]?key|secret|password|BEGIN (RSA|OPENSSH|PRIVATE)|token
 ### 7.2 干净应用与文档逐字节比对（独立 `cmp`，未引用交付日志）
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/t-v11-verify/repo-v2 && mkdir -p /workspace/t-v11-verify/repo-v2
-cd /workspace/t-v11-verify/repo-v2 && git init -q
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/t-v11-verify/repo-v2 && mkdir -p <历史工作区>/t-v11-verify/repo-v2
+cd <历史工作区>/t-v11-verify/repo-v2 && git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch" && git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"   # 0 / 0
 git apply --check "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch" && git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"           # 0 / 0
 cmp -s docs/rust-rewrite/ledger-format.md "$DELIVERY/T-I11/ledger-format.md"; echo $?          # 0
@@ -498,11 +498,11 @@ cmp -s docs/rust-rewrite/workspace-skeleton.md "$DELIVERY/T-I11/workspace-skelet
 
 - T-I10 与新 T-I11 补丁 `--check` / `apply` 均 exit **0**；应用后 30 个文件。
 - `cmp` 两份文档均 exit **0**（逐字节一致，无输出差异）；两侧 sha256 同为 `e264905f…` / `5de438b3…`。
-- 新交付 `evidence/sha256sums-clean.txt` 对本次干净仓库复跑 30/30 `OK`（exit 0）。
+- 新交付 `evidence/sha256sums-clean.txt` 对本次干净仓库复跑 30/30 `OK`（exit 0）。 【外部历史】
 
 ### 7.3 实现身份逐项比对：src/ 与 tests/ 全部 10 个文件无差异
 
-将新补丁应用后的 `src/`、`tests/` 文件哈希与首轮验证副本（`/workspace/t-v11-verify/repo`，由旧补丁 `942c2781…` 应用所得）逐项比对：
+将新补丁应用后的 `src/`、`tests/` 文件哈希与首轮验证副本（`<历史工作区>/t-v11-verify/repo`，由旧补丁 `942c2781…` 应用所得）逐项比对：
 
 | 文件 | 首轮哈希 | 重卷后哈希 | 差异 |
 |---|---|---|---|
@@ -533,7 +533,7 @@ DIFF docs/rust-rewrite/workspace-skeleton.md bb398ca9… -> 5de438b3…
 
 ### 7.4 重跑构建、测试与审计
 
-在新应用仓库 `/workspace/t-v11-verify/repo-v2` 独立复跑（环境同首轮）：
+在新应用仓库 `<历史工作区>/t-v11-verify/repo-v2` 独立复跑（环境同首轮）：
 
 ```text
 cargo check --workspace --all-targets --locked   -> exit=0
@@ -544,7 +544,7 @@ cargo deny --log-level warn check                -> exit=0 (advisories ok, bans 
 cargo audit                                      -> exit=0 (1663 advisories, 35 lockfile deps, 0 vulnerabilities)
 ```
 
-输出日志见 `/workspace/t-v11-verify/v2-cargo-{check,test,deny,audit}.log`。
+输出日志见 `<历史工作区>/t-v11-verify/v2-cargo-{check,test,deny,audit}.log`。
 
 ### 7.5 补丁范围与 hunk 复核
 
@@ -580,17 +580,17 @@ cargo audit                                      -> exit=0 (1663 advisories, 35 
 定向复核复现命令：
 
 ```bash
-D=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I11
-cd /workspace/t-v11-verify/repo-v2
+D=<历史工作区>/rust-rewrite/deliveries/T-I11
+cd <历史工作区>/t-v11-verify/repo-v2
 cmp -s docs/rust-rewrite/ledger-format.md "$D/ledger-format.md"; echo "cmp_ledger=$?"
 cmp -s docs/rust-rewrite/workspace-skeleton.md "$D/workspace-skeleton.md"; echo "cmp_skeleton=$?"
-diff -rq --exclude=.git --exclude=target /workspace/t-v11-verify/repo /workspace/t-v11-verify/repo-v2
-export DAO_SYNTHETIC_FIXTURES=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic
+diff -rq --exclude=.git --exclude=target <历史工作区>/t-v11-verify/repo <历史工作区>/t-v11-verify/repo-v2
+export DAO_SYNTHETIC_FIXTURES=<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic
 cargo check --workspace --all-targets --locked && cargo test --workspace --locked
 cargo deny --log-level warn check && cargo audit
 ```
 
-本轮证据（本沙箱）：`/workspace/t-v11-verify/repo-v2/`、`v2-cargo-check.log`、`v2-cargo-test.log`、`v2-cargo-deny.log`、`v2-cargo-audit.log`。
+本轮证据（本沙箱）：`<历史工作区>/t-v11-verify/repo-v2/`、`v2-cargo-check.log`、`v2-cargo-test.log`、`v2-cargo-deny.log`、`v2-cargo-audit.log`。
 
 ---
 
@@ -602,7 +602,7 @@ cargo deny --log-level warn check && cargo audit
 
 | 项 | 最终申报 | 独立实测 |
 |---|---|---|
-| `deliveries/T-I11/` | 24 文件 / 458914 字节 | **24 文件 / 458914 字节** |
+| `docs/deliveries/T-I11/` | 24 文件 / 458914 字节 | **24 文件 / 458914 字节** |
 | `T-I11-sqlite-ledger.patch` | 356510B / `60e9af86…` | 356510B / `60e9af865240102b6d8c21a2cf79f1f7199fc68a1fdfe1a834ebda40dd9df0e5` |
 | `ledger-format.md` | 42562B / `914ee72f…` | 42562B / `914ee72ff9ab72937ecc2fdc6ce5fffcdbbf174a28a4d2cea5f233d6ed7f2dbd` |
 | `workspace-skeleton.md` | 36609B / `661742ea…` | 36609B / `661742ea3c99ff5bd8d851266043a9c4d91538f9e477d550fb0156b4ab4370ef` |
@@ -617,9 +617,9 @@ cargo deny --log-level warn check && cargo audit
 ### 8.2 干净应用与两次 `cmp`
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/t-v11-verify/repo-v4 && mkdir -p /workspace/t-v11-verify/repo-v4
-cd /workspace/t-v11-verify/repo-v4 && git init -q
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/t-v11-verify/repo-v4 && mkdir -p <历史工作区>/t-v11-verify/repo-v4
+cd <历史工作区>/t-v11-verify/repo-v4 && git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch" && git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"   # 0 / 0
 git apply --check "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch" && git apply "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"           # 0 / 0
 cmp -s docs/rust-rewrite/ledger-format.md "$DELIVERY/T-I11/ledger-format.md"; echo $?          # 0
@@ -629,7 +629,7 @@ sha256sum -c "$DELIVERY/T-I11/evidence/sha256sums-clean.txt"                    
 
 - T-I10 + 最终 T-I11 补丁 `--check` / `apply` 均 exit 0，应用后 30 文件。
 - 两份文档独立 `cmp` 均 exit **0**（逐字节一致），哈希 `914ee72f…` / `661742ea…` 与共享交付件一致。
-- `evidence/sha256sums-clean.txt` 在本次干净仓库复核 30/30 OK。
+- `evidence/sha256sums-clean.txt` 在本次干净仓库复核 30/30 OK。 【外部历史】
 
 ### 8.3 构建、测试与 `1 ignored` 真实性
 
@@ -644,7 +644,7 @@ cargo test  --workspace --locked                 -> exit=0
 - 全仓 `grep -rn '#\[ignore' crates/` 仅 **1 处**：`crates/core/dao-core/tests/ledger_concurrency.rs:180` 的 `crash_child_helper`；`#[should_panic]` 0 处。交付 23 个用例（22 passed + 1 ignored）与文档 §6.1 一致。
 - 父测试 `crash_mid_transaction_rolls_back_on_recovery` 实际构造：`Command::new(current_exe)` 传 `--exact crash_child_helper --ignored --nocapture` 并注入 `DAO_LEDGER_CRASH_DB` / `DAO_LEDGER_CRASH_MODE=1`；父测试断言子进程 `status.success()`，随后验证 `mem-crash`/`rev-crash-1` 不存在且 `mem-existing` 完好。测试日志显示父测试 `ok`。
 - 独立验证 ignored 子进程确实执行（不是 no-op）：取测试可执行体，对无业务表的 SQLite 库设置 env 后运行 `--exact crash_child_helper --ignored --nocapture`，子进程 exit **101** 并因 `INSERT INTO roots` 缺表 panic；对有效账本运行则 exit 0 且未提交行不落盘。证明 `--ignored` 分支真实运行且执行了未提交事务写入。
-- 交付 `evidence/cargo-test.log` 与本次重跑一致（22/0/1 ignored）。
+- 交付 `evidence/cargo-test.log` 与本次重跑一致（22/0/1 ignored）。 【外部历史】
 
 ### 8.4 T-G11 九项修复逐项核对
 
@@ -653,7 +653,7 @@ cargo test  --workspace --locked                 -> exit=0
 | T-G11-04 | 通过 | `fixtures_v9_to_v12...` 对 8 个账本夹具、6 张表（roots/revisions/ingest/erasure_rules/facet_schemas/aliases）逐表逐记录同时断言结构体相等与 `stored.to_json() == *record`；并用 `tables[table].is_object()` 强制 6 表均存在（不再 `if let Some` 静默跳过）。文档 §6.1 已改为准确描述（专项擦除/历史/retired 明确仅在 v12 boundary 断言）。 |
 | T-G11-05 | 通过 | 新增 `corrupted_json_and_version_fixtures_are_read_directly`：`invalid-json.json`、`truncated.json` 直接读文件文本并断言 `serde_json::from_str` 失败（truncated 另断言未以 `}` 结束）；`version-8.json`/`version-13.json` 直接 `load_fixture` 并断言 `domain`、`domainVersion`（8/13）、`tables` 对象，再以夹具 `domainVersion` 写 ledger_meta 并断言 `LedgerFormatVersionUnsupported`。另保留等价新格式损坏构造断言 `MEMORY_STORE_QUARANTINED`；文档 §6.1 明确披露“3 直读记录 + 4 直读/解析断言”及原因。 |
 | T-G11-06 | 通过 | 新增 `governance_all_18_codes_trigger_and_full_order`：逐类触发 score/measure/derived/stance/episodeRef/window/alias/ingest/supersedes 并收集 violations；断言覆盖全部 18 个写侧码（独立脚本复核：exact-order 断言覆盖 18/18，`missing=[]`），且 `stable_code_strings_match_contract_enum` 断言 `WRITE_SIDE_IMPLEMENTED` 与 18 项 `WRITE_SIDE_CODE_ORDER` 完全相等（完整顺序）。 |
-| T-G11-07 | 通过 | 文档 §6.2 已列出 4 个实际候选（env + env/synthetic fallback、`CARGO_MANIFEST_DIR/.../fixtures/...`、`/workspace/fixtures/...`、共享 T-B02 绝对路径），与 `tests/common/mod.rs` 实现一致（该文件哈希与上轮相同）。 |
+| T-G11-07 | 通过 | 文档 §6.2 已列出 4 个实际候选（env + env/synthetic fallback、`CARGO_MANIFEST_DIR/.../fixtures/...`、`<历史工作区>/fixtures/...`、共享 T-B02 绝对路径），与 `tests/common/mod.rs` 实现一致（该文件哈希与上轮相同）。 |
 | T-G11-08 | 通过 | 独立运行 `check-deps.py`：首行 `TARGET=x86_64-unknown-linux-gnu`；tier1 direct=3 / external=16 PASS，tier2 lock=31 PASS，tier3 actual=16 且 `tier3_crosscheck_vs_tier1=MATCH PASS`，`RESULT=PASS`；`--target x86_64-pc-windows-msvc` 同样 16/31/16 且 MATCH、首行 TARGET 为 Windows；补丁内脚本哈希 `4c69fae5…` 与申报一致。文档已统一三档口径并说明未过滤 26 不参与判定。 |
 | T-G11-09 | 通过 | `deny.toml` 实际 `[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`；独立运行 `cargo deny check` exit 0（advisories/bans/licenses/sources 全 ok，licenses 25 notes；cargo-deny 0.22.3 无 CLI `--target` 覆盖，目标图由 deny.toml 双目标配置驱动）。文档明确写出 wasm32-* 未纳入 deny 目标图、其许可证已登记但待用户确认，以及 Windows 仅完成依赖图/许可证检查、未做本地构建运行实测。 |
 | T-G11-10 | 通过 | 文档 §5.2/§5.3 明确新码已按 U-04 裁定登记于 T-C01 §6.6（独立核对 T-C01 确有 §6.6 与 `LEDGER_FORMAT_VERSION_UNSUPPORTED`）；不再表述为待裁定。 |
@@ -716,7 +716,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 | U-08 | 仍未闭合（非阻塞，低优先技术债） | T-G11-13 未使用公共 API/冗余分支/SQL 重复为后续维护项，不属本轮九项验收阻塞 |
 | U-03/U-04/U-05/U-06 | **已闭合** | 4 损坏夹具直读、新码 §6.6 登记、依赖三档口径、测试计数/注释口径均已在最终树修复并独立复核 |
 
-最终版证据（本沙箱）：`/workspace/t-v11-verify/repo-v4/`（T-I10 + 最终 T-I11 干净应用）、`v4-cargo-check.log`、`v4-cargo-test.log`、`v4-cargo-deny.log`、`v4-deny-linux.log`、`v4-deny-windows.log`、`v4-cargo-audit.log`、`v4-deps-linux.log`、`v4-deps-windows.log`、`v4-child/`。
+最终版证据（本沙箱）：`<历史工作区>/t-v11-verify/repo-v4/`（T-I10 + 最终 T-I11 干净应用）、`v4-cargo-check.log`、`v4-cargo-test.log`、`v4-cargo-deny.log`、`v4-deny-linux.log`、`v4-deny-windows.log`、`v4-cargo-audit.log`、`v4-deps-linux.log`、`v4-deps-windows.log`、`v4-child/`。
 
 ---
 
@@ -728,7 +728,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 
 | 项 | 申报/实测 |
 |---|---|
-| `deliveries/T-I11/` | **24 文件 / 462753 字节**（与申报一致） |
+| `docs/deliveries/T-I11/` | **24 文件 / 462753 字节**（与申报一致） |
 | `T-I11-sqlite-ledger.patch` | 358505B / `281d4a48bc38d09a374798c2a6622ed19904776fc38c53e3ebea733808db42ba` |
 | `ledger-format.md` | 43939B / `7e2e997b0bef5258e167eb707e9334fc526f52e96323c2a41a345e1073f35a2c` |
 | `workspace-skeleton.md` | 37081B / `8827f5277c25f7a3a4293ff5da58e21be0bf6e917f1a77db9f19aedda7c0fe52` |
@@ -742,7 +742,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 
 **(1) `ledger-format.md` §7「31 包全量明细表」逐行核对**
 
-独立解析 §7 表格并与 `Cargo.lock`、`evidence/deps.log`（tier2-lock 段）及 `cargo metadata`/`cargo tree` 逐项比对：
+独立解析 §7 表格并与 `Cargo.lock`、`evidence/deps.log`（tier2-lock 段）及 `cargo metadata`/`cargo tree` 逐项比对： 【外部历史】
 
 - **行数**：31 行，唯一包名 31（无重复、无漏项、无多余）。
 - **包名/版本**：与 `Cargo.lock` 31 个外部包**集合一致、版本逐项一致**（`missing=[] / extra=[] / version mismatches=[]`）。
@@ -757,7 +757,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 | `build-only` | 5 | `cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg` |
 | **合计** | **31** | 3+13+(6+4)+5 |
 
-- **许可证**：31/31 与 `evidence/deps.log` 的 `tier2-lock` 许可证字段逐项一致（`license mismatches=[]`）；独立重跑 `check-deps.py` 输出与交付 `evidence/deps.log` **逐字节一致**（diff exit 0）。
+- **许可证**：31/31 与 `evidence/deps.log` 的 `tier2-lock` 许可证字段逐项一致（`license mismatches=[]`）；独立重跑 `check-deps.py` 输出与交付 `evidence/deps.log` **逐字节一致**（diff exit 0）。 【外部历史】
 
 **(2) 单向指引**
 
@@ -787,7 +787,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 
 ### 9.4 其余不回归复核
 
-- **干净应用**：T-I10 + 新 T-I11 `git apply --check/apply` 均 exit 0；30 文件；应用后两份文档与共享件 `cmp` 均 exit **0**（哈希 `7e2e997b…` / `8827f527…`）；`evidence/sha256sums-clean.txt` 30/30 OK。
+- **干净应用**：T-I10 + 新 T-I11 `git apply --check/apply` 均 exit 0；30 文件；应用后两份文档与共享件 `cmp` 均 exit **0**（哈希 `7e2e997b…` / `8827f527…`）；`evidence/sha256sums-clean.txt` 30/30 OK。 【外部历史】
 - **范围**：与 §8 树（`repo-v4`）diff 仅 3 个文件变化——`deny.toml`、`docs/rust-rewrite/ledger-format.md`、`docs/rust-rewrite/workspace-skeleton.md`；其余 27/30 文件逐字节一致。实现源码（error/governance/mod/model/schema/store、lib.rs）、`tests/common/mod.rs`、`tests/ledger_fixtures.rs`、`tests/ledger_concurrency.rs`、`scripts/check-deps.py` 等均未变。补丁仍 16 项 = 10 新增 + 6 修改，修改型 hunk 头与 §8.5 表一致（仅 `deny.toml` 注释行、两份文档内容变化），无删除/重命名/二进制/夹带。
 - **构建/测试**：`cargo check --workspace --all-targets --locked` exit 0；`cargo test --workspace --locked` exit 0，**22 passed / 0 failed / 1 ignored**；全仓 `#[ignore]` 仍仅 `crates/core/dao-core/tests/ledger_concurrency.rs:180` 的 `crash_child_helper`，父测试代码未变（`--ignored` 拉起并校验退出码，§8.3 已验证真实执行）。
 - **check-deps**：Linux 默认：首行 `TARGET=x86_64-unknown-linux-gnu`，tier1 direct=3 / external=16 PASS，tier2 31 PASS，tier3 16 且 MATCH PASS；`--target x86_64-pc-windows-msvc` 首行对应，tier1 3/16、tier2 31、tier3 16 MATCH，均 exit 0。
@@ -807,4 +807,4 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)   # exit=0, 0 vu
 | U-08 | 仍未闭合（非阻塞，低优先技术债） | T-G11-13 未测试公共 API/冗余分支/SQL 重复为后续维护项 |
 | R-01/R-02/R-03 | **已闭合** | R-01 31 包唯一权威表与单向指引、deny 注释 6 包名；R-02 报告头部最终版导航；R-03 ingest 可选性逐项对齐 contracts.ts |
 
-本轮证据（本沙箱）：`/workspace/t-v11-verify/repo-v5/`、`v5-cargo-check.log`、`v5-cargo-test.log`、`v5-cargo-deny.log`、`v5-cargo-audit.log`、`v5-deps-linux.log`、`v5-deps-windows.log`。
+本轮证据（本沙箱）：`<历史工作区>/t-v11-verify/repo-v5/`、`v5-cargo-check.log`、`v5-cargo-test.log`、`v5-cargo-deny.log`、`v5-cargo-audit.log`、`v5-deps-linux.log`、`v5-deps-windows.log`。

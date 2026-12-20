@@ -1,10 +1,10 @@
 # SUPERSEDED — T-I10 workspace-skeleton.md
 
-- **权威版本（唯一）**：`deliveries/T-I11/workspace-skeleton.md`
+- **权威版本（唯一）**：`docs/deliveries/T-I11/workspace-skeleton.md`
   - 字节数：**36002B**
   - SHA-256：`8accfdb2666aded3daa095a109cfd3e0208c5a2385c3f1844482beca5248b722`
   - 与 T-I11 补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致（`cmp` exit 0）；同批 `ledger-format.md` 为 44720B / `f7761dfd4a28a10b92e405398566c9bcb52ecff7c433e911f0395d21fe8870cd`，补丁 `T-I11-sqlite-ledger.patch` 为 358251B / `0e2e678464c159683764e8fe3411fc70eebeb50da728f64bfc13b2c96b580eb5`。
-- 本目录（`deliveries/T-I10/`）**不再保留任何 workspace-skeleton.md 副本**：已按收口要求移除 `T-I10/workspace-skeleton.md`、`T-I10/T-G11-08/workspace-skeleton.md` 与 `T-I10/skeleton/docs/rust-rewrite/workspace-skeleton.md`；本文件是 T-I10 目录内唯一指向权威版本的说明。
+- 本目录（`docs/deliveries/T-I10/`）**不再保留任何 workspace-skeleton.md 副本**：已按收口要求移除 `T-I10/workspace-skeleton.md`、`T-I10/T-G11-08/workspace-skeleton.md` 与 `T-I10/skeleton/docs/rust-rewrite/workspace-skeleton.md`；本文件是 T-I10 目录内唯一指向权威版本的说明。
 - 历史快照哈希（仅作审计追溯，均已作废，不得作为当前事实）：
   - T-I10 骨架期快照：`4a1aef82fa88fe5103460536274c03aa386953b2c3acb0ab0582f4dac79d8098`（31369B）；
   - T-G11-08 合并期草稿：`12f6304dd6deb15a0a2ec4c20ffc4826be4f0310fa5cfa3e79b12d86edc09e71`（42580B）；

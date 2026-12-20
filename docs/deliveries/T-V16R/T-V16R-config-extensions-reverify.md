@@ -5,10 +5,10 @@
 | 任务 | T-V16R — T-I16 按 T-L05 修订重发后的限定复验 |
 | 验证角色 | dsh-test-engineer（独立执行；仅引用本人命令输出，不采信实现方自述） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I16/`（新件）：17 文件 / 433533B；补丁 `T-I16-config-extensions.patch` 345425B / `e03ba31fa7f30b8a9811140d7f6fefeb9327f0875b68c524ae152e04a58dc5b6`（35 文件 +8451/-6）；文档 `config-extensions.md` 46861B / `a43248c916c283629004934c4727b582b462ad58fbe8d501a2976c840d881d3f` |
-| 对照文件 | `deliveries/T-C01/contract-baseline.md`（138778B / `a95e17e25c82693b6c0f4b5e8171b2072a4c9d5ecd0000c69f2cf92614e66bf3`）；`deliveries/T-L03/T-L03-ci-gate.patch`（80485B / `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`） |
+| 被验对象 | `docs/deliveries/T-I16/`（新件）：17 文件 / 433533B；补丁 `T-I16-config-extensions.patch` 345425B / `e03ba31fa7f30b8a9811140d7f6fefeb9327f0875b68c524ae152e04a58dc5b6`（35 文件 +8451/-6）；文档 `config-extensions.md` 46861B / `a43248c916c283629004934c4727b582b462ad58fbe8d501a2976c840d881d3f` |
+| 对照文件 | `docs/deliveries/T-C01/contract-baseline.md`（138778B / `a95e17e25c82693b6c0f4b5e8171b2072a4c9d5ecd0000c69f2cf92614e66bf3`）；`deliveries/T-L03/T-L03-ci-gate.patch`（80485B / `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`） 【外部历史】 |
 | 环境 | Debian 13 x86_64；`rustc/cargo 1.100.1`、`gcc 14.2.0`、`make 4.4.1`、`python3 3.13.5`（沿用上轮按 T-B01 §8 配置的沙箱） |
-| 本报告位置 | `/workspace/verification/T-V16R-config-extensions-reverify.md`（上轮报告旁；另见共享盘 `deliveries/T-V16R/` 副本） |
+| 本报告位置 | `<历史工作区>/verification/T-V16R-config-extensions-reverify.md`（上轮报告旁；另见共享盘 `docs/deliveries/T-V16R/` 副本） |
 
 ## 1. 结论
 
@@ -18,8 +18,8 @@
 
 偏差/说明：
 - **D-V16R-01**：根 `Cargo.toml`（T-I10 既有文件，本卡仅新增 1 行 workspace 成员）无 SPDX/版权头；T-I16 新增的 23 个 `.rs` 与 `crates/core/dao-config/Cargo.toml` 均齐全（24/25 变更目标合规）。
-- **U-V16R-02**：本沙箱无「工作区 `deliveries/T-I16/`」第二份副本可逐文件比对；仅共享盘交付自洽，另以「全新链应用后仓库内 `docs/rust-rewrite/config-extensions.md` 哈希 = 交付副本哈希」交叉确认补丁与文档一致。
-- **C-V16R-03**：`git apply --check deliveries/T-L03/T-L03-ci-gate.patch` 在新 T-I16 之上 exit 1，冲突文件仅 `docs/rust-rewrite/config-extensions.md`（hunk `@@ -403,7 +403,7 @@`）。
+- **U-V16R-02**：本沙箱无「工作区 `docs/deliveries/T-I16/`」第二份副本可逐文件比对；仅共享盘交付自洽，另以「全新链应用后仓库内 `docs/rust-rewrite/config-extensions.md` 哈希 = 交付副本哈希」交叉确认补丁与文档一致。
+- **C-V16R-03**：`git apply --check deliveries/T-L03/T-L03-ci-gate.patch` 在新 T-I16 之上 exit 1，冲突文件仅 `docs/rust-rewrite/config-extensions.md`（hunk `@@ -403,7 +403,7 @@`）。 【外部历史】
 
 ---
 
@@ -28,7 +28,7 @@
 ### 2.1 取件自洽（共享盘）— 通过；工作区副本比对不可用（U-V16R-02）
 
 ```bash
-$ cd deliveries/T-I16
+$ cd docs/deliveries/T-I16
 $ find . -type f | wc -l
 17
 $ find . -type f -printf '%s\n' | awk '{s+=$1} END {print s}'
@@ -52,11 +52,11 @@ declared=15 extra=['FILES.tsv', 'SHA256SUMS.txt'] missing=[]
 bad=0
 ```
 
-工作区比对：`find /workspace -maxdepth 3 -type d -name deliveries` 命中 0；`/workspace` 与 `/home/trae` 下仅存在上轮旧件（36143B）及本轮应用仓库，未找到新件工作区副本。交叉核对：全新链应用（见 2.2）后仓库内 `docs/rust-rewrite/config-extensions.md` 的 sha256 同为 `a43248c9…`，与共享盘交付副本逐字节一致。
+工作区比对：`find <历史工作区> -maxdepth 3 -type d -name deliveries` 命中 0；`<历史工作区>` 与 `/home/trae` 下仅存在上轮旧件（36143B）及本轮应用仓库，未找到新件工作区副本。交叉核对：全新链应用（见 2.2）后仓库内 `docs/rust-rewrite/config-extensions.md` 的 sha256 同为 `a43248c9…`，与共享盘交付副本逐字节一致。
 
 ### 2.2 干净应用 — 通过
 
-全新空仓库 `/workspace/verify/repo-v16r` 顺序执行：
+全新空仓库 `<历史工作区>/verify/repo-v16r` 顺序执行：
 
 ```text
 T-I10/T-I10-workspace-skeleton.patch    check_exit=0  apply_exit=0  files=20
@@ -71,7 +71,7 @@ T-I16 reverse: git apply -R --check     reverse_check_exit=0
 ### 2.3 测试真实计数 — 通过
 
 ```bash
-$ cd /workspace/verify/repo-v16r
+$ cd <历史工作区>/verify/repo-v16r
 $ cargo test --workspace --locked
 WS_EXIT=0
 （本人用正则汇总日志中所有 `test result:` 行）
@@ -108,10 +108,10 @@ duplicates doc4 / contract662        = 无 / 无
 
 ### 2.5 行为改判与上轮 D-01 裁定条件 — 通过
 
-独立探针 `/workspace/verify/probe-r`（path 依赖新 `repo-v16r/crates/core/dao-config`）：
+独立探针 `<历史工作区>/verify/probe-r`（path 依赖新 `repo-v16r/crates/core/dao-config`）：
 
 ```bash
-$ cd /workspace/verify/probe-r && cargo run --offline
+$ cd <历史工作区>/verify/probe-r && cargo run --offline
 PROBE_R_EXIT=0
 [PROBE PASS] credential_branch: openai=EMBEDDING_CREDENTIAL_MISSING@plugins.dao-memory.embedding.apiKey; cohere=EMBEDDING_CREDENTIAL_MISSING@plugins.dao-memory.embedding.apiKey; azure-openai=EMBEDDING_CREDENTIAL_MISSING@plugins.dao-memory.embedding.apiKey; ollama_ok=true; qwen_dimensions_invalid=EMBEDDING_CONFIG_INVALID@plugins.dao-memory.embedding.dimensions; azure_missing_deployment=EMBEDDING_CONFIG_INVALID@plugins.dao-memory.embedding.azureDeployment
 [PROBE PASS] config_version: missing_wrapper=Ok(migrated 0->1); missing_flat=Ok(migrated 0->1, topK=3); future_v2=CONFIG_VERSION_UNSUPPORTED@configVersion; invalid_string=CONFIG_VERSION_INVALID@configVersion; idempotent=true
@@ -145,7 +145,7 @@ Cargo.toml（根，T-I10 既有文件）首行：
 ### 2.7 T-L03 跨件机械应用检查 — 冲突（仅文档一处）
 
 ```bash
-$ cd /workspace/verify/repo-v16r
+$ cd <历史工作区>/verify/repo-v16r
 $ git apply --check /.../deliveries/T-L03/T-L03-ci-gate.patch
 TL03_CHECK_EXIT=1
 error: patch failed: docs/rust-rewrite/config-extensions.md:403
@@ -165,13 +165,13 @@ TL03_EXCL_DOC_EXIT=0
 | 编号 | 内容 | 性质 | 复现/证据 |
 |---|---|---|---|
 | D-V16R-01 | 根 `Cargo.toml` 无 SPDX/版权头（T-I10 既有文件，T-I16 仅加 workspace 成员行）；23 个新 `.rs` 与新增 `crates/core/dao-config/Cargo.toml` 均齐全 | 偏差（范围/字面口径） | 2.6 扫描输出；T-I16 补丁 `Cargo.toml` hunk 仅 `@@ -3,6 +3,7 @@` |
-| U-V16R-02 | 本沙箱无工作区 `deliveries/T-I16/` 副本，无法做「工作区 vs 共享盘」逐文件比对 | 输入受限（环境） | `find /workspace -maxdepth 3 -type d -name deliveries` 命中 0；共享盘 `FILES.tsv`/`SHA256SUMS` 15/15 OK；补丁应用后文档哈希与共享一致 |
+| U-V16R-02 | 本沙箱无工作区 `docs/deliveries/T-I16/` 副本，无法做「工作区 vs 共享盘」逐文件比对 | 输入受限（环境） | `find <历史工作区> -maxdepth 3 -type d -name deliveries` 命中 0；共享盘 `FILES.tsv`/`SHA256SUMS` 15/15 OK；补丁应用后文档哈希与共享一致 |
 | C-V16R-03 | T-L03 补丁在新 T-I16 上 `git apply --check` exit 1，冲突仅 `docs/rust-rewrite/config-extensions.md`（T-L03 需 rebase） | 跨件兼容性提示（非 T-I16 缺陷） | 2.7 命令与报错 |
 
 ## 4. 未决 / 下一步
 
 1. D-V16R-01：若门禁要求所有被修改的既有 `Cargo.toml` 也补 SPDX/版权头，需由 T-I16/T-L05 责任方决定是否补（本验证不改交付物）；若只要求新增 `.rs`/新 crate `Cargo.toml`，则已满足。
 2. C-V16R-03：需通知 T-L03 责任角色基于新 T-I16 `config-extensions.md` 重新生成或 rebase `T-L03-ci-gate.patch`，再复跑跨件叠加检查。
-3. U-V16R-02：如需完成工作区一致性闭环，请提供工作区 `deliveries/T-I16/` 路径或在共享盘同步后复验。
+3. U-V16R-02：如需完成工作区一致性闭环，请提供工作区 `docs/deliveries/T-I16/` 路径或在共享盘同步后复验。
 
-[Context: 使用率约 82%；状态摘要：T-V16R 限定复验已完成，7 项均有独立命令输出，结论 PASS（附 3 项偏差/说明），报告已写入工作区 verification 旁并复制到共享盘 deliveries/T-V16R/；压缩建议：本轮证据日志在 /workspace/verify/，下轮只需保留本报告与关键输出，可丢弃探针源码和中间日志。]
+[Context: 使用率约 82%；状态摘要：T-V16R 限定复验已完成，7 项均有独立命令输出，结论 PASS（附 3 项偏差/说明），报告已写入工作区 verification 旁并复制到共享盘 docs/deliveries/T-V16R/；压缩建议：本轮证据日志在 <历史工作区>/verify/，下轮只需保留本报告与关键输出，可丢弃探针源码和中间日志。]

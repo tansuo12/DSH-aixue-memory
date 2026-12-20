@@ -8,9 +8,9 @@
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 责任角色 | 独立验证（测试）；未参与实现、未修改任何交付物 |
 | 验证对象 | 共享盘 `rust-rewrite/deliveries/` 的冻结件（T-L03、T-L01 主+manifest、T-L02 补丁+SECURITY.md、T-L04 `release-checklist.md`/`release-check.sh`、链上依赖 T-I12/T-I14）；其余链上补丁取冻结快照对应文件 |
-| 取件时点 | 2026-12-20T10:09:09+08:00 复制到 `/workspace/tvl01r/snapshot`（560 文件，逐文件 SHA-256 清单） |
+| 取件时点 | 2026-12-20T10:09:09+08:00 复制到 `<历史工作区>/tvl01r/snapshot`（560 文件，逐文件 SHA-256 清单） |
 | 冻结件记录哈希 | T-L04 `release-checklist.md`=`9693cdfd4fc6b4f83c80e990baa5093444597d3fd2338db2df955f3c8854c306` / 48918B；`release-check.sh`=`f526dafcd59d91827e7732e64d6324e7177a3edc725ca0a12dbd03bd57de30b5` / 41187B；`check-doc-consistency.sh`=`906da16766971521bc99a3aa546e4f16cc911ee97f17c16eae259e08c4895b9c` / 5984B；T-I12=`f67907e89e5d109174e3c85ba9095a6391065751bf4c9330e488c551d3b9ae96` / 319947B；T-I14=`650d533f86e00a9bf196ee2878ae6ca425507465dd2dbfc96af176d5d0147e1f` / 483433B |
-| 证据目录 | `verification/T-VL01R-evidence/`（均为本任务独立执行输出；另复制于 `/workspace/verification/T-VL01R-evidence/`） |
+| 证据目录 | `verification/T-VL01R-evidence/`（均为本任务独立执行输出；另复制于 `<历史工作区>/verification/T-VL01R-evidence/`） 【外部历史】 |
 | 约束遵守 | 只读核验；未修改任何交付物；未接触目标仓库 `tansuo12/DSH-aixue-memory`；仅只读克隆公开上游 `deepseek-ai/deepseek-harness` 的 LICENSE 历史；未写密钥/个人数据/构建产物到交付物 |
 | 快照状态 | **冻结件无漂移**：派单 9 项冻结件 + T-L04 `check-doc-consistency.sh` 共 10 件，取件与结束（10:20:16）逐字节一致（`cmp` 全 0）；本地快照逐文件 `sha256sum -c` exit 0。取件后共享盘仅出现非冻结新增/更新（T-I15、T-I23、T-V13 文档/证据），见 F-04 与 §1.3 |
 
@@ -82,8 +82,8 @@ T-L01 主补丁 5 个新增文件：`NOTICE`、`docs/rust-rewrite/license-proven
 
 验证期间共享盘 `deliveries/` 新增/更新了**不在本次冻结哈希清单内**的内容：
 
-- 新增 `deliveries/T-I15/`（10:18:56 左右）、`deliveries/T-I23/`（10:15:33 左右）；
-- `deliveries/T-V13/T-V13-migration-verify.md` 被更新并新增 `evidence/14…19-reverify-*`；
+- 新增 `deliveries/T-I15/`（10:18:56 左右）、`deliveries/T-I23/`（10:15:33 左右）； 【外部历史】
+- `docs/deliveries/T-V13/T-V13-migration-verify.md` 被更新并新增 `evidence/14…19-reverify-*`； 【外部历史】
 - 派单 9 项冻结件 + `check-doc-consistency.sh`（共 10 件）在 10:20:16 仍与取件时逐字节一致（`cmp=0`），T-L04 自身未被改动。
 - 因此**不构成“冻结快照漂移”**；但 live 当前文档一致性计数变为 **264 术语 / 108 路径**（冻结快照为 258/101）；差异完全来自新增 T-I15（+2 术语/+3 路径）与 T-I23（+4/+4），T-V13 更新未改变计数。若发布范围要纳入这些新交付，须由 manager 重新冻结并重跑。证据：`06a-shared-post-pickup-delta.log`、`06b-live-doc-consistency.log`、`06c-live-doc-delta.log`。
 
@@ -187,7 +187,7 @@ git log --follow --format='%H|%cI|%aI|%s' --date=iso -- LICENSE
 
 ### 4.2 引用复算（全查，不抽样）
 
-- 独立解析器（`verification/T-VL01R-evidence/validate_security_refs.py`）提取所有 Markdown 链接后“第 N–M 行”组与 §14 显式 `path:line`/`:line` 简写，解析隐式引用（如“测试第 415–422 行”→`cold_store_fixtures.rs`）：
+- 独立解析器（`verification/T-VL01R-evidence/validate_security_refs.py`）提取所有 Markdown 链接后“第 N–M 行”组与 §14 显式 `path:line`/`:line` 简写，解析隐式引用（如“测试第 415–422 行”→`cold_store_fixtures.rs`）： 【外部历史】
   - 共 **142 处**引用（`refs_checked=142 bad=0`，exit **0**）：文件存在、行范围在文件内、首尾行非空全部通过。
   - 与 T-L02 记载的 138 处差异：138 = 旧 96 + 冷 42；本报告多展开 3 处 `dao-config/src/lib.rs` 引用（SECURITY 第 156/199/200 行）与 1 处隐式测试引用（第 228 行 `cold_store_fixtures.rs:415-422`），故为 142，均为真实有效引用。
 - 内容锚点复核 T-L02 `line-ref-audit.log` 的 55 个 `exact=True` 映射：**55 个匹配，1 个漂移**（F-01）：
@@ -203,7 +203,7 @@ git log --follow --format='%H|%cI|%aI|%s' --date=iso -- LICENSE
 
 ### 5.1 `check-doc-consistency.sh` 原样复跑
 
-命令：`bash deliveries/T-L04/scripts/check-doc-consistency.sh --deliveries <snapshot>/deliveries --docs <snapshot>/docs` → **exit 1**（`DOC_CONSISTENCY=FAIL`，与文档记载一致）。
+命令：`bash deliveries/T-L04/scripts/check-doc-consistency.sh --deliveries <snapshot>/deliveries --docs <snapshot>/docs` → **exit 1**（`DOC_CONSISTENCY=FAIL`，与文档记载一致）。 【外部历史】
 
 ```text
 scanned_markdown_files=31
@@ -223,7 +223,7 @@ DOC_CONSISTENCY=FAIL
 
 ### 5.2 `release-check.sh` 原样复跑
 
-命令：`bash deliveries/T-L04/scripts/release-check.sh --deliveries <snapshot>/deliveries --docs <snapshot>/docs --evidence <evidence>/release-check-rerun --scope release` → **exit 1**。
+命令：`bash deliveries/T-L04/scripts/release-check.sh --deliveries <snapshot>/deliveries --docs <snapshot>/docs --evidence <evidence>/release-check-rerun --scope release` → **exit 1**。 【外部历史】
 
 | 项 | T-L04 文档记载 | 本次复跑 | 核对说明 |
 |---|---|---|---|
@@ -301,7 +301,7 @@ GATE_LICENSE=PASS  GATE_CI=FAIL  GATE_DOCS=FAIL  GATE_USER=FAIL  GATE_SIGNOFF=FA
 
 ---
 
-## 8. 证据索引（`verification/T-VL01R-evidence/`）
+## 8. 证据索引（`verification/T-VL01R-evidence/`） 【外部历史】
 
 | 文件 | 内容 |
 |---|---|

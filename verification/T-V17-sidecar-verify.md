@@ -4,11 +4,11 @@
 |---|---|
 | 任务卡 | T-V17 T-I17 sidecar 与 IPC 协议独立验证（责任角色：`dsh-test-engineer`；独立于实现者） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 290109B / `278a609b3ec1a2d92f01ab81fbeb586ff18c35b242337e6f16b55c6c5f665a27`；文档 `sidecar-ipc.md` 31051B / `39ae954f4cfd8831dc36c2bcd20b263c87f2b543ae08882e7be6e22f597aeb20`；`FILES.tsv` 2136B / `8ebb6dbbeb4e37eda6b07e2b9b3d7643eb06f3d6d304fafa135a9a6e440b64cf`；`SHA256SUMS.txt` 23 条（含 FILES.tsv）；`evidence/` 实际 20 份 |
+| 被验对象 | `deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 290109B / `278a609b3ec1a2d92f01ab81fbeb586ff18c35b242337e6f16b55c6c5f665a27`；文档 `sidecar-ipc.md` 31051B / `39ae954f4cfd8831dc36c2bcd20b263c87f2b543ae08882e7be6e22f597aeb20`；`FILES.tsv` 2136B / `8ebb6dbbeb4e37eda6b07e2b9b3d7643eb06f3d6d304fafa135a9a6e440b64cf`；`SHA256SUMS.txt` 23 条（含 FILES.tsv）；`evidence/` 实际 20 份 【外部历史】 |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) → T-I25(`a7af5c40…`) → T-I17(`278a609b…`)；各链补丁哈希均与任务卡前缀一致 |
 | 环境 | Linux x86_64（6.18.5），rustc/cargo 1.100.1，cargo-deny 0.22.3，cargo-audit 0.23.0，Python 3.13.5，git 2.47.3；`CARGO_NET_OFFLINE=true`；无系统 gcc，临时 `python-zig` cc/ar 包装仅环境适配、不写入仓库 |
-| 唯一主交付物 | 本报告 `verification/T-V17-sidecar-verify.md` + `verification/T-V17-evidence/` |
-| 只报告不修 | 未修改共享盘任何交付物；链重建、探针与黑盒测试全部在 `/workspace/tv17/` 独立副本执行 |
+| 唯一主交付物 | 本报告 `verification/T-V17-sidecar-verify.md` + `verification/T-V17-evidence/` 【外部历史】 |
+| 只报告不修 | 未修改共享盘任何交付物；链重建、探针与黑盒测试全部在 `<历史工作区>/tv17/` 独立副本执行 |
 
 ---
 
@@ -41,7 +41,7 @@
 ## 2. 范围与任务
 
 - **验证范围**：T-I17 交付完整性；干净链应用与树差异；手写 SHA-256/HMAC-SHA256 与随机源；ADR-001 拒绝顺序与信息泄露；帧/协议/并发/队列/取消/超时；真实 SQLite 账本零写入与原子性；单实例、生命周期、TCP 一次性令牌握手与重放；权限与 umask；测试数/断言抽读/门禁/依赖/错误码；威胁模型文档。
-- **只读验证**：共享盘 `deliveries/T-I17/` 仅复制读取；所有构建与探针在 `/workspace/tv17/`（`chain_final`、`chain_probe`、`tests` 副本）运行，未写回交付包或共享盘交付物。
+- **只读验证**：共享盘 `deliveries/T-I17/` 仅复制读取；所有构建与探针在 `<历史工作区>/tv17/`（`chain_final`、`chain_probe`、`tests` 副本）运行，未写回交付包或共享盘交付物。 【外部历史】
 - **非范围 / 未覆盖**：
   1. **Windows 实机**：TCP 回环令牌、`RandomState` 非 Unix 随机回退质量、Windows ACL/权限语义、无 `/proc` 的父进程监督均未实机验证（归 T-V30）。
   2. **真实 DSH 插件**：Cordis 薄适配层、sidecar 启动/监督/让出/降级、UI Remote 桥接（T-I19/T-I20）未接入验证。
@@ -53,7 +53,7 @@
 ## 3. 交付物
 
 - 报告：`verification/T-V17-sidecar-verify.md`
-- 证据目录：`verification/T-V17-evidence/`（同目录 `SHA256SUMS.txt` 与 `exit-codes.txt`）
+- 证据目录：`verification/T-V17-evidence/`（同目录 `SHA256SUMS.txt` 与 `exit-codes.txt`） 【外部历史】
   - 取件/链/环境：`delivery-integrity.log`、`chain-apply.log`、`env.txt`
   - 密码学：`crypto-vectors.log`、`crypto-oracle-build.log`、`verify_crypto.py`、`verify_crypto_oracle.rs`
   - 协议与拒绝路径：`protocol.log`、`no-leak-tools.log`、`edge-order.log`、`edge-inputs.log`、`verify_protocol.py`
@@ -72,13 +72,14 @@
 
 `delivery-integrity.log`、`chain-apply.log`：
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```text
 delivery/T-I17-sidecar-ipc.patch 278a609b3ec1a2d92f01ab81fbeb586ff18c35b242337e6f16b55c6c5f665a27 (290109B)
 delivery/sidecar-ipc.md          39ae954f4cfd8831dc36c2bcd20b263c87f2b543ae08882e7be6e22f597aeb20 (31051B)
 delivery/FILES.tsv               8ebb6dbbeb4e37eda6b07e2b9b3d7643eb06f3d6d304fafa135a9a6e440b64cf (2136B)
 sha256sum -c SHA256SUMS.txt -> 23/23 OK
 FILES.tsv rows=22 bad=0 missing=[] extra=['FILES.tsv','SHA256SUMS.txt']（清单自身不在数据行）
-共享盘 deliveries/T-I17 vs /workspace/tv17/delivery: diff -rq exit 0
+共享盘 deliveries/T-I17 vs <历史工作区>/tv17/delivery: diff -rq exit 0
 链 T-I10..T-I25：11 步 CHECK=0 APPLY=0；base_files=185
 T-I17 forward CHECK=0 APPLY=0 -> final_files=206（+21 文件）
 T-I17 reverse CHECK=0 APPLY=0 -> rev_files=185；与 base diff exit 0
@@ -214,7 +215,7 @@ removed: tests::manifest_pins_toolchain_and_links_layers（dao-plugin-sidecar �
 | F-02 | 中 | `auth.rs:211-213` | 握手 `/dev/urandom` 读取失败降级全零 nonce 且成功握手 | `urandom.log` |
 | F-03 | 低 | `jsonrpc.rs:121-139` + `server.rs:376-382` | 畸形扩展字段的通知仍产生 `id:null` 错误响应 | `protocol.log` exit 1 |
 | F-04 | 低 | `service.rs:937-961` | 畸形 `scope`/`cancelled` 抢占 ADR-001 固定拒绝顺序（先 -32602） | `edge-order.log` |
-| F-05 | 低 | 交付文档/`evidence/summary-counts.log` | “新增 55 / 删除占位测试 2”与实际 54/1 不符（净增 53 正确） | `summary-counts.log` |
+| F-05 | 低 | 交付文档/`evidence/summary-counts.log` | “新增 55 / 删除占位测试 2”与实际 54/1 不符（净增 53 正确） | `summary-counts.log` 【外部历史】 |
 
 ### 5.2 残余风险与已披露限制
 
@@ -237,7 +238,7 @@ removed: tests::manifest_pins_toolchain_and_links_layers（dao-plugin-sidecar �
 
 # 复审段（T-V17-R1，2026-12-20）
 
-为 T-I17 五项整改的限定复审 + 回归。被验新件：`deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 315890B / `1f2b3658a30f120b41916d7da69bd2834b367d4598e9be441c7c66658ec169ac`；文档 `sidecar-ipc.md` 36460B / `b6b84e37cf00f12790b74c924c6e22843ffca26fcbabc19ca245c9627259e563`；`FILES.tsv` `c8cfe462…`（24 数据行：22 evidence + md + patch）；`SHA256SUMS.txt` `a2927b33…`（25 条，含 FILES.tsv），全部 `sha256sum -c` OK；与共享盘 `diff -rq` exit 0；补丁内文档与交付 md 哈希一致。新证据目录：`verification/T-V17-review-evidence/`（含 `SHA256SUMS.txt`、`exit-codes.txt`）。
+为 T-I17 五项整改的限定复审 + 回归。被验新件：`deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 315890B / `1f2b3658a30f120b41916d7da69bd2834b367d4598e9be441c7c66658ec169ac`；文档 `sidecar-ipc.md` 36460B / `b6b84e37cf00f12790b74c924c6e22843ffca26fcbabc19ca245c9627259e563`；`FILES.tsv` `c8cfe462…`（24 数据行：22 evidence + md + patch）；`SHA256SUMS.txt` `a2927b33…`（25 条，含 FILES.tsv），全部 `sha256sum -c` OK；与共享盘 `diff -rq` exit 0；补丁内文档与交付 md 哈希一致。新证据目录：`verification/T-V17-review-evidence/`（含 `SHA256SUMS.txt`、`exit-codes.txt`）。 【外部历史】
 
 ## R1.1 复审结论
 
@@ -280,7 +281,7 @@ removed: tests::manifest_pins_toolchain_and_links_layers（dao-plugin-sidecar �
 
 # 最终限定复核段（R-01 关闭确认，2026-12-20）
 
-被验新件：`deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 322907B / `fc7b31e5b5dcbe9f59c8a2ea6bb7c5590693c201c08da9df2759245bf2582b9c`；文档 `sidecar-ipc.md` 38194B / `f1c1b4eb194ac642e5839e626474edae2bbc8ad8f448e357726786a73015bb8b`；`FILES.tsv` `0576a686…`（26 数据行：24 evidence + md + patch）；`SHA256SUMS.txt` `47446615…`（27 条含 FILES.tsv），`sha256sum -c` OK；共享盘 `diff -rq` exit 0；补丁内文档与交付 md 哈希一致。新证据目录：`verification/T-V17-R01-evidence/`（`SHA256SUMS.txt`、`exit-codes.txt`、`verify_r01.log` 等）。
+被验新件：`deliveries/T-I17/`：补丁 `T-I17-sidecar-ipc.patch` 322907B / `fc7b31e5b5dcbe9f59c8a2ea6bb7c5590693c201c08da9df2759245bf2582b9c`；文档 `sidecar-ipc.md` 38194B / `f1c1b4eb194ac642e5839e626474edae2bbc8ad8f448e357726786a73015bb8b`；`FILES.tsv` `0576a686…`（26 数据行：24 evidence + md + patch）；`SHA256SUMS.txt` `47446615…`（27 条含 FILES.tsv），`sha256sum -c` OK；共享盘 `diff -rq` exit 0；补丁内文档与交付 md 哈希一致。新证据目录：`verification/T-V17-R01-evidence/`（`SHA256SUMS.txt`、`exit-codes.txt`、`verify_r01.log` 等）。 【外部历史】
 
 ## F1. 最终结论
 

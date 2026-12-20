@@ -1,12 +1,12 @@
 # T-V03 合成夹具独立验证报告（复验版）
 
 - 任务：T-V03（合成夹具独立验证，责任角色：测试，独立于实现者）
-- 被验证交付：T-B02 修订版（`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/`）
-- 唯一主交付物：`verification/T-V03-fixtures-verify.md`
+- 被验证交付：T-B02 修订版（`<历史工作区>/rust-rewrite/deliveries/T-B02/`）
+- 唯一主交付物：`governance/T-V03/T-V03-fixtures-verify.md`
 - 验证日期：2026-12-20（第二轮全量复验，覆盖上一轮 7 项条款）
 - 验证环境：Linux x86_64，Python 3.13.5，SQLite 3.46.1，Node v22.23.4
-- schema 事实源：`/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/dao-rust-handoff-2026-12-19.zip`（只读核对，未修改）
-- 说明：`/workspace/fixtures/rust-rewrite-synthetic/` 与 `/workspace/docs/rust-rewrite/fixtures-manifest.md` 在本次环境中不存在，验证对象为共享交付目录中的修订版副本；未修改任何被验证交付文件。
+- schema 事实源：`<历史工作区>/rust-rewrite/dao-rust-handoff-2026-12-19.zip`（只读核对，未修改）
+- 说明：`<历史工作区>/fixtures/rust-rewrite-synthetic/` 与 `<历史工作区>/docs/rust-rewrite/fixtures-manifest.md` 在本次环境中不存在，验证对象为共享交付目录中的修订版副本；未修改任何被验证交付文件。
 
 ## 1. 结论
 
@@ -48,7 +48,7 @@
 复现命令：
 
 ```bash
-D=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02
+D=<历史工作区>/rust-rewrite/deliveries/T-B02
 S="$D/rust-rewrite-synthetic"
 find "$S/synthetic" -type f | wc -l
 find "$S/synthetic" -type f -printf '%s\n' | awk '{s+=$1} END{print s}'
@@ -81,7 +81,7 @@ cd "$S" && sha256sum generate.py synthetic/index.json manifests/sha256-run1.txt 
 复现命令：
 
 ```bash
-SRC=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic
+SRC=<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic
 for i in 1 2; do
   W=/tmp/tv03b-regen$i; mkdir -p "$W/manifests"
   cp "$SRC/generate.py" "$W/generate.py"
@@ -110,11 +110,11 @@ diff -u "$SRC/manifests/sha256-run1.txt" /tmp/tv03b-regen1/manifests/sha256-run1
 复现命令：
 
 ```bash
-SRC=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic
+SRC=<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic
 grep -n 'a" \* 63' "$SRC/generate.py"
 python3 - <<'PY'
 import json, os
-root='/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic'
+root='<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/synthetic'
 for p in ['ledger/ledger-v9-boundary.json','ledger/ledger-v10-boundary.json',
           'ledger/ledger-v11-boundary.json','ledger/ledger-v12-boundary.json',
           'outbox/outbox-boundary.json']:
@@ -145,8 +145,8 @@ PY
 
 ```bash
 python3 - <<'PY'
-old={l.split('  ',1)[1].rstrip('\n'):l.split('  ',1)[0] for l in open('/workspace/.work/regen1/manifests/sha256-run1.txt')}
-new={l.split('  ',1)[1].rstrip('\n'):l.split('  ',1)[0] for l in open('/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt')}
+old={l.split('  ',1)[1].rstrip('\n'):l.split('  ',1)[0] for l in open('<历史工作区>/.work/regen1/manifests/sha256-run1.txt')}
+new={l.split('  ',1)[1].rstrip('\n'):l.split('  ',1)[0] for l in open('<历史工作区>/rust-rewrite/deliveries/T-B02/rust-rewrite-synthetic/manifests/sha256-run1.txt')}
 print(len(old),len(new),set(old)==set(new))
 print(sorted(k for k in new if old[k]!=new[k]))
 PY
@@ -213,7 +213,7 @@ PY
 
 ## 8. 防误覆盖与真实数据分离（通过，附一项过程性说明）
 
-实际执行验证（临时目录 `/workspace/.work/recheck-safety-*`）：
+实际执行验证（临时目录 `<历史工作区>/.work/recheck-safety-*`）：
 
 | 测试 | 命令要点 | 实测结果 |
 |---|---|---|
@@ -239,7 +239,7 @@ PY
 复现命令：
 
 ```bash
-D=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-B02
+D=<历史工作区>/rust-rewrite/deliveries/T-B02
 grep -rInE 'BEGIN (RSA|OPENSSH|EC|PGP) PRIVATE KEY|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-|password\s*[:=]|api[_-]?key|secret\s*[:=]' "$D"
 find "$D" -iname '.env*' -o -iname '*.pem' -o -iname '*.key' -o -iname '*.pfx'
 grep -rInE '/home/|/Users/|C:\\Users' "$D"
@@ -250,7 +250,7 @@ grep -rInE '/home/|/Users/|C:\\Users' "$D"
 1. **无真实旧数据与 DSH 基线**：无法验证真实旧数据迁移、回滚与真实物理 `per-record` 布局。参照本体未包含外部 `@deepseek-ai/dsh-storage-domain` / `dsh-storage-json` 源码，ledger/erasure/outbox 仅为 `logical-tables-v1` 逻辑表转储，物理分片布局无法伪造或验证；使用合成夹具的迁移结论仍为 L2-受限。**该限制不作为任何缺陷的豁免理由。**
 2. **未执行 TS 运行时基线**：本次 schema/错误码核对基于参照本体源码静态核对与独立 Python 校验，未运行 TS 断言或 DSH 基线。
 3. **Windows 未实测**：生成、SQLite 字节一致性、路径与文件锁行为仅在 Linux x86_64 实测；Windows 侧未验证，不声称通过。
-4. **工作区原路径缺失**：本次环境中 `/workspace/fixtures/rust-rewrite-synthetic/` 与 `/workspace/docs/rust-rewrite/fixtures-manifest.md` 不存在，验证以共享交付目录为准。
+4. **工作区原路径缺失**：本次环境中 `<历史工作区>/fixtures/rust-rewrite-synthetic/` 与 `<历史工作区>/docs/rust-rewrite/fixtures-manifest.md` 不存在，验证以共享交付目录为准。
 5. **§7.2 步骤 5 优先级尚无消费方代码**：见 §8 过程性说明。
 
 ## 11. 未闭合项与结论汇总

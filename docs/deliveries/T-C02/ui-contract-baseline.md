@@ -560,7 +560,7 @@ v8 §1.1/§2 声明 8 语言 `zh、en、ja、es、fr、de、ru、pt`；`locales.
 
 | 文件 | 说明 |
 |---|---|
-| `docs/rust-rewrite/ui-contract-baseline.md` | 本文件（唯一主交付物，新增文件，不改动任何既有文件） |
+| `docs/deliveries/T-C02/ui-contract-baseline.md` | 本文件（唯一主交付物，新增文件，不改动任何既有文件） |
 | `0001-docs-rust-rewrite-add-ui-contract-baseline.patch` | 由 `git diff --cached` 生成的 git 补丁（`new file mode`，无上下文依赖） |
 
 补丁只新增 1 个文件，不触碰主仓库既有内容，因此对主仓库无冲突风险；`docs/rust-rewrite/` 不存在时 `git apply` 会自动创建目录。
@@ -580,9 +580,9 @@ git apply         0001-docs-rust-rewrite-add-ui-contract-baseline.patch
 
 ```bash
 # 应用后
-test -f docs/rust-rewrite/ui-contract-baseline.md && echo present
+test -f docs/deliveries/T-C02/ui-contract-baseline.md && echo present
 git status --short          # 期望仅 1 个新增未跟踪/已暂存文件
-grep -c '^## ' docs/rust-rewrite/ui-contract-baseline.md   # 章节数
+grep -c '^## ' docs/deliveries/T-C02/ui-contract-baseline.md   # 章节数
 ```
 
 ### 16.4 风险与未决（报 dsh-eng-manager）

@@ -5,7 +5,7 @@
 | 任务卡 | T-L01 来源与许可登记 |
 | 责任角色 | 后端 |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 唯一主交付物 | `deliveries/T-L01/T-L01-source-license-registry.patch`（可干净应用补丁 + 手工步骤） |
+| 唯一主交付物 | `deliveries/T-L01/T-L01-source-license-registry.patch`（可干净应用补丁 + 手工步骤） 【外部历史】 |
 | 基线起点 | 最终发布链 `T-I10 → T-I11 → T-I22 → T-I12（f67907e8…）→ T-I16 修订件（e03ba31f…）→ T-L03 v4（8ea044d5…）→ T-I14（650d533f…）→ T-I15（aa9692e6…）→ T-I23（74e18c59…）→ T-I24（11ecf0a9…）→ T-I25（a7af5c40…）→ T-I17（fc7b31e5…）→ T-I13（aafc214c…）→ T-I18（106a489e…）`；T-B04 不再作为发布链步骤，许可证策略与脚本由 T-L03 承接；源文件 SPDX 头由 T-L03 v4 门禁/一次性补齐提供，T-L01 只登记与核验（详见 §4.2、§10） |
 | 仓库状态 | `tansuo12/DSH-aixue-memory` 公开、接入中；根仓库只读、不合并；按补丁 + 手工步骤交付 |
 | 状态声明 | **未获法律批准，当前不可公开**；本文件是工程来源与许可登记，不构成法律意见；**两时点取证与 NOTICE 已收口；许可证白名单/拒绝族仍待用户最终确认（T-L04 签字 PENDING）** |
@@ -93,7 +93,7 @@ modification, are permitted provided that the following conditions are met:
 | `licenses/DSH-BSD-3-Clause.txt` | 新增 | `licenses/` | 上游 BSD-3 全文与版权行（`b67e81ac` 原文） |
 | `docs/rust-rewrite/license-provenance.md` | 新增 | `docs/rust-rewrite/` | 本台账：来源、时点、三处审计、未决项、应用/校验命令 |
 | `scripts/check-license-registry.py` | 新增 | `scripts/` | 来源/许可登记核验 + provenance 分类与派生声明核验；头部存在性复用 T-L03 `check-spdx-headers.py`（不维护第二套头计数） |
-| `T-L01-manifest-headers.patch`（补充补丁） | 独立补丁 | `deliveries/T-L01/` | 为当前链仍缺头的 4 个 manifest 加头；不并入本主补丁 |
+| `T-L01-manifest-headers.patch`（补充补丁） | 独立补丁 | `deliveries/T-L01/` | 为当前链仍缺头的 4 个 manifest 加头；不并入本主补丁 【外部历史】 |
 | `LICENSE` | 校验（未改动） | 仓库根 | 已满足 `Copyright (c) 2026 DSH-DAO` 与联系方式行要求 |
 
 > 本主补丁仅新增 5 个文件（`NOTICE`、两份 license 全文、台账、registry 脚本），不修改任何既有源文件、脚本、`Cargo.lock`、`deny.toml` 或业务逻辑；无二进制文件。**头部事实由 T-L03 `check-spdx-headers.py` 维护，T-L01 不复制该职责、不逐文件加头。** 补充补丁 `T-L01-manifest-headers.patch` 单独负责 manifest 头。
@@ -136,12 +136,12 @@ modification, are permitted provided that the following conditions are met:
 - **头部事实归属 T-L03**：源文件 SPDX/版权头由 **T-L03 v4** 维护：`scripts/check-spdx-headers.py` 动态门禁扫描 `crates/**/*.rs`、`scripts/**/*.py`、`scripts/**/*.sh`（排除 `target/` 与 `tests/fixtures/`），并负责一次性补齐与后续新增文件的头覆盖；**扫描范围、文件计数与门禁结论以 T-L03 交付及其门禁输出为准**。T-L01 不复制该职责、**不在台账维护第二套头计数**，也不修改任何既有源文件头。
 - **T-L01 职责收敛**：`scripts/check-license-registry.py` 只做两件事：
   1. **来源/许可登记核验**：校验 `LICENSE`、`NOTICE`、两份上游 license 全文与台账必需项；
-  2. **provenance 分类 + 派生声明核验**：直接调用 `scripts/check-spdx-headers.py` 复用头部存在性结论，并复用其 `source_files()` 同一扫描规则；仅对 `crates/core/dao-core/src/ledger/`、`crates/core/dao-core/src/cold/` 的 DSH 派生文件核验 `DSH-derived`、`DeepSeek Harness`、`Copyright (c) 2026 DeepSeek` 声明，输出 `own`/`dsh_derived` 分类（逐文件见 `evidence/provenance-classification.tsv`）。
+  2. **provenance 分类 + 派生声明核验**：直接调用 `scripts/check-spdx-headers.py` 复用头部存在性结论，并复用其 `source_files()` 同一扫描规则；仅对 `crates/core/dao-core/src/ledger/`、`crates/core/dao-core/src/cold/` 的 DSH 派生文件核验 `DSH-derived`、`DeepSeek Harness`、`Copyright (c) 2026 DeepSeek` 声明，输出 `own`/`dsh_derived` 分类（逐文件见 `evidence/provenance-classification.tsv`）。 【外部历史】
 - **CI 接线**：由 **T-L04 发布脚本**承担（已裁定），T-L01 不改 CI。
 - **T-I12**：新增 `.rs` 由 T-L03 v4 统一补头并纳入其门禁；`crates/core/dao-core/tests/fixtures/` 下 `.mjs` 生成脚本与 `.json` 数据按 T-L03 门禁排除规则不扫描、不写头，保持夹具原样。
 - **T-I16**：新增文件由 T-I16 自带头，不重复处理。
 - **链上后续交付（T-I14/T-I15/T-I23/T-I24/T-I25/T-I17/T-I13/T-I18）**：新增/修改源文件均纳入 T-L03 `check-spdx-headers.py` 动态门禁并全部通过；T-L01 不复制头事实、不维护第二套头计数。
-- **manifest**：不在 T-L03 扫描范围；当前链 10 个 manifest 中，`crates/core/dao-config/Cargo.toml`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone` 已由各交付自带头；补充补丁 `T-L01-manifest-headers.patch` 仅为仍缺头的根 `Cargo.toml`、`crates/core/dao-core/Cargo.toml`、`crates/bins/dao-migrate/Cargo.toml`、`rust-toolchain.toml` 加头（`evidence/manifest-header-audit.tsv`）。
+- **manifest**：不在 T-L03 扫描范围；当前链 10 个 manifest 中，`crates/core/dao-config/Cargo.toml`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone` 已由各交付自带头；补充补丁 `T-L01-manifest-headers.patch` 仅为仍缺头的根 `Cargo.toml`、`crates/core/dao-core/Cargo.toml`、`crates/bins/dao-migrate/Cargo.toml`、`rust-toolchain.toml` 加头（`evidence/manifest-header-audit.tsv`）。 【外部历史】
 
 **覆盖表（哪些有头 / 哪些有意不写 / 依据）**：
 
@@ -165,7 +165,7 @@ modification, are permitted provided that the following conditions are met:
 #### C-1 Rust 工作区依赖（`Cargo.toml` + `Cargo.lock`，当前链由 T-L03 承接 T-B04 策略）
 
 - 当前最终链的 `Cargo.toml`/`Cargo.lock` 依赖图由 `python3 scripts/check-license-policy.py` 实测：工作区成员 8 个（`dao-core`、`dao-config`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`、`dao-migrate`）；依赖图全部包（`all_package_licenses_allowed=OK (68 packages)`）与 `cargo deny --all-features check licenses` 采集的 43 个 crate 全部通过 T-L03 的 MIT 兼容宽松白名单（MIT/Apache-2.0/BSD-2-Clause/BSD-3-Clause/ISC/Zlib/Unicode-3.0），未发现 GPL/AGPL/无许可证。
-- 完整逐包名称/版本/许可证表达式与判定以 `evidence/license-policy.log` 为准（单一事实源，本台账不再维护第二套包清单）；脚本退出码 0，`RESULT=PASS`，`pending_user_confirmation=true`。
+- 完整逐包名称/版本/许可证表达式与判定以 `evidence/license-policy.log` 为准（单一事实源，本台账不再维护第二套包清单）；脚本退出码 0，`RESULT=PASS`，`pending_user_confirmation=true`。 【外部历史】
 - 许可证清单/拒绝族状态仍「待用户最终确认」（T-L04 签字 PENDING）；本任务不改 `deny.toml`。
 
 #### C-2 TS 参照包依赖（参照本体 `package.json`，仅参照，不进入 Rust 构建）
@@ -199,11 +199,11 @@ modification, are permitted provided that the following conditions are met:
 
 | 交付件 | 路径（本任务交付区） | 说明 |
 |---|---|---|
-| 唯一主交付物补丁 | `deliveries/T-L01/T-L01-source-license-registry.patch` | rebase 到最终链；只新增 5 个许可/登记文件，无既有源文件头 hunk |
-| 来源许可头补充补丁 | `deliveries/T-L01/T-L01-manifest-headers.patch` | 当前链仍缺头的 4 个 manifest 加头 |
-| 本台账副本 | `deliveries/T-L01/license-provenance.md` | 与补丁内 `docs/rust-rewrite/license-provenance.md` 逐字节一致 |
-| 文件清单/哈希 | `deliveries/T-L01/FILES.tsv`、`SHA256SUMS.txt` | 交付件清单与校验和 |
-| 证据日志 | `deliveries/T-L01/evidence/` | 全链 apply/reverse、registry/SPDX 门禁、构建/测试、头归属扫描、依赖、链位置事实、校验和 |
+| 唯一主交付物补丁 | `deliveries/T-L01/T-L01-source-license-registry.patch` | rebase 到最终链；只新增 5 个许可/登记文件，无既有源文件头 hunk 【外部历史】 |
+| 来源许可头补充补丁 | `deliveries/T-L01/T-L01-manifest-headers.patch` | 当前链仍缺头的 4 个 manifest 加头 【外部历史】 |
+| 本台账副本 | `deliveries/T-L01/license-provenance.md` | 与补丁内 `docs/rust-rewrite/license-provenance.md` 逐字节一致 【外部历史】 |
+| 文件清单/哈希 | `deliveries/T-L01/FILES.tsv`、`SHA256SUMS.txt` | 交付件清单与校验和 【外部历史】 |
+| 证据日志 | `deliveries/T-L01/evidence/` | 全链 apply/reverse、registry/SPDX 门禁、构建/测试、头归属扫描、依赖、链位置事实、校验和 【外部历史】 |
 
 ---
 
@@ -245,7 +245,7 @@ cargo test --workspace --locked
 bash scripts/verify.sh
 ```
 
-预期：`check-license-registry.py` 输出 `header_existence=reused scripts/check-spdx-headers.py exit=0`、`provenance_classification=own|dsh_derived`、`dsh_derived_declarations=OK`、`RESULT=PASS`；`check-spdx-headers.py` 的扫描/计数/门禁结论以 T-L03 门禁输出为准（原始输出见 `evidence/check-spdx-headers.log`）；`check-license-policy.py` 输出 `RESULT=PASS`；`cargo test` 记录真实 passed/ignored。
+预期：`check-license-registry.py` 输出 `header_existence=reused scripts/check-spdx-headers.py exit=0`、`provenance_classification=own|dsh_derived`、`dsh_derived_declarations=OK`、`RESULT=PASS`；`check-spdx-headers.py` 的扫描/计数/门禁结论以 T-L03 门禁输出为准（原始输出见 `evidence/check-spdx-headers.log`）；`check-license-policy.py` 输出 `RESULT=PASS`；`cargo test` 记录真实 passed/ignored。 【外部历史】
 
 ---
 
@@ -271,4 +271,4 @@ bash scripts/verify.sh
 - T-L03 v4 一次性给 44 个既有源文件补齐 SPDX/版权头并新增动态门禁；与此重复的逐文件加头 hunk 已从主补丁全部删除。
 - 主补丁现在仅新增 5 个文件：`NOTICE`、`licenses/DSH-MIT.txt`、`licenses/DSH-BSD-3-Clause.txt`、`docs/rust-rewrite/license-provenance.md`、`scripts/check-license-registry.py`；不改 T-L03 / T-I12 / T-I16 任何既有文件。
 - 主补丁在当前最终链上 `git apply --check` / `git apply` 与逆序 `-R --check` 均退出 0；补充补丁已按当前链重卷（仅覆盖仍缺头的 4 个 manifest），叠加后同样通过。
-- 头归属：T-L03 v4 负责提供、一次性补齐与动态门禁（头部扫描范围、计数与结论以 T-L03 `check-spdx-headers.py` 输出为准）；T-L01 registry 只负责登记、provenance 分类与派生声明核验，不维护第二套头计数；manifest 由补充补丁负责。原始输出见 `evidence/full-chain-apply.log`、`evidence/full-chain-reverse.log`、`evidence/check-spdx-headers.log`、`evidence/verification-summary.log`。
+- 头归属：T-L03 v4 负责提供、一次性补齐与动态门禁（头部扫描范围、计数与结论以 T-L03 `check-spdx-headers.py` 输出为准）；T-L01 registry 只负责登记、provenance 分类与派生声明核验，不维护第二套头计数；manifest 由补充补丁负责。原始输出见 `evidence/full-chain-apply.log`、`evidence/full-chain-reverse.log`、`evidence/check-spdx-headers.log`、`evidence/verification-summary.log`。 【外部历史】

@@ -5,7 +5,7 @@
 | 任务卡 | T-B03「DSH 最新基线重核」（任务图 `dao-rust-task-graph-routing-2026-12-19.md` §5.2.1，sha256 `2d2a7bafb54284637a098ecfdc829e69211cd7070fdeae8fa2d36be71162670f`，88858B，已核对一致） |
 | 责任角色 | 测试 `agv2_91ad06ff155f2db53244e021456c004c0fadab2d` |
 | 执行时间 | 2026-12-20 07:44–08:00 +08:00 |
-| 唯一主交付物 | `docs/rust-rewrite/dsh-baseline-recheck.md`（交付副本 `deliveries/T-B03/dsh-baseline-recheck.md`） |
+| 唯一主交付物 | `docs/deliveries/T-B03/dsh-baseline-recheck.md`（交付副本 `docs/deliveries/T-B03/dsh-baseline-recheck.md`） |
 | 结论 | **不通过项 0；外部不可达项 1（D-B03-01，需用户/上游裁定，不阻塞本卡交付）**；官方最新与参考提交为**同一提交**，提交/文件差异为 0；行为验收基线仍以参照本体为准，未发生任何静默替换 |
 
 ---
@@ -13,7 +13,7 @@
 ## 1. 结论摘要
 
 1. **官方最新 DSH = 参考提交**：公开官方仓库 `deepseek-ai/deepseek-harness` 的 `master` 顶端为 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`，与任务卡指定的参考提交 `9e7a095…` 为同一 40 位 SHA；`merge-base` 等于自身，双向 `rev-list` 计数均为 0，全部 51 个 tag 均可从该提交到达，仓库内不存在该提交之外的引用（`rev-list --all --not HEAD --count = 0`）。因此「最新 vs 参考」的提交/文件差异为 **0**。
-2. **9 个 TS 参照包在公开仓库不存在**：`packages/experimental/` 共 83 个包，`dao` 命中 0；9 个 TS 参照包路径逐一 `git cat-file -e` 全部 ABSENT；`docs/plans` 目录 ABSENT，`docs/subsystems/dao-memory.md` ABSENT（该目录本身存在 219 篇子系统文档）。故「参照本体相关 spec/工具/配置」在参考提交上没有可逐行比对的实体，只能以**宿主依赖面**核对（见 §5.3、§5.4）。
+2. **9 个 TS 参照包在公开仓库不存在**：`packages/experimental/` 共 83 个包，`dao` 命中 0；9 个 TS 参照包路径逐一 `git cat-file -e` 全部 ABSENT；`docs/plans` 目录 ABSENT，`docs/subsystems/dao-memory.md` ABSENT（该目录本身存在 219 篇子系统文档）。故「参照本体相关 spec/工具/配置」在参考提交上没有可逐行比对的实体，只能以**宿主依赖面**核对（见 §5.3、§5.4）。 【外部历史】
 3. **宿主依赖面完整且无缺失**：9 个 TS 参照包声明的 46 个宿主导包在参考提交全部存在（版本均为 `0.3.0-rc.4`，0 缺失）；源码中 53 个具名导入符号分属 20 个宿主导包，逐一在参考提交中存在（0 缺失）。
 4. **行为接口无漂移证据**：`RemoteResult` 信封在 `dsh-v0.3.0-rc.1`→`-rc.4`→`HEAD` 完全一致（`packages/typert/protocol/src/types.ts:130-132`）；`typert/protocol` 包自 rc.2 至 HEAD 仅 `package.json` 版本行 1 处变化。`defineTool`、`tools.register`、`slots.register/inject`、`locale.register`、`configForms.whileServed`、`appendPluginRecord` 等被调用接口在参考提交均存在。
 5. **参照本体源提交仍不可达**：参照本体 MANIFEST 记录源提交 `f021872327827989da576a8d7e58def98444ec55`（`D:\deepseek`，2026-12-18T21:41:56+08:00）在公开仓库不可得（`git fetch` exit 128 `not our ref`，commit 页面 HTTP 404）。该提交比公开 `master` 顶端晚 1 天，属未公开历史；不影响本卡结论，但**行为基线不得因此切换到公开最新**。
@@ -32,12 +32,12 @@
 | TC-04 | 提交级差异 | `git diff --name-only/-shortstat 9e7a095..HEAD` | 通过：0 提交、0 文件（§4.1） |
 | TC-05 | 参照本体在参考提交的存在性 | 9 次 `git cat-file -e HEAD:packages/experimental/<pkg>` | 通过：9/9 ABSENT（§5.2） |
 | TC-06 | 参照本体宿主依赖存在性 | 解析 9 个 `package.json` 三档依赖，对照 `HEAD` 树 471 个宿主包清单 | 通过：46/46 存在，0 缺失（§5.3） |
-| TC-07 | 参照本体导入符号存在性 | `node evidence/check-host-symbols.mjs`（源码具名导入提取 + 参考提交快照匹配） | 通过：53/53 存在，0 缺失（§5.4） |
+| TC-07 | 参照本体导入符号存在性 | `node evidence/check-host-symbols.mjs`（源码具名导入提取 + 参考提交快照匹配） | 通过：53/53 存在，0 缺失（§5.4） 【外部历史】 |
 | TC-08 | 关键行为接口结构核对 | 读取 `typert/protocol/src/types.ts` 于 rc.1/rc.2/rc.3/rc.4/HEAD；`git diff --stat 3c8592f5 HEAD -- packages/typert/protocol` | 通过：信封结构未变（§5.5） |
 | TC-09 | 参照本体源提交可达性 | `git fetch --depth 1 origin f0218723…`；`git cat-file -t`；commit 页面 | 不可达（exit 128 / HTTP 404），记录见 §6、D-B03-01 |
 | TC-10 | 参照本体完整性 | `sha256sum dao-rust-handoff-2026-12-19.zip`；解压核对参照本体 270 文件 / 80 spec | 通过（§7） |
 
-原始输出：`deliveries/T-B03/evidence/`（清单见 §9）。
+原始输出：`deliveries/T-B03/evidence/`（清单见 §9）。 【外部历史】
 
 ---
 
@@ -58,7 +58,7 @@
 | 根清单版本 | `@deepseek-ai/dsh-root` `version: 0.3.0-rc.4`，`packageManager: pnpm@11.28.5`，`engines.node: ^24.22.3 || >=26.13.1` |
 | 标签 | 51 个 tag（其中 1 个 annotated：`dsh-v0.2.1-alpha.2`，故 `ls-remote --tags` 输出 52 行）；**HEAD 无标签**；最近标签 `dsh-v0.3.0-rc.4` = `22a53e17f6b4c38096bfa655da76c46f2f9887b3`（2026-12-17T18:45:39+08:00），落后 HEAD **258** 个提交 |
 
-原始输出：`evidence/baseline.log`。
+原始输出：`evidence/baseline.log`。 【外部历史】
 
 ### 3.2 与参考提交的关系（TC-03）
 
@@ -80,7 +80,7 @@ $ git tag --no-merged HEAD
 ### 3.3 版本口径说明（重要）
 
 - Git 侧 `master` 顶端版本号仍是 `0.3.0-rc.4`，但已比 `dsh-v0.3.0-rc.4` 标签多 **258 个提交**（`git diff --shortstat 22a53e17 HEAD` = 2661 files changed, 52837 insertions(+), 51269 deletions(-)）。
-- npm 发行口径：`dist-tags = {alpha: 0.3.0-alpha.1, latest: 0.3.0-rc.4, next: 0.3.0-rc.4}`，`0.3.0-rc.4` 发布于 `2026-12-17T12:17:16.542Z`，共 55 个已发布版本（`evidence/npm-info.txt`）。
+- npm 发行口径：`dist-tags = {alpha: 0.3.0-alpha.1, latest: 0.3.0-rc.4, next: 0.3.0-rc.4}`，`0.3.0-rc.4` 发布于 `2026-12-17T12:17:16.542Z`，共 55 个已发布版本（`evidence/npm-info.txt`）。 【外部历史】
 - 即「npm 最新发行」与「git master 顶端」是两个不同口径：前者落后 258 个未发版提交。本报告以**git master 顶端**为「官方最新」事实来源，并同时登记 npm 口径，避免后续任务引用时混淆。
 
 ---
@@ -101,11 +101,11 @@ $ git tag --no-merged HEAD
 |---|---|
 | 差异文件数 | 0 |
 | 参照本体目录（`packages/experimental/dao-*`、`client-ui-dao-memory`） | 9/9 在参考提交 ABSENT（公开仓库从未包含） |
-| `docs/plans/` | ABSENT |
-| `docs/subsystems/dao-memory.md` | ABSENT（`docs/subsystems` 目录存在，共 219 个文件） |
+| `docs/plans/` | ABSENT 【外部历史】 |
+| `docs/subsystems/dao-memory.md` | ABSENT（`docs/subsystems` 目录存在，共 219 个文件） 【外部历史】 |
 | `grep -ci dao`（全树文件名） | 0 |
 
-原始输出：`evidence/presence.log`。
+原始输出：`evidence/presence.log`。 【外部历史】
 
 ---
 
@@ -132,15 +132,15 @@ $ git tag --no-merged HEAD
 
 补充实测：`client-ui-dao-memory` 的 `@Remote` 装饰器计数 = **30**（`src/index.ts`）；`dao-memory/src/tool-specs.ts` 中 `dao_memory_*` 工具名 7 个（`search/get/object/facets/remember/forget/trace`），其余模型工具在 `src/tools.ts`、`src/p2-tools.ts` 注册（均经 `ctx.tools.register(defineTool(...))`）。工具与配置的权威登记处仍为 T-C01 §5.5，本报告只做存在性与接口可用性核对，不复述、不替换该清单。
 
-原始数据：`evidence/handoff-packages.tsv`、`evidence/host-dep-check.tsv`。
+原始数据：`evidence/handoff-packages.tsv`、`evidence/host-dep-check.tsv`。 【外部历史】
 
 ### 5.2 参考提交上的存在性（逐包）
 
 | 核对路径（参考提交） | 结果 | 影响判断 |
 |---|---|---|
 | `packages/experimental/dao-memory` 等 9 个 TS 参照包路径 | 全部 ABSENT | 无法在公开最新上运行原 TS 80 spec；行为验收只能依赖参照本体，符合本卡基线声明 |
-| `docs/subsystems/dao-memory.md` / `.zh.md` / `.i18n.yaml` | ABSENT | 文档基线仍取参照本体；公开仓库的子系统文档机制存在，后续如需公开文档可从参照本体迁入 |
-| `docs/plans/2026-*-dao-*.md`（8 篇） | 目录 ABSENT | 同上，不影响 Rust 实现 |
+| `docs/subsystems/dao-memory.md` / `.zh.md` / `.i18n.yaml` | ABSENT | 文档基线仍取参照本体；公开仓库的子系统文档机制存在，后续如需公开文档可从参照本体迁入 【外部历史】 |
+| `docs/plans/2026-*-dao-*.md`（8 篇） | 目录 ABSENT | 同上，不影响 Rust 实现 【外部历史】 |
 
 ### 5.3 宿主依赖包存在性（46/46）
 
@@ -151,11 +151,11 @@ $ git tag --no-merged HEAD
 | 存在且版本 `0.3.0-rc.4` | 46 | `@deepseek-ai/dsh-agent` → `packages/core/agent`；`dsh-typert-protocol` → `packages/typert/protocol`；`dsh-client-ui-slots` → `packages/client/ui-slots`；`dsh-client-test-runtime` → `packages/test-support/client-runtime` |
 | 缺失 | **0** | — |
 
-原始数据：`evidence/host-dep-unique.tsv`（46 行，全部 `present`）。
+原始数据：`evidence/host-dep-unique.tsv`（46 行，全部 `present`）。 【外部历史】
 
 ### 5.4 导入符号存在性（53/53）
 
-用 `evidence/check-host-symbols.mjs` 从参照本体源码提取具名导入（去子路径，剔除参照本体内引用），在参考提交对应宿主包源码中匹配导出声明：
+用 `evidence/check-host-symbols.mjs` 从参照本体源码提取具名导入（去子路径，剔除参照本体内引用），在参考提交对应宿主包源码中匹配导出声明： 【外部历史】
 
 | 结果 | 数量 | 覆盖宿主包 |
 |---|---|---|
@@ -166,7 +166,7 @@ $ git tag --no-merged HEAD
 
 > 证据强度限制：本项为**存在性**核对（符号在包内有导出声明），不等于语义等价或签名逐字一致；运行期验证受 §8 的 Node/pnpm 版本限制，本卡未执行。
 
-原始数据：`evidence/host-symbol-check.tsv`、`evidence/host-symbol-check.log`。
+原始数据：`evidence/host-symbol-check.tsv`、`evidence/host-symbol-check.log`。 【外部历史】
 
 ### 5.5 关键行为接口结构核对
 
@@ -214,7 +214,7 @@ $ git tag --no-merged HEAD
 | GitHub API（补充核查） | `curl https://api.github.com/repos/.../commits/f0218723…` | 0（HTTP 403） | `API rate limit exceeded for 45.78.224.221` | 第三方限流，非结论依据；已用 git/页面证据替代 |
 | 宿主 TS 运行 | 未执行 | — | 本机 `Node v22.23.4`、`pnpm 10.12.4`，低于宿主要求 `node ^24.22.3 || >=26.13.1`、`pnpm@11.28.5` | 本卡只做静态核对；运行期验证归 T-B00/T-V 系列云主机任务（D-B03-03） |
 
-原始输出：`evidence/unreachable.log`、`evidence/env.txt`。
+原始输出：`evidence/unreachable.log`、`evidence/env.txt`。 【外部历史】
 
 ---
 
@@ -230,6 +230,7 @@ $ git tag --no-merged HEAD
 
 ### 8.1 复现（Linux x64，只读）
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
 # 1) 取官方最新（不检出工作树，避免写入 DSH 源）
 git clone --filter=blob:none --no-checkout https://github.com/deepseek-ai/deepseek-harness.git dsh-latest
@@ -269,6 +270,7 @@ curl -sS -o /dev/null -w 'commit_page_http=%{http_code}\n' \
 
 ### 8.2 宿主包名→路径映射（符号核对的前置）
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```bash
 # 在 dsh-latest 内生成 471 个 @deepseek-ai 包的 name/path/version 表
 git ls-tree -r --name-only HEAD | grep -E '(^|/)package\.json$' > /tmp/pkgjsons.txt
@@ -286,7 +288,7 @@ fs.writeFileSync("/tmp/hostpkgs.tsv",out.join("\n")+"\n");'
 
 ### 8.3 交付物应用方式
 
-- **独立文件（推荐）**：把 `dsh-baseline-recheck.md` 放到目标搭仓的 `docs/rust-rewrite/dsh-baseline-recheck.md`；无需其它改动。
+- **独立文件（推荐）**：把 `dsh-baseline-recheck.md` 放到目标搭仓的 `docs/deliveries/T-B03/dsh-baseline-recheck.md`；无需其它改动。
 - **补丁**：`T-B03.patch` 为新增文件补丁，在目标仓库根执行 `git apply --check T-B03.patch && git apply T-B03.patch`。
 - 手工步骤：仅需保证 `docs/rust-rewrite/` 目录存在；`evidence/` 为旁证，入仓可选（本卡按独立交付，未编入补丁）。
 
@@ -296,21 +298,21 @@ fs.writeFileSync("/tmp/hostpkgs.tsv",out.join("\n")+"\n");'
 
 | 文件 | 说明 |
 |---|---|
-| `deliveries/T-B03/dsh-baseline-recheck.md` | 唯一主交付物（本报告） |
-| `deliveries/T-B03/T-B03.patch` | 新增上文件的 `git apply` 干净补丁 |
-| `deliveries/T-B03/FILES.tsv` | 交付清单（路径/字节/sha256） |
-| `deliveries/T-B03/SHA256SUMS.txt` | 校验清单 |
-| `deliveries/T-B03/evidence/baseline.log` | 仓库、HEAD、根清单、tag 原始输出 |
-| `deliveries/T-B03/evidence/ancestry.log` | 祖先/分叉/merge-base 判定原始输出 |
-| `deliveries/T-B03/evidence/unreachable.log` | 源提交不可达与页面/API 证据 |
-| `deliveries/T-B03/evidence/presence.log` | 参照本体与 DAO 文档存在性 |
-| `deliveries/T-B03/evidence/drift.log` | rc.4→HEAD、rc.2→HEAD 漂移量测 |
-| `deliveries/T-B03/evidence/host-dep-check.tsv`、`host-dep-unique.tsv` | 75 行明细 / 46 行去重宿主依赖核对 |
-| `deliveries/T-B03/evidence/host-symbol-check.tsv`、`.log` | 53 个导入符号核对结果 |
-| `deliveries/T-B03/evidence/host-packages-at-HEAD.tsv` | 参考提交 471 个宿主包 name/path/version |
-| `deliveries/T-B03/evidence/handoff-packages.tsv` | 参照本体文件/spec/配置/依赖统计 |
-| `deliveries/T-B03/evidence/imported-host-changes-rc2-to-HEAD.txt` | 20 个被导入宿主包的变化文件清单 |
-| `deliveries/T-B03/evidence/npm-info.txt`、`env.txt`、`collect.sh`、`check-host-symbols.mjs` | 发行口径、环境、采集与分析脚本 |
+| `docs/deliveries/T-B03/dsh-baseline-recheck.md` | 唯一主交付物（本报告） |
+| `deliveries/T-B03/T-B03.patch` | 新增上文件的 `git apply` 干净补丁 【外部历史】 |
+| `deliveries/T-B03/FILES.tsv` | 交付清单（路径/字节/sha256） 【外部历史】 |
+| `deliveries/T-B03/SHA256SUMS.txt` | 校验清单 【外部历史】 |
+| `deliveries/T-B03/evidence/baseline.log` | 仓库、HEAD、根清单、tag 原始输出 【外部历史】 |
+| `deliveries/T-B03/evidence/ancestry.log` | 祖先/分叉/merge-base 判定原始输出 【外部历史】 |
+| `deliveries/T-B03/evidence/unreachable.log` | 源提交不可达与页面/API 证据 【外部历史】 |
+| `deliveries/T-B03/evidence/presence.log` | 参照本体与 DAO 文档存在性 【外部历史】 |
+| `deliveries/T-B03/evidence/drift.log` | rc.4→HEAD、rc.2→HEAD 漂移量测 【外部历史】 |
+| `deliveries/T-B03/evidence/host-dep-check.tsv`、`host-dep-unique.tsv` | 75 行明细 / 46 行去重宿主依赖核对 【外部历史】 |
+| `deliveries/T-B03/evidence/host-symbol-check.tsv`、`.log` | 53 个导入符号核对结果 【外部历史】 |
+| `deliveries/T-B03/evidence/host-packages-at-HEAD.tsv` | 参考提交 471 个宿主包 name/path/version 【外部历史】 |
+| `deliveries/T-B03/evidence/handoff-packages.tsv` | 参照本体文件/spec/配置/依赖统计 【外部历史】 |
+| `deliveries/T-B03/evidence/imported-host-changes-rc2-to-HEAD.txt` | 20 个被导入宿主包的变化文件清单 【外部历史】 |
+| `deliveries/T-B03/evidence/npm-info.txt`、`env.txt`、`collect.sh`、`check-host-symbols.mjs` | 发行口径、环境、采集与分析脚本 【外部历史】 |
 
 ---
 

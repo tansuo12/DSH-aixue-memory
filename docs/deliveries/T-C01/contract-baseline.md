@@ -33,7 +33,7 @@
 
 1. 参照本体源码、配置 schema（Schemastery）、`cordis.patch.yml` 与测试是可执行契约，优先于 README 与设计文档。
 2. README 与参照本体 `README.i18n.yaml`/locale 记录用户可见行为与已知限制，作为测试未覆盖处的契约补充。
-3. `docs/subsystems/dao-memory.md` 与 `docs/plans/*` 为设计依据；与当前源码冲突处（例如旧计划中的早期表数/版本）以源码与当前测试为准。
+3. `docs/subsystems/dao-memory.md` 与 `docs/plans/*` 为设计依据；与当前源码冲突处（例如旧计划中的早期表数/版本）以源码与当前测试为准。 【外部历史】
 4. 已知观察与差异集中列在 §10，不在本基线中隐去，也不作为验收缺口自行放宽。
 
 ### 0.3 基线范围清点
@@ -66,15 +66,15 @@
 
 | # | 服务名 | 发布条件/范围 | 公开面与关键行为 | 依据 |
 |---:|---|---|---|---|
-| 1 | `ctx.daoMemory` | `dao-memory` 的 `apply` 中发布；声明 `inject = ['daoMemoryStore']`；`enabled:false` 时仍提供对象但关闭模型可见面 | 对象而非 Service 类：`setSource(source)`、`source`、`scope`、`awaken(trigger)`、`render(items)`、`assemble(request)`、`renderHandoff(payload)` | `dao-memory/src/index.ts:127,131,1364,1434-1436`；`dao-memory/src/service.ts:42-76,117-171`；`docs/subsystems/dao-memory.md:38` |
-| 2 | `ctx.daoMemoryAdmin` | `dao-memory` 的 `apply` 中无条件发布（由主插件提供） | 管理面：commit/erase/object 读取/候选与 review/别名/outbox/能力授予/重复簇合并/工作记忆/遗忘提议/P2 管理方法；模型调用者不可达 | `dao-memory/src/index.ts:132,1369-1417`；`dao-memory/src/admin.ts:809-1097`；`docs/subsystems/dao-memory.md:41` |
-| 3 | `ctx.daoMemoryEmbedding` | 仅 `embedding.enabled === true` 时发布；默认 false | `EmbeddingClient`：`embed`/`embedOne`/`cache`/`clearCache`/`probe`/`listModels` 与解析后 `config`；未启用不产生网络 I/O | `dao-memory/src/index.ts:133,1418-1432`；`dao-memory/src/embedding.ts:153-188,280-348`；`docs/subsystems/dao-memory.md:39` |
+| 1 | `ctx.daoMemory` | `dao-memory` 的 `apply` 中发布；声明 `inject = ['daoMemoryStore']`；`enabled:false` 时仍提供对象但关闭模型可见面 | 对象而非 Service 类：`setSource(source)`、`source`、`scope`、`awaken(trigger)`、`render(items)`、`assemble(request)`、`renderHandoff(payload)` | `dao-memory/src/index.ts:127,131,1364,1434-1436`；`dao-memory/src/service.ts:42-76,117-171`；`docs/subsystems/dao-memory.md:38` 【外部历史】 |
+| 2 | `ctx.daoMemoryAdmin` | `dao-memory` 的 `apply` 中无条件发布（由主插件提供） | 管理面：commit/erase/object 读取/候选与 review/别名/outbox/能力授予/重复簇合并/工作记忆/遗忘提议/P2 管理方法；模型调用者不可达 | `dao-memory/src/index.ts:132,1369-1417`；`dao-memory/src/admin.ts:809-1097`；`docs/subsystems/dao-memory.md:41` 【外部历史】 |
+| 3 | `ctx.daoMemoryEmbedding` | 仅 `embedding.enabled === true` 时发布；默认 false | `EmbeddingClient`：`embed`/`embedOne`/`cache`/`clearCache`/`probe`/`listModels` 与解析后 `config`；未启用不产生网络 I/O | `dao-memory/src/index.ts:133,1418-1432`；`dao-memory/src/embedding.ts:153-188,280-348`；`docs/subsystems/dao-memory.md:39` 【外部历史】 |
 | 4 | `ctx.daoWorkingMemory` | 仅 `workingMemoryPath !== ''` 且 `scope` 已配置时发布（`enabled` 关闭时不会运行到该分支） | `createWorkingMemoryService`：`consolidate(sessionId)` 等；每 Session 文档与 Summary 持久化 | `dao-memory/src/index.ts:134,1441-1465`；`dao-memory/README.md:200` |
-| 5 | `ctx.daoMemoryStore` | `dao-memory-store` 的 `apply` 中打开单 domain 后发布；`inject = ['storageDomain']` | 账本方法：`commitRevision`/`read`/`readHistory`/`queryHot`/`listActive`/`listCandidates`/`listReview`/`readObject`/`scanRevisions`/outbox 状态机/erasure/facet schema/别名 API | `dao-memory-store/src/index.ts:20,59,111-113`；`dao-memory-store/README.md:50-66`；`docs/subsystems/dao-memory.md:40` |
-| 6 | `ctx.daoMemoryCold` | `dao-memory-cold` 的 `apply` 中发布；`inject = ['daoMemoryStore']` | `search`/`maintain`/`getDocument`/`status` + 评审队列 `enqueueReview`/`claimReview`/`completeReview`/`failReview`；三表独立 SQLite | `dao-memory-cold/src/index.ts:25,29,81-95`；`dao-memory-cold/README.md:46-52`；`docs/subsystems/dao-memory.md:42` |
-| 7 | `ctx.daoMemoryPanel` | `DaoMemoryPanelController` 构造时 `super(ctx, 'daoMemoryPanel')`；`static inject = ['daoMemory', 'daoMemoryAdmin', 'daoMemoryStore']` | Host Remote：候选/记忆/标签/别名/运行时身份/embedding 测试/向量重建/遥测/遗忘提议/P2 状态与梦/反馈/维护；浏览器不传 scope | `client-ui-dao-memory/src/index.ts:26-31,260-289,292-295`；`client-ui-dao-memory/README.md:51`；`docs/subsystems/dao-memory.md:43` |
-| 8 | `ctx.daoSubstrate` | host 模式在插件上下文发布；agent 模式在 `agent/created` 后于每个 Agent 上下文发布；若宿主 `daoMemory` 缺少 `source.wake`/`awaken` 则不发布以保留宿主召回 | `scope`、`buildFrame`、`decideWrite`、`assessClosure`、`planForgetting`；纯函数不读 session/store/prompt | `dao-substrate/src/index.ts:56,66-93,97,109-124`；`dao-substrate/src/agent.ts:162-174`；`dao-substrate/README.md:33-36`；`docs/subsystems/dao-memory.md:672` |
-| 9 | `ctx.daoTierBPreview` | `dao-tier-b-preview` 的 `apply` 中发布 | `{ available, reason }`；`reason` 为 `driver-seam-absent` / `driver-seam-present`；只读 `ctx.get('agentDrivers')`，不替换 Agent/loop | `dao-tier-b-preview/src/index.ts:12,15-38`；`dao-tier-b-preview/README.md:34`；`docs/subsystems/dao-memory.md:710` |
+| 5 | `ctx.daoMemoryStore` | `dao-memory-store` 的 `apply` 中打开单 domain 后发布；`inject = ['storageDomain']` | 账本方法：`commitRevision`/`read`/`readHistory`/`queryHot`/`listActive`/`listCandidates`/`listReview`/`readObject`/`scanRevisions`/outbox 状态机/erasure/facet schema/别名 API | `dao-memory-store/src/index.ts:20,59,111-113`；`dao-memory-store/README.md:50-66`；`docs/subsystems/dao-memory.md:40` 【外部历史】 |
+| 6 | `ctx.daoMemoryCold` | `dao-memory-cold` 的 `apply` 中发布；`inject = ['daoMemoryStore']` | `search`/`maintain`/`getDocument`/`status` + 评审队列 `enqueueReview`/`claimReview`/`completeReview`/`failReview`；三表独立 SQLite | `dao-memory-cold/src/index.ts:25,29,81-95`；`dao-memory-cold/README.md:46-52`；`docs/subsystems/dao-memory.md:42` 【外部历史】 |
+| 7 | `ctx.daoMemoryPanel` | `DaoMemoryPanelController` 构造时 `super(ctx, 'daoMemoryPanel')`；`static inject = ['daoMemory', 'daoMemoryAdmin', 'daoMemoryStore']` | Host Remote：候选/记忆/标签/别名/运行时身份/embedding 测试/向量重建/遥测/遗忘提议/P2 状态与梦/反馈/维护；浏览器不传 scope | `client-ui-dao-memory/src/index.ts:26-31,260-289,292-295`；`client-ui-dao-memory/README.md:51`；`docs/subsystems/dao-memory.md:43` 【外部历史】 |
+| 8 | `ctx.daoSubstrate` | host 模式在插件上下文发布；agent 模式在 `agent/created` 后于每个 Agent 上下文发布；若宿主 `daoMemory` 缺少 `source.wake`/`awaken` 则不发布以保留宿主召回 | `scope`、`buildFrame`、`decideWrite`、`assessClosure`、`planForgetting`；纯函数不读 session/store/prompt | `dao-substrate/src/index.ts:56,66-93,97,109-124`；`dao-substrate/src/agent.ts:162-174`；`dao-substrate/README.md:33-36`；`docs/subsystems/dao-memory.md:672` 【外部历史】 |
+| 9 | `ctx.daoTierBPreview` | `dao-tier-b-preview` 的 `apply` 中发布 | `{ available, reason }`；`reason` 为 `driver-seam-absent` / `driver-seam-present`；只读 `ctx.get('agentDrivers')`，不替换 Agent/loop | `dao-tier-b-preview/src/index.ts:12,15-38`；`dao-tier-b-preview/README.md:34`；`docs/subsystems/dao-memory.md:710` 【外部历史】 |
 
 补充边界：
 - 单写者/单 domain：`dao_memory_store` domain 句柄不逃出 store 包，第二次 `open` 由 storage-domain 契约拒绝（`dao-memory-store/src/index.ts:1-4`；`dao-memory-store/README.md:145,159`）。
@@ -599,7 +599,7 @@ MCP 传输契约：
 
 > 另：T-I22 按既有基线语义实现 §6.1 #29 `MEMORY_PURGE_INCOMPLETE` 与 #32 `MEMORY_SCOPE_DENIED`，不新增码、不改语义。
 >
-> **DR-02 对齐（2026-12-20）**：T-I22 当前 `deliveries/T-I22/ledger-lifecycle.md`（以交付目录当前件为准；DR-02 时点快照仅作历史，本记录不 pin 当前哈希）§7.2 已添加显式指引，指向裁定记录 §6.1 与本 §6.6，并声明表内「待裁定」仅记录交付当时状态。本表「来源 T-I22 `ledger-lifecycle.md` §2.7、§7.2」的引用仍成立，与新版无冲突。
+> **DR-02 对齐（2026-12-20）**：T-I22 当前 `docs/deliveries/T-I22/ledger-lifecycle.md`（以交付目录当前件为准；DR-02 时点快照仅作历史，本记录不 pin 当前哈希）§7.2 已添加显式指引，指向裁定记录 §6.1 与本 §6.6，并声明表内「待裁定」仅记录交付当时状态。本表「来源 T-I22 `ledger-lifecycle.md` §2.7、§7.2」的引用仍成立，与新版无冲突。
 
 | # | 错误码 | 含义/触发 | 来源与归属 |
 |---:|---|---|---|
@@ -611,7 +611,7 @@ MCP 传输契约：
 
 #### 6.6.2 配置与个性化扩展新增稳定码（23 个，来源 T-I16，新能力新增，非旧基线码）
 
-> **口径**：T-I16 `ConfigErrorCode`（`deliveries/T-I16/config-extensions.md` §4、§9；`crates/core/dao-config/src/error.rs`）引入 23 个新稳定码；`EMBEDDING_CONFIG_INVALID` 与 §6.5 #1 **同名同义**，不重复登记（对应基线码 `EMBEDDING_CONFIG_INVALID`）；`EMBEDDING_CREDENTIAL_MISSING` 在参照本体中**不存在**，不是沿用码，而是 T-I16 新能力对该场景的独立稳定码（参照本体对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，此处为语义拆分，差异已列明）。以下 23 个不计入 §6.1 的 40 个 `MEMORY_*`。
+> **口径**：T-I16 `ConfigErrorCode`（`docs/deliveries/T-I16/config-extensions.md` §4、§9；`crates/core/dao-config/src/error.rs`）引入 23 个新稳定码；`EMBEDDING_CONFIG_INVALID` 与 §6.5 #1 **同名同义**，不重复登记（对应基线码 `EMBEDDING_CONFIG_INVALID`）；`EMBEDDING_CREDENTIAL_MISSING` 在参照本体中**不存在**，不是沿用码，而是 T-I16 新能力对该场景的独立稳定码（参照本体对 API key 缺失/未配置原报 `EMBEDDING_CONFIG_INVALID`，此处为语义拆分，差异已列明）。以下 23 个不计入 §6.1 的 40 个 `MEMORY_*`。
 
 | # | 错误码 | 所属模块 | 触发条件 | 来源与归属 |
 |---:|---|---|---|---|
@@ -641,7 +641,7 @@ MCP 传输契约：
 
 #### 6.6.3 一次性迁移新增稳定码（15 个，来源 T-I13，新能力新增，非旧基线码）
 
-> **口径**：以 `deliveries/T-I13/migration.md` §8 清单为准，并独立核对 `deliveries/T-I13/T-I13-migration.patch` 中 `as_str()` 的 15 个字符串集合（与清单一致）；本组 15 个码独立于业务 `MEMORY_*`/`MEMORY_COLD_*`/`EMBEDDING_*`/`CONFIG_*`/`LEDGER_*`，不复用或改写旧基线语义，不计入 §6.1 的 40 个 `MEMORY_*`。`dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。
+> **口径**：以 `deliveries/T-I13/migration.md` §8 清单为准，并独立核对 `deliveries/T-I13/T-I13-migration.patch` 中 `as_str()` 的 15 个字符串集合（与清单一致）；本组 15 个码独立于业务 `MEMORY_*`/`MEMORY_COLD_*`/`EMBEDDING_*`/`CONFIG_*`/`LEDGER_*`，不复用或改写旧基线语义，不计入 §6.1 的 40 个 `MEMORY_*`。`dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。 【外部历史】
 
 | # | 错误码 | 所属模块 | 触发条件 | 来源与归属 |
 |---:|---|---|---|---|
@@ -1373,7 +1373,7 @@ print(f"specs={len(spec_paths)} trace_rows={len(trace)} evidence_refs_checked={r
 执行命令：
 
 ```bash
-HANDOFF=/workspace/work/handoff DOC=/workspace/docs/rust-rewrite/contract-baseline.md python3 /workspace/work/check_contract_baseline.py
+HANDOFF=<历史工作区>/work/handoff DOC=<历史工作区>/docs/rust-rewrite/contract-baseline.md python3 <历史工作区>/work/check_contract_baseline.py
 ```
 
 输出：

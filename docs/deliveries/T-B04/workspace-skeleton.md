@@ -5,8 +5,8 @@
 | 任务卡 | T-I10 Rust 工作区骨架与依赖预算；本文件由 T-I11 同步至当前权威状态（并完成 T-G11-03 清理），T-B04 同步许可证审计配置 |
 | 责任角色 | 后端 |
 | 同步日期 | 2026-12-20（Asia/Shanghai） |
-| 权威副本 | `deliveries/T-B04/workspace-skeleton.md`（与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）；`deliveries/T-I11/` 保留 T-I11 交付时快照；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `deliveries/T-I10/` 供追溯 |
-| 唯一主交付物 | T-B04：`deliveries/T-B04/T-B04-license-audit.patch`（本文件随 T-B04 补丁更新）；历史：T-I10 骨架补丁、T-I11 账本补丁 `T-I11-sqlite-ledger.patch` |
+| 权威副本 | `docs/deliveries/T-B04/workspace-skeleton.md`（与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）；`docs/deliveries/T-I11/` 保留 T-I11 交付时快照；T-I10 目录已标注 SUPERSEDED，历史原始输出保留在 `docs/deliveries/T-I10/` 供追溯 |
+| 唯一主交付物 | T-B04：`deliveries/T-B04/T-B04-license-audit.patch`（本文件随 T-B04 补丁更新）；历史：T-I10 骨架补丁、T-I11 账本补丁 `T-I11-sqlite-ledger.patch` 【外部历史】 |
 | 结论 | workspace 含 4 个成员 crate；工具链固定 1.100.1 / edition 2024；T-I11 后第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）：**硬预算（判定用，目标过滤 normal 外部）16**（直接 3 + 纯传递 13）、**全量审计（许可证覆盖，lockfile 外部）31**（16 目标 + 10 非目标 normal + 5 build-only）、**实际编译复核 16**（tier3 与 tier1 MATCH；Windows 目标 `--target x86_64-pc-windows-msvc` 同为 16/31/16）；未过滤的 26 仅用于解释差额、不作判定；三档均 ≤60；T-B04 按 MIT 兼容宽松白名单（7 项）落地 `deny.toml`，显式拒绝 GPL/AGPL/SSPL 等 copyleft（配置 + 脚本 + 可控样例可核对），`cargo deny check`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；**许可证清单状态：待用户最终确认**；4 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测 |
 
 ---
@@ -93,7 +93,7 @@ cargo-audit-audit 0.23.0
 │   └── bins/
 │       └── dao-standalone/                 # 独立形态可执行体（骨架/占位）
 └── docs/rust-rewrite/
-    ├── workspace-skeleton.md               # 本文件（权威副本在 deliveries/T-I11/）
+    ├── workspace-skeleton.md               # 本文件（权威副本在 docs/deliveries/T-I11/）
     └── ledger-format.md                    # T-I11 新格式账本规范（含 U-04/U-05、T-G11-08 三档口径与 T-G11 修复）
 ```
 
@@ -150,10 +150,10 @@ external_packages=31   # check-deps tier2 lock audit=31; tier1 target normal=16;
 
 ```text
 $ cargo check --workspace --all-targets --locked
-    Checking dao-core v0.1.0 (/workspace/dsh-dao-rust-clean/crates/core/dao-core)
-    Checking dao-ipc-protocol v0.1.0 (/workspace/dsh-dao-rust-clean/crates/adapters/dao-ipc-protocol)
-    Checking dao-plugin-sidecar v0.1.0 (/workspace/dsh-dao-rust-clean/crates/adapters/dao-plugin-sidecar)
-    Checking dao-standalone v0.1.0 (/workspace/dsh-dao-rust-clean/crates/bins/dao-standalone)
+    Checking dao-core v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/core/dao-core)
+    Checking dao-ipc-protocol v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/adapters/dao-ipc-protocol)
+    Checking dao-plugin-sidecar v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/adapters/dao-plugin-sidecar)
+    Checking dao-standalone v0.1.0 (<历史工作区>/dsh-dao-rust-clean/crates/bins/dao-standalone)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s
 exit=0
 ```
@@ -199,7 +199,7 @@ T-I10 骨架期第三方运行时直接依赖为 0；T-I11 为 `dao-core` 新格
 
 许可证表达式口径（T-B04 按用户口径统一）：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，显式拒绝 GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL 等 copyleft。表达式按 SPDX 语义判定：`OR` 至少一个分支被允许，`AND` 所有项均需被允许，旧式 `/`（如 `fallible-iterator`/`fallible-streaming-iterator`/`vcpkg` 的 `MIT/Apache-2.0`）按 `OR` 处理。当前特殊表达式判定：`foldhash 0.2.0`（`Zlib`）经 `Zlib` 通过；`tinyvec 1.13.3`（`Zlib OR Apache-2.0 OR MIT`）经 `Zlib` 分支通过；`memchr 2.8.4`（`Unlicense OR MIT`）经 `MIT` 分支通过，**`Unlicense` 本身不加入白名单**；`unicode-ident 1.0.27`（`(MIT OR Apache-2.0) AND Unicode-3.0`）两个 AND 项均被允许（非 Linux/Windows 目标 normal 链，不进入目标图，但已登记许可证并由 `cargo audit` 覆盖 lockfile 全量）。逐包清单与判定见 §6.2；wasm 目标未覆盖说明见 §6.1。
 
-**逐包明细唯一入口**：完整 **31 包全量明细表**（包名/版本/用途类别 normal 或 build-only/许可证，含 5 个 build-only 包）见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」；脚本原始逐包输出（tier1/tier2/tier3）见 `evidence/deps.log`。本文件 §5.2/§5.3 仅保留口径说明与汇总数字，不重复逐包列表。
+**逐包明细唯一入口**：完整 **31 包全量明细表**（包名/版本/用途类别 normal 或 build-only/许可证，含 5 个 build-only 包）见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」；脚本原始逐包输出（tier1/tier2/tier3）见 `evidence/deps.log`。本文件 §5.2/§5.3 仅保留口径说明与汇总数字，不重复逐包列表。 【外部历史】
 
 > 后续新增第三方依赖前必须：登记名称/版本/用途/许可证 → 用户最终确认许可证清单 → 更新 `deny.toml` 与本节/§6 清单；当前**许可证清单状态：待用户最终确认**（T-B04 已按用户口径落地七项 MIT 兼容宽松白名单与 copyleft 显式拒绝，尚未获最终批准）。
 
@@ -218,7 +218,7 @@ python3 scripts/check-deps.py --target x86_64-pc-windows-msvc   # 可选：Windo
 - **tier2 全量审计口径（许可证/供应链覆盖用，非判定用）**：`Cargo.lock` 全部外部包（含 build-only 与非目标包）；按 ≤60 做保守上限比对。
 - **tier3 实际编译口径（独立复核用）**：`cargo tree --workspace --locked --edges normal --target TARGET` 的唯一外部包；必须与 tier1 匹配（`MATCH/MISMATCH`）。
 
-真实输出摘要（exit=0，完整输出见 `evidence/deps.log`）：
+真实输出摘要（exit=0，完整输出见 `evidence/deps.log`）： 【外部历史】
 
 ```text
 $ python3 scripts/check-deps.py
@@ -247,7 +247,7 @@ RESULT=PASS
 exit=0
 ```
 
-三档数字汇总：`TARGET=x86_64-unknown-linux-gnu`；**tier1 硬预算（判定）direct=3 ≤10、external=16 ≤60（PASS）**；**tier2 全量审计 lock 外部=31 ≤60（PASS）**；**tier3 实际编译 external=16 ≤60（PASS，与 tier1 MATCH）**；`--target x86_64-pc-windows-msvc` 实测同样 tier1 direct=3 / external=16、tier2=31、tier3=16 MATCH、RESULT=PASS；`forbidden_dependencies=none`；`dependency_rust_version_compat=OK`（31 个 lock 外部包 `rust-version ≤1.100.1`）。未过滤的 metadata normal 计数 26（16 目标 + 10 非目标）只解释差额、不作判定；T-I10 骨架期 `direct=0 / transitive=0` 的旧输出仅保留在 `deliveries/T-I10/evidence/` 历史快照中，不再作为当前口径。**逐包 31 包明细不在本节展开：唯一权威明细表见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」（含 5 个 build-only：`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg` 的版本与许可证）；脚本原始输出见 `evidence/deps.log`。**
+三档数字汇总：`TARGET=x86_64-unknown-linux-gnu`；**tier1 硬预算（判定）direct=3 ≤10、external=16 ≤60（PASS）**；**tier2 全量审计 lock 外部=31 ≤60（PASS）**；**tier3 实际编译 external=16 ≤60（PASS，与 tier1 MATCH）**；`--target x86_64-pc-windows-msvc` 实测同样 tier1 direct=3 / external=16、tier2=31、tier3=16 MATCH、RESULT=PASS；`forbidden_dependencies=none`；`dependency_rust_version_compat=OK`（31 个 lock 外部包 `rust-version ≤1.100.1`）。未过滤的 metadata normal 计数 26（16 目标 + 10 非目标）只解释差额、不作判定；T-I10 骨架期 `direct=0 / transitive=0` 的旧输出仅保留在 `deliveries/T-I10/evidence/` 历史快照中，不再作为当前口径。**逐包 31 包明细不在本节展开：唯一权威明细表见 `docs/rust-rewrite/ledger-format.md` §7「31 包全量明细表」（含 5 个 build-only：`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg` 的版本与许可证）；脚本原始输出见 `evidence/deps.log`。** 【外部历史】
 
 计数方法补充：tier1 使用 `cargo metadata --format-version 1 --locked --filter-platform TARGET` 的解析图，按 `dep_kinds.kind == null` 仅统计 normal 运行时边；tier2 直接解析 `Cargo.lock` 的 `[[package]]` 并排除工作区成员；tier3 解析 `cargo tree --workspace --locked --edges normal --target TARGET --prefix none --format '{p}'` 的唯一外部包。`--features embedding,tls` 或 `--all-features` 时直接上限自动切到 14；当前默认结果满足用户硬约束。脚本同时校验成员 `edition=2024`/`rust-version=1.100.1`、禁用依赖与 lockfile 全部外部依赖的 `rust-version ≤ 1.100.1`。
 
@@ -331,7 +331,7 @@ $ cargo deny check
 advisories ok, bans ok, licenses ok, sources ok
 exit=0
 $ cargo deny --log-level info check
-... using config from /workspace/dsh-dao-rust/deny.toml
+... using config from <历史工作区>/dsh-dao-rust/deny.toml
 ... gathered 25 crates
  advisories ok: 0 errors, 0 warnings, 0 notes
        bans ok: 0 errors, 0 warnings, 0 notes
@@ -340,7 +340,7 @@ $ cargo deny --log-level info check
 exit=0
 ```
 
-说明：`gathered 25 crates` 为目标图内 4 个工作区 + 21 个外部包；其余 10 个外部包（非目标 normal/build-only）不在 deny 目标图，但已由 §6.2 登记并由 `cargo audit` 全量覆盖。`29 notes` 含 4 条 `license-not-encountered` 提示（`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Unicode-3.0` 当前目标图未命中，属于白名单预留项）及 25 条 per-crate 提示；0 errors / 0 warnings。完整日志见 `deliveries/T-B04/evidence/cargo-deny.log` 与 `cargo-deny-info.log`。
+说明：`gathered 25 crates` 为目标图内 4 个工作区 + 21 个外部包；其余 10 个外部包（非目标 normal/build-only）不在 deny 目标图，但已由 §6.2 登记并由 `cargo audit` 全量覆盖。`29 notes` 含 4 条 `license-not-encountered` 提示（`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Unicode-3.0` 当前目标图未命中，属于白名单预留项）及 25 条 per-crate 提示；0 errors / 0 warnings。完整日志见 `deliveries/T-B04/evidence/cargo-deny.log` 与 `cargo-deny-info.log`。 【外部历史】
 
 ### 6.4 cargo-audit 真实输出（T-B04）
 
@@ -358,10 +358,11 @@ exit=0
 
 ### 6.5 许可证策略脚本与可控拒绝样例真实输出（T-B04）
 
+> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。
 ```text
 $ python3 scripts/check-license-policy.py
 license_policy_version=T-B04
-deny_config=/workspace/dsh-dao-rust/deny.toml
+deny_config=<历史工作区>/dsh-dao-rust/deny.toml
 graph_targets=OK (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc)
 licenses_allow_exact=OK (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0)
 licenses_exceptions_empty=OK
@@ -436,7 +437,7 @@ RESULT=PASS
 exit=0
 ```
 
-结论：cargo-deny 四类检查全部 ok、cargo-audit 无漏洞；`cargo audit` 扫描的 35 个 lockfile 包 = 4 个工作区成员 + 31 个外部包（对应 tier2 全量审计口径：16 目标 normal + 10 非目标 normal + 5 build-only），许可证覆盖按 31 登记；GPL/AGPL/SSPL 可控样例均被 `cargo deny check licenses`（exit 4）与脚本（exit 2）拒绝，`Unlicense OR MIT` 按 OR 规则经 MIT 分支通过；**许可证清单状态：待用户最终确认（尚未获最终批准）**。T-I10/T-I11 历史原始日志保留在 `deliveries/T-I10/evidence/`、`deliveries/T-I11/evidence/`（T-I10 已 SUPERSEDED）；T-B04 原始日志见 `deliveries/T-B04/evidence/`。
+结论：cargo-deny 四类检查全部 ok、cargo-audit 无漏洞；`cargo audit` 扫描的 35 个 lockfile 包 = 4 个工作区成员 + 31 个外部包（对应 tier2 全量审计口径：16 目标 normal + 10 非目标 normal + 5 build-only），许可证覆盖按 31 登记；GPL/AGPL/SSPL 可控样例均被 `cargo deny check licenses`（exit 4）与脚本（exit 2）拒绝，`Unlicense OR MIT` 按 OR 规则经 MIT 分支通过；**许可证清单状态：待用户最终确认（尚未获最终批准）**。T-I10/T-I11 历史原始日志保留在 `deliveries/T-I10/evidence/`、`deliveries/T-I11/evidence/`（T-I10 已 SUPERSEDED）；T-B04 原始日志见 `deliveries/T-B04/evidence/`。 【外部历史】
 
 ---
 
@@ -495,8 +496,8 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 前置：空仓库/功能分支；不修改主仓库根与参照本体；当前补丁链为 T-I10 + 当前 T-I11 + 当前 T-I22 + T-B04（均以交付目录当前件为准，不 pin 旧哈希）；T-I10 交付目录已标记 SUPERSEDED。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-mkdir -p /workspace/dsh-dao-rust-clean && cd /workspace/dsh-dao-rust-clean
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+mkdir -p <历史工作区>/dsh-dao-rust-clean && cd <历史工作区>/dsh-dao-rust-clean
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
@@ -508,12 +509,12 @@ git apply --check "$DELIVERY/T-B04/T-B04-license-audit.patch"
 git apply "$DELIVERY/T-B04/T-B04-license-audit.patch"
 ```
 
-夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `/workspace/fixtures/...` → 共享 T-B02 绝对路径）。
+夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。
 
 ### 9.3 应用后验证命令与期望
 
 ```bash
-cd /workspace/dsh-dao-rust-clean
+cd <历史工作区>/dsh-dao-rust-clean
 export PATH="$HOME/.cargo/bin:$PATH"
 cargo check --workspace --all-targets --locked        # exit 0
 cargo test --workspace --locked                       # exit 0（测试用例计数以 ledger-lifecycle.md 为准）
@@ -554,7 +555,7 @@ git apply -R "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 
 ## 10. 干净目录验证结果（T-B04 当前）
 
-在空 git 仓库 `/workspace/dsh-dao-rust-clean` 依次应用 T-I10、当前 T-I11、当前 T-I22 与 T-B04 补丁后复跑（夹具经 `DAO_SYNTHETIC_FIXTURES` 指向 T-B02 交付目录）：
+在空 git 仓库 `<历史工作区>/dsh-dao-rust-clean` 依次应用 T-I10、当前 T-I11、当前 T-I22 与 T-B04 补丁后复跑（夹具经 `DAO_SYNTHETIC_FIXTURES` 指向 T-B02 交付目录）：
 
 ```text
 $ git apply --check/apply T-I10/T-I10-workspace-skeleton.patch   # check=0, apply=0
@@ -592,10 +593,10 @@ $ cargo deny check
   advisories ok, bans ok, licenses ok, sources ok  exit=0
 $ cargo audit
   Scanning Cargo.lock for vulnerabilities (35 crate dependencies); 0 vulnerabilities  exit=0
-$ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-B04/workspace-skeleton.md> # exit=0
+$ cmp docs/rust-rewrite/workspace-skeleton.md <docs/deliveries/T-B04/workspace-skeleton.md> # exit=0
 ```
 
-原始日志与退出码见 `deliveries/T-B04/evidence/`（`clean-apply.log`、`clean-verify.log`、`cargo-deny.log`、`cargo-deny-info.log`、`cargo-audit.log`、`cargo-audit.json`、`license-policy.log`、`license-samples.log`、`doc-cmp.log`、`sha256sums-clean.txt` 等）；T-I10/T-I11/T-I22 历史原始日志保留在各自 `deliveries/`（SUPERSEDED/阶段快照）。
+原始日志与退出码见 `deliveries/T-B04/evidence/`（`clean-apply.log`、`clean-verify.log`、`cargo-deny.log`、`cargo-deny-info.log`、`cargo-audit.log`、`cargo-audit.json`、`license-policy.log`、`license-samples.log`、`doc-cmp.log`、`sha256sums-clean.txt` 等）；T-I10/T-I11/T-I22 历史原始日志保留在各自 `deliveries/`（SUPERSEDED/阶段快照）。 【外部历史】
 
 ---
 
@@ -604,7 +605,7 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-B04/workspace-skelet
 1. **许可证清单状态：待用户最终确认**：`deny.toml` 已按用户口径落地 MIT 兼容宽松白名单 7 项并显式拒绝 GPL/AGPL/SSPL 等 copyleft；`cargo deny`/`cargo audit`/脚本/样例均已通过，但**尚未获用户最终批准**，不得宣称已获批准；新增依赖前须登记并取得用户最终确认。
 2. **跨平台审计边界**：`deny.toml` 目标图为 Linux x64 + Windows x64 MSVC；`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 实测同样 tier1/3=16、tier2=31；`scripts/check-license-policy.py` 对两个目标均执行 `cargo metadata --filter-platform` 校验；wasm-only / 非目标 normal 链（含 `unicode-ident` 的 `Unicode-3.0`、`serde`/`serde_derive` 等 6 个 `cfg(any())` 条件边）不在 deny 目标图中、未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 扫描全量 35 个 lockfile 包。Windows x64 未做本地构建/运行实测、未纳入 CI。
 3. **本卡范围边界**：T-B04 只落地许可证审计配置/脚本/文档（`deny.toml`、`scripts/check-license-policy.py`、`scripts/test-license-policy.sh`、`verify.sh`/CI 接入与文档），不新增第三方 crate、不改业务代码、不改变依赖上限（直接 3 ≤10、外部 16/31 ≤60）与 `unsafe` 0 约束；T-I11/T-I22 业务范围见 `ledger-format.md` 与 `ledger-lifecycle.md`。
-4. **历史交付与单一权威**：`deliveries/T-I10/` 已标 SUPERSEDED；`deliveries/T-I11/`、`deliveries/T-I22/` 保留阶段交付快照；当前骨架/依赖/构建/审计事实以本文件（`deliveries/T-B04/workspace-skeleton.md`）为准，测试计数以 `ledger-lifecycle.md` 为准。
+4. **历史交付与单一权威**：`docs/deliveries/T-I10/` 已标 SUPERSEDED；`docs/deliveries/T-I11/`、`docs/deliveries/T-I22/` 保留阶段交付快照；当前骨架/依赖/构建/审计事实以本文件（`docs/deliveries/T-B04/workspace-skeleton.md`）为准，测试计数以 `ledger-lifecycle.md` 为准。
 5. **系统级安装不跨沙箱保留**：新沙箱需按 §9.1 重新安装工具链；不影响源码与补丁可重复应用。
 6. **`cargo-deny` 配置能力边界**：0.22.3 不支持 `[licenses] deny` 字段，copyleft 显式拒绝通过白名单精确集合 + 拒绝族清单 + 可控样例三重核对实现；`unused-allowed-license = "allow"` 下仍有 4 条 `license-not-encountered` 提示（notes，非警告/错误）。
 
@@ -612,11 +613,11 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <deliveries/T-B04/workspace-skelet
 
 ## 12. 交付物与证据清单（T-B04 当前权威）
 
-交付副本目录 `deliveries/T-B04/` 实际包含：
+交付副本目录 `docs/deliveries/T-B04/` 实际包含：
 
 - `T-B04-license-audit.patch`（基于 T-I10 + 当前 T-I11 + 当前 T-I22 的增量补丁：`deny.toml`、审计脚本、CI/verify 接入、文档更新与手工步骤）
 - `workspace-skeleton.md`（本文件，与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）
 - `evidence/`：T-B04 的 `cargo-deny.log`、`cargo-deny-info.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.json`、`cargo-audit.exit`、`license-policy.log`、`license-policy.exit`、`license-samples.log`、`license-samples.exit`、`clean-apply.log`、`clean-verify.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt` 等
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
-历史交付快照保留在 `deliveries/T-I10/`（SUPERSEDED）、`deliveries/T-I11/`、`deliveries/T-I22/`。本交付未修改主仓库根、参照本体、T-B01/T-B02/T-B03/T-B05/T-C01/T-C02 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+历史交付快照保留在 `docs/deliveries/T-I10/`（SUPERSEDED）、`docs/deliveries/T-I11/`、`docs/deliveries/T-I22/`。本交付未修改主仓库根、参照本体、T-B01/T-B02/T-B03/T-B05/T-C01/T-C02 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

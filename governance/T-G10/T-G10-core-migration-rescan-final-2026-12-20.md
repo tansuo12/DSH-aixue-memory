@@ -15,7 +15,7 @@
 
 | 发现 | 判定 | 实测证据 |
 |---|---|---|
-| G10-01 锁定输入哈希 | **闭合** | T-I10 补丁实测 `09e56adf…`（57513B）；任务图 `:9`、裁定记录 §7.1（`:181-184,88-95`）已更正为正确基准并声明“当前件为准、pin 仅历史”。T-I10 目录无 `workspace-skeleton.md` 副本；`SUPERSEDED.md` 指向权威 `deliveries/T-I11/workspace-skeleton.md`（当前实测 `77d5783d…`，38428B），并保留历史哈希说明 |
+| G10-01 锁定输入哈希 | **闭合** | T-I10 补丁实测 `09e56adf…`（57513B）；任务图 `:9`、裁定记录 §7.1（`:181-184,88-95`）已更正为正确基准并声明“当前件为准、pin 仅历史”。T-I10 目录无 `workspace-skeleton.md` 副本；`SUPERSEDED.md` 指向权威 `docs/deliveries/T-I11/workspace-skeleton.md`（当前实测 `77d5783d…`，38428B），并保留历史哈希说明 |
 | G10-02 唯一主交付物 | **闭合** | `ledger-lifecycle.md:8` 已改为“唯一主交付物 = `docs/rust-rewrite/ledger-lifecycle.md`（交付副本）；实现载体为 patch”；与任务图 `:378`、裁定记录 `:188-189` 一致；T-I22 文档第 7 行已改为 T-I11 交付时快照口径（`281d4a48…` 仅历史，当前以 deliveries 为准） |
 | G10-03 分层计数/状态单一权威 | **未完全闭合（见 §4 G10R-01/G10R-02）** | 分层数字本身已统一（基线 23 用例 22 passed/1 ignored；叠加 T-I22 后 53 用例 52 passed/1 ignored；#29/#32 已实现，代码/测试确已实现）。但裁定 §7.3 的权责要求未落实：workspace 仍复制计数、ledger-format 未保持 T-I11 阶段冻结快照并复制当前状态/总计数 |
 | G10-04 文档事实 | **闭合** | `ledger-lifecycle.md:348` 已改 `unicode-normalization 0.1.25`；`:368` 已如实写“本卡两辅助未标 `#[ignore]`、空跑计入 passed，与 T-I11 已标 `#[ignore]` 的 `crash_child_helper` 口径不一致，已登记 U-03”；`grep -RIn '1.0.25\|pending adjudication'`（docs + src + tests）0 命中 |
@@ -70,7 +70,7 @@ T-C01：补丁 133447B / 6c7333c9… 应用到空仓库得到 contract-baseline.
 
 ### G10R-01【中｜§7.3 权责未落实】`workspace-skeleton.md` 仍多处复制测试计数，未改为交叉引用
 
-- **位置**：`deliveries/T-I11/workspace-skeleton.md:10,16,31,171,175,391,398,437`；裁定 `adjudication:199,203`；对照唯一权威 `ledger-lifecycle.md:10,357-368,415,502`。
+- **位置**：`docs/deliveries/T-I11/workspace-skeleton.md:10,16,31,171,175,391,398,437`；裁定 `adjudication:199,203`；对照唯一权威 `ledger-lifecycle.md:10,357-368,415,502`。
 - **证据**：
   - §7.3 要求 workspace “测试用例计数与错误码实现状态不再复制；改为交叉引用 `ledger-lifecycle.md`；骨架期 4 测试仅作 T-I10 历史层标注”，执行要求再次写“workspace-skeleton 删除/改写重复计数为引用”。
   - 实测 `grep -nE '53 用例|52 passed|23 用例|22 passed' workspace-skeleton.md` 命中 8 行：`:10`（结论含“基线层 23 用例/22 passed/1 ignored”“叠加 T-I22 后全仓 53 用例/52 passed/1 ignored”）、`:16`、`:31`、`:171`（原始输出摘要 `total: 22 passed...`）、`:175`（整段分层统一口径）、`:391`、`:398`、`:437`（命令与期望输出再次列 53/52）。
@@ -80,7 +80,7 @@ T-C01：补丁 133447B / 6c7333c9… 应用到空仓库得到 contract-baseline.
 
 ### G10R-02【中｜§7.3 权责未落实】`ledger-format.md` 未保留 T-I11 阶段冻结快照，改写当前错误码状态并复制当前总计数
 
-- **位置**：`deliveries/T-I11/ledger-format.md:9,213,216,226,283-284,286,340,500`；裁定 `adjudication:197-198,203`；`ledger-lifecycle.md:30`。
+- **位置**：`docs/deliveries/T-I11/ledger-format.md:9,213,216,226,283-284,286,340,500`；裁定 `adjudication:197-198,203`；`ledger-lifecycle.md:30`。
 - **证据**：
   - §7.3 要求 ledger-format “仅保留 T-I11 阶段冻结快照（T-I11 层计数与 T-I11 当时实现状态，含 #29/#32 当时未实现的历史事实）”“明标 T-I11 阶段快照”“不得把旧状态当作当前状态”“其他文档不得另写当前总计数/最新状态”。
   - 实际 `:213`/`:216` 已将 #29 `MEMORY_PURGE_INCOMPLETE`、#32 `MEMORY_SCOPE_DENIED` 状态写成 **已实现**（T-I22 ledger-lifecycle…），与“保留 T-I11 当时未实现的历史事实”相反；`:226` 标注为“上表状态为文档同步快照”而非“T-I11 阶段快照”；这使当前实现状态同时在 lifecycle §7.1 与 ledger-format §5.3 两处维护。

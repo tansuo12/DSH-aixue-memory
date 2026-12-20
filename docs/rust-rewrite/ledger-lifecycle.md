@@ -4,9 +4,9 @@
 |---|---|
 | 任务卡 | T-I22 — 账本状态机与清理（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 前置输入 | T-I10 骨架（`deliveries/T-I10/`）、T-I11 账本（`deliveries/T-I11/T-I11-sqlite-ledger.patch`，交付时 T-I11 基线快照 `281d4a48…`；此后 T-I11 若有更新不构成本文档漂移，当前权威以 `deliveries/T-I11/` 为准）、T-C01 契约基线（含 §6.6 新格式码）、T-B02 合成夹具、T-B01 环境基线 §8 |
-| 唯一主交付物 | `docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `deliveries/T-I22/ledger-lifecycle.md`）；实现载体为可干净应用补丁 `T-I22-ledger-lifecycle.patch`（T-I11 基线增量：新增 outbox/erasure/lock 模块与测试、更新说明） |
-| 交付副本 | `/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries/T-I22/` |
+| 前置输入 | T-I10 骨架（`docs/deliveries/T-I10/`）、T-I11 账本（`deliveries/T-I11/T-I11-sqlite-ledger.patch`，交付时 T-I11 基线快照 `281d4a48…`；此后 T-I11 若有更新不构成本文档漂移，当前权威以 `docs/deliveries/T-I11/` 为准）、T-C01 契约基线（含 §6.6 新格式码）、T-B02 合成夹具、T-B01 环境基线 §8 【外部历史】 |
+| 唯一主交付物 | `docs/rust-rewrite/ledger-lifecycle.md`（交付副本 `docs/deliveries/T-I22/ledger-lifecycle.md`）；实现载体为可干净应用补丁 `T-I22-ledger-lifecycle.patch`（T-I11 基线增量：新增 outbox/erasure/lock 模块与测试、更新说明） |
+| 交付副本 | `<历史工作区>/rust-rewrite/deliveries/T-I22/` |
 | 结论 | 在不改六表结构、不改 T-I11 基础读写语义、不新增依赖、无 `unsafe` 的前提下补齐 T-G11 拆出的五项能力；新增 4 个测试文件 30 个测试（含 2 个子进程辅助），与 T-I11 基线（23 个用例：22 passed / 1 ignored）合计 **53 个用例（52 passed / 0 failed / 1 ignored）**；`cargo deny`、`cargo audit`、依赖预算与 unsafe 检查全部 0 错误；Windows 未实测，差异、未验证项与风险见 §6 并交由 T-V30 采集 |
 
 ---
@@ -327,7 +327,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ### 7.2 不在基线 40 个 `MEMORY_*` 内的新格式新增码（4 个；交付时待裁定，2026-12-20 已裁定登记）
 
-> **裁定指引（2026-12-20，DR-02）**：本文所列 4 个生命周期稳定码已于 2026-12-20 由管理侧裁定（见 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1），并已作为**新格式新增码**登记于 `contract-baseline.md` §6.6；该表共 **5 个新格式码**：T-I11 的 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个（`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED`）。本文（含 §7.2 表及 §2.7/§3.4/§5.1/§11.1 等处）出现的「待裁定」表述**仅记录交付当时状态**；如有冲突，以 `contract-baseline.md` §6.6 与上述裁定记录为准。
+> **裁定指引（2026-12-20，DR-02）**：本文所列 4 个生命周期稳定码已于 2026-12-20 由管理侧裁定（见 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1），并已作为**新格式新增码**登记于 `contract-baseline.md` §6.6；该表共 **5 个新格式码**：T-I11 的 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个（`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED`）。本文（含 §7.2 表及 §2.7/§3.4/§5.1/§11.1 等处）出现的「待裁定」表述**仅记录交付当时状态**；如有冲突，以 `contract-baseline.md` §6.6 与上述裁定记录为准。 【外部历史】
 >
 > 以下 4 个为 T-I22 账本生命周期新增稳定码，**不在 T-C01 §6.1 基线 40 个 `MEMORY_*` 内**，按任务要求逐条列明、不静默新增；实现与测试已按稳定字符串固化，调用方可按枚举/字符串分支。
 
@@ -347,7 +347,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 - **依赖**：未新增任何直接或传递依赖；`Cargo.toml`/`Cargo.lock` 与 T-I11 相同。第三方直接依赖 **3**（`rusqlite 0.44.0`、`serde_json 1.0.157`、`unicode-normalization 0.1.25`，≤10）；按 T-I11 同步后的 `check-deps.py` 三档口径：**tier1 硬预算（判定用）目标过滤 normal 外部 16**（直接 3 + 纯传递 13，≤60）、**tier2 全量审计 lockfile 外部 31**（含 5 个 build-only，≤60）、**tier3 实际编译 16**（与 tier1 MATCH）；未过滤 metadata normal=26 仅用于解释差额、不作判定；无 `tokio`/`sqlx`/`napi`/`napi-derive`。SHA-256 使用本文件内纯 Rust 实现（`outbox.rs`），不引入哈希 crate。
 - **`unsafe`**：核心 crate 维持 `#![forbid(unsafe_code)]`；`scripts/check-unsafe.sh` 报 `crates_checked=4`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
-- **审计**：`cargo deny check` 退出 0（`advisories ok, bans ok, licenses ok, sources ok`）；`cargo audit` 退出 0（扫描 Cargo.lock 35 个包，0 漏洞）。T-I22 交付时许可证清单按 T-I10/T-I11 口径“待用户确认”；T-L03 沿用 T-B04 的 7 项 SPDX 白名单与 copyleft 拒绝族后，当前状态为**许可证清单与拒绝族待用户最终确认**，以 `workspace-skeleton.md` §6、`deny.toml` 与 `deliveries/T-L03/evidence/` 为准。
+- **审计**：`cargo deny check` 退出 0（`advisories ok, bans ok, licenses ok, sources ok`）；`cargo audit` 退出 0（扫描 Cargo.lock 35 个包，0 漏洞）。T-I22 交付时许可证清单按 T-I10/T-I11 口径“待用户确认”；T-L03 沿用 T-B04 的 7 项 SPDX 白名单与 copyleft 拒绝族后，当前状态为**许可证清单与拒绝族待用户最终确认**，以 `workspace-skeleton.md` §6、`deny.toml` 与 `deliveries/T-L03/evidence/` 为准。 【外部历史】
 - 未写入密钥、`.env*`、个人数据或未脱敏日志；测试数据全部为合成构造或 T-B02 合成夹具。
 
 ---
@@ -454,7 +454,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)
 （0 vulnerabilities）
 ```
 
-干净应用与验证记录见交付 `evidence/clean-apply.log`、`evidence/clean-verify.log`、`evidence/sha256sums-clean.txt`。
+干净应用与验证记录见交付 `evidence/clean-apply.log`、`evidence/clean-verify.log`、`evidence/sha256sums-clean.txt`。 【外部历史】
 
 ---
 
@@ -462,7 +462,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)
 
 ### 10.1 环境复现（新沙箱）
 
-按 `deliveries/T-B01/env-baseline.md` §8：
+按 `docs/deliveries/T-B01/env-baseline.md` §8：
 
 ```bash
 sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
@@ -479,9 +479,9 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 前置：空仓库或功能分支；依次应用 T-I10 骨架、T-I11 基础账本、本卡 T-I22 增量补丁（不修改主仓库根）。
 
 ```bash
-DELIVERY=/trae/shared/agv2_35be5a52b909d0ee4d917cf504adb00058666077/rust-rewrite/deliveries
-rm -rf /workspace/dsh-dao-rust-clean && mkdir -p /workspace/dsh-dao-rust-clean
-cd /workspace/dsh-dao-rust-clean
+DELIVERY=<历史工作区>/rust-rewrite/deliveries
+rm -rf <历史工作区>/dsh-dao-rust-clean && mkdir -p <历史工作区>/dsh-dao-rust-clean
+cd <历史工作区>/dsh-dao-rust-clean
 git init -q
 git apply --check "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
 git apply       "$DELIVERY/T-I10/T-I10-workspace-skeleton.patch"
@@ -543,7 +543,7 @@ git apply -R "$DELIVERY/T-I22/T-I22-ledger-lifecycle.patch"
 ### 11.2 风险与未决
 
 1. **Windows 全量未实测**：路径大小写/长路径/强制锁/WAL 共享/网络盘风险见 §6；需 T-V30 在 Windows x64 本地实测后再给平台结论。
-2. **4 个新格式错误码已裁定登记**：`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED` 已于 2026-12-20 按 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1 裁定，作为新格式新增码登记于 `contract-baseline.md` §6.6（共 5 个新格式码：T-I11 的 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个）；本文「待裁定」表述仅记录交付当时状态，冲突时以 §6.6 与裁定记录为准。
+2. **4 个新格式错误码已裁定登记**：`LEDGER_OUTBOX_TRANSITION_INVALID`、`LEDGER_PURGE_ALREADY_COMPLETED`、`LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`、`LEDGER_WRITER_LOCKED` 已于 2026-12-20 按 `docs/dao-rust-adjudication-t-g11-2026-12-20.md` §6.1 裁定，作为新格式新增码登记于 `contract-baseline.md` §6.6（共 5 个新格式码：T-I11 的 `LEDGER_FORMAT_VERSION_UNSUPPORTED` + 本任务 4 个）；本文「待裁定」表述仅记录交付当时状态，冲突时以 §6.6 与裁定记录为准。 【外部历史】
 3. **tombstone 行占用 1 条 revision 驻留**：purge 后 root 身份保留且 FK 不悬挂，代价是 `revisions` 留下 1 条无正文 tombstone（`subjectId/facetId="erased"`），影响 `maxRevisions` 计数与 `get_revision(tombstoneId)` 可见性；原正文与原始 subject/facet 均已物理删除。
 4. **alias 级联范围**：只覆盖 ledger 内 `aliases` 表；冷索引/别名向量索引等外部索引由上层/后续任务处理（不在六表账本内），上层仍需调用 `dropIndexed` 语义保证缓存/向量不悬挂。
 5. **目录级锁粒度**：同一账本目录只允许一个 `Ledger` 实例（同目录不同 db 文件也会冲突）；这是按“同一账本目录第二个写者拒绝”的任务口径设计。若未来同目录需放多个独立账本，需改为按文件加锁并另立任务验收。
@@ -552,7 +552,7 @@ git apply -R "$DELIVERY/T-I22/T-I22-ledger-lifecycle.patch"
 
 ### 11.3 交付目录内容
 
-`deliveries/T-I22/`：
+`docs/deliveries/T-I22/`：
 
 - `T-I22-ledger-lifecycle.patch`（基于 T-I10 + T-I11 的干净增量补丁）
 - `ledger-lifecycle.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-lifecycle.md`）

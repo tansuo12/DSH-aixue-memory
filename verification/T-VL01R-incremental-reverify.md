@@ -4,12 +4,12 @@
 |---|---|
 | 任务 | T-VL01R 增量复核（不整轮重来；只读核验） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 取件时点 | 10:39:16 复制到 `/workspace/tvl01rR/snapshot`（677 文件，逐文件 SHA-256 清单）；结束校验 10:44:10 |
-| 比对基线 | 上一轮冻结快照 `/workspace/tvl01r/snapshot`（`verification/T-VL01R-license-release-reverify.md`） |
+| 取件时点 | 10:39:16 复制到 `<历史工作区>/tvl01rR/snapshot`（677 文件，逐文件 SHA-256 清单）；结束校验 10:44:10 |
+| 比对基线 | 上一轮冻结快照 `<历史工作区>/tvl01r/snapshot`（`verification/T-VL01R-license-release-reverify.md`） |
 | 冻结件哈希（取件/结束均匹配） | T-L01 主 `0de9b95dac5fa880f6118c3ced273858f5ea52007945529f63155b8fba1cbece` / 44038B；T-L01 manifest `f26f743b…` / 1998B（不变）；T-L02 补丁 `fc8a3be1c0e67a2d4484da893fabdb5624e3577a16f945d27c9d4f37b3e6249f` / 47218B；`SECURITY.md` `5e446a53f4d28193c8854d97b88b9c75d7a2d181a55961839dc5cb1c2229b502` / 46843B；T-L03 `019cea4b…` / 110932B（不变）；T-I12 `f67907e8…`（不变）；T-I14 `650d533f…`（不变） |
 | T-L04 取件记录哈希 | `release-checklist.md`=`6ac284159327bf741e87d60a52c405565fc689280e8f762bf1cfc2b1d59e303b` / 49256B；`release-check.sh`=`d52481a7b99d4783bdce113942955868925d965360f731d90db3b5e5237d857a` / 41187B；`check-doc-consistency.sh`=`906da167…` / 5984B（不变） |
 | 附加实测 | 应用后 `NOTICE`=`7a4e2b8d18a88b81fd2504aa5720f5a0376d9d95d5c355fe8207948c12e14778` / **4297B**（与派单一致） |
-| 证据目录 | `verification/T-VL01R-incremental-evidence/`（同步 `/workspace/verification/T-VL01R-incremental-evidence/`） |
+| 证据目录 | `verification/T-VL01R-incremental-evidence/`（同步 `<历史工作区>/verification/T-VL01R-incremental-evidence/`） 【外部历史】 |
 | 快照状态 | **冻结件无漂移**（10 件新旧/取件结束一致，`cmp=0`）；取件后 live 仅出现非冻结 `T-V23` 新增文件（不影响本判定，见 F-04） |
 
 ## 0. 增量结论
@@ -158,7 +158,7 @@ GATE_LICENSE=PASS  GATE_CI=FAIL  GATE_DOCS=FAIL  GATE_USER=FAIL  GATE_SIGNOFF=FA
 - 增量复核：**PASS**（冻结哈希、差异面、NOTICE/provenance、SECURITY 两阶段 + 引用、T-L04 刷新与零旧哈希、10 步正逆链全部通过）。
 - 三项 Low：**F-01 关闭、F-02 关闭、F-03 未关闭**（另有新增 Low F-06）。因 F-03 未关闭，不满足“三项 Low 均可关闭”的前置条件，故不出具该条件措辞；但实质结论不变：**许可与发布工件在冻结快照上 PASS，发布门 FAIL 仅因用户侧事项与文档一致性（D4 264/108）**。修订 F-03/F-06 后即可满足全部 Low 关闭。
 
-## 8. 证据索引（`verification/T-VL01R-incremental-evidence/`）
+## 8. 证据索引（`verification/T-VL01R-incremental-evidence/`） 【外部历史】
 
 | 文件 | 内容 |
 |---|---|
