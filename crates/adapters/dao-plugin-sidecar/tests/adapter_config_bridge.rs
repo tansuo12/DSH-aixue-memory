@@ -5,7 +5,7 @@ mod adapter_support;
 
 use dao_config::document::load_config_file;
 use dao_config::error::ConfigErrorCode;
-use dao_plugin_sidecar::adapter::{AdapterOptions, BridgedConfig, PanelLimits};
+use dao_plugin_sidecar::adapter::{AdapterOptions, BridgedConfig, PanelLimits, sidecar_args};
 use serde_json::json;
 
 use adapter_support::*;
@@ -188,6 +188,72 @@ fn bridge_migrates_v0_flat_configuration() {
     assert_eq!(bridged.migration().to_version, 1);
     assert_eq!(bridged.document().version, 1);
     assert!(bridged.document().dao_memory().is_some());
+}
+
+#[test]
+fn sidecar_args_match_parser_flags_and_round_trip() {
+    use std::collections::BTreeSet;
+
+    let dir = temp_dir("bridge-args");
+    let mut config = sidecar_config(&dir, Some(&dir.join("config.json")));
+    config.token_file = Some(dir.join("token.json"));
+    config.idle_timeout_ms = Some(1_234);
+    config.watch_stdin = true;
+    config.parent_pid = Some(4_321);
+    let args = sidecar_args(&config);
+    let emitted: BTreeSet<String> = args
+        .iter()
+        .filter_map(|item| item.to_str())
+        .filter(|item| item.starts_with("--"))
+        .map(str::to_owned)
+        .collect();
+
+    let source = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/config.rs"));
+    let parser_source = source.split("#[cfg(test)]").next().unwrap_or(source);
+    let mut parser_flags = BTreeSet::new();
+    let bytes = parser_source.as_bytes();
+    let mut index = 0;
+    while index + 2 < bytes.len() {
+        if bytes[index] == b'-' && bytes[index + 1] == b'-' && bytes[index + 2].is_ascii_lowercase() {
+            let mut end = index + 2;
+            while end < bytes.len()
+                && (bytes[end].is_ascii_lowercase() || bytes[end] == b'-')
+            {
+                end += 1;
+            }
+            parser_flags.insert(parser_source[index..end].to_owned());
+            index = end;
+        } else {
+            index += 1;
+        }
+    }
+    parser_flags.remove("--help");
+    assert_eq!(
+        emitted, parser_flags,
+        "sidecar_args flags must match SidecarConfig::parse_args flags"
+    );
+
+    let parsed = dao_plugin_sidecar::config::SidecarConfig::parse_args(
+        args.iter().map(|item| item.to_string_lossy().into_owned()),
+    )
+    .unwrap();
+    assert_eq!(parsed.transport, config.transport);
+    assert_eq!(parsed.socket_path, config.socket_path);
+    assert_eq!(parsed.token_file, config.token_file);
+    assert_eq!(parsed.lock_file, config.lock_file);
+    assert_eq!(parsed.ledger_path, config.ledger_path);
+    assert_eq!(parsed.memory_config_path, config.memory_config_path);
+    assert_eq!(parsed.idle_timeout_ms, config.idle_timeout_ms);
+    assert_eq!(parsed.watch_stdin, config.watch_stdin);
+    assert_eq!(parsed.parent_pid, config.parent_pid);
+    assert_eq!(parsed.queue_capacity, config.queue_capacity);
+    assert_eq!(parsed.max_connections, config.max_connections);
+    assert_eq!(parsed.max_request_bytes, config.max_request_bytes);
+    assert_eq!(parsed.max_response_bytes, config.max_response_bytes);
+    assert_eq!(parsed.request_timeout_ms, config.request_timeout_ms);
+    assert_eq!(parsed.graceful_timeout_ms, config.graceful_timeout_ms);
+    assert_eq!(parsed.parent_poll_ms, config.parent_poll_ms);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

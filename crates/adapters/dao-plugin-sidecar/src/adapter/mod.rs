@@ -56,7 +56,6 @@ pub enum AdapterError {
     Io {
         kind: std::io::ErrorKind,
     },
-    AlreadyRunning,
     AlreadyStarted,
     Startup {
         category: StartupCategory,
@@ -82,7 +81,7 @@ impl AdapterError {
                 .first()
                 .map(|issue| issue.code.as_str())
                 .unwrap_or(ConfigErrorCode::ConfigParseError.as_str()),
-            Self::Sidecar(SidecarError::AlreadyRunning) | Self::AlreadyRunning => "MEMORY_CONFLICT",
+            Self::Sidecar(SidecarError::AlreadyRunning) => "MEMORY_CONFLICT",
             Self::Sidecar(_) | Self::Io { .. } | Self::ProtocolRejected { .. } | Self::ProtocolMismatch { .. } => {
                 CODE_PANEL_UNAVAILABLE
             }
@@ -107,7 +106,6 @@ impl fmt::Display for AdapterError {
             Self::Memory(error) => write!(f, "memory error: {}", error.code_str()),
             Self::Lifecycle(error) => write!(f, "lifecycle error: {error}"),
             Self::Io { kind } => write!(f, "io error: {kind}"),
-            Self::AlreadyRunning => f.write_str("sidecar is already running"),
             Self::AlreadyStarted => f.write_str("supervisor already has a child process"),
             Self::Startup { category, detail } => match detail {
                 Some(kind) => write!(f, "sidecar startup failed: {} ({kind})", category.as_str()),
@@ -230,7 +228,7 @@ pub struct PluginAdapter {
 
 impl PluginAdapter {
     pub fn new(options: AdapterOptions) -> Result<Self, AdapterError> {
-        validate_panel_limits(&options.panel_limits)?;
+        options.panel_limits.validate()?;
         let supervisor = SidecarSupervisor::new(
             options.sidecar_binary.clone(),
             options.sidecar_config.clone(),
@@ -370,6 +368,16 @@ impl PluginAdapter {
         }
         self.lifecycle.recover()?;
         self.degrade = None;
+        Ok(())
+    }
+
+    /// 不可恢复失败：进入 `Failed` 并终止 sidecar、暂停 P2 定时器（门面唯一失败入口）。
+    pub fn fail(&mut self, category: &'static str) -> Result<(), AdapterError> {
+        self.lifecycle.fail(category)?;
+        self.remote = None;
+        self.next_restart_at_ms = None;
+        self.p2_timer.disable();
+        let _ = self.supervisor.kill_child_now();
         Ok(())
     }
 
@@ -536,23 +544,4 @@ impl PluginAdapter {
             "telemetry": telemetry,
         })
     }
-}
-
-fn validate_panel_limits(limits: &PanelLimits) -> Result<(), ConfigError> {
-    let entries = [
-        (MAX_CANDIDATES_KEY, limits.max_candidates),
-        (MAX_MEMORIES_KEY, limits.max_memories),
-        (MAX_BACKFILL_FACETS_KEY, limits.max_backfill_facets),
-        (REVIEW_ALERT_THRESHOLD_KEY, limits.review_alert_threshold),
-    ];
-    for (key, value) in entries {
-        if value == 0 {
-            return Err(ConfigError::single(
-                ConfigErrorCode::ConfigFieldRange,
-                format!("plugins.{UI_PLUGIN_NAME}.{key}"),
-                "must be a positive integer",
-            ));
-        }
-    }
-    Ok(())
 }

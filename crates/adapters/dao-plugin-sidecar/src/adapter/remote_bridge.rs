@@ -4,13 +4,13 @@
 //! Remote 桥接：把宿主 Remote 调用转发到 sidecar JSON-RPC 协议（`1.0`）。
 //!
 //! - 协议名/版本/方法清单全部引用 `dao-ipc-protocol` 单一来源；
-//! - 只转发 `SIDECAR_METHODS` 中已存在的业务方法，不实现 T-I20 的 30 个 UI 方法；
+//! - 只转发 `SIDECAR_METHODS`（22 个）中的 18 个业务方法（排除 `initialize`、
+//!   `shutdown`、`$/cancelRequest`、`notifications/initialized`），不实现 T-I20 的 30 个 UI 方法；
 //! - 保留两层信封：外层 `RemoteResult<T>`（`{ok:true,value}` / `{ok:false,error:{code}}`）
 //!   与 DAO 负载层 `PanelRefusal`（`{ok:false,code}`）；
 //! - 不新增稳定错误码：领域码取 `error.data.code`，其余复用既有 `MEMORY_*` 码。
 
 use std::path::Path;
-use std::time::Duration;
 
 use dao_ipc_protocol::{PROTOCOL_NAME, PROTOCOL_VERSION, SIDECAR_METHODS};
 use serde_json::{Value, json};
@@ -129,10 +129,6 @@ impl RemoteBridge {
                 SidecarError::Io(io) => AdapterError::Io { kind: io.kind() },
                 other => AdapterError::Sidecar(other),
             })
-    }
-
-    pub fn set_read_timeout(&self, timeout: Option<Duration>) -> std::io::Result<()> {
-        self.client.set_read_timeout(timeout)
     }
 
     pub fn is_initialized(&self) -> bool {
@@ -328,6 +324,13 @@ mod tests {
         assert!(RemoteBridge::is_bridge_method("tools/list"));
         assert!(!RemoteBridge::is_bridge_method("initialize"));
         assert!(!RemoteBridge::is_bridge_method("shutdown"));
+        assert!(!RemoteBridge::is_bridge_method("$/cancelRequest"));
+        assert!(!RemoteBridge::is_bridge_method("notifications/initialized"));
         assert!(!RemoteBridge::is_bridge_method("daoMemoryPanel.list"));
+        let allowed = SIDECAR_METHODS
+            .iter()
+            .filter(|method| RemoteBridge::is_bridge_method(method))
+            .count();
+        assert_eq!(allowed, 18, "bridge allowlist is 22 sidecar methods minus 4 lifecycle methods");
     }
 }

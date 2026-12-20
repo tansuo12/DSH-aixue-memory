@@ -14,6 +14,8 @@ use dao_config::document::{
     load_config_value,
 };
 use dao_config::error::{ConfigError, ConfigErrorCode};
+use dao_config::plugins::CLIENT_UI_DAO_MEMORY_FIELDS;
+use dao_config::schema::{DefaultSpec, FieldKind, FieldSpec};
 use serde_json::{Map, Value, json};
 
 use crate::config::SidecarConfig;
@@ -21,13 +23,75 @@ use crate::config::SidecarConfig;
 /// UI 宿主配置插件规范名（别名 `dao-memory-ui` 由 `dao-config` 归一）。
 pub const UI_PLUGIN_NAME: &str = "client-ui-dao-memory";
 
-/// 4 个宿主配置键（默认值以 T-C01 §5.5 为唯一权威）。
+/// 4 个宿主配置键（默认值与范围取自 `dao-config` schema，契约来源 T-C01 §5.5）。
 pub const MAX_CANDIDATES_KEY: &str = "maxCandidates";
 pub const MAX_MEMORIES_KEY: &str = "maxMemories";
 pub const MAX_BACKFILL_FACETS_KEY: &str = "maxBackfillFacets";
 pub const REVIEW_ALERT_THRESHOLD_KEY: &str = "reviewAlertThreshold";
 
-/// `client-ui-dao-memory` 4 个正整数上限（默认 20 / 500 / 20 / 5）。
+const POSITIVE_INT_MESSAGE: &str = "must be a positive integer";
+const EXPECTED_INT_MESSAGE: &str = "expected an integer";
+
+fn limit_path(key: &str) -> String {
+    format!("plugins.{UI_PLUGIN_NAME}.{key}")
+}
+
+fn limit_spec(key: &str) -> Result<&'static FieldSpec, ConfigError> {
+    CLIENT_UI_DAO_MEMORY_FIELDS
+        .iter()
+        .find(|spec| spec.name == key)
+        .ok_or_else(|| {
+            ConfigError::single(
+                ConfigErrorCode::ConfigFieldUnknown,
+                limit_path(key),
+                "missing client-ui-dao-memory schema field",
+            )
+        })
+}
+
+fn schema_default(key: &str) -> Result<u32, ConfigError> {
+    let spec = limit_spec(key)?;
+    match spec.default {
+        DefaultSpec::Int(value) => u32::try_from(value)
+            .ok()
+            .filter(|value| *value >= 1)
+            .ok_or_else(|| {
+                ConfigError::single(
+                    ConfigErrorCode::ConfigFieldRange,
+                    limit_path(key),
+                    POSITIVE_INT_MESSAGE,
+                )
+            }),
+        _ => Err(ConfigError::single(
+            ConfigErrorCode::ConfigFieldType,
+            limit_path(key),
+            "schema default is not an integer",
+        )),
+    }
+}
+
+fn validate_limit(key: &str, value: u32) -> Result<u32, ConfigError> {
+    let spec = limit_spec(key)?;
+    if spec.kind != FieldKind::Int {
+        return Err(ConfigError::single(
+            ConfigErrorCode::ConfigFieldType,
+            limit_path(key),
+            EXPECTED_INT_MESSAGE,
+        ));
+    }
+    let within_min = spec.min.is_none_or(|min| f64::from(value) >= min);
+    let within_max = spec.max.is_none_or(|max| f64::from(value) <= max);
+    if !within_min || !within_max {
+        return Err(ConfigError::single(
+            ConfigErrorCode::ConfigFieldRange,
+            limit_path(key),
+            POSITIVE_INT_MESSAGE,
+        ));
+    }
+    Ok(value)
+}
+
+/// `client-ui-dao-memory` 4 个正整数上限（默认值与范围取自 `dao-config` schema 单一来源）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PanelLimits {
     pub max_candidates: u32,
@@ -38,34 +102,43 @@ pub struct PanelLimits {
 
 impl Default for PanelLimits {
     fn default() -> Self {
-        Self {
-            max_candidates: 20,
-            max_memories: 500,
-            max_backfill_facets: 20,
-            review_alert_threshold: 5,
-        }
+        Self::schema_defaults().expect("dao-config client-ui-dao-memory defaults are valid")
     }
 }
 
 impl PanelLimits {
-    /// 从已解析配置文档读取 4 个键；插件缺省时取默认值，显式非正整数拒绝。
+    /// 直接从 `dao-config` 字段 schema 派生默认值。
+    pub fn schema_defaults() -> Result<Self, ConfigError> {
+        Ok(Self {
+            max_candidates: schema_default(MAX_CANDIDATES_KEY)?,
+            max_memories: schema_default(MAX_MEMORIES_KEY)?,
+            max_backfill_facets: schema_default(MAX_BACKFILL_FACETS_KEY)?,
+            review_alert_threshold: schema_default(REVIEW_ALERT_THRESHOLD_KEY)?,
+        })
+    }
+
+    /// 从已解析配置文档读取 4 个键；插件缺省时取 schema 默认值，显式非正整数拒绝。
     pub fn from_document(document: &ResolvedConfigDocument) -> Result<Self, ConfigError> {
         let plugin = document.plugin(UI_PLUGIN_NAME);
-        let defaults = Self::default();
         Ok(Self {
-            max_candidates: read_limit(plugin, MAX_CANDIDATES_KEY, defaults.max_candidates)?,
-            max_memories: read_limit(plugin, MAX_MEMORIES_KEY, defaults.max_memories)?,
-            max_backfill_facets: read_limit(
-                plugin,
-                MAX_BACKFILL_FACETS_KEY,
-                defaults.max_backfill_facets,
-            )?,
-            review_alert_threshold: read_limit(
-                plugin,
-                REVIEW_ALERT_THRESHOLD_KEY,
-                defaults.review_alert_threshold,
-            )?,
+            max_candidates: read_limit(plugin, MAX_CANDIDATES_KEY)?,
+            max_memories: read_limit(plugin, MAX_MEMORIES_KEY)?,
+            max_backfill_facets: read_limit(plugin, MAX_BACKFILL_FACETS_KEY)?,
+            review_alert_threshold: read_limit(plugin, REVIEW_ALERT_THRESHOLD_KEY)?,
         })
+    }
+
+    /// 按 `dao-config` schema 范围校验 4 个键（正整数规则单源）。
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        for (key, value) in [
+            (MAX_CANDIDATES_KEY, self.max_candidates),
+            (MAX_MEMORIES_KEY, self.max_memories),
+            (MAX_BACKFILL_FACETS_KEY, self.max_backfill_facets),
+            (REVIEW_ALERT_THRESHOLD_KEY, self.review_alert_threshold),
+        ] {
+            let _ = validate_limit(key, value)?;
+        }
+        Ok(())
     }
 
     pub fn to_json(&self) -> Value {
@@ -78,29 +151,27 @@ impl PanelLimits {
     }
 }
 
-fn read_limit(
-    plugin: Option<&ResolvedPluginConfig>,
-    key: &str,
-    default: u32,
-) -> Result<u32, ConfigError> {
-    let path = format!("plugins.{UI_PLUGIN_NAME}.{key}");
+fn read_limit(plugin: Option<&ResolvedPluginConfig>, key: &str) -> Result<u32, ConfigError> {
+    let path = limit_path(key);
     match plugin.and_then(|config| config.get(key)) {
-        None => Ok(default),
-        Some(Value::Number(number)) => number
-            .as_i64()
-            .filter(|value| *value >= 1 && *value <= i64::from(u32::MAX))
-            .map(|value| value as u32)
-            .ok_or_else(|| {
-                ConfigError::single(
-                    ConfigErrorCode::ConfigFieldRange,
-                    path.clone(),
-                    "must be a positive integer",
-                )
-            }),
+        None => schema_default(key),
+        Some(Value::Number(number)) => {
+            let value = number
+                .as_i64()
+                .and_then(|value| u32::try_from(value).ok())
+                .ok_or_else(|| {
+                    ConfigError::single(
+                        ConfigErrorCode::ConfigFieldRange,
+                        path.clone(),
+                        POSITIVE_INT_MESSAGE,
+                    )
+                })?;
+            validate_limit(key, value)
+        }
         Some(_) => Err(ConfigError::single(
             ConfigErrorCode::ConfigFieldType,
             path,
-            "expected an integer",
+            EXPECTED_INT_MESSAGE,
         )),
     }
 }
@@ -225,7 +296,8 @@ impl BridgedConfig {
     }
 }
 
-/// 把 `SidecarConfig` 映射为 `dao-plugin-sidecar` CLI 参数（单一来源，避免重复实现解析）。
+/// 把 `SidecarConfig` 映射为 `dao-plugin-sidecar` CLI 参数（与 `SidecarConfig::parse_args`
+/// 的标志一致性由 `adapter_config_bridge` 回归测试守卫）。
 pub fn sidecar_args(config: &SidecarConfig) -> Vec<OsString> {
     let mut args = Vec::new();
     let push = |args: &mut Vec<OsString>, flag: &str, value: &str| {
@@ -276,12 +348,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defaults_match_contract() {
+    fn defaults_match_contract_and_dao_config_schema() {
         let limits = PanelLimits::default();
         assert_eq!(limits.max_candidates, 20);
         assert_eq!(limits.max_memories, 500);
         assert_eq!(limits.max_backfill_facets, 20);
         assert_eq!(limits.review_alert_threshold, 5);
+        for (key, value) in [
+            (MAX_CANDIDATES_KEY, limits.max_candidates),
+            (MAX_MEMORIES_KEY, limits.max_memories),
+            (MAX_BACKFILL_FACETS_KEY, limits.max_backfill_facets),
+            (REVIEW_ALERT_THRESHOLD_KEY, limits.review_alert_threshold),
+        ] {
+            let spec = CLIENT_UI_DAO_MEMORY_FIELDS
+                .iter()
+                .find(|spec| spec.name == key)
+                .expect("schema field");
+            assert_eq!(spec.default, DefaultSpec::Int(i64::from(value)));
+        }
+        assert!(limits.validate().is_ok());
+        let invalid = PanelLimits {
+            max_candidates: 0,
+            ..limits
+        };
+        let error = invalid.validate().unwrap_err();
+        assert!(error.has_issue_at(
+            ConfigErrorCode::ConfigFieldRange,
+            "plugins.client-ui-dao-memory.maxCandidates"
+        ));
     }
 
     #[test]

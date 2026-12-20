@@ -82,19 +82,6 @@ pub fn adapter_options(dir: &Path, config_path: &Path) -> AdapterOptions {
     options
 }
 
-pub fn wait_until<F: FnMut() -> bool>(mut check: F, timeout: Duration, label: &str) {
-    let deadline = Instant::now() + timeout;
-    loop {
-        if check() {
-            return;
-        }
-        if Instant::now() >= deadline {
-            panic!("timed out waiting for {label}");
-        }
-        std::thread::sleep(Duration::from_millis(10));
-    }
-}
-
 pub fn poll_until<F: FnMut(&AdapterTick) -> bool>(
     adapter: &mut PluginAdapter,
     now_ms: u64,

@@ -35,9 +35,6 @@ impl LifecycleState {
         }
     }
 
-    pub const fn is_running(self) -> bool {
-        matches!(self, Self::Running | Self::Yielding)
-    }
 }
 
 /// agent/pre-step 召回注入归属。

@@ -307,6 +307,36 @@ fn adapter_p2_timer_runs_only_when_enabled_and_due() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[cfg(unix)]
+#[test]
+fn adapter_facade_fail_enters_failed_and_poll_is_terminal() {
+    let dir = temp_dir("adapter-fail");
+    let config_path = write_config(&dir, &base_config_value());
+    let mut adapter = new_started_adapter(adapter_options(&dir, &config_path));
+    assert_eq!(adapter.state(), LifecycleState::Running);
+    adapter.fail("fatal_test").unwrap();
+    assert_eq!(adapter.state(), LifecycleState::Failed);
+    assert_eq!(
+        adapter.lifecycle().history().last(),
+        Some(&dao_plugin_sidecar::adapter::LifecycleEvent::Failed {
+            category: "fatal_test"
+        })
+    );
+    assert!(adapter.sidecar_pid().is_none());
+    let tick = adapter.poll(1_000);
+    assert_eq!(tick.state, LifecycleState::Failed);
+    assert!(!tick.restarted);
+    assert_eq!(tick.degraded, None);
+    assert!(!tick.p2_maintenance_due);
+    assert_eq!(
+        adapter.remote_call("ping", None).code(),
+        Some("MEMORY_PANEL_UNAVAILABLE")
+    );
+    adapter.stop().unwrap();
+    assert_eq!(adapter.state(), LifecycleState::Stopped);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn startup_categories_use_safe_labels() {
     for (category, label) in [
@@ -315,7 +345,6 @@ fn startup_categories_use_safe_labels() {
         (StartupCategory::AlreadyRunning, "already_running"),
         (StartupCategory::ConfigRejected, "config_rejected"),
         (StartupCategory::ConnectTimeout, "connect_timeout"),
-        (StartupCategory::ProtocolRejected, "protocol_rejected"),
     ] {
         assert_eq!(category.as_str(), label);
     }

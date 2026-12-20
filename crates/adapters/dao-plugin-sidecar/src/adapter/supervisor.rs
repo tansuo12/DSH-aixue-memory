@@ -56,7 +56,6 @@ pub enum StartupCategory {
     AlreadyRunning,
     ConfigRejected,
     ConnectTimeout,
-    ProtocolRejected,
 }
 
 impl StartupCategory {
@@ -67,7 +66,6 @@ impl StartupCategory {
             Self::AlreadyRunning => "already_running",
             Self::ConfigRejected => "config_rejected",
             Self::ConnectTimeout => "connect_timeout",
-            Self::ProtocolRejected => "protocol_rejected",
         }
     }
 }
@@ -227,23 +225,12 @@ impl SidecarSupervisor {
         self.policy
     }
 
-    pub fn config(&self) -> &SidecarConfig {
-        &self.config
-    }
-
     pub fn pid(&self) -> Option<u32> {
         self.child.as_ref().map(|child| child.child.id())
     }
 
     pub fn spawn_count(&self) -> u32 {
         self.spawn_count
-    }
-
-    pub fn is_child_running(&mut self) -> bool {
-        self.child
-            .as_mut()
-            .map(|child| child.try_wait().is_none())
-            .unwrap_or(false)
     }
 
     /// 启动 sidecar、等待传输就绪并完成 `initialize 1.0`。

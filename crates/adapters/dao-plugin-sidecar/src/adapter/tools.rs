@@ -196,10 +196,6 @@ impl ToolHost {
         &self.p2_timer
     }
 
-    pub fn p2_timer_mut(&mut self) -> &mut P2BackgroundTimer {
-        &mut self.p2_timer
-    }
-
     /// 到期时调用宿主注入的维护执行器；禁用态不调用。
     pub fn poll_p2_maintenance(&mut self, now_ms: u64, runner: &mut dyn FnMut() -> bool) -> bool {
         if self.p2_timer.poll(now_ms) {
