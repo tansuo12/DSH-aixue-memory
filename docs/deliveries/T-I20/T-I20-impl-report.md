@@ -184,7 +184,7 @@
 | GAP-I20-08 | 真实 DSH 宿主、Windows、Node ≥24.9 环境未测 | 属 T-I19/T-I21/用户实测范围；本报告不作“可用”结论 |
 | DEC-03 | 失败信封口径确认项 | 按 T-B03 O-B03-01 两层结构实现（外层 `RemoteResult` + 负载层 `PanelRefusal`），已澄清非缺陷；如用户/契约所有者另有单层统一要求再按独立任务调整（§4.2） |
 | DEF-T-I20-01 | 独立验证发现 `dao-ui-host` 声明未使用的 `dao-ipc-protocol` 依赖，`cargo check` 1 warning | **已修复**：删除该依赖，同步 `Cargo.lock`（仅移除该边）与内部依赖边统计（17→16，`dao-ui-host` 4→3 条）；`cargo check --workspace --all-targets --locked` 0 warning |
-| OBS-T-I20-01 | 报告套件计数口径不一致（§1 写 4、§7.2 写 5） | **已统一**：+5 suites / +48 tests（`constants_and_envelopes` 7、`methods` 36、`wire_types` 5；lib/doc 0 测试套件） |
+| OBS-T-I20-01 | 报告套件计数口径不一致（§1 写 4、§7.2 写 5） | **已统一**：+5 suites / +49 tests（`constants_and_envelopes` 7、`methods` 36、`wire_types` 6；lib/doc 0 测试套件） |
 
 ---
 
@@ -261,5 +261,8 @@ cargo test --workspace --locked --ignore-rust-version
 | T-I20G-09 | `constants.rs` 注释键名修正为 `maxCandidates`；DEC-03 按 T-B03 O-B03-01 两层结构澄清（非阻塞项） | `src/constants.rs`、报告 §4.2/§6 |
 | T-I20G-10 | 已删除未使用 `dao-ipc-protocol` 依赖；`Cargo.lock`、内部边 17→16、报告同步；`cargo check` 0 warning | `Cargo.toml`/`Cargo.lock`/`check-deps.py` |
 | T-I20G-11 | 已补版本化 DTO/RPC 字段与协商（`protocolVersion`/`apiVersion`/`negotiate`/`initialize_ui_rpc` + 匹配/不匹配/缺失测试）；TS Host Remote、React UI/五标签/设置页/locale、6 spec、独立形态客户端与本地 RPC 仍为外部依赖并在 §8 明确披露 | `src/version.rs`、`tests/constants_and_envelopes.rs`、`tests/methods.rs` |
+| T-I20G-12 | 报告 OBS-T-I20-01 行残留旧测试计数已修正为 `+49 tests / wire_types 6` | 报告 grep |
+| T-I20G-13 | 删除公开未使用的 `UiRpcRequest::new`，保留 `from_json`/`negotiate`/`to_json` 实际调用面 | 符号 grep 0 命中 |
+| T-I20G-14 | 删除 `config_defaults_and_validation_messages` 中同一非法输入的重复断言 | `tests/constants_and_envelopes.rs` |
 
-[Context: 使用率约 78%；状态摘要：T-I20G 9 项非阻塞处置与 10/11 复核完成；新增 dao-ui-host 30 方法/47 类型/49 测试；全量 79 suites/568 passed/0 failed/1 ignored，cargo check 0 warning，三项门禁 PASS；bundle/MANIFEST/SHA256SUMS 随本次修复重导。]
+[Context: 使用率约 78%；状态摘要：T-I20G 9 项非阻塞处置、10/11 复核与 12-14 复扫清理完成；新增 dao-ui-host 30 方法/47 类型/49 测试；全量 79 suites/568 passed/0 failed/1 ignored，cargo check 0 warning，三项门禁 PASS；bundle/MANIFEST/SHA256SUMS 随本次修复重导。]

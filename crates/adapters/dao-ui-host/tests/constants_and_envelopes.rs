@@ -147,7 +147,6 @@ fn config_defaults_and_validation_messages() {
         UiPanelConfig::from_json(&json!({"maxCandidates": 3, "extra": 1})).unwrap_err(),
         "dao-memory-panel: extra is not a supported configuration key"
     );
-    assert!(UiPanelConfig::from_json(&json!({"maxCandidates": 3, "extra": 1})).is_err());
 }
 
 #[test]

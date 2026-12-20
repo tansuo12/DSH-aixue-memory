@@ -64,16 +64,6 @@ pub struct UiRpcRequest {
 }
 
 impl UiRpcRequest {
-    /// 构造显式携带当前版本的请求。
-    pub fn new(method: impl Into<String>, params: Vec<Value>) -> Self {
-        Self {
-            method: method.into(),
-            params,
-            protocol_version: Some(UI_PROTOCOL_VERSION.to_owned()),
-            api_version: Some(UI_RPC_API_VERSION.to_owned()),
-        }
-    }
-
     /// 解析版本化请求对象：`method`、`params`（位置参数数组）、可选 `protocolVersion`/`apiVersion`。
     pub fn from_json(value: &Value) -> UiResult<Self> {
         let Some(object) = value.as_object() else {
