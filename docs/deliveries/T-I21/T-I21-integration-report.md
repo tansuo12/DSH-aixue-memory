@@ -16,7 +16,7 @@
 ## 1. 结论
 
 - 已从 `main` `cc33633` 建立集成分支 `trae/agent-i21-dual-form`，按 `--no-ff` 顺序合入 T-I19 与 T-I20，两条分支 tip 均为当前 HEAD 祖先；**未合并 main、未改 main**。两条分支无文件级文本冲突；T-I20 更新后的文档口径（9 成员 / 69 包 / 16 条内部边，含 `dao-ui-host`）在合并树中保持成立。
-- 固定工具链 **rustc/cargo 1.100.1**（仓库 `rust-toolchain.toml` 钉死版本，未使用 `--ignore-rust-version`）复跑结果：`cargo test --workspace --locked` **84 suites / 608 passed / 0 failed / 1 ignored**（74+5+5、519+40+49）；`cargo check --workspace --all-targets --locked` **0 warning**；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` 均 **PASS**；`git diff --check main...HEAD` exit 0。
+- 固定工具链 **rustc/cargo 1.100.1**（仓库 `rust-toolchain.toml` 钉死版本，未使用 `--ignore-rust-version`）复跑结果：`cargo test --workspace --locked` **84 suites / 608 passed / 0 failed / 1 ignored**（74+5+5、519+40+49）；`cargo check --workspace --all-targets --locked` **0 warning**；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` 均 **PASS**；`git diff --check main...HEAD` exit 0。集成分支 bundle 已在空目录干净检出（非浅克隆、完整 22 提交、`origin/main` 为 HEAD 祖先），并在克隆内复跑 `cargo test --workspace --locked` 同样得 **84/608/0/1**（见 `evidence/19-*`、`evidence/20-*`）。
 - Linux x64 双形态联调五组场景全部执行并通过断言：① sidecar 直接生命周期/双实例/单写者/强杀重启；② `dao-standalone serve` + `dao-ui-host` 代表性方法（Tier A 读写、P2、别名、`runtimeInfo`/`testEmbedding`/`rebuildVectorIndex`）与落盘核对；③ `PluginAdapter` 对真实 sidecar 的启动/监督/让出/降级/18 方法桥；④ 4 配置键严格 JSON 与 `0600`；⑤ 重启/强杀恢复/降级路径。原始日志与 SQLite 落盘证据见证据包。
 - **关键边界（如实披露）**：真实 DSH 宿主与 TS/Cordis 壳、React UI/五视图/locale/6 spec、Windows x64、Node ≥24.9 不可用或未提供；`dao-ui-host` 目前只有 Rust 库契约，没有本地 RPC 传输暴露 30 个 UI 方法，因此②以联调夹具**在独立进程内**驱动 `UiHost` 并对同一磁盘配置/路径核对落盘（与 `serve` 通过单写者锁顺序交接，不并发持有账本）；`write_facet`/`dao_memory_remember` 当前仅产生 `pending` ingest 行，现仓库二进制无 ingest 处理器将其提升为候选根，故②的候选确认/驳回使用落盘候选夹具根，不宣称“独立形态写入→UI 候选列表”已闭环。详见 §5/§6。
 
@@ -241,6 +241,7 @@ git diff --check main...HEAD
 | `evidence/14-adapter.log` | 场景③ PluginAdapter 启动/监督/让出/降级/18 方法桥 |
 | `evidence/15-config-gates.log`、`16-standalone-validates-bridged-config.log` | 场景④ 4 键严格 JSON/0600/拒绝路径与 standalone 加载 |
 | `evidence/18-vector-files.log` | 重建后向量/别名向量文件内容（`entries:[]`）与 P2 状态文件大小 |
+| `evidence/19-clean-clone-bundle-verify.log`、`20-clean-clone-cargo-test.log` | 集成 bundle 头/verify、空目录克隆检出（22 提交、非浅克隆）与克隆内 `cargo test --workspace --locked` 计数（84/608/0/1） |
 | `harness/Cargo.toml`、`harness/src/*.rs` | 联调夹具源码（仓库外临时工程，仅公开 API/真实二进制） |
 
 复跑联调夹具（示例）：
