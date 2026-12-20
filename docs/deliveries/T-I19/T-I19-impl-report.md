@@ -173,7 +173,7 @@ RESULT=PASS
 
 ### 5.4 独立验证观察项修复（OBS-I19-01 / OBS-I19-02）
 
-独立验证反馈（共享输入 `T-I19-verification-report.md`）【外部历史】：上一 tip `fb2815c` 在固定 `1.100.1` 复跑 PASS（79 suites / 556 passed / 0 failed / 1 ignored；三项门禁 PASS；22 方法声明 / 18 方法桥白名单边界与双层信封、配置、12 工具门控通过）。本次仅修复两个低危观察项，范围不变：
+上一轮 `fb2815c` 独立验证（已被现行共享输入 `T-I19-verification-report.md` 取代，留档于 `T-I19-verification-report-fb2815c-superseded.md`）【外部历史】：在固定 `1.100.1` 复跑 PASS（79 suites / 556 passed / 0 failed / 1 ignored；三项门禁 PASS；22 方法声明 / 18 方法桥白名单边界与双层信封、配置、12 工具门控通过）。本次仅修复两个低危观察项，范围不变：
 
 | 编号 | 修复 | 回归证据 |
 |---|---|---|
@@ -195,11 +195,24 @@ OBS 修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 sui
 | T-I19G-05 | 删除未构造的 `AdapterError::AlreadyRunning` 与 `StartupCategory::ProtocolRejected` 变体及匹配/标签测试 | `adapter/mod.rs`、`adapter/supervisor.rs`、`adapter_supervisor::startup_categories_use_safe_labels` |
 | T-I19G-06 | 删除未使用导出与测试辅助：`LifecycleState::is_running`、`SidecarSupervisor::{config, is_child_running}`、`ToolHost::p2_timer_mut`、`RemoteBridge::set_read_timeout`、`tests/adapter_support::wait_until` | `adapter/lifecycle.rs`、`adapter/supervisor.rs`、`adapter/tools.rs`、`adapter/remote_bridge.rs`、`tests/adapter_support/mod.rs` |
 | T-I19G-07 | 门面新增 `PluginAdapter::fail(category)` 真实失败入口（清理 remote/定时器并终止 sidecar），`poll` 的 `Failed` 终态分支可达并补门面测试 | `adapter_facade_fail_enters_failed_and_poll_is_terminal` |
-| T-I19G-08 | `PanelLimits` 默认值与范围校验从 `dao-config` `CLIENT_UI_DAO_MEMORY_FIELDS` 派生，`validate_panel_limits`/`read_limit` 合并为 schema 驱动单一路径；`sidecar_args` 与 `SidecarConfig::parse_args` 增加标志一致性与往返解析测试 | `adapter::config_bridge::tests::defaults_match_contract_and_dao_config_schema`、`adapter_config_bridge::sidecar_args_match_parser_flags_and_round_trip` |
+| T-I19G-08 | `PanelLimits` 默认值与范围校验从 `dao-config` `CLIENT_UI_DAO_MEMORY_FIELDS` 派生；已删除 `validate_panel_limits`，`read_limit` 为 schema 驱动的私有 helper（经 `limit_spec`/`schema_default`/`validate_limit`/`limit_path` 单一校验路径）；`sidecar_args` 与 `SidecarConfig::parse_args` 增加标志一致性与往返解析测试 | `adapter::config_bridge::tests::defaults_match_contract_and_dao_config_schema`、`adapter_config_bridge::sidecar_args_match_parser_flags_and_round_trip` |
 
-治理修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 559 passed / 0 failed / 1 ignored；`git diff --check main...HEAD` exit 0；三项门禁 PASS；本 tip 在固定 `1.100.1` 上的复跑与治理全量重扫待执行。
+治理修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 559 passed / 0 failed / 1 ignored；`git diff --check main...HEAD` exit 0；三项门禁 PASS。本 tip `3cb6504` 已由共享输入 `T-I19-verification-report.md`【外部历史】在固定 `1.100.1` 复跑 PASS（79 suites / 559 passed / 0 failed / 1 ignored；三项门禁 PASS；`git diff --check` exit 0）；治理全量重扫待执行。
 
-### 5.6 复跑命令
+### 5.6 第二轮治理重扫修复（T-I19G-09 / OBS-I19-3cb-01～03）
+
+第二轮治理重扫报告（共享输入 `T-I19-governance-report.md` §8）【外部历史】结论 CONDITIONAL（0 阻塞 / 1 非阻塞，初轮 T-I19G-01～08 全部关闭）；本分支仅修改报告与测试辅助，不改行为：
+
+| 编号 | 处置 | 证据 |
+|---|---|---|
+| T-I19G-09 | §5.4 对上一轮 `fb2815c`（556 passed）的引用改为留档文件名 `T-I19-verification-report-fb2815c-superseded.md`，不再指向已被 `3cb6504`/559 取代的现行共享报告 | 本报告 §5.4 |
+| OBS-I19-3cb-01 | §6 第 7 项更新为当前事实：`3cb6504` 已由共享输入 `T-I19-verification-report.md` 在固定 `1.100.1` 复跑 PASS（79 suites / 559 passed / 0 failed / 1 ignored；三项门禁 PASS），删除过时的“新 tip 待复跑”表述 | 本报告 §6 第 7 项 |
+| OBS-I19-3cb-02 | 移除 `tests/adapter_support/mod.rs` 的模块级 `#![allow(dead_code)]`；仅对在部分独立集成测试 crate 中未使用的 7 个共享辅助逐项标注 `#[allow(dead_code)]`（`sidecar_bin`/`base_config_value`/`write_config`/`sidecar_config`/`adapter_options`/`poll_until`/`new_started_adapter`），`temp_dir` 无需标注；文件头注释说明原因 | `cargo check --ignore-rust-version -p dao-plugin-sidecar --all-targets --locked` 0 warning |
+| OBS-I19-3cb-03 | G-08 行改为精确表述：`validate_panel_limits` 已删除，`read_limit` 为 schema 驱动的私有 helper（见 §5.5 T-I19G-08 行） | 本报告 §5.5 T-I19G-08 行 |
+
+第二轮修复后本地自检（本沙箱 `1.96.0 --ignore-rust-version`）：79 suites / 559 passed / 0 failed / 1 ignored；`git diff --check main...HEAD` exit 0；三项门禁 PASS；`3cb6504` 已由固定 `1.100.1` 复跑 PASS（见 §5.5/§6），本轮仅修改报告与测试辅助、行为不变。
+
+### 5.7 复跑命令
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -223,7 +236,7 @@ python3 scripts/check-spdx-headers.py
 4. **P2 维护执行依赖宿主**：`P2BackgroundTimer` 与 `ToolHost::poll_p2_maintenance` 只做调度/到期通知；实际 `run_p2_maintenance` 需宿主注入执行器（未改 `dao-memory` 的 `p2_gate()` 接口）。
 5. **传输覆盖**：真实 sidecar 集成测试覆盖 Unix socket；`RemoteBridge::connect_tcp_with_token_file` 与监督器 TCP 启动路径已实现但未加真实 TCP 集成用例（T-I17 `tcp_auth` 既有测试保持通过）。
 6. **平台/环境**：Windows x64 未实测（`--watch-stdin` 孤儿回收依赖管道关闭，`--parent-pid` 仅 Linux）；真实 embedding/Node ≥24.9/DSH 宿主环境未具备。
-7. **工具链与门禁**：本沙箱未在 `1.100.1` 上验证（`1e3709d` 的独立验证已由验证方在固定 `1.100.1` 复跑 PASS；本次治理修复后的新 tip 待复跑）；`cargo-deny`/`cargo-audit` 未运行（未新增依赖，`Cargo.lock` 未改）；独立验证（T-V19）与治理复核（T-G19/T-I19G 全量重扫）待执行，本报告不构成独立验证或“可用”声明。
+7. **工具链与门禁**：本沙箱未在 `1.100.1` 上验证；共享输入 `T-I19-verification-report.md`【外部历史】已对 `3cb6504` 在固定 `1.100.1` 复跑 PASS（79 suites / 559 passed / 0 failed / 1 ignored；三项门禁 PASS；`git diff --check` exit 0）。`cargo-deny`/`cargo-audit` 未运行（未新增依赖，`Cargo.lock` 未改）；治理复核（T-I19G 全量重扫）待执行，本报告不构成“可用”声明。
 
 ---
 

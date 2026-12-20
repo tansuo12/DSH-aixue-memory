@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DSH-DAO
 
-#![allow(dead_code)]
-
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -23,10 +21,14 @@ pub fn temp_dir(label: &str) -> PathBuf {
     path
 }
 
+// 本模块被多个独立集成测试 crate 分别编译；下列辅助在部分 crate 中未使用，
+// 因此逐项标注 allow(dead_code)，不使用模块级 allow。
+#[allow(dead_code)]
 pub fn sidecar_bin() -> &'static str {
     env!("CARGO_BIN_EXE_dao-plugin-sidecar")
 }
 
+#[allow(dead_code)]
 pub fn base_config_value() -> Value {
     json!({
         "configVersion": 1,
@@ -41,12 +43,14 @@ pub fn base_config_value() -> Value {
     })
 }
 
+#[allow(dead_code)]
 pub fn write_config(dir: &Path, value: &Value) -> PathBuf {
     let path = dir.join("config.json");
     std::fs::write(&path, serde_json::to_vec_pretty(value).unwrap()).unwrap();
     path
 }
 
+#[allow(dead_code)]
 pub fn sidecar_config(dir: &Path, config_path: Option<&Path>) -> SidecarConfig {
     let mut config = SidecarConfig::from_env_with(&|_| None);
     config.transport = TransportKind::Unix;
@@ -67,6 +71,7 @@ pub fn sidecar_config(dir: &Path, config_path: Option<&Path>) -> SidecarConfig {
     config
 }
 
+#[allow(dead_code)]
 pub fn adapter_options(dir: &Path, config_path: &Path) -> AdapterOptions {
     let mut options = AdapterOptions::new(
         PathBuf::from(sidecar_bin()),
@@ -82,6 +87,7 @@ pub fn adapter_options(dir: &Path, config_path: &Path) -> AdapterOptions {
     options
 }
 
+#[allow(dead_code)]
 pub fn poll_until<F: FnMut(&AdapterTick) -> bool>(
     adapter: &mut PluginAdapter,
     now_ms: u64,
@@ -102,6 +108,7 @@ pub fn poll_until<F: FnMut(&AdapterTick) -> bool>(
     }
 }
 
+#[allow(dead_code)]
 pub fn new_started_adapter(options: AdapterOptions) -> PluginAdapter {
     let mut adapter = PluginAdapter::new(options).expect("build adapter");
     adapter.apply().expect("apply adapter");
