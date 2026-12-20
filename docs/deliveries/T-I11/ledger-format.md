@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 前置输入 | T-I10 工作区骨架（`docs/deliveries/T-I10/`）、T-C01 契约基线（`docs/deliveries/T-C01/contract-baseline.md`）、参照本体 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 【外部历史】 |
+| 前置输入 | T-I10 工作区骨架（`docs/deliveries/T-I10/`）、T-C01 契约基线（`docs/deliveries/T-C01/contract-baseline.md`）、历史非官方 TS 包快照 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 【外部历史】 |
 | 唯一主交付物 | 可干净应用补丁 `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架增量）+ 本文件 `docs/rust-rewrite/ledger-format.md` |
 | 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用 |
 
@@ -71,7 +71,7 @@ CREATE TABLE ledger_meta (
 | v12：revision/candidate 可选 `objectType`；facet 可见性投影字段 | `revisions.objectType`、`ingest.candidate/candidates` 内 `objectType`；`facet_schemas` 的 `visibilityLayer`/`defaultVisible`/`sensitivity`/`unit` |
 | v9–v11 旧介质不重写读取 | **不支持原地读取**（Q3=B）；旧数据由 T-I13 迁移为 `formatVersion = 1` 新库。本卡测试将 v9–v12 逻辑表夹具经契约模型写入新库验证读写语义可迁移 |
 
-字段名、枚举、必填/可选、长度上限来自参照本体 `contracts.ts`（schema 权威）与 T-C01 §4.1/§5.2；嵌套对象在 SQLite 中以 JSON 文本列保存并通过 `json_valid` 约束，同时在 Rust 读/写两个方向按契约全量校验（`from_json`/`to_json` 往返校验）。
+字段名、枚举、必填/可选、长度上限来自历史非官方 TS 包快照 `contracts.ts`（schema 权威）与 T-C01 §4.1/§5.2；嵌套对象在 SQLite 中以 JSON 文本列保存并通过 `json_valid` 约束，同时在 Rust 读/写两个方向按契约全量校验（`from_json`/`to_json` 往返校验）。
 
 ---
 
@@ -147,7 +147,7 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 
 - `read_memory(scope, memoryId)`：先查擦除规则（memory 或 scope）→ `MEMORY_NOT_FOUND`；root 不存在或 `deleted` → `MEMORY_NOT_FOUND`；head revision 缺失或 `revision.memoryId != root.memoryId` → `MEMORY_STORE_QUARANTINED`。
 - `read_history(scope, memoryId)`：擦除/缺 root → `MEMORY_NOT_FOUND`；沿 `supersedesRevisionId` 回溯，缺链/成环 → `MEMORY_STORE_QUARANTINED`；结果按 `observedAt` 再 `generation` 升序。
-- `check_erasure` / `check_source_erasure` 使用参照本体键规则：scope 规则匹配 `scopeSegment = keySegment(tenantId)+keySegment(workspaceId)+keySegment(ownerId)`（`<length>-<base64url>` 编码与 `memory-store.ts` 一致），能直接命中夹具中的 `scope-...` 规则。
+- `check_erasure` / `check_source_erasure` 使用历史非官方 TS 包快照键规则：scope 规则匹配 `scopeSegment = keySegment(tenantId)+keySegment(workspaceId)+keySegment(ownerId)`（`<length>-<base64url>` 编码与 `memory-store.ts` 一致），能直接命中夹具中的 `scope-...` 规则。
 - `list_aliases(scope, subjectKey, facetKey?)` 过滤 `retired`。
 
 ### 4.4 容量
@@ -176,7 +176,7 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 | `MemoryStoreQuarantined` | `MEMORY_STORE_QUARANTINED` | SQLite `quick_check` 失败/数据库损坏/截断；持久化记录 JSON 不可解析或违反契约；dangling head；revision 链缺失/成环 |
 | `MemoryCapacityExceeded` | `MEMORY_CAPACITY_EXCEEDED` | `roots`/`revisions`/`erasure_rules`/`facet_schemas`/`aliases` 容量或 alias 每 facet/语言容量超限 |
 | `MemoryQueueFull` | `MEMORY_QUEUE_FULL` | `ingest` 队列表容量超限 |
-| `LedgerFormatVersionUnsupported` | `LEDGER_FORMAT_VERSION_UNSUPPORTED` | `ledger_meta.formatVersion/domainVersion` 或 `PRAGMA user_version` 不匹配；数据库不是新格式账本。**新格式自有稳定码，不属于基线 40 个 `MEMORY_*`**，因参照本体未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码；已按 U-04 裁定登记于契约基线 §6.6（新格式新增，来源 T-I11，非旧基线码） |
+| `LedgerFormatVersionUnsupported` | `LEDGER_FORMAT_VERSION_UNSUPPORTED` | `ledger_meta.formatVersion/domainVersion` 或 `PRAGMA user_version` 不匹配；数据库不是新格式账本。**新格式自有稳定码，不属于基线 40 个 `MEMORY_*`**，因历史非官方 TS 包快照未定义格式版本错误码且 Q3=B 需要可辨别的稳定拒绝码；已按 U-04 裁定登记于契约基线 §6.6（新格式新增，来源 T-I11，非旧基线码） |
 
 ### 5.3 契约基线 40 个 `MEMORY_*` 对照
 
@@ -259,7 +259,7 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 | 20 | `CROSS_TYPE_COMPARE_FORBIDDEN` | 未实现属后续任务（读侧守卫/回忆层） |
 | 21 | `PROFILE_COMPARISON_FORBIDDEN` | 未实现属后续任务（读侧守卫/回忆层） |
 
-治理拒绝统一返回 `code = MEMORY_INPUT_INVALID`，`violations` 按参照本体 `governance.ts` 的上报顺序列出全部违反项（如 `["SCORE_INTO_FACT","MISSING_KNOWER","MISSING_SCALE","MISSING_REFERENCE_FRAME","FORBIDDEN_USE","INVALID_CHANGE_REASON"]`）。`ViolationCode` 枚举只声明本卡可达的 18 个写侧拒绝码（`ViolationCode::WRITE_SIDE_IMPLEMENTED`）；上表第 19–21 项读侧守卫未实现属后续任务，不在本卡枚举中声明。
+治理拒绝统一返回 `code = MEMORY_INPUT_INVALID`，`violations` 按历史非官方 TS 包快照 `governance.ts` 的上报顺序列出全部违反项（如 `["SCORE_INTO_FACT","MISSING_KNOWER","MISSING_SCALE","MISSING_REFERENCE_FRAME","FORBIDDEN_USE","INVALID_CHANGE_REASON"]`）。`ViolationCode` 枚举只声明本卡可达的 18 个写侧拒绝码（`ViolationCode::WRITE_SIDE_IMPLEMENTED`）；上表第 19–21 项读侧守卫未实现属后续任务，不在本卡枚举中声明。
 
 ### 5.5 写 API 与本卡覆盖
 
@@ -504,7 +504,7 @@ cargo audit
 git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 ```
 
-或丢弃干净验证目录（未修改主仓库根与参照本体）。
+或丢弃干净验证目录（未修改主仓库根与历史非官方 TS 包快照）。
 
 ### 8.4 失败重试速查
 
@@ -528,4 +528,4 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 - `evidence/`（19 个文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
-（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】
+（本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】

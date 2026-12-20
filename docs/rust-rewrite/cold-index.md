@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I12 — 冷检索索引与 BM25（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 前置输入 | T-I10 骨架、T-I11 新格式账本、T-I22 账本生命周期、T-C01 契约基线（§4.2 冷索引三表、§5.3 冷配置、§6.1 `MEMORY_COLD_*`）、参照包 `dao-memory-cold` 9 个 spec、T-B02 合成夹具 |
+| 前置输入 | T-I10 骨架、T-I11 新格式账本、T-I22 账本生命周期、T-C01 契约基线（§4.2 冷索引三表、§5.3 冷配置、§6.1 `MEMORY_COLD_*`）、历史非官方 TS 包 `dao-memory-cold` 9 个 spec、T-B02 合成夹具 |
 | 唯一主交付物 | 可干净应用补丁 `patches/T-I12-cold-index.patch`（交付副本 `deliveries/T-I12/T-I12-cold-index.patch`）；本文件 `docs/rust-rewrite/cold-index.md` 为接口/行为/验收说明 【外部历史】 |
 | 结论 | 在 `dao-core` 新增 `cold` 模块：三表 SQLite 投影、分词器（NFKC/拉丁/CJK/UTF-16 语义）、BM25（k1=1.2、b=0.75）、显式 Session 证据 SHA-256 校验、评审队列、`openAt` 三策略与 `(recordedAt, revisionId)` 复合游标对账；无新增依赖、`unsafe` 为 0；新增 5 个测试文件共 **55** 个用例（T-V12 后新增 1 个 Unicode 17 Han 边界用例；54 原有冷测试全部保留通过）与 T-B02 `cold/` 夹具对接（自然/边界/损坏/0 字节/版本忽略/重启/擦除）；**D-01**（ECMAScript `Number::toString` 规范化数字 + Node 黄金值对照）、**D-02**（Unicode 17.0 `Script=Han` 静态区间表）已修复，**D-03** 已按裁定接受并记录于 §4.1；加基线后 `cargo test --workspace --locked` 共 **107 passed / 0 failed / 1 ignored**（见 §6 与交付证据日志） |
 
@@ -88,7 +88,7 @@ let status = service.status();
 
 ## 4. 等价行为要点与已知差异
 
-| 主题 | 参照本体 TS | Rust 实现 |
+| 主题 | 历史非官方 TS 包快照 | Rust 实现 |
 |---|---|---|
 | 分词/截断 | UTF-16 `String.length`/`slice`；NFKC；CJK 单/双字；`\p{Script=Han}`（Node/V8 Unicode 17.0）；64/512 | 同上；Han 判定用静态区间表（Unicode 17.0，21 段、103351 码点，与 Node/V8 `\p{Script=Han}` 逐码点扫描生成）；截断按 UTF-16 码元且**不拆分代理对**（极少数 astral token 边界与 JS 可切出孤立代理项不同）；BMP/ASCII/CJK 逐字等价 |
 | BM25 | `k1=1.2, b=0.75`；同分按 key；`ln` | 同公式、同排序；累加顺序按查询 token 首次出现顺序 |
@@ -204,7 +204,7 @@ node crates/core/dao-core/tests/fixtures/generate-cold-han-ranges.mjs | head -5
 
 期望：`cargo test --workspace --locked` 全绿（含 T-I10/T-I11/T-I22 基线用例与新增冷索引用例）；`check-deps.py` 仍为 direct=3 / tier1=16 / tier2=31 / tier3=16 / `RESULT=PASS`；`check-unsafe.sh` `RESULT=PASS`；`cargo deny check` 四类 ok；`cargo audit` 0 漏洞。夹具路径不同时设置 `DAO_SYNTHETIC_FIXTURES` 或复制 T-B02 夹具到 `fixtures/rust-rewrite-synthetic/`。
 
-回滚：`git apply -R "$DELIVERY/T-I12/T-I12-cold-index.patch"` 或丢弃验证目录；未改主仓库根、参照本体与 T-I10/T-I11/T-I22 既有交付物。
+回滚：`git apply -R "$DELIVERY/T-I12/T-I12-cold-index.patch"` 或丢弃验证目录；未改主仓库根、历史非官方 TS 包快照与 T-I10/T-I11/T-I22 既有交付物。
 
 ---
 

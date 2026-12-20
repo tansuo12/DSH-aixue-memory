@@ -5,7 +5,7 @@
 | 任务卡 | T-I15 基底/闭合/遗忘 + P2 默认关闭（修订；责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，含 SPDX 头门禁；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）→ T-I14 记忆核心（`650d533f…`，已通过 T-V14 复验）；**本行为 T-I15 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**；均以 `deliveries/` 当前件为准 |
-| 输入 | 参照包 `dao-substrate` 6 个 spec 与源码（`frame.ts`、`write-gate.ts`、`closure.ts`、`forgetting.ts`、`state.ts`、`agent.ts`、`types.ts`、`records.ts`）、`dao-memory` P2/遗忘参照（`p2-terminal.ts`、`p2-runtime.ts`、`p2-tools.ts`、`object-vector.ts`、`forgetting-proposals.ts`、`admin.ts` 的 collect/list/confirm/dismiss、`working-memory.ts::workingMemoryFocusFromVector`）、T-C01 契约基线 §2/§4.5/§5.1/§5.4/§6.1/§7 行 41/46/50/51/74–79、T-I14 记忆核心、T-I16 配置 |
+| 输入 | 历史非官方 TS 包 `dao-substrate` 6 个 spec 与源码（`frame.ts`、`write-gate.ts`、`closure.ts`、`forgetting.ts`、`state.ts`、`agent.ts`、`types.ts`、`records.ts`）、`dao-memory` P2/遗忘参照（`p2-terminal.ts`、`p2-runtime.ts`、`p2-tools.ts`、`object-vector.ts`、`forgetting-proposals.ts`、`admin.ts` 的 collect/list/confirm/dismiss、`working-memory.ts::workingMemoryFocusFromVector`）、T-C01 契约基线 §2/§4.5/§5.1/§5.4/§6.1/§7 行 41/46/50/51/74–79、T-I14 记忆核心、T-I16 配置 |
 | 唯一主交付物 | `deliveries/T-I15/T-I15-substrate-p2-forgetting.patch`（本文件副本 `deliveries/T-I15/substrate-p2-forgetting.md`） 【外部历史】 |
 | 变更范围 | 新增 crate `crates/core/dao-substrate/`（依赖基线已有的 `serde_json`，无新增外部包）；新增 `crates/core/dao-memory/src/{p2_terminal,p2_runtime,p2_tools,object_vector,forgetting_proposals,p2_surface,p2_adapters,idgen}.rs` 与 5 个测试文件；修改 `crates/core/dao-memory/{Cargo.toml,src/lib.rs,src/config.rs,src/error.rs}`、根 `Cargo.toml`（+1 行 workspace 成员）、`Cargo.lock`（新增 `dao-substrate` 成员条目并在 `dao-memory` 依赖中加入 `dao-substrate`，无外部包版本变化）、`README.md`（新增 T-I15 说明）与本文件 |
 | 结论 | substrate 6 spec 行为等价（26 个测试）、P2 默认关闭/启用两侧与 2C 对象向量/展开工具/梦/反馈/维护（28 个测试）、遗忘提议管理面与原子持久化/同意/重启保留（8 个测试）、配置读取与 `MEMORY_CONSENT_REQUIRED` 既有码复用；全工作区 `277 passed / 0 failed / 1 ignored`；`unsafe` 0；依赖/许可证/SPDX/deny/audit 全部通过；未实现 T-I23/T-I24 内容；新增稳定错误码 0（仅复用 §6.1 既有 `MEMORY_CONSENT_REQUIRED`） |
@@ -17,7 +17,7 @@
 | # | 工件 | 内容 |
 |---:|---|---|
 | 1 | **目标** | 实现 Rust `dao-substrate` 纯函数（Frame/四维深度/动作提议/写门/闭合/遗忘/open loops 持久化）、遗忘提议持久化/确认/驳回、P2 默认关闭与按需启用核心逻辑（树/2C 对象向量视图/注意力/梦沙盒/反馈/维护），不含向量/embedding 指数（T-I23）与工具注册（T-I24）。 |
-| 2 | **输入** | 参照包 `dao-substrate` 6 spec、`dao-memory` P2/forgetting 相关源码与 spec（只读参照）、T-C01 契约基线 §2/§4.5/§5.1/§5.4/§6.1/§7 行 41/46/50/51/74–79、T-I10/T-I14/T-I16。 |
+| 2 | **输入** | 历史非官方 TS 包 `dao-substrate` 6 spec、`dao-memory` P2/forgetting 相关源码与 spec（只读参照）、T-C01 契约基线 §2/§4.5/§5.1/§5.4/§6.1/§7 行 41/46/50/51/74–79、T-I10/T-I14/T-I16。 |
 | 3 | **依赖** | T-I10、T-I14、T-I16（当前链含 T-I11/T-I22/T-I12/T-L03 基线）。 |
 | 4 | **允许操作** | 仅后端实现/测试/补丁；新增 substrate/P2/forgetting 模块与测试；不引入 tokio/sqlx/N-API/未审计依赖；不修改主仓库根、不建分支/工作树、不合并。 |
 | 5 | **验收条件** | 1) substrate 6 spec 行为等价（纯 `buildFrame` 不读 session/store/prompt、四维深度独立不合并标量、动作提议冲突→ask/未覆盖→search/其余→recall、`decideWrite` 四类、`assessClosure`、`planForgetting`、agent 模式闭合锁存与 open loops 上限/损坏停用）；2) forgetting proposals 压缩/同意/确认/驳回/持久化与 `forgetting-admin` 等价（无正文元数据、原子写、损坏显式错误、身份/关系显式同意、重启保留）；3) P2 默认关闭（`p2Enabled:false`），关闭时 P2 工具/后台任务/管理面返回 `MEMORY_DISABLED`；启用后树/2C/认知/注意力/梦/反馈/维护/快照错误与有界行为等价，2C 对象向量 as-of/冲突保留等价；4) 不实现 T-I23/T-I24 内容；依赖/unsafe/日志脱敏/无网络（未启用）检查通过；5) 补丁干净可应用+手工步骤；独立验证 T-V15 通过（由 test-engineer 执行）。 |
@@ -111,7 +111,7 @@
 | `dao-memory/tests/object-vector.spec.ts` | `tests/object_vector.rs`（3） | measure 历史与 as-of 分离、`working_memory_focus_from_vector` 含 `weight=4 kg`；score knower/scale 分离、分布 p25/median/p75、Focus 含 `alice score=0.6`/`bob score=0.3`；冲突 score 视图保留（`conflicts=true`、`conflictFacets=[trust]`、currents/history 保留 0.1 与 0.9）。 |
 | `dao-memory/tests/forgetting-admin.spec.ts` | `tests/forgetting_admin.rs`（8） | 压缩/需同意提议且不改变账本、重复扫描不重复；确认压缩为 160 字符修订、changeReason 精确、历史 2 条、提议移除且 dismiss 为 false；身份未同意→`MEMORY_CONSENT_REQUIRED`、同意→purged=1 且不可读；重启后提议保留、同意门仍在、文件不含正文、确认后队列为空；驳回持久化、忽略非法存储行；损坏文件显式错误且 admin 初始化失败；**关系 facet 前缀同样需显式同意**；scope 不符拒绝、部署禁用收集返回 `MEMORY_DISABLED`、head 变化返回冲突。 |
 
-## 4. 与参照本体的差异与限制（如实披露）
+## 4. 与历史非官方 TS 包快照的差异与限制（如实披露）
 
 1. **JSON 键序**：`serde_json::Map` 默认按键排序，`frame_to_json`/`expand_p2_node` 等输出对象的键序与 Node `JSON.stringify` 的插入顺序不同；字段名、值与数组顺序一致。`FrameRecord` 顶层键序已按 `version/frame/agentOpenLoops` 用有序 Map 构造。持久化快照/提议文件解析不依赖键序。
 2. **标识生成**：`random_uuid()` 以进程/时间/计数器经 SHA-256 派生 `8-4-4-4-12` 形状；不是密码学随机 UUID v4，仅用于提议/修订/决策标识，不作机密或不可预测令牌；碰撞概率由 SHA-256 截断保证。

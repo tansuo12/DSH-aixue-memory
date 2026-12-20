@@ -51,7 +51,7 @@ Rust 侧 MCP stdio 服务：固定单 scope，向 MCP 客户端暴露 `dao_memor
 - P2 关闭时共享注册表的 P2 工具调用仍为 `MEMORY_DISABLED`（MCP 不暴露 P2 工具）；`toolsEnabled=false` 时 MCP 调用经注册表返回 `isError` 的 `MEMORY_DISABLED`。
 - 能力守卫：MCP 连接无 Session（`ToolSession::default()`），按 T-I24 规则放行；带 Session 的 `capabilityMode: enforced` 拒绝行为未改。
 
-## 5. 与参照本体的已知差异
+## 5. 与历史非官方 TS 包快照的已知差异
 
 | 主题 | TS 参照 | Rust 实现 | 说明 |
 |---|---|---|---|

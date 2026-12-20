@@ -5,7 +5,7 @@
 | 任务卡 | T-I23 向量与别名向量 + embedding 抽象与语义唤醒（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件，35 文件）→ T-L03 v4（`8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`，119013B；v3 已作废）→ T-I14 记忆核心修订件（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）；**本行为 T-I23 补丁应用基线（止于 T-I15），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
-| 输入 | 参照包 `dao-memory`（`vector-index.ts`、`vector-index-file.ts`、`alias-vector-index.ts`、`embedding.ts`、`wake-semantic.ts` 及 `tests/vector-index.spec.ts`、`tests/alias-vector-index.spec.ts`、`tests/embedding.spec.ts`、`tests/wake-semantic.spec.ts`、`tests/wake-semantic-multilingual.spec.ts`、`tests/fixtures/wake-semantic-multilingual.json`）；T-C01 §4.4/§5.1（embedding）/§6.5/§7 行 29/37/64/69/70；T-I10/T-I11/T-I12/T-I16/T-L03/T-I14/T-I15 当前交付件；T-V23 独立验证报告（F-01/F-02/F-03/F-05/F-07/F-08/F-04）；T-B02 合成夹具（vector-index / alias-vector / corrupted，只读） |
+| 输入 | 历史非官方 TS 包 `dao-memory`（`vector-index.ts`、`vector-index-file.ts`、`alias-vector-index.ts`、`embedding.ts`、`wake-semantic.ts` 及 `tests/vector-index.spec.ts`、`tests/alias-vector-index.spec.ts`、`tests/embedding.spec.ts`、`tests/wake-semantic.spec.ts`、`tests/wake-semantic-multilingual.spec.ts`、`tests/fixtures/wake-semantic-multilingual.json`）；T-C01 §4.4/§5.1（embedding）/§6.5/§7 行 29/37/64/69/70；T-I10/T-I11/T-I12/T-I16/T-L03/T-I14/T-I15 当前交付件；T-V23 独立验证报告（F-01/F-02/F-03/F-05/F-07/F-08/F-04）；T-B02 合成夹具（vector-index / alias-vector / corrupted，只读） |
 | 唯一主交付物 | 可干净应用补丁 `T-I23-vectors-embedding.patch`（交付副本 `deliveries/T-I23/T-I23-vectors-embedding.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 【外部历史】 |
 | 依赖 | T-I10、T-I14、T-I16、T-I15（顺序 T-I15 → T-I23；以基线链当前件为准） |
 | 允许操作 | 仅后端实现/测试/补丁；新增/修改 `dao-memory` 向量、别名向量、embedding、语义唤醒模块与测试；HTTP/TLS 作为可选 feature；不改主仓库根、不合并、不修改他人交付物 |
@@ -43,7 +43,7 @@
 | `Cargo.lock` | 新增可选 rustls/ring/平台根证书依赖链（外部包 31 → 60，仍 ≤60） |
 | `tests/*.rs` | 新增 5 个测试文件 + 1 份多语录制夹具（来源见 §6.3） |
 
-### 2.1 关键语义（与参照本体逐项对齐）
+### 2.1 关键语义（与历史非官方 TS 包快照逐项对齐）
 
 - **向量空间隔离**：一个文件只属一个 `(model, dimensions)` 空间；`scope` 是文件内 `scopeKey = JSON.stringify([tenantId, workspaceId, ownerId])` 分区。头不匹配时整份忽略且不重写；下次写入替换为新空间头。
 - **向量索引 v2**：`{version:2, model, dimensions: number|null, entries:[{scopeKey, memoryId, revisionId, vector}]}`；`put` 校验非空有限向量与维度；`search` 同 scope 同长度余弦、降序稳定排序、`limit<1`/空查询返回空；`removeMemory` 只删同 scope 同 memoryId；`clear` 清空并持久化空 v2 文件。
@@ -95,9 +95,9 @@
 
 ---
 
-## 4. 与参照本体的已知差异
+## 4. 与历史非官方 TS 包快照的已知差异
 
-| 主题 | TS 参照本体 | Rust 实现 | 等价性与影响 |
+| 主题 | 历史非官方 TS 包快照 | Rust 实现 | 等价性与影响 |
 |---|---|---|---|
 | 异步/同步 | Promise/AbortSignal | 同步 API；超时/取消由工作线程 + 通道轮询实现 | 行为等价；阻塞线程在取消/超时后仍按内部超时退出，不阻塞调用方 |
 | 配置解析 | `embedding.ts` 内自解析（允许字面量 apiKey） | 复用 T-I16 `dao-config::resolve_embedding` | 默认值/环境回退/4 Provider/Qwen 维度/`truncate` 等价；密钥引用策略与部分错误码见 §3 |
@@ -150,7 +150,7 @@
 | `crates/core/dao-memory/tests/embedding.rs` | 36 | spec 37 `embedding.spec.ts`：4 Provider 配置/环境回退/凭据引用与内联拒绝/脱敏、4 Provider 适配器、批处理去重保序、缓存 TTL/LRU/清零、重试/超时/取消、畸形响应、归一化、`probe`/`listModels`、`truncate`、稳定错误码；禁用三入口零 transport 调用；401 正文哨兵字符串零命中（T-V23 F-01/F-02） |
 | `crates/core/dao-memory/tests/wake_semantic.rs` | 21 | spec 70 `wake-semantic.spec.ts` 全部场景（下限/单别名下限/RRF/门控/超时/缓存回退/隐藏别名/裸句柄/topK/遥测/服务融合/持久缓存）+ spec 69 `wake-semantic-multilingual.spec.ts` 录制夹具排序/宽度/阈值；`wake_semantic=false`/`enabled=false` 强制门控且 embedder 调用数 0、与 T-I14 关键词通道逐项一致（T-V23 F-03） |
 | `crates/core/dao-memory/tests/embedding_http.rs` | 8（feature） | `embedding` feature 本地回环 HTTP：POST 头/体、分块响应、HTTP 错误无正文、禁用态三入口本地监听连接数=0、响应头严格 64 KiB 上限、超时、URL/头校验、错误消息去除 userinfo；不访问外部网络 |
-| `crates/core/dao-memory/tests/fixtures/wake-semantic-multilingual.json` | — | 参照本体录制夹具（Qwen3-Embedding-4B / 1536 维 / 10+ 条）只用于离线断言 |
+| `crates/core/dao-memory/tests/fixtures/wake-semantic-multilingual.json` | — | 历史非官方 TS 包快照录制夹具（Qwen3-Embedding-4B / 1536 维 / 10+ 条）只用于离线断言 |
 
 ### 6.2 全工作区真实输出（2026-12-20，Linux x86_64，新链 T-I15 基线 277）
 
@@ -203,7 +203,7 @@ $ cargo audit                # exit 0，扫描 67 crate dependencies（7 工作�
 ### 6.3 夹具说明
 
 - T-B02 合成夹具（`vector-index/*`、`alias-vector/*`、`corrupted/*`）由测试只读引用；改动性测试复制到临时目录后执行，不改共享夹具。
-- 多语录制夹具 `wake-semantic-multilingual.json` 来自参照本体（原始路径 `packages/experimental/dao-memory/tests/fixtures/`），作为离线静态输入复制进测试夹具目录；不包含 TS 实现源码。
+- 多语录制夹具 `wake-semantic-multilingual.json` 来自历史非官方 TS 包快照（原始路径 `packages/experimental/dao-memory/tests/fixtures/`），作为离线静态输入复制进测试夹具目录；不包含 TS 实现源码。
 
 ---
 
@@ -268,7 +268,7 @@ git apply -R "$DELIVERY/T-I23/T-I23-vectors-embedding.patch"
 
 1. **Windows 未实测**：路径/文件写入、TLS 平台相关依赖（`windows-sys` 等）仅锁定与编译目标过滤验证，未在 Windows x64 实测（归 T-V30 条件执行）。
 2. **真实外部端点/HTTPS 未实测**：测试全部离线；`embedding` feature 的 HTTP 路径仅用本地回环服务器验证；TLS 配置构造/编译通过，独立验证以 `SSL_CERT_FILE` 自建 CA 本地 HTTPS 实测 200，但未对真实外部 HTTPS Provider 发起请求；真实 Provider 模型名/响应边界、代理/重定向未覆盖。
-3. **多语夹具为静态录制**：`wake-semantic-multilingual.json` 来自参照本体录制结果；未在真实 Qwen3-Embedding-4B 端点复跑，也未测模型漂移。
+3. **多语夹具为静态录制**：`wake-semantic-multilingual.json` 来自历史非官方 TS 包快照录制结果；未在真实 Qwen3-Embedding-4B 端点复跑，也未测模型漂移。
 4. **配置解析复用 T-I16**：配置阶段错误码与内联密钥策略见 §3（与 TS 存在已列差异）；若后续 T-I16 配置契约变更，本卡客户端需随之回归。
 5. **许可证白名单待确认**：本卡不修改 `deny.toml`；新增 TLS 依赖许可证全部落在 T-L03 的 7 项宽松白名单内（MIT/Apache-2.0/BSD-2-Clause/BSD-3-Clause/ISC/Zlib/Unicode-3.0），但该白名单与 `Cargo.lock` 外部包上限（当前恰好 60/60）仍需用户最终确认；本次修复未新增任何外部 crate，后续任务若再引入依赖需先腾出预算。T-V23 F-06 指出的 `check-license-policy.py` 默认图覆盖范围（37 包）属 T-L03 脚本范围，本卡未改动该脚本；独立清单核对全部 60 个外部包许可证均合规。
 6. **T-I15 rebase 与 T-I14 修订**：本卡补丁仅在新链 `T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4(8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562)→T-I14 修订件(650d533f)→T-I15(aa9692e6)→T-I23` 上验证与复现（v3 已作废）；旧链 `T-I14 85833e…` 已不存在，旧链验证声明已删除。本卡不修改 `wake_event.rs` / T-I14 关键词通道，`wake_semantic.rs` 直接调用 `dao_core::cold::is_han`。

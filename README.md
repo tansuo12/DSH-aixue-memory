@@ -7,10 +7,12 @@
 - 核心模型：同步、无 tokio；双形态共用核心（DSH 插件形态 + 独立形态）；React UI 保持 TypeScript
 - 依赖上限（用户已确认硬约束）：默认运行时直接依赖 ≤10，启用 embedding/TLS 时 ≤14，传递依赖 ≤60；UI 新增运行时 npm 依赖 0
 - 内存安全：所有 Rust crate 根部启用 `#![forbid(unsafe_code)]`；平台适配例外申请流程见 `docs/rust-rewrite/workspace-skeleton.md`
-- 详细说明（`docs/rust-rewrite/` 共 14 篇）：
+- 详细说明（`docs/rust-rewrite/` 共 15 篇）：
   - 骨架/账本/配置：`workspace-skeleton.md`（骨架/依赖/审计）、`ledger-format.md`（T-I11 账本格式）、`ledger-lifecycle.md`（T-I22 生命周期）、`cold-index.md`（T-I12 冷检索）、`config-extensions.md`（配置格式、版本迁移、persona/skill 与扩展点）、`migration.md`（T-I13 迁移工具）
   - 记忆核心/基底/向量：`memory-core.md`（T-I14 记忆核心）、`substrate-p2-forgetting.md`（T-I15 基底/闭合/遗忘与 P2 默认关闭）、`vectors-embedding.md`（T-I23 向量与 embedding）、`tools-registry.md`（T-I24 工具注册）、`mcp-tools.md`（T-I25 MCP 工具）
   - 形态/协议/许可：`sidecar-ipc.md`（T-I17 sidecar IPC）、`standalone.md`（T-I18 独立形态）、`license-provenance.md`（T-L01 来源与许可登记）
+  - 官方基线/边界：`dsh-official-baseline.md`（官方 DSH 固定快照、实际对照面与历史非官方 TS 包快照边界）
+- 官方对照基线与历史快照边界（2026-12-20 追加裁定）：官方仓库 `deepseek-ai/deepseek-harness`（公开、非 fork、MIT、默认分支 `master`）固定快照为 HEAD `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` / tag `dsh-v0.3.0-rc.4`（2026-12-17），不跟浮动 `master`。官方实际对照面为 UI（`apps/web/`、`apps/desktop/`、`packages/client/` 67 个 `ui-*` 包、`packages/extensions/ui-cordis/`）与 MCP（`packages/mcp/mcp-{client,manager,resources,account}/`、`packages/computer-use/cua-mcp/` 等）；官方没有 memory/vector 的一等 TS 包（`@deepseek-ai/dsh-memory`、`dsh-vector` npm 404；检索用 SQLite FTS5），记忆面仅有 `docs/user/guide/mcp-memory.md` 与默认关闭的第三方 MCP 示例。9 个历史 TS 包定性为**历史非官方 TS 包快照**（来源不可核验、非官方公开仓库），不再据此排期；记忆/向量按现有 Rust 基线自证；后续 T-I19/T-I20/T-I21 的参照面按官方 UI/MCP 排期。详见 `docs/rust-rewrite/dsh-official-baseline.md`。
 
 ## 目录结构
 
@@ -43,7 +45,7 @@
 ├── .github/workflows/ci.yml           # Linux x64 CI 门禁（Windows 不纳入 CI）
 ├── docs/
 │   ├── deliveries/                    # 各任务卡交付文档归档（T-*/…）
-│   └── rust-rewrite/                  # 当前权威技术说明（14 篇）
+│   └── rust-rewrite/                  # 当前权威技术说明（15 篇）
 │       ├── workspace-skeleton.md      # T-I10 骨架、依赖预算、审计输出与手工步骤
 │       ├── ledger-format.md           # T-I11 SQLite 新格式账本规范（阶段快照）
 │       ├── ledger-lifecycle.md        # T-I22 账本状态机与清理
@@ -57,7 +59,8 @@
 │       ├── sidecar-ipc.md             # T-I17 sidecar 运行时与 IPC 协议
 │       ├── standalone.md              # T-I18 独立形态装配
 │       ├── migration.md               # T-I13 一次性迁移工具与回滚/反向导出
-│       └── license-provenance.md      # T-L01 来源与许可登记台账
+│       ├── license-provenance.md      # T-L01 来源与许可登记台账
+│       └── dsh-official-baseline.md   # 官方 DSH 对照基线与历史非官方 TS 包快照边界
 ├── governance/                        # 治理复核记录（T-G*/T-V*）
 └── verification/                      # 独立验证记录（T-V*）
 ```
@@ -74,7 +77,7 @@
 | 适配 | `crates/adapters/dao-plugin-sidecar` | T-I17 DSH 插件形态 sidecar 适配可执行体与 IPC 服务（UDS 主用、回环 TCP 回退） | T-I19 插件形态接入与生命周期/让出/降级 |
 | 可执行 | `crates/bins/dao-standalone` | T-I18 独立形态可执行体：CLI / 严格配置 / MCP stdio / 本地 RPC | T-I19/T-I20 双形态联调 |
 | 可执行 | `crates/bins/dao-migrate` | T-I13 一次性迁移 CLI：dry-run / 备份 / verify / 回滚 / 反向导出 / 状态诊断 | 真实旧数据夹具验收（外部阻塞） |
-| 非 Rust（既有 TS） | DSH 仓库内 `dsh-plugin-adapter`（T-I19）与 `client-ui-dao-memory`（T-I20） | 插件薄适配层与 React UI 保持 TypeScript，走版本化 RPC；不在本 Rust workspace 内，不新增运行时 npm 依赖 | T-I19、T-I20、T-I21 |
+| 非 Rust（既有 TS） | 官方 UI/MCP 对照面（T-I19 插件适配、T-I20 UI 适配：以 `apps/web/`、`apps/desktop/`、`packages/client/`、`packages/extensions/ui-cordis/` 与 `packages/mcp/` 为准） | 插件薄适配层与 React UI 保持 TypeScript，走版本化 RPC；不在本 Rust workspace 内，不新增运行时 npm 依赖 | T-I19、T-I20、T-I21（参照面按官方 UI/MCP 排期） |
 
 分层依赖方向（工作区内部路径依赖共 13 条边）：`dao-migrate → dao-core`；`dao-memory → dao-core / dao-config / dao-substrate`；`dao-ipc-protocol → dao-core`；`dao-plugin-sidecar → dao-ipc-protocol / dao-memory / dao-config / dao-core`；`dao-standalone → dao-ipc-protocol / dao-plugin-sidecar / dao-memory / dao-core`。核心 crate（`dao-core`、`dao-config`、`dao-substrate`）不反向依赖适配层或可执行层，且三者无工作区内部依赖。
 

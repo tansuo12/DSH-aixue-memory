@@ -5,7 +5,7 @@
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24），均以 `deliveries/` 当前件为准 |
-| 输入 | T-C01 §3.2、§5.6、§6.1、§7 行 17–19、§10.1；T-I10/T-I12/T-I16/T-I24；参照包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照） |
+| 输入 | T-C01 §3.2、§5.6、§6.1、§7 行 17–19、§10.1；T-I10/T-I12/T-I16/T-I24；历史非官方 TS 包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照） |
 | 唯一主交付物 | 可干净应用补丁 `T-I25-mcp-tools.patch`（113061 字节 / `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610`） |
 | 本轮修订 | T-V25 复审整改：**F-01** 握手状态机改为只有成功 `initialize` 才置 initialized，`notifications/initialized` 不改变状态、前置时返回 `-32002`；**F-02** `DAO_MEMORY_LEDGER_PATH` 打开失败不再回显配置的绝对路径（固定脱敏文案） |
 | 变更范围 | 新增 `crates/core/dao-memory/src/mcp/{mod,config,cold,protocol,server}.rs`、`src/bin/dao-mcp.rs`、`tests/mcp_{config,protocol,tools}.rs`、`tests/mcp_support/mod.rs`、`docs/rust-rewrite/mcp-tools.md`；修改 `src/lib.rs`（新增 `pub mod mcp;`）与 `crates/core/dao-memory/Cargo.toml`（仅新增 `[[bin]] name = "dao-mcp"`）。**不新增外部 crate/feature，不改 `Cargo.lock`/`deny.toml`，不改既有 crate 接口与既有工具行为** |
@@ -18,7 +18,7 @@
 | # | 工件 | 本卡口径 |
 |---:|---|---|
 | 1 | **目标** | 实现 Rust 侧 MCP stdio 服务：固定单 scope，暴露 `dao_memory_search/get/object/facets/remember/forget` 六个工具；与 T-I24 原生工具同源 tooling/schema/处理器；严格参数校验；冷检索仅 memory 文档；实现初始化握手、`tools/list`、`tools/call`、能力/错误映射、有界请求、stdio 传输与生命周期。 |
-| 2 | **输入** | T-C01 §3.2/§5.6/§6.1/§7/§10.1；T-I10、T-I12、T-I16、T-I24；参照包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照）。 |
+| 2 | **输入** | T-C01 §3.2/§5.6/§6.1/§7/§10.1；T-I10、T-I12、T-I16、T-I24；历史非官方 TS 包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照）。 |
 | 3 | **依赖** | T-I10、T-I12、T-I16、T-I24（链上含 T-I11/T-I22/T-L03 v4/T-I14/T-I15/T-I23）。 |
 | 4 | **允许操作** | 仅后端实现/测试/补丁；新增 MCP 模块/可执行入口与测试；不引入未审计依赖/feature；不改原生工具行为、不改既有 crate 接口；不修改主仓库根、不建分支/工作树、不合并。 |
 | 5 | **验收条件** | ①六工具名称/schema/描述/输入输出与 T-I24 共享定义逐项一致，`additionalProperties:false`，未声明参数（含 `scope`）、缺失必填、类型错误在 handler 前拒绝并返回 `isError:true`；②scope 启动固定（`DSH_MEMORY_TENANT/WORKSPACE/OWNER`，默认 `local/workspace/host`），工具参数不可覆盖；bundle 组合/冷索引路径/scope 默认与参照等价；③冷检索只查 `docTypes:['memory']` 并过滤 `docType==='memory'`，不暴露 Session 证据；stdio 生命周期/关闭/错误路径等价；④T-C01 §10.1 参数投影差异按基线保留并测试记录，不擅自修复；⑤依赖/unsafe/日志脱敏检查通过；补丁干净可应用+手工步骤；独立验证 T-V25 待 `dsh-test-engineer` 执行。 |
@@ -109,9 +109,9 @@ stdout 只写 JSON-RPC 协议帧（每行一帧，紧凑 JSON），诊断固定�
 
 ---
 
-## 3. 与参照本体的已知差异与限制
+## 3. 与历史非官方 TS 包快照的已知差异与限制
 
-| 主题 | TS 参照本体 | Rust 实现 | 影响/披露 |
+| 主题 | 历史非官方 TS 包快照 | Rust 实现 | 影响/披露 |
 |---|---|---|---|
 | 工具声明字段 | `mcpToolOf` 仅 `name/description/inputSchema` | 复用 `ToolSpec::to_json()`，额外含 `outputSchema={"type":"string"}` | 与 T-I24 共享定义逐项一致；为附加字段，客户端可忽略 |
 | 参数投影 | `callsOf` 仅转发部分声明参数 | 完全保留同形投影（见 §2.1） | 按 T-C01 §10.1 记录并测试，不擅自修复；修复需单独立接口任务并获用户批准 |
@@ -225,7 +225,7 @@ printf '%s\n' \
 
 ## 6. 边界与脱敏自查
 
-- 新增文件扩展名仅 `.rs`/`.md`；无 TS/JS 源码复制；实现为原创 Rust 代码，仅行为/契约参照参照本体。
+- 新增文件扩展名仅 `.rs`/`.md`；无 TS/JS 源码复制；实现为原创 Rust 代码，仅行为/契约参照历史非官方 TS 包快照。
 - 日志/诊断固定文案不含请求行、工具参数值、凭据或正文；测试用 `SECRET_TOKEN_BINARY`/`SECRET_TOKEN_OVERSIZE` 验证 stdout/stderr 均不出现。
 - 请求帧默认上限 1 MiB，读取按块进行，不会无界分配；超限后丢弃至换行再恢复。
 - 无 `unsafe` token；无新增外部 crate/feature；`Cargo.lock`/`deny.toml` 未修改。

@@ -5,7 +5,7 @@
 | 任务卡 | T-I14 记忆核心（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） |
-| 输入 | 参照本体 `packages/experimental/dao-memory`（`wake-event.ts`、`wake-scoring.ts`、`recall.ts`、`cold-block.ts`、`context-zones.ts`、`handoff.ts`、`pointer-section.ts`、`service.ts`、`source.ts`、`visibility.ts`、`wake-telemetry.ts`、`alias-labels.ts`、`alias-write.ts`、`alias-backfill.ts`、`working-memory.ts`、`working-memory-consolidation.ts`、`tool-specs.ts`、`tools.ts`、`p2-tools.ts`、`p2-terminal.ts`、`outbox.ts` 去重逻辑、`duplicate-clusters.ts`）、T-C01 契约基线、T-B02 合成夹具 |
+| 输入 | 历史非官方 TS 包快照 `packages/experimental/dao-memory`（`wake-event.ts`、`wake-scoring.ts`、`recall.ts`、`cold-block.ts`、`context-zones.ts`、`handoff.ts`、`pointer-section.ts`、`service.ts`、`source.ts`、`visibility.ts`、`wake-telemetry.ts`、`alias-labels.ts`、`alias-write.ts`、`alias-backfill.ts`、`working-memory.ts`、`working-memory-consolidation.ts`、`tool-specs.ts`、`tools.ts`、`p2-tools.ts`、`p2-terminal.ts`、`outbox.ts` 去重逻辑、`duplicate-clusters.ts`）、T-C01 契约基线、T-B02 合成夹具 |
 | 唯一主交付物 | 可干净应用补丁 `T-I14-memory-core.patch`（交付副本 `deliveries/T-I14/T-I14-memory-core.patch`）；本文件 `docs/rust-rewrite/memory-core.md` 为行为/差异/验证说明 【外部历史】 |
 | 变更范围（F-02） | **不只新增 crate**：新增 `crates/core/dao-memory/`（依赖 `dao-core`、`dao-config` 与基线已有的 `serde_json`；无新增外部依赖）与 `docs/rust-rewrite/memory-core.md`；并修改根 `Cargo.toml`（+1 行加入 workspace 成员）、`Cargo.lock`（+9 行新增 `dao-memory` 成员条目，无外部包版本变化）、`README.md`（+9/−6，合并 `dao-memory` 说明并保留 T-L03 的 SPDX 头门禁/许可证白名单/CI 门禁段落；F-02 裁定接受该 README 变更） |
 | 结论 | 在 `dao-memory` 落地范围 1–5：唤醒/召回（分词、打分、别名退化、召回/冷块字节与条数上限、`assemble_context`、每阶段展开上限、热路径只读不写盘）、别名与去重（64/256 上限、规范化、行去重键与写入、回填、候选去重键/词面相似判重、别名向量接口与调用点）、工作记忆与摘要（条目录入/读取/淘汰、Timeline/Focus、`summaries/` 摘要生产与读取、保留期清理）、12 工具契约骨架（由 T-I24 实现注册，本卡不注册）、以及账本/冷检索/配置接缝；新增 48 个行为与边界测试，全工作区（各 deliveries 当前件）`215 passed / 0 failed / 1 ignored`（216 个用例）；不新增稳定错误码；`unsafe` 0；门禁四项全部 PASS |
@@ -35,7 +35,7 @@
    - **别名向量**：`AliasVectorCache` 接口 + `NoopAliasVectorCache`；调用点 `cache_alias_vector`、`remove_alias_vector_on_retire`（归一化键）；具体文件缓存由 **T-I23** 实现，本卡不落地持久化。
 3. **工作记忆与摘要**
    - 每 Session 文档：`working_memory_id` = `wm-<sha256(sessionId)>`，文档 `<hex>.json`，摘要 `summaries/<hex>.json`（`working-memory.ts`）。
-   - 解析与校验：严格版本/字段/枚举/下界校验，错误消息与参照本体一致（含 T-B02 损坏样例的 4 类消息）；`document_to_json` 输出同名 camelCase 字段。
+   - 解析与校验：严格版本/字段/枚举/下界校验，错误消息与历史非官方 TS 包快照一致（含 T-B02 损坏样例的 4 类消息）；`document_to_json` 输出同名 camelCase 字段。
    - 观测与淘汰：直接用户消息（跳过 synthetic/recall/tool 来源）、assistant 最终结论（跳过含 tool-call 与 reasoning）、按 message id/seq 去重、pending 消息先记录并在事件到达后去重、按 `maxEntries`/`maxChars` 从最旧淘汰并在仅余一条时裁剪、`entryMaxChars` 裁剪、损坏文件隔离为 `.corrupt-<now>-...` 后重建、跨 Session/scope 身份拒绝。
    - Timeline/Focus：`timeline_snapshot_from_projection(_snapshot)` 解析与有界裁剪（活动树优先、报告按 end/start/id 降序、数量上限）；内容不变不重写；焦点按 subject 去重、条数上限与摘要裁剪；`seal`/`markConsolidated`/`suspend`/`setFocus` 状态转换与 revision 语义。
    - `render_working_memory`：固定头、Timeline 任务与最新报告、Focus、最近 3 条结论，UTF-8 字节上限，不输出原始用户转录。
@@ -145,16 +145,16 @@ let sweep = manager.sweep(Some(now_ms))?;
 
 ---
 
-## 4. 与参照本体的已知差异（为何仍等价）
+## 4. 与历史非官方 TS 包快照的已知差异（为何仍等价）
 
-| 主题 | TS 参照本体 | Rust 实现 | 等价性与影响 |
+| 主题 | 历史非官方 TS 包快照 | Rust 实现 | 等价性与影响 |
 |---|---|---|---|
 | 同步/异步 | Promise + Cordis 插件 | 同步 API、`&mut self` 串行；无 Cordis | 核心循环行为等价；宿主/并发壳由 T-I17/T-I19 承接 |
-| Unicode Han 判定 | `/\p{Script=Han}/u`（Unicode 17.0） | 直接复用 T-I12 已公开的 `dao_core::cold::is_han`（唯一事实表：21 段 / 103351 码点，含扩展 I/J 与 `U+16FE2..=16FE3`、`U+16FF0..=16FF6`）；本 crate 不另存码点区间表、不复制第二份表 | 与参照本体 `\p{Script=Han}` 及 T-I12 分词器完全一致（F-01 已修复）；扩展 I/J 多字文本正确按相邻双字分词与匹配 |
+| Unicode Han 判定 | `/\p{Script=Han}/u`（Unicode 17.0） | 直接复用 T-I12 已公开的 `dao_core::cold::is_han`（唯一事实表：21 段 / 103351 码点，含扩展 I/J 与 `U+16FE2..=16FE3`、`U+16FF0..=16FF6`）；本 crate 不另存码点区间表、不复制第二份表 | 与历史非官方 TS 包快照 `\p{Script=Han}` 及 T-I12 分词器完全一致（F-01 已修复）；扩展 I/J 多字文本正确按相邻双字分词与匹配 |
 | 词运行字符 | `[\p{L}\p{N}]` | `char::is_alphabetic() || char::is_numeric()` | 常规字母/数字/全角一致；Unicode 类别边界（如个别组合标记）可能差异 |
 | UTF-16 截断/清洗 | JS `slice` 可切出孤立代理对 | `dao_core::cold` 的 `utf16_prefix` 不拆代理对 | ASCII/BMP/CJK 逐字等价；仅极端 astral 边界不同 |
 | JSON 键顺序 | `JSON.stringify` 插入顺序 | `serde_json::Map`（BTreeMap）字典序 | 解析后的 JSON 值/字段语义等价；工作记忆/摘要/候选去重文本对非 text 值的 JSON 文本可能键序不同（去重键仅内部一致，不对外暴露） |
-| 工作记忆解析错误 | 抛 `SyntaxError`/`TypeError` | `WorkingMemoryError{kind: Parse/Type/Io/Identity}` | 错误类别与关键消息与参照本体对齐（T-B02 损坏样例文案实测一致）；不伪造 `MEMORY_*` 码 |
+| 工作记忆解析错误 | 抛 `SyntaxError`/`TypeError` | `WorkingMemoryError{kind: Parse/Type/Io/Identity}` | 错误类别与关键消息与历史非官方 TS 包快照对齐（T-B02 损坏样例文案实测一致）；不伪造 `MEMORY_*` 码 |
 | 临时/隔离文件名 | `randomUUID()` | pid + 原子计数 | 命名不属契约；隔离文件确实存在且保留原内容 |
 | 2C 巩固候选 | `readObjectVector` 重建完整轨道/历史/分布 | 从 `read_object` 当前 revision 直接派生 measure/score 候选 | 常见当前值场景字段、确定性 ID、sourceRef、幂等与测试向量一致；多 knower 轨道分布/历史重放未在本卡重建（Focus 当前切片路径已覆盖） |
 | 别名向量缓存 | `AliasVectorIndex` 文件读写 | `AliasVectorCache` trait + 调用点 + Noop | 接口/调用点等价，持久化归 T-I23（任务明确分工） |
@@ -163,7 +163,7 @@ let sweep = manager.sweep(Some(now_ms))?;
 | 遥测/警告文本 | 同左 | 固定字符串逐字复制 | 逐字一致 |
 | `safeLabel`/`safeToken` 截断 | UTF-16 64 码元 | `utf16_prefix(64)` 不拆代理对 | 常规一致 |
 
-**行为等价基线**：所有与本卡范围相关的常量（`MAX_RECALL_BYTES=1024`、`MAX_COLD_BYTES=512`、`MAX_COLD_ITEMS=3`、`MAX_LABEL_CHARS=64`、`MAX_ALIAS_LABEL_CHARS=64`、`MAX_ALIAS_TEXT_CHARS=256`、`MAX_ALIAS_ROWS_PER_CANDIDATE=6`、`DEFAULT_HALF_LIFE_MS=30d`、`MIN_RECENCY=2^-32`、`DEFAULT_ALIAS_WEIGHTS`、`USAGE_BOOST_HALF_COUNT=5`、`CONTEXT_ZONE_BUDGETS`、`P3=4000`、`DAO_POINTER_ORDER=20`）与固定文本逐项对齐参照本体。
+**行为等价基线**：所有与本卡范围相关的常量（`MAX_RECALL_BYTES=1024`、`MAX_COLD_BYTES=512`、`MAX_COLD_ITEMS=3`、`MAX_LABEL_CHARS=64`、`MAX_ALIAS_LABEL_CHARS=64`、`MAX_ALIAS_TEXT_CHARS=256`、`MAX_ALIAS_ROWS_PER_CANDIDATE=6`、`DEFAULT_HALF_LIFE_MS=30d`、`MIN_RECENCY=2^-32`、`DEFAULT_ALIAS_WEIGHTS`、`USAGE_BOOST_HALF_COUNT=5`、`CONTEXT_ZONE_BUDGETS`、`P3=4000`、`DAO_POINTER_ORDER=20`）与固定文本逐项对齐历史非官方 TS 包快照。
 
 ---
 
@@ -321,5 +321,5 @@ git apply -R "$DELIVERY/T-I14/T-I14-memory-core.patch"
 3. **2C 巩固简化**：Focus 当前值派生 measure/score 候选已覆盖；完整 `object-vector.ts` 轨道历史/多 knower 分布/重放未在本卡重建（属后续 T-I15/对象向量任务）。
 4. **语义唤醒/P2/embedding 配置字段仅解析**：`wakeSemantic*`、`p2*`、`relationExpansion` 等从配置读取但执行逻辑未实现，由 T-I15 承接。
 5. **Unicode/截断边界**：Han 判定已改为复用 T-I12 `dao_core::cold::is_han` 单表（F-01 修复，单一事实表）；剩余差异为 UTF-16 截断不拆代理对、JSON 键序与 JS 不同；已在 §4 逐项披露，常规 BMP/ASCII/CJK 等价。
-6. **无 DSH 基线差分**：本卡自建行为测试依据参照本体源码与 spec 断言；L1 差分需 T-V14 在具 DSH 基线环境独立执行。
+6. **无 DSH 基线差分**：本卡自建行为测试依据历史非官方 TS 包快照源码与 spec 断言；L1 差分需 T-V14 在具 DSH 基线环境独立执行。
 7. **Windows 未实测**：工作记忆文件 rename/清理与路径行为仅 Linux 验证；跨平台实测归 T-V30。许可证白名单仍待用户确认。

@@ -53,11 +53,11 @@
 
 - NOTICE 全文断言（均通过）：
   - 「派生部分（derived work）」「以 Rust 重写实现」「相关派生内容保留上游版权与许可声明」——**存在**；
-  - MIT 时点：`9e7a095…`、`0.3.0-rc.4`、`22a53e17…`、9 个 TS 参照包均 MIT ——保留；
+  - MIT 时点：`9e7a095…`、`0.3.0-rc.4`、`22a53e17…`、历史非官方 TS 包快照（9 个 TS 包）均 MIT ——保留；
   - BSD-3 时点：`b67e81ac…`、`2026-06-10`、`Copyright (c) 2026, DeepSeek`；MIT 切换 `c905c469…`、`2026-08-13` ——保留；
   - `licenses/DSH-MIT.txt`、`licenses/DSH-BSD-3-Clause.txt` 指向；BSD-3 全文/三条款/版权行、MIT 全文/版权行 ——均存在；
   - 「不隶属」「不主张任何官方认可或官方背书」「not affiliated with, endorsed by, or sponsored by」——全部保留。
-- provenance：弱化派生关系检索（独立 Rust 重写/不构成派生/非派生/not derived/仅行为参照等）无命中；§1 与 A-01 均已改为「派生部分（derived work）」；命中“仅参照/未复制”的仅为 A-03/A-04/A-06 关于 vendor/TS 参照包与外部依赖，不是 DSH 派生关系弱化。
+- provenance：弱化派生关系检索（独立 Rust 重写/不构成派生/非派生/not derived/仅行为参照等）无命中；§1 与 A-01 均已改为「派生部分（derived work）」；命中“仅参照/未复制”的仅为 A-03/A-04/A-06 关于 vendor/历史非官方 TS 包与外部依赖，不是 DSH 派生关系弱化。
 - 许可门禁：`check-license-registry.py` exit **0**（RESULT=PASS）；`check-spdx-headers.py` exit **0**（95/95）；`check-license-policy.py` exit **0**（37 包）；23 个派生头 4 行仍完整（`derived_header_bad=0`，cold 14 + ledger 9）；两份上游许可 SHA-256 未变（BSD `016b90d0…`、MIT `ebb4f099…`）。
 - 证据：`02-notice-provenance-license.log`。
 

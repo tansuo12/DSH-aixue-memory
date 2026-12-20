@@ -27,7 +27,7 @@ T-I23 的主体实现质量较好：向量索引 v2、别名向量 v1、4 Provid
 | F-03 | **中** | `wake_semantic` 配置布尔值未被 T-I23 强制消费：`MemoryCoreConfig::default().wake_semantic=false` 时，`MemoryService::with_semantic` + `awaken` 仍调用 embedder（实测 calls=1）。`recall_step` 在 `config.enabled=false` 时短路且 0 调用，但直接 `awaken` 不受 `wake_semantic`/`enabled` 闸门约束。T-I23 也没有 `MEMORY_DISABLED` 发射路径；该码仅存在于 T-I14 `registration_deferred_to_t24` | `service.rs:153,233-271,295-297`；`wake_semantic.rs:412-424`；`evidence/probe-default.log` 【外部历史】 |
 | F-04 | **中（验证阻塞）** | 旧链精确件 `T-I14 85833e00…`（480406B）不在共享盘/工作区；仅存在 `650d533f…`（483433B）。因此旧链“干净应用/298 通过”声明无法由独立命令精确复现。可用 650d 在无 T-L03 链上仅因 `README.md:1` 冲突失败；`--exclude=README.md` 后 T-I23 正反向可干净应用（仅旧链近似证据） | `evidence/chain-old.log`；T-L03 report 第 10 行仅文字提及旧哈希 【外部历史】 |
 | F-05 | **低（文档漂移）** | 文档称“不支持自定义 CA”，实际无应用级 CA 配置，但 `rustls-native-certs` 会读取平台/环境根证书：设置 `SSL_CERT_FILE=<自建 CA>` 后，自签叶子证书 HTTPS 请求实测成功（200），不设置时 `UnknownIssuer` | 文档 `vectors-embedding.md:102`；`evidence/probe-custom-ca-*.log` 【外部历史】 |
-| F-06 | **低（门禁覆盖）** | `check-license-policy.py` 仅扫默认图 37 包（6 工作区+31 外部），`cargo deny check licenses` 仅 gathered 27 crates；新增可选 TLS 链 2参照本体未被这两个许可证门禁实际覆盖。独立用 `cargo metadata --all-features` 核对 60 个外部包许可证全部落在 T-L03 白名单，故合规事实成立，但门禁脚本覆盖不完整 | `evidence/gates.log`；`metadata-all-features-full.json` 核对输出 【外部历史】 |
+| F-06 | **低（门禁覆盖）** | `check-license-policy.py` 仅扫默认图 37 包（6 工作区+31 外部），`cargo deny check licenses` 仅 gathered 27 crates；新增可选 TLS 链 2历史非官方 TS 包快照未被这两个许可证门禁实际覆盖。独立用 `cargo metadata --all-features` 核对 60 个外部包许可证全部落在 T-L03 白名单，故合规事实成立，但门禁脚本覆盖不完整 | `evidence/gates.log`；`metadata-all-features-full.json` 核对输出 【外部历史】 |
 | F-07 | **低（边界口径）** | 响应头名义上限 `MAX_HEADER_BYTES=64KiB`，但检查在读取 4096B 块之前，若终止符落在下一块内，可接受约 64KiB+4KiB 的头部；与“头部 ≤64 KiB”文档口径有轻微偏差 | `embedding_http.rs:23,348-360` |
 | F-08 | **低（文档/证据漂移）** | `vectors-embedding.md:7,221` 仍把 `85833e` 写成 T-I14 当前件；实际共享盘为 `650d533f…`。标题计数 `298/304`、`131/137` 对应旧链；新链实测 `299/305`、`132/138`（文档 §7.2 已注明含修订件额外 +1，但标题未更新） | 文档 `:7,:12,:158,:221,:253`；`evidence/tests-summary.log` 【外部历史】 |
 
@@ -116,7 +116,7 @@ T-I23 reverse --check -R：0
 | 工作区成员 | 6 | 6 | — | — |
 
 - 基线（T-I14 650d 链）lock 37 包 = 6 工作区 + 31 外部；T-I23 后 66 包 = 6 + **60 外部**；新增 29、删除 0、既有包版本未变。
-- 新增 2参照本体：`rustls 0.23.49`、`rustls-native-certs 0.8.4`、`ring 0.17.14`、`rustls-pki-types 1.16.0`、`rustls-webpki 0.103.17`、`untrusted 0.9.0`、`subtle 2.6.1`、`zeroize 1.9.2`、`cfg-if`、`getrandom`、`libc`、`once_cell`、`openssl-probe`、`wasi`、`schannel`、`core-foundation(-sys)`、`security-framework(-sys)`、`windows-sys`/`windows-targets`/9 个 `windows_*`。
+- 新增 2历史非官方 TS 包快照：`rustls 0.23.49`、`rustls-native-certs 0.8.4`、`ring 0.17.14`、`rustls-pki-types 1.16.0`、`rustls-webpki 0.103.17`、`untrusted 0.9.0`、`subtle 2.6.1`、`zeroize 1.9.2`、`cfg-if`、`getrandom`、`libc`、`once_cell`、`openssl-probe`、`wasi`、`schannel`、`core-foundation(-sys)`、`security-framework(-sys)`、`windows-sys`/`windows-targets`/9 个 `windows_*`。
 - 默认构建确认：`cargo tree --workspace --locked --edges normal --target x86_64-unknown-linux-gnu` 无 `rustls`（`rustls_present=False`）；`cargo metadata` 默认 resolve 无 rustls；默认测试 `embedding_http` 0 个用例。`--all-features` 才出现 rustls 树。
 - 直接依赖：默认 `rusqlite`/`serde_json`/`unicode-normalization`；all-features 增加 `rustls`/`rustls-native-certs`，`dao-memory` 默认运行时外部直接依赖仍为 1（`serde_json`）。
 - **结论**：tier2=60/60，**零余量**。`T-I24` / `T-I25` / `T-I17` 及后续任何卡都**不能再新增外部 crate**（哪怕 optional；optional 也会进 `Cargo.lock` 把 tier2 推至 61，`check-deps.py` 会失败），除非先移除等量依赖或由用户裁定提高上限。若只看 tier1 实际构建（29/60）尚有 31 余量，但当前保守 lock 门禁是硬顶。
@@ -222,7 +222,7 @@ cargo test -p dao-memory --all-features --list  ：138 个测试（132 + embeddi
 
 1. **Windows x64**：路径/文件写入、`schannel`/`windows-sys` 平台根证书加载、平台编译与运行均未实测。
 2. **真实 HTTPS 端点**：仅本地回环 HTTP、本地自签 TLS、自建 CA + `SSL_CERT_FILE`；未连接真实 OpenAI/Azure/Cohere/Ollama HTTPS 服务，未验证真实证书链/代理/超时。
-3. **真实 Qwen3-Embedding-4B 端点**：仅使用参照本体静态录制夹具（1536 维）；未复跑在线推理、模型漂移、延迟。
+3. **真实 Qwen3-Embedding-4B 端点**：仅使用历史非官方 TS 包快照静态录制夹具（1536 维）；未复跑在线推理、模型漂移、延迟。
 4. **旧链精确复现**：`T-I14 85833e00…` 补丁不可得，旧链 298/304 声明未独立复核（F-04）。
 5. **真实代理/HTTP2 服务**：代码不读代理、仅 HTTP/1.1；未接真实代理或 h2-only 服务验证。
 6. **性能/吞吐**：按卡片不做数值性能门槛。

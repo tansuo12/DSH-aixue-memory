@@ -273,7 +273,7 @@ exit=0
 ### 5.4 UI 侧 npm 依赖
 
 - 本 Rust workspace 不包含任何 `package.json`（`find . -name package.json -not -path "./target/*"` 无输出），未新增任何 npm 运行时依赖。
-- 参照本体 UI 基线 `packages/experimental/client-ui-dao-memory/package.json` 的 `dependencies` 保持原样（工作区内部包，未修改）。
+- 历史非官方 TS 包快照 UI 基线 `packages/experimental/client-ui-dao-memory/package.json` 的 `dependencies` 保持原样（工作区内部包，未修改）。
 - 结论：UI 新增运行时 npm 依赖 **0**。
 
 ---
@@ -544,4 +544,4 @@ T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`�
 
 当前基线文档同步（G18-01/G18-02）交付：更新后的 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/ledger-format.md` 与可干净应用补丁 `T-G18-doc-sync.patch`，随共享交付目录 `docs/deliveries/T-I11/`（两份文档）与 `docs/deliveries/T-L03/`（`workspace-skeleton.md`）的 `FILES.tsv`/`SHA256SUMS.txt` 一并登记。
 
-历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、参照本体、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

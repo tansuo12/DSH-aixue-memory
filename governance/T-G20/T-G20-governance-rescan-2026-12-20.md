@@ -12,7 +12,7 @@
 | 基准 v8 | `dao-rust-intent-clarification-2026-12-19.md`：78194 字节 / sha256 `eb4547ade449f9e155d7c16073d4730c8cb08a8718ad1e489687f74feb538469` |
 | 任务图 | `dao-rust-task-graph-routing-2026-12-19.md`：68492 字节 / sha256 `0cbc1fb6c5ddcf902ab5a107ebf7079ae87eea29ff2bfb90a146486b56e1d4c7` |
 | 裁定记录 | `dao-rust-adjudication-t-c02-2026-12-20.md`：11367 字节 / sha256 `cd22ed9831ade3f56b29d3046f60fa00d9695cca20c70dd03da662b799068221` |
-| 参照本体 | `dao-rust-handoff-2026-12-19.zip`：sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`（解压 283 文件） |
+| 历史非官方 TS 包快照 | `dao-rust-handoff-2026-12-19.zip`：sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`（解压 283 文件） |
 | 上一轮报告 | `T-G20-governance-review.md`：29523 字节 / sha256 `59ae8e09a3358c03320f6e2dddabae90df37266cf357dd04b932ff0eccced2ea` |
 
 > 本轮以 **T-C01 `8489a997…`** 为准；`87b34e4c…` 作废。两版差异仅在 §9.2（新增 v8 头部校验口径说明、脚本断言提示改为 format-only），正文与引用未变；受影响的 §9.2/§9.4 与脚本一致性已按新版重跑，703 条引用与 143 项内容核对一并重跑，未整份推翻。
@@ -43,7 +43,7 @@
 | G20-04 | 冷索引游标证据指向 `dao-memory-store/contracts.ts`，内容不符 | T-C01 §4.2 L155 已改为 `dao-memory-cold/src/contracts.ts:216-225`；复核该区间为 `coldStateSchema`（`lastRecordedAt`/`lastRevisionId`/`generation`），与「(recordedAt, revisionId) 复合游标 + generation」一致 | **闭合** |
 | G20-05 | 7 处同名多候选引用无法唯一定位 | 原 7 处（`package.json:4`、`types.ts:102-110`、`cordis.patch.yml:8-44`、`tests/index.spec.ts`、`src/index.ts:33`、`service.ts:137-139` 等）均已带包前缀；`audit_refs2.py` 输出 `AMBIGUOUS=0`；`basename_only` 仅剩根 `README.md`/`MANIFEST.json`（路径约定内合法） | **闭合** |
 | G20-06 | 15 处裸文件名违反路径约定 + 2 处区间精度 | 原 15 处全部改为 `<pkg>/...`（如 `dao-memory/src/wake-scoring.ts:42`、`dao-memory/src/vector-index-file.ts:88-114`）；区间精度：`types.ts:102-106` 已精确到 `PanelRefusal` 的 `}`（107 为空行），`client-ui-dao-memory/src/index.ts:378-1032` 已覆盖 `deleteTag` 全体（1026–1032） | **闭合** |
-| G20-07 | 输入文档路径与自定 `docs/` 约定冲突 | T-C01 头部 L7–L10 明示三份输入文档「位于团队共享 `rust-rewrite/docs/`，不在参照本体 `docs/` 内」；L14 路径约定同时定义 `<pkg>/…`、`docs/…`（参照本体）与共享 `rust-rewrite/docs/`；严格解析 `dead=0` | **闭合** |
+| G20-07 | 输入文档路径与自定 `docs/` 约定冲突 | T-C01 头部 L7–L10 明示三份输入文档「位于团队共享 `rust-rewrite/docs/`，不在历史非官方 TS 包快照 `docs/` 内」；L14 路径约定同时定义 `<pkg>/…`、`docs/…`（历史非官方 TS 包快照）与共享 `rust-rewrite/docs/`；严格解析 `dead=0` | **闭合** |
 | G20-08 | 自检脚本「存在性校验」强于实现（basename 兜底），代码块不可常规围栏抽取 | 脚本 `resolve()`（L1137 起）已为严格解析、对未知前缀返回 `[]`（不再回落 basename）；`FENCE = chr(96) * 3` 使源码不含字面围栏，按首个 ```` ```python ```` 到下一个围栏即可抽取（本轮实抽 417 行，`contains literal fence: False`）；新版 §9.2 L816 明示 v8 头部校验为 **format-only**，与脚本 `sha256 \`[0-9a-f]{64}\`` 断言一致；复跑 exit=0，输出与 §9.3 六行完全一致 | **闭合** |
 | G20-09 | T-C02 §15 前置声明与内部命令自相矛盾（S14 用 `node -e`、S17 用 `shasum`） | §15 前置（L528）已改为「只需 `bash`+`grep`+`sed`+`sha256sum`（macOS 用 `shasum -a 256`）；**不需要 Node（含 Node ≥24.9）、不构建、不跑测试**」；S14（L545）改为纯文本 `sed`；S17（L548）改为 `sha256sum` 并注明 macOS 等价；本轮实跑 S1–S18 全部命中期望值 | **闭合** |
 | G20-10 | T-C01 把「用户已锁定」的依赖/`unsafe` 上限表述为「建议值」 | T-C01 L30 已改为「依赖/`unsafe` **硬约束（用户已确认）**」并给出确认时点/来源，数值与任务图 §2 逐项一致（≤10/≤14/≤60、UI 新增 npm 0、`unsafe` 核心 0 / 平台适配 ≤2 块 ≤1 模块 ≤30 行）；T-C01 全文「建议值」= 0 命中；v8 L17 亦记录按 T-G20-10 统一 | **闭合** |
@@ -67,7 +67,7 @@
 ### R-02（非阻塞，脚本与声明一致性）T-C02 §15 S19/S20 在文档指定的工作目录下不可执行
 
 - **位置**：T-C02 §15 前置（L528）与 S19/S20（L550–551）。
-- **证据**：§15 前置要求 `cd handoff/packages/experimental/client-ui-dao-memory`；S19/S20 的命令却读取 `docs/deliveries/T-C02/ui-contract-baseline.md`。在该目录实跑：`awk: cannot open "docs/deliveries/T-C02/ui-contract-baseline.md" (No such file or directory)`，`exit=2`，`grep -c` 得 `1`（错误行被计入），期望 `162`；包内无 `docs/` 目录，参照本体 `docs/` 也不含 `rust-rewrite/`。把同一命令指向实际文档路径后得 `162` / `156`，说明**期望值正确、命令工作目录错误**。
+- **证据**：§15 前置要求 `cd handoff/packages/experimental/client-ui-dao-memory`；S19/S20 的命令却读取 `docs/deliveries/T-C02/ui-contract-baseline.md`。在该目录实跑：`awk: cannot open "docs/deliveries/T-C02/ui-contract-baseline.md" (No such file or directory)`，`exit=2`，`grep -c` 得 `1`（错误行被计入），期望 `162`；包内无 `docs/` 目录，历史非官方 TS 包快照 `docs/` 也不含 `rust-rewrite/`。把同一命令指向实际文档路径后得 `162` / `156`，说明**期望值正确、命令工作目录错误**。
 - **影响**：T-V02 照抄 §15 会在 S19/S20 得到 1 而非 162/156，可能自判「环境不满足」或误报「基线漂移」；与上一轮 G20-09 同类。
 - **建议修复角色**：T-C02 作者（dsh-frontend）——在 S19/S20 注明「在仓库根执行（补丁应用后）」或改用 `DOC=<路径>` 变量。
 - **是否阻塞**：否（S19/S20 未被 §15 的「S1–S17 任一不符即漂移」规则纳入判定）。
@@ -125,7 +125,7 @@
 | 3 自检复跑 | 按首个围栏抽取 T-C01 §9.2 脚本，`HANDOFF=…/handoff DOC=…/T-C01-contract-baseline.md` 运行 | exit=0；`packages=9 services=9 model_tools=12 mcp_tools=6`、`config: 103+16/9/6/7/4/6+17/0`、`codes: 40/21/4/10`、`specs=80 trace_rows=80 evidence_refs_checked=703 content_spot_checks=20`，与 §9.3 完全一致 |
 | 4 T-C02 静态清单 | 按 §15 逐条实跑 S1–S20 | S1–S18 全部命中（47/22+25/30/4/162/141×7/21/156×2/2 语言/10+102/3/5/0 与 3/2 项/118/8/12 码）；**S19/S20 因工作目录不符失败**（R-02） |
 | 5 哈希与指纹 | 18 个冻结文件 sha256、zip、3 份基准文档、两份基线 | 27/27 一致 |
-| 6 结构计数（独立复算） | 参照本体文件数（27/24/20/114/16/8/39/15/7）、80 spec 分布、80 追溯行、§5.1 102 行 + embedding 16 行、§5.10 37 行×3 列值对 `strategy.ts` 逐行、T-C02 `src` 17 文件 / `src/client` 10 / 5 标签 / 8 locale JSON / MANIFEST 282 | 全部一致（§5.10 37×3 逐格 0 不符） |
+| 6 结构计数（独立复算） | 历史非官方 TS 包快照文件数（27/24/20/114/16/8/39/15/7）、80 spec 分布、80 追溯行、§5.1 102 行 + embedding 16 行、§5.10 37 行×3 列值对 `strategy.ts` 逐行、T-C02 `src` 17 文件 / `src/client` 10 / 5 标签 / 8 locale JSON / MANIFEST 282 | 全部一致（§5.10 37×3 逐格 0 不符） |
 | 7 内容抽样 | 上一轮 48 处 + 本轮由 703 条引用中按固定种子随机抽 10 条读原文（services/tool-specs/embedding/settings/mcp/README/state） | 10/10 与上下文一致 |
 | 8 漂移与归属 | 六项边界、分域本地化、版本化 RPC、固定中文串、依赖/unsafe、任务卡引用、越界定义 | 除 R-01/R-03 外无漂移 |
 
@@ -154,7 +154,7 @@
 1. 未构建、未安装依赖、未运行任何 TS spec；「行为等价」不在本报告范围（治理只答事实漂移与熵）。
 2. 未逐字段核对 `dao-memory` 103 个配置字段的每个默认值语义（已核：§5.1 102 行 + embedding 16 行的存在性与编号连续性、§5.10 的 37×3 值对源码逐格一致、§5.2–§5.9 的字段数与抽样默认值）。
 3. 未逐字段核对 T-C02 §3.2 每个字段的类型细节（已核：47 个类型名集合双向相等、`PanelRefusal`/`MemoryPage.hasMore` 等关键形态）。
-4. 未对参照本体 `docs/plans/*` 8 份、`docs/subsystems/*` 3 份历史文档做漂移比对（非两份基线的直接基准）。 【外部历史】
+4. 未对历史非官方 TS 包快照 `docs/plans/*` 8 份、`docs/subsystems/*` 3 份历史文档做漂移比对（非两份基线的直接基准）。 【外部历史】
 5. 未审计 `deliveries/T-C01/T-C01-contract-baseline.patch` 与 `deliveries/T-C02/0001-…patch` 的内容是否与 md 一致（补丁一致性属交付物审计，未在本任务被审对象内）。 【外部历史】
 6. T-C02 §9.3 的 7 态状态机只核对了状态集合与 `applied/unverified/pending-restart` 分支（`DaoMemorySettings.tsx:168,362,366`），未核对全部转移条件。
 7. 未复核 `T-C01 §9.3` 作者自检命令中的 `<历史工作区>/work/…` 路径（属作者本机路径，不影响结论）。

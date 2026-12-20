@@ -18,7 +18,7 @@
 2. **上游 DSH 派生关系**：本仓库包含基于 DeepSeek Harness（DSH）DAO 记忆插件与相关包的派生部分（derived work），以 Rust 重写实现；`crates/core/dao-core/src/ledger/` 与 `crates/core/dao-core/src/cold/` 下 DSH 派生/对齐代码的 4 行头（含上游版权声明）由 T-L03 v4 统一补齐；`NOTICE`、`licenses/` 由 T-L01 登记。
 3. **Q5 两件事分开记录**：
    - **两时点取证与 NOTICE（已收口）**：
-     - **MIT 时点**：参照本体压缩包 `dao-rust-handoff-2026-12-19.zip`（sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`，2026-12-19），9 个 TS 参照包均 `license: MIT`；本项目自有代码自首个提交起 MIT；官方公开基线 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` 与 `dsh-v0.3.0-rc.4`（`22a53e17f6b4c38096bfa655da76c46f2f9887b3`）的 `LICENSE` 亦为 MIT，版权行 `Copyright (c) 2026 DeepSeek`。
+     - **MIT 时点**：历史非官方 TS 包快照压缩包 `dao-rust-handoff-2026-12-19.zip`（sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`，2026-12-19），历史非官方 TS 包快照（9 个 TS 包）均 `license: MIT`；本项目自有代码自首个提交起 MIT；官方公开基线 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` 与 `dsh-v0.3.0-rc.4`（`22a53e17f6b4c38096bfa655da76c46f2f9887b3`）的 `LICENSE` 亦为 MIT，版权行 `Copyright (c) 2026 DeepSeek`。
      - **BSD-3 时点**：DSH 官方 LICENSE 历史中最后一个 BSD-3 提交为 `b67e81ac97647270b3002d78532baf3a5b68cbc3`（提交日期 `2026-06-10T22:58:56+08:00`），该提交 `LICENSE` 为 BSD 3-Clause License，版权行原文 `Copyright (c) 2026, DeepSeek`；随后 `c905c4694e317eff1f529f0fed047c2ce202d11a`（`2026-08-13T13:07:24+08:00`，“Adopt MIT for DSH packages”）改为 MIT。BSD-3 全文与版权行已落地到 `licenses/DSH-BSD-3-Clause.txt`。
      - NOTICE 与两份 license 全文已按上述两时点事实落地。
    - **许可证清单（未收口，仍待用户最终确认）**：`deny.toml` 白名单/拒绝族按 rev2 保留 T-L01/T-VL01 的「待用户最终确认」标记；T-L04 本轮不要求签字/不做发布判定（历史 PENDING 留档外置）；本任务不代替用户批准，也不构成法律意见。
@@ -31,7 +31,7 @@
 
 ## 2. 上游基线与 LICENSE 历史查证
 
-### 2.1 官方基线与参照本体
+### 2.1 官方基线与历史非官方 TS 包快照
 
 | 项 | 值 | 依据 |
 |---|---|---|
@@ -39,9 +39,9 @@
 | 官方最新 commit | `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` | `git rev-parse HEAD`；提交时间 `2026-12-17T19:31:37+08:00` |
 | 根版本 | `0.3.0-rc.4` | 上游根 `package.json` |
 | 最近 tag | `dsh-v0.3.0-rc.4` = `22a53e17f6b4c38096bfa655da76c46f2f9887b3` | 上游 tag 列表 |
-| 参照本体 | `dao-rust-handoff-2026-12-19.zip`；sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`；2026-12-19 | `sha256sum` |
-| 参照本体源提交 | `f021872327827989da576a8d7e58def98444ec55` 在公开仓库**不可达**（fetch exit 128 `not our ref`，commit 页 404） | 既有 T-B03 证据；本任务不编造其官方元数据，仅登记参照本体自述 |
-| 参照本体内容 | 9 个 TS 参照包均声明 `"license": "MIT"`；179 个源码文件、80 个 spec | 逐包解析 `package.json` 与文件扫描 |
+| 历史非官方 TS 包快照 | `dao-rust-handoff-2026-12-19.zip`；sha256 `bcee2666bcf997a1acbc3dcea5b8df3302d2622bd12a3b63b5a2f1d6f483163c`；2026-12-19 | `sha256sum` |
+| 历史非官方 TS 包快照源提交 | `f021872327827989da576a8d7e58def98444ec55` 在公开仓库**不可达**（fetch exit 128 `not our ref`，commit 页 404） | 既有 T-B03 证据；本任务不编造其官方元数据，仅登记历史非官方 TS 包快照自述 |
+| 历史非官方 TS 包快照内容 | 历史非官方 TS 包快照（9 个 TS 包）均声明 `"license": "MIT"`；179 个源码文件、80 个 spec | 逐包解析 `package.json` 与文件扫描 |
 
 ### 2.2 DSH 官方 LICENSE 历史（`git log --follow --format='%H %ad %s' --date=iso -- LICENSE`）
 
@@ -107,14 +107,14 @@ modification, are permitted provided that the following conditions are met:
 | # | 来源/对象 | 许可以及署名 | 在本仓库的用途/状态 | 结果 |
 |---|---|---|---|---|
 | A-01 | DeepSeek Harness 官方仓库（`9e7a095…`，`0.3.0-rc.4`，tag `22a53e17…`） | MIT（`Copyright (c) 2026 DeepSeek`）；BSD-3 时点 `b67e81ac…`（`Copyright (c) 2026, DeepSeek`） | 行为、契约与实现参照；本仓库包含基于 DSH 的派生部分（derived work）；`crates/core/dao-core/src/ledger/` 与 `src/cold/` 为 DSH 派生/对齐实现，已加文件头；`NOTICE` + `licenses/` 保留署名 | 通过（登记完整） |
-| A-02 | 参照本体（9 个 TS 参照包）压缩包 `dao-rust-handoff-2026-12-19.zip`（2026-12-19） | 9/9 个 TS 参照包 `package.json` 声明 MIT；无 GPL/AGPL/无许可证声明 | 行为与测试契约参照；未编译进 Rust workspace；`NOTICE` 保留来源 | 通过（有未决，见 §5） |
-| A-03 | DSH 上游 vendor 基础库：Cordis、Schemastery 等（仅 TS 参照包依赖） | MIT，`Copyright (c) 2021-present Shigma`；上游 commit 见其 `vendor/README.md` | 仅作为 TS 参照依赖出现；未复制进 Rust 工作区；`NOTICE` 保留署名 | 通过 |
-| A-04 | DSH 上游 `native/system`（BSD-3，`Copyright (c) 2026, node-addon-landlock-run contributors`） | BSD-3-Clause | 不在 9 个 TS 参照包与依赖链内；未复制、未引用；仅扫描记录 | 不触发署名义务；如后续引入须补登记 |
-| A-05 | 上游 `THIRD_PARTY_NOTICES.md` 中 `@deepseek-ai/libreoffice-kit`（MPL-2.0）等组件 | MPL-2.0 等 | 不在 9 个 TS 参照包的声明依赖/源码导入中；未借用 | 不触发；如后续借用须登记或隔离 |
-| A-06 | 第三方外部直接依赖（TS 参照包声明） | zod 4.6.6 MIT；`@modelcontextprotocol/server` 2.2.0 MIT；`@modelcontextprotocol/client` 2.2.0 MIT；react/react-dom 19.3.1 MIT；clsx 2.1.1 MIT；`@testing-library/react` 16.3.3 MIT | 仅参照包声明；Rust 工作区未引入运行时 npm 依赖（新增为 0） | 通过（署名与许可已登记） |
-| A-07 | GPL/AGPL/无许可证代码扫描 | — | 扫描参照本体源码/`package.json`（SPDX、Copyright、GPL/AGPL/LGPL/UNLICENSED 关键字）0 命中；直接声明依赖无 GPL/AGPL/无许可证 | 未发现需清理项 |
+| A-02 | 历史非官方 TS 包快照压缩包（9 个 TS 包） `dao-rust-handoff-2026-12-19.zip`（2026-12-19） | 9/9 历史非官方 TS 包 `package.json` 声明 MIT；无 GPL/AGPL/无许可证声明 | 行为与测试契约参照；未编译进 Rust workspace；`NOTICE` 保留来源 | 通过（有未决，见 §5） |
+| A-03 | DSH 上游 vendor 基础库：Cordis、Schemastery 等（仅历史非官方 TS 包依赖） | MIT，`Copyright (c) 2021-present Shigma`；上游 commit 见其 `vendor/README.md` | 仅作为 TS 参照依赖出现；未复制进 Rust 工作区；`NOTICE` 保留署名 | 通过 |
+| A-04 | DSH 上游 `native/system`（BSD-3，`Copyright (c) 2026, node-addon-landlock-run contributors`） | BSD-3-Clause | 不在历史非官方 TS 包快照（9 个 TS 包）与依赖链内；未复制、未引用；仅扫描记录 | 不触发署名义务；如后续引入须补登记 |
+| A-05 | 上游 `THIRD_PARTY_NOTICES.md` 中 `@deepseek-ai/libreoffice-kit`（MPL-2.0）等组件 | MPL-2.0 等 | 不在历史非官方 TS 包快照（9 个 TS 包）的声明依赖/源码导入中；未借用 | 不触发；如后续借用须登记或隔离 |
+| A-06 | 第三方外部直接依赖（历史非官方 TS 包声明） | zod 4.6.6 MIT；`@modelcontextprotocol/server` 2.2.0 MIT；`@modelcontextprotocol/client` 2.2.0 MIT；react/react-dom 19.3.1 MIT；clsx 2.1.1 MIT；`@testing-library/react` 16.3.3 MIT | 仅历史非官方 TS 包声明；Rust 工作区未引入运行时 npm 依赖（新增为 0） | 通过（署名与许可已登记） |
+| A-07 | GPL/AGPL/无许可证代码扫描 | — | 扫描历史非官方 TS 包快照源码/`package.json`（SPDX、Copyright、GPL/AGPL/LGPL/UNLICENSED 关键字）0 命中；直接声明依赖无 GPL/AGPL/无许可证 | 未发现需清理项 |
 
-**参照本体（9 个 TS 参照包）逐项结果**：
+**历史非官方 TS 包快照（9 个 TS 包）逐项结果**：
 
 | 包（`packages/experimental/`） | package.json license | 源码文件 | spec 文件 | 依赖（deps/peer/dev） | 结果 |
 |---|---|---:|---:|---|---|
@@ -129,7 +129,7 @@ modification, are permitted provided that the following conditions are met:
 | `dao-tier-b-preview` | MIT | 2 | 1 | 0/1/1 | 通过 |
 | **合计** | **9/9 MIT** | **179** | **80** | — | **通过** |
 
-补充核查：包源码导入的 `@deepseek-ai/*` 宿主包去重 46 个，在官方基线 `9e7a095…` 的 `package.json` 全部 `license: MIT`（46/46）；`@deepseek-ai/*` 源码导入未发现其他许可声明。源码内未发现 SPDX/Copyright 文件头（参照本体仅以 `package.json` 声明 MIT），已作为未决项记录（§5）。
+补充核查：包源码导入的 `@deepseek-ai/*` 宿主包去重 46 个，在官方基线 `9e7a095…` 的 `package.json` 全部 `license: MIT`（46/46）；`@deepseek-ai/*` 源码导入未发现其他许可声明。源码内未发现 SPDX/Copyright 文件头（历史非官方 TS 包快照仅以 `package.json` 声明 MIT），已作为未决项记录（§5）。
 
 ### 4.2 审计 B：版权头（职责分工）
 
@@ -168,16 +168,16 @@ modification, are permitted provided that the following conditions are met:
 - 完整逐包名称/版本/许可证表达式与判定以 `evidence/license-policy.log` 为准（单一事实源，本台账不再维护第二套包清单）；脚本退出码 0，`RESULT=PASS`，`pending_user_confirmation=true`。 【外部历史】
 - 许可证清单/拒绝族状态仍「待用户最终确认」（T-L04 本轮不要求签字/不做发布判定；历史 PENDING 留档外置）；本任务不改 `deny.toml`。
 
-#### C-2 TS 参照包依赖（参照本体 `package.json`，仅参照，不进入 Rust 构建）
+#### C-2 历史非官方 TS 包依赖（历史非官方 TS 包快照 `package.json`，仅参照，不进入 Rust 构建）
 
 | 类别 | 清单 | 结果 |
 |---|---|---|
-| 9 个 TS 参照包 | 均 `license: MIT`；直接依赖合计见 §4.1 逐包表 | 通过 |
+| 历史非官方 TS 包快照（9 个 TS 包） | 均 `license: MIT`；直接依赖合计见 §4.1 逐包表 | 通过 |
 | 宿主导包 | 源码/依赖涉及的 `@deepseek-ai/*` 去重 46 个，官方基线 `9e7a095…` 全部 MIT | 通过（46/46） |
 | 外部直接依赖（runtime） | `zod 4.6.6` MIT；`@modelcontextprotocol/server 2.2.0` MIT（npm registry 版本核验） | 通过 |
 | 外部直接依赖（dev） | `@modelcontextprotocol/client 2.2.0` MIT；`react 19.3.1` MIT；`react-dom 19.3.1` MIT；`clsx 2.1.1` MIT；`@testing-library/react 16.3.3` MIT | 通过 |
-| 未声明/传递依赖 | 1 处 spec 导入 `vitest` 未在参照本体 `package.json` 声明（依赖宿主根）；参照本体无 `pnpm-lock.yaml`，npm 传递依赖许可证不可核 | **未决（§5）** |
-| GPL/AGPL/无许可证 | 声明依赖与参照本体源码扫描未发现 | 未发现需清理项 |
+| 未声明/传递依赖 | 1 处 spec 导入 `vitest` 未在历史非官方 TS 包快照 `package.json` 声明（依赖宿主根）；历史非官方 TS 包快照无 `pnpm-lock.yaml`，npm 传递依赖许可证不可核 | **未决（§5）** |
+| GPL/AGPL/无许可证 | 声明依赖与历史非官方 TS 包快照源码扫描未发现 | 未发现需清理项 |
 | UI 新增运行时 npm 依赖 | Rust 重写不新增（0） | 通过 |
 
 ---
@@ -186,10 +186,10 @@ modification, are permitted provided that the following conditions are met:
 
 1. **许可证清单仍未获最终批准**：`deny.toml` 的白名单与 Rust 依赖许可结论沿用 T-L03（承接 T-B04 策略）的「待用户最终确认」；本任务不代替用户批准，也不构成法律意见。
 2. **当前为私有仓库（公开时点待定）**：本轮仅完成来源与许可工程登记；未获法律审查/批准；T-L04 本轮不要求签字/不做发布判定，不得宣称已获法律批准。
-3. **参照本体源提交不可达**：`f021872327827989da576a8d7e58def98444ec55` 在官方公开仓库不可达（既有证据：`git fetch` exit 128 `not our ref`、commit 页 404）；本台账只引用参照本体自述与文件内容，不编造其官方元数据，也无法独立核验其上游归属。
-4. **TS 参照包无 lockfile**：参照本体未包含 `pnpm-lock.yaml`/根 `package.json`，参照本体的 npm 传递依赖许可证与 `vitest` 归属未能逐项核验；如需完整依赖审计，需用户补充 lockfile 或待相关 TS 代码纳入可审计源后复核。
-5. **参照本体文件级版权头缺失**：9 个参照包仅在 `package.json` 声明 MIT，源码无逐文件版权头；参照本体为只读输入，未修改；本项目 Rust 实现头由 T-L03 v4 门禁/补齐提供，T-L01 仅登记核验。
-6. **上游非 MIT 第三方组件需按需登记**：官方上游存在 `native/system`（BSD-3，node-addon-landlock-run contributors）与 `@deepseek-ai/libreoffice-kit`（MPL-2.0）等组件，未进入 9 个 TS 参照包、未复制/引用；后续如借用须先登记并按合规要求处理。
+3. **历史非官方 TS 包快照源提交不可达**：`f021872327827989da576a8d7e58def98444ec55` 在官方公开仓库不可达（既有证据：`git fetch` exit 128 `not our ref`、commit 页 404）；本台账只引用历史非官方 TS 包快照自述与文件内容，不编造其官方元数据，也无法独立核验其上游归属。
+4. **历史非官方 TS 包无 lockfile**：历史非官方 TS 包快照未包含 `pnpm-lock.yaml`/根 `package.json`，历史非官方 TS 包快照的 npm 传递依赖许可证与 `vitest` 归属未能逐项核验；如需完整依赖审计，需用户补充 lockfile 或待相关 TS 代码纳入可审计源后复核。
+5. **历史非官方 TS 包快照文件级版权头缺失**：9 个历史非官方 TS 包仅在 `package.json` 声明 MIT，源码无逐文件版权头；历史非官方 TS 包快照为只读输入，未修改；本项目 Rust 实现头由 T-L03 v4 门禁/补齐提供，T-L01 仅登记核验。
+6. **上游非 MIT 第三方组件需按需登记**：官方上游存在 `native/system`（BSD-3，node-addon-landlock-run contributors）与 `@deepseek-ai/libreoffice-kit`（MPL-2.0）等组件，未进入历史非官方 TS 包快照（9 个 TS 包）、未复制/引用；后续如借用须先登记并按合规要求处理。
 7. **后续交付的增量扫描**：后续交付新增源文件由 T-L03 `scripts/check-spdx-headers.py` 动态门禁自动纳入；T-L01 只在需要时增量核验 own/dsh_derived 分类，不逐文件改头。
 8. **BSD-3 时点口径**：按用户 2026-12-20 授权，以 LICENSE 历史中最后一个 BSD-3 提交 `b67e81ac…` 原文记录；若用户后续改变对外登记口径，需同步更新 `NOTICE`、`licenses/DSH-BSD-3-Clause.txt` 与本台账。
 

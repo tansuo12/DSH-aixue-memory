@@ -14,7 +14,7 @@
 | 工件 | 内容 |
 |---|---|
 | 目标 | 将旧格式存储（domain v9–v12 逻辑表账本、独立 erasure/outbox 表转储、冷索引三表 SQLite、工作记忆/摘要、向量/别名向量、usage-counter、P2 快照、agent-state、forgetting proposals）一次性迁移到新 SQLite 格式（账本 `formatVersion = 1` / `domainVersion = 12` + 冷索引三表），提供 dry-run、备份、独占锁、计数/哈希校验、erasure 优先、幂等、失败不推进、回滚与反向导出。 |
-| 输入 | T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/synthetic`，只读参照）；参照本体 contracts/旧存储源码（只读）；T-I11/T-I22/T-I12/T-I16 及后续链上交付件；T-C01 契约基线。**真实旧数据夹具与旧存储布局说明缺失（外部硬阻塞）。** 【外部历史】 |
+| 输入 | T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/synthetic`，只读参照）；历史非官方 TS 包快照 contracts/旧存储源码（只读）；T-I11/T-I22/T-I12/T-I16 及后续链上交付件；T-C01 契约基线。**真实旧数据夹具与旧存储布局说明缺失（外部硬阻塞）。** 【外部历史】 |
 | 依赖 | T-I11、T-I22、T-I12（rev2 任务图）；工作区构建链含 T-I16、T-L03 v4、T-I14/T-I15/T-I23/T-I24/T-I25/T-I17。 |
 | 允许操作 | 在本地工作区新增 `dao-core::migration` 库、`dao-migrate` CLI、测试与 `docs/rust-rewrite/migration.md`；按补丁交付；不修改旧数据原文件（只读）；不引入通用迁移框架；不改主仓库根、不建分支/PR、不合并。 |
 | 验收条件 | ① 支持旧格式 v12 与 v9–v11 读取转化，erasure 规则先迁移且隐藏记录不可读，冲突/别名/outbox/容量语义保持；② dry-run 默认、失败不推进水位、备份/计数/哈希/幂等/反向导出/回滚测试通过，迁移错误码独立于 `MEMORY_*`；③ 合成夹具仅产出 **L2-受限** 证据并升级用户（真实夹具缺失）；④ 独立验证 T-V13 通过（由测试角色另行执行）。 |

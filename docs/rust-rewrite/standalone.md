@@ -15,7 +15,7 @@
 ## 0. 任务卡七项工件
 
 1. **目标**：实现 Rust 独立形态装配：严格 JSON 配置加载、真实账本/冷索引/向量/embedding 装配、MCP stdio 六工具集成（复用 T-I25/T-I24）、本地 RPC 服务入口（复用 T-I17 协议与传输）、CLI（`config validate`/`self-check`/`mcp`/`serve`/`migrate`/`verify`/`rollback`/`export`/`status`）；输出/错误/退出码符合契约。
-2. **输入**：T-I13、T-I16、T-I17、T-I25、T-C01、T-C02 §12、T-B00（历史基线参考）；参照本体 MCP/CLI 相关 spec（只读）。
+2. **输入**：T-I13、T-I16、T-I17、T-I25、T-C01、T-C02 §12、T-B00（历史基线参考）；历史非官方 TS 包快照 MCP/CLI 相关 spec（只读）。
 3. **依赖**：T-I13（独立前置补丁）、T-I16、T-I17、T-I25。
 4. **允许操作**：后端实现/测试/补丁；不引入 JS/YAML 引擎；不引入重型 CLI 库；不修改主仓库根、不合并。
 5. **验收条件**：见 §1 逐条对照。
