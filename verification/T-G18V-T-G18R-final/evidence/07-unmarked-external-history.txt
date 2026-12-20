@@ -1,0 +1,72 @@
+## 外部历史标记独立扫描（同一行或已标记围栏内视为已标记）
+== scripts/release-check.sh: total=20 marked=14 unmarked_TG18_snapshot=5 unmarked_other=1
+  verification/T-VL01R-license-release-reverify.md:55: | `T-L04/scripts/release-check.sh` | 取件记录 | `f526dafcd59d91827e7732e64d6324e7177a3edc725ca0a12dbd03bd57de30b5` | 41187 | 记录并匹配 |
+== scripts/check-doc-consistency.sh: total=15 marked=10 unmarked_TG18_snapshot=4 unmarked_other=1
+  verification/T-VL01R-license-release-reverify.md:58: | `T-L04/scripts/check-doc-consistency.sh` | 取件记录 | `906da16766971521bc99a3aa546e4f16cc911ee97f17c16eae259e08c4895b9c` | 5984 | 记录并匹配 |
+== USER-SIGNOFF.tsv: total=23 marked=21 unmarked_TG18_snapshot=2 unmarked_other=0
+== fixtures/rust-rewrite-real: total=19 marked=15 unmarked_TG18_snapshot=4 unmarked_other=0
+== evidence/: total=338 marked=284 unmarked_TG18_snapshot=13 unmarked_other=41
+  docs/deliveries/T-B01/env-baseline.md:739: 以下为 `<历史工作区>/setup/logs/` 原始证据文件（复制到交付目录 `evidence/` 后字节数与哈希一致）：
+  docs/deliveries/T-B03/dsh-baseline-recheck.md:293: - 手工步骤：仅需保证 `docs/rust-rewrite/` 目录存在；`evidence/` 为旁证，入仓可选（本卡按独立交付，未编入补丁）。
+  docs/deliveries/T-B04/workspace-skeleton.md:620: - `evidence/`：T-B04 的 `cargo-deny.log`、`cargo-deny-info.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.json`、`cargo-audit.exit`、`license-policy.log`、`license-policy.exit`、`license-samples.log`、`license-samples.exit`、`clean-apply.log`
+  docs/deliveries/T-I11/ledger-format.md:528: - `evidence/`（19 个文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`carg
+  docs/deliveries/T-I11/workspace-skeleton.md:458: - `evidence/`：`cargo-audit-json.exit`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit.log`、`cargo-check.exit`、`cargo-check.log`、`cargo-deny.exit`、`cargo-deny.log`、`cargo-test.exit`、`cargo-test.log`、`clean-apply.log`、`deps.exit`、`deps.log
+  docs/deliveries/T-I22/ledger-lifecycle.md:559: - `evidence/`：`env-versions.txt`、`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`、`sha256sums-clean.txt`
+  docs/deliveries/T-L02/T-L02-security-report.md:56: | `evidence/` | 交付目录 | 环境版本、干净应用、check/test、unsafe、SPDX 头、依赖预算、引用校验、行号审计、敏感信息扫描日志 |
+  docs/deliveries/T-L02/T-L02-security-report.md:152: 所有命令为本次独立执行并落盘于 `evidence/`；不引用他人“已通过”自述。
+  docs/deliveries/T-L03/report.md:46: - `evidence/`：原始命令输出与退出码（见 §5、§6、§8）。
+  docs/deliveries/T-L05/naming-consistency-report.md:317: | `docs/deliveries/T-L03/` | 存在：`report.md`、`workspace-skeleton.md`（43432B）、`T-L03-ci-gate.patch`（80485B，sha256 `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`）、`evidence/`、`FILES.tsv`、`SHA256SUMS.txt`（`sha256sum -c` 全 OK
+  docs/deliveries/T-L05/naming-consistency-report.md:641: scanned_markdown_files=28（排除 evidence/、T-L04/、T-L05/、DSH-DAO-Rust-task-graph-*.md）
+  docs/deliveries/T-V13/T-V13-migration-verify.md:63: | `FILES.tsv` 复算 | 34 行；逐项 bytes + SHA-256 错误 0；`evidence/` 文件数 32 |
+  docs/deliveries/T-V13/T-V13-migration-verify.md:214: | fmt/clippy | 未执行 | — | `rustup component list --installed` 仅 cargo/rustc/rust-std；`migration.md §9.7` 已声明组件未安装、未执行；交付 `evidence/` 无 fmt/clippy 记录 |
+  docs/deliveries/T-V13/T-V13-migration-verify.md:260: - 新 `FILES.tsv` 41 行、SHA 错误 0；`SHA256SUMS.txt` 42 行、错误 0；目录 43 文件，其中 `evidence/` 39 文件（旧件为 36 文件 / 32 证据）。新件复制到工作区后 `diff -qr` 一致。
+  docs/rust-rewrite/cold-index.md:154: 实际输出保存在交付目录 `evidence/`（`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`）；结论见本文件顶部与交付报告。
+  docs/rust-rewrite/ledger-format.md:560: - `evidence/`（19 个 T-I11 阶段历史证据文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audi
+  docs/rust-rewrite/ledger-lifecycle.md:559: - `evidence/`：`env-versions.txt`、`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`、`sha256sums-clean.txt`
+  docs/rust-rewrite/memory-core.md:204: 门禁（证据文件见 `evidence/`）：
+  docs/rust-rewrite/migration.md:142: ### 6.1 命令级示例与预期输出（节选，原始 JSON 见交付 `evidence/`）
+  docs/rust-rewrite/standalone.md:29: | 卡内验收项 | 落地与自检证据（原始日志见交付 `evidence/`） |
+  docs/rust-rewrite/standalone.md:252: 原始日志见 `evidence/`。
+  docs/rust-rewrite/tools-registry.md:156: | 补丁应用 | 干净空目录按基线链 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向 | 见交付 `evidence/`（正向与反向均 exit 0） |
+  docs/rust-rewrite/vectors-embedding.md:168: 门禁（证据见 `evidence/`）：
+  governance/T-G10/T-G10-core-migration-review.md:54: - T-V22 报告 §2 条件 7 核对 T-I22 文档 49 处反引号文件引用 0 处无法解析；本复核抽查 T-I22 文档中 `evidence/*` 路径全部存在于交付目录，T-I11 文档无幽灵引用（`clean-verify.log` 仅保留“已移除”说明）。
+  governance/T-G11/T-G11-governance-rescan-final-2026-12-20.md:28: > 核实方式：最终树重建（`<历史工作区>/work/final`）、静态代码/测试逐行核对、脚本/清单独立重跑；未重跑 `cargo check/test/deny/audit`（本沙箱无 `gcc/cc`，且用户明确无需重跑上一轮全部代码检查），测试执行结果引用交付 `evidence/` 与 T-V11 最终节（均按最终哈希核对）。
+  governance/T-G11/T-G11-governance-rescan-final-2026-12-20.md:63: - 同名文件冲突：权威 `workspace-skeleton.md` 仅存在于 `docs/deliveries/T-I11/`（36609B / `661742ea…`）；T-I10 仅保留历史补丁内旧文档并向 `SUPERSEDED.md` 指向权威，无同路径文件冲突。两目录中同名的 `evidence/*.log`、`FILES.tsv`、`SHA256SUMS.txt` 分属独立交付目录且 T-I10 已标 SUPERSEDED，不构成权威冲突。
+  governance/T-G11/T-G11-governance-rescan-final-2026-12-20.md:120: **未复跑项（透明声明）**：本沙箱无 `gcc/cc`，未独立重跑 `cargo check/test/deny/audit`；上述测试/审计结论基于交付 `evidence/`（`cargo-test.log` 22 passed/1 ignored、`cargo-deny.log` 四类 ok、`cargo-audit.log` 35 包 0 漏洞）与 T-V11 §8 独立记录，并与最终补丁/文档哈希交叉核对。本报告未修改任何交付物、契约基线、夹具、任务图或 T-V1
+  governance/T-G11/T-G11-governance-review.md:25: - **限制（不隐瞒）**：本复核沙箱无 `gcc`/`cc`（`gcc: command not found`、`linker cc not found`），**未能独立重跑 `cargo check`/`cargo test`/`cargo deny`/`cargo audit`**；相关结论引用交付 `evidence/` 与 T-V11 的独立执行记录，并标注“未见本沙箱复跑”。本报告不把“零命中检索”推断为“整体无漂移”。
+  governance/T-G11/T-G11-governance-review.md:226: 4. **未复跑测试**：本沙箱无 C 链接器，未能独立跑 `cargo test`；交付 21 passed 与 `cargo deny/audit` 结果仅来自 `evidence/` 与 T-V11 自述，建议在具备 gcc/cc 的验证环境按 T-V11 §5 再跑一次并留存新日志（尤其若 T-G11-02 的新文档被采纳）。
+  governance/T-V11/T-V11-ledger-verify.md:72: - `SHA256SUMS.txt` 19 条（补丁 1 + `ledger-format.md` 1 + `evidence/` 17），`sha256sum -c` 全部 `OK`，exit 0。
+  verification/T-V15-substrate-p2-verify.md:38: - 交付目录实际文件 19 个：`FILES.tsv`、`SHA256SUMS.txt` + 17 个受清单文件（含 `evidence/` 下 15 个日志，另 2 个为 patch 与说明 md）。
+  verification/T-V17-sidecar-verify.md:92: > 观察 O-1：任务描述称 `evidence/` 23 文件，实际 `evidence/` 为 20 份；`FILES.tsv` 22 数据行（20 证据 + md + patch），`SHA256SUMS.txt` 23 条（加 FILES.tsv）。口径差异仅计数，不影响完整性校验结果。
+  verification/T-V17-sidecar-verify.md:227: - **证据计数**：任务描述 `evidence/` 23 文件与实际 20 份不一致（见 O-1），不影响交付完整性。
+  verification/T-V24-tools-verify.md:262: | D-05 | 信息（证据备注） | 交付 `evidence/` 中 `clean-apply.log` 等记录了实现者环境路径 `<历史工作区>/ti24/...`；本次在独立路径复跑得到相同结果（4.1） | 不修 |
+  verification/T-V25-mcp-verify.md:7: | 被验对象 | `docs/deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 104403B / `14034e05e98a8f4f958652507c0fa528eb11663d69d0659b6b180370baa3311e`；文档 `mcp-tools.md` 22953B / `9f549ca68d6dd3ceabc52befa77517143776de6fac403d4da851ab149b4a6b32`；`FILES.t
+  verification/T-V25-mcp-verify.md:214: | D-07 | 信息 | 交付 `evidence/` 日志含实现环境 `<历史工作区>/...` 路径；本次独立复跑得到相同计数与门禁结果。 | `delivery-integrity.log` | 不修；证据备注 |
+  verification/T-VL01-license-release-verify.md:396: 1. **T-L04 所有者**：将 `release-checklist.md` 与 `release-check.sh` 的期望哈希/字节数更新为当前 T-L03 v3（`019cea4b…`/110932B）与 T-L01（`eb5e76cc…`/44511B）；更新计数（69/46/23、256/97/86）与 CI/C2-11 描述；在当前共享件上重跑 `release-check.sh` 并更新 `evidence/*`；确保旧哈希仅出现在明确的失效说明中。
+  verification/T-VL01R-incremental-reverify.md:90: - **T-L04 目录（含 `evidence/`，13 个旧哈希模式）全部 0 命中**：`eb5e76cc`、`3808da26`、`43d98031`、`3d7bf4dd`、`1c6ddf61`、`e33e5387`、`a2801ef9`、`9041de67`、`b98470f1`、`35104ba8`、`85833e00`、`3cfe58e6`、`c5e73ea6` → hits=0。当前新哈希在 T-L04 文档/脚本/证据中命中齐全。
+== deliveries/: total=292 marked=252 unmarked_TG18_snapshot=12 unmarked_other=28
+  README.md:47: │   ├── deliveries/                    # 各任务卡交付文档归档（T-*/…）
+  docs/deliveries/T-B05/windows-build-test-checklist.md:30: $DELIVERY = 'C:\dao-rust\delivery'          # 从共享目录整份拷贝的 deliveries/ 根
+  docs/deliveries/T-B05/windows-build-test-checklist.md:225: > T-B04 编写时清点：`deliveries/` 现存 `T-B01`、`T-B02`、`T-C01`、`T-C02`、`T-I10`、`T-I11`、`T-I22`，无 `T-B04`。P-04 在补丁未就位时**只能记 `blocked`**，不得跳过、不得用旧 `deny.toml` 冒充 T-B04 终态。
+  docs/deliveries/T-I25/mcp-tools.md:7: | 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24），均以 `deliveries/` 当前件为准 |
+  docs/deliveries/T-L03/report.md:60: 1. 准备基线链补丁并依次应用：T-I10、T-I11、T-I22、T-I12、T-I16，再应用本补丁；基线补丁直接从各自 `deliveries/` 取当前件。
+  docs/deliveries/T-L04/release-checklist.md:15: | 口径 | 用户派单正文优先；任务卡原文与派单冲突处按派单正文；术语以 `docs/rust-rewrite/dsh-official-baseline.md` 为准（9 包整体为**历史非官方 TS 包快照**，单包为**历史非官方 TS 包 `<pkg>`**，压缩包为**历史非官方 TS 包快照压缩包**；官方无 memory/vector 一等 TS 包，记忆/向量按现有 Rust 基线自证）；路径 `deliveries/<任务>/` |
+  docs/deliveries/T-L04/release-checklist.md:55: 前置：Linux x86_64；`rustc/cargo 1.100.1`、`cargo-deny 0.22.3`、`cargo-audit 0.23.0`、`python3`、`gcc`/`make`、`git`。`--deliveries` 指向外部 `deliveries/` 根；`--docs` 指向与其同级的 `docs/`。
+  docs/deliveries/T-L04/release-checklist.md:109: | 步 | 补丁文件（`deliveries/` 下相对路径） | 当前哈希（SHA-256） | 当前状态 | 说明 |
+  docs/deliveries/T-L04/release-checklist.md:280: 统一口径：**术语按 `docs/rust-rewrite/dsh-official-baseline.md`（2026-12-20 官方基线修正）**：9 包整体称「历史非官方 TS 包快照」（需要数量时「历史非官方 TS 包快照（9 个 TS 包）」），单包称「历史非官方 TS 包 `<pkg>`」，压缩包称「历史非官方 TS 包快照压缩包」；官方 DSH 无 memory/vector 一等 TS 包（npm `@deepseek-ai/dsh-memory`、`dsh
+  docs/deliveries/T-L04/release-checklist.md:364: **路径口径（D4-02，119 行 / 22 文件）：** 主要是文档内嵌历史共享盘/本地沙箱绝对路径（已占位 `<历史工作区>/...`）（不是 `deliveries/<任务>/` 相对口径）；集中文件：
+  docs/deliveries/T-L04/release-checklist.md:402: **路径例外：** `docs/deliveries/T-B05/windows-build-test-checklist.md` 的 `C:\dao-rust\delivery` 是 Windows 本机 staging 拷贝根（1 处，脚本记 exception）；建议 T-B05 Owner 在该节注明 `$DELIVERY` 对应 `deliveries/` 根，不作为硬失败。
+  docs/deliveries/T-L05/naming-consistency-report.md:82: for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUMS.txt >/dev/null && echo "$d OK"); done
+  docs/deliveries/T-L05/naming-consistency-report.md:611: | **T-L05-05** | **闭合（附口径纠正）** | 当前 `T-L03/workspace-skeleton.md:10,16,141` 已为 **5 个成员 crate**、`workspace_members=5`、lock 36 包（5 工作区+31 外部）；全链独立应用后 `Cargo.toml` 成员 5 个（`dao-core`、`dao-config`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-sta
+  docs/deliveries/T-L05/naming-consistency-report.md:741: ## R4.2 全量重扫：四根目录（`deliveries/`、`docs/`、`verification/`、`governance/`）
+  docs/deliveries/T-L05/naming-consistency-report.md:745: - 文件范围：`deliveries/`、`docs/`、`verification/`、`governance/` 全部文件；本轮共遍历 **1069 个文件**，其中 **1058 个 UTF-8 文本文件**（二进制/无权限/非 UTF-8 跳过；无 `.zip` 命中）。
+  docs/rust-rewrite/memory-core.md:7: | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveri
+  docs/rust-rewrite/substrate-p2-forgetting.md:7: | 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，含 SPDX 头门禁；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）→ T-I14 记忆核心（`650d533f…`，已通过 T-V14 复验）；**本行为 T-I15 阶段交付时快照，当前 8 成员发布链见 `license-provenance
+  docs/rust-rewrite/tools-registry.md:7: | 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（修订件）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）；**本行为 T-I24 补丁应用基线（止于 T-I23），当前 8 成员发布链见 `license-provenance.md` 基线起点**，均以 `deliveries/` 当前件为准
+  docs/rust-rewrite/workspace-skeleton.md:8: | 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 |
+  docs/rust-rewrite/workspace-skeleton.md:458: 夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。历史链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4）的补丁应用步骤与日志保留在各自 `deliveries/` 供追溯，不再
+  docs/rust-rewrite/workspace-skeleton.md:496: 或丢弃干净验证目录。历史链补丁回滚见各 `deliveries/` 历史补丁。
+  docs/rust-rewrite/workspace-skeleton.md:528: T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`（T-I10 已标 SUPERSEDED）。
+  docs/rust-rewrite/workspace-skeleton.md:547: 历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+  verification/T-VL01-license-release-verify.md:86: 在全新 `mktemp -d` + `git init -q` 空仓库中，逐补丁校验 SHA-256 后执行 `git apply --check` → `git apply`；T-I14 为待交付槽位，按派单跳过并注明（当前 `deliveries/` 无 T-I14）。
+  verification/T-VL01R-license-release-reverify.md:85: 验证期间共享盘 `deliveries/` 新增/更新了**不在本次冻结哈希清单内**的内容：

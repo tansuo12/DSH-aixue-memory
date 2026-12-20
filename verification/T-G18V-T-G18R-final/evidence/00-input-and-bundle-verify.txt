@@ -1,0 +1,53 @@
+## 输入包校验 2026-12-20T21:24:48+08:00
++ (cd T-G18V && sha256sum -c SHA256SUMS.txt)
+ci-logs/50622078598/extracted/linux-x64/9_SPDX header existence gate.txt: OK
+ci-logs/50622078598/extracted/linux-x64/system.txt: OK
+MANIFEST.txt: OK
+T-G18V-baseline-and-fixes.bundle: OK
+T-G18V sha256_ok=30 failed=0
++ (cd T-G18R && sha256sum -c SHA256SUMS.txt)
+MANIFEST.txt: OK
+T-G18R-fix-branch.bundle: OK
+T-G18R-fix-report.md: OK
+T-G18R sha256_ok=3 failed=0
++ git bundle verify (T-G18V)
+/trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18V/T-G18V-baseline-and-fixes.bundle is okay
+The bundle contains these 4 refs:
+6be44566bb9477b7ea39241e0722de756df6cfe6 refs/heads/main
+78a681fd26d0fe7466f0423221c11c4ab0a8475c refs/remotes/origin/trae/agent-dfb1bbdcad79679a
+06d6f1cfc4709bf1abf7ebd514a07e52880f08d6 refs/remotes/origin/trae/agent-4b1b6e0bee5dec50
+a67e91cb243bb8479d962558d1c49cb83c79babf refs/remotes/origin/trae/agent-Fel7W2
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
++ git bundle verify (T-G18R)
+/trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18R/T-G18R-fix-branch.bundle is okay
+The bundle contains these 2 refs:
+6be44566bb9477b7ea39241e0722de756df6cfe6 refs/heads/main
+0a401db4dc22d63abdcf969bbafc157be5bdc582 refs/heads/trae/agent-g18r-fix
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
++ git for-each-ref (temp offline repo)
+refs/heads/main 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/remotes/tg18r/agent-g18r-fix 0a401db4dc22d63abdcf969bbafc157be5bdc582
+refs/remotes/tg18v/trae/agent-4b1b6e0bee5dec50 06d6f1cfc4709bf1abf7ebd514a07e52880f08d6
+refs/remotes/tg18v/trae/agent-Fel7W2 a67e91cb243bb8479d962558d1c49cb83c79babf
+refs/remotes/tg18v/trae/agent-dfb1bbdcad79679a 78a681fd26d0fe7466f0423221c11c4ab0a8475c
++ git worktree list (temp offline repo)
+worktree /tmp/tg18r-verify
+HEAD 0000000000000000000000000000000000000000
+branch refs/heads/master
+worktree /tmp/tg18r-wt/4b1b
+HEAD 06d6f1cfc4709bf1abf7ebd514a07e52880f08d6
+detached
+worktree /tmp/tg18r-wt/Fel7W2
+HEAD a67e91cb243bb8479d962558d1c49cb83c79babf
+detached
+worktree /tmp/tg18r-wt/baseline
+HEAD 6be44566bb9477b7ea39241e0722de756df6cfe6
+detached
+worktree /tmp/tg18r-wt/dfb1bb
+HEAD 78a681fd26d0fe7466f0423221c11c4ab0a8475c
+detached
+worktree /tmp/tg18r-wt/g18r
+HEAD 0a401db4dc22d63abdcf969bbafc157be5bdc582
+detached

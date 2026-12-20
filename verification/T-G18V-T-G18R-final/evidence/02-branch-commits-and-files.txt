@@ -1,0 +1,206 @@
+## 分支提交与文件清单 2026-12-20T21:24:55+08:00
+===== tg18v/trae/agent-dfb1bbdcad79679a
+commit=78a681fd26d0fe7466f0423221c11c4ab0a8475c
+parents=6be44566bb9477b7ea39241e0722de756df6cfe6
+author=traeagent
+date=2026-12-20 19:37:27 +0800
+subject=feat: update workspace
+merge-base=6be44566bb9477b7ea39241e0722de756df6cfe6
+--- diff --stat main..tg18v/trae/agent-dfb1bbdcad79679a
+ .../T-G18-pushed-baseline-review-2026-12-20.md     | 492 +++++++++++++++++++++
+ 1 file changed, 492 insertions(+)
+--- diff --name-status main..tg18v/trae/agent-dfb1bbdcad79679a
+A	governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md
+===== tg18v/trae/agent-4b1b6e0bee5dec50
+commit=06d6f1cfc4709bf1abf7ebd514a07e52880f08d6
+parents=6be44566bb9477b7ea39241e0722de756df6cfe6
+author=traeagent
+date=2026-12-20 19:49:01 +0800
+subject=feat: update workspace
+merge-base=6be44566bb9477b7ea39241e0722de756df6cfe6
+--- diff --stat main..tg18v/trae/agent-4b1b6e0bee5dec50
+ docs/rust-rewrite/ledger-format.md      | 138 ++++++++------
+ docs/rust-rewrite/workspace-skeleton.md | 325 ++++++++++++++++----------------
+ 2 files changed, 246 insertions(+), 217 deletions(-)
+--- diff --name-status main..tg18v/trae/agent-4b1b6e0bee5dec50
+M	docs/rust-rewrite/ledger-format.md
+M	docs/rust-rewrite/workspace-skeleton.md
+===== tg18v/trae/agent-Fel7W2
+commit=a67e91cb243bb8479d962558d1c49cb83c79babf
+parents=6be44566bb9477b7ea39241e0722de756df6cfe6
+author=traeagent
+date=2026-12-20 19:58:19 +0800
+subject=docs: 修复 T-G18 中低优先文档事实（G18-04/05/06/08/12）
+merge-base=6be44566bb9477b7ea39241e0722de756df6cfe6
+--- diff --stat main..tg18v/trae/agent-Fel7W2
+ .gitignore                                   | 15 +++++++
+ README.md                                    | 59 ++++++++++++++++++----------
+ SECURITY.md                                  | 10 ++---
+ docs/rust-rewrite/config-extensions.md       | 12 +++---
+ docs/rust-rewrite/ledger-lifecycle.md        | 20 +++++-----
+ docs/rust-rewrite/memory-core.md             |  6 +--
+ docs/rust-rewrite/migration.md               |  8 ++--
+ docs/rust-rewrite/sidecar-ipc.md             |  2 +-
+ docs/rust-rewrite/substrate-p2-forgetting.md |  2 +-
+ docs/rust-rewrite/tools-registry.md          |  2 +-
+ docs/rust-rewrite/vectors-embedding.md       |  2 +-
+ 11 files changed, 86 insertions(+), 52 deletions(-)
+--- diff --name-status main..tg18v/trae/agent-Fel7W2
+M	.gitignore
+M	README.md
+M	SECURITY.md
+M	docs/rust-rewrite/config-extensions.md
+M	docs/rust-rewrite/ledger-lifecycle.md
+M	docs/rust-rewrite/memory-core.md
+M	docs/rust-rewrite/migration.md
+M	docs/rust-rewrite/sidecar-ipc.md
+M	docs/rust-rewrite/substrate-p2-forgetting.md
+M	docs/rust-rewrite/tools-registry.md
+M	docs/rust-rewrite/vectors-embedding.md
+===== tg18r/agent-g18r-fix
+commit=0a401db4dc22d63abdcf969bbafc157be5bdc582
+parents=96cf09e8fad4b90196cf8cb08fcada3283d74b6d
+author=traeagent
+date=2026-12-20 21:13:48 +0800
+subject=docs: 补充 T-G18R 官方 DSH 对照面修正报告
+merge-base=6be44566bb9477b7ea39241e0722de756df6cfe6
+--- diff --stat main..tg18r/agent-g18r-fix
+ .gitignore                                         |  15 +
+ NOTICE                                             |  12 +-
+ README.md                                          |  64 ++-
+ SECURITY.md                                        |  12 +-
+ docs/deliveries/T-B01/env-baseline.md              | 112 ++---
+ docs/deliveries/T-B02/fixtures-manifest.md         |  50 ++-
+ docs/deliveries/T-B03/dsh-baseline-recheck.md      | 128 +++---
+ docs/deliveries/T-B04/workspace-skeleton.md        |  53 +--
+ .../T-B05/windows-build-test-checklist.md          |  54 +--
+ docs/deliveries/T-C01/contract-baseline.md         | 100 ++---
+ docs/deliveries/T-C02/ui-contract-baseline.md      |  16 +-
+ docs/deliveries/T-G18R/T-G18R-fix-report.md        | 306 +++++++++++++
+ docs/deliveries/T-I10/SUPERSEDED.md                |   4 +-
+ docs/deliveries/T-I11/ledger-format.md             |  36 +-
+ docs/deliveries/T-I11/workspace-skeleton.md        |  48 +-
+ docs/deliveries/T-I16/config-extensions.md         |  71 +--
+ docs/deliveries/T-I22/ledger-lifecycle.md          |  48 +-
+ docs/deliveries/T-I25/mcp-tools.md                 |  46 +-
+ docs/deliveries/T-L02/T-L02-security-report.md     |  72 +--
+ docs/deliveries/T-L03/report.md                    |  96 ++--
+ docs/deliveries/T-L04/release-checklist.md         | 403 +++++++++--------
+ docs/deliveries/T-L05/naming-consistency-report.md | 416 ++++++++---------
+ docs/deliveries/T-V13/T-V13-migration-verify.md    |  26 +-
+ .../T-V16R/T-V16R-config-extensions-reverify.md    |  30 +-
+ docs/deliveries/T-V23/T-V23-vectors-verify.md      |  69 +--
+ docs/rust-rewrite/cold-index.md                    |  18 +-
+ docs/rust-rewrite/config-extensions.md             |  81 ++--
+ docs/rust-rewrite/dsh-official-baseline.md         | 107 +++++
+ docs/rust-rewrite/ledger-format.md                 | 168 ++++---
+ docs/rust-rewrite/ledger-lifecycle.md              |  70 +--
+ docs/rust-rewrite/license-provenance.md            |  78 ++--
+ docs/rust-rewrite/mcp-tools.md                     |   8 +-
+ docs/rust-rewrite/memory-core.md                   |  30 +-
+ docs/rust-rewrite/migration.md                     |  19 +-
+ docs/rust-rewrite/sidecar-ipc.md                   |  18 +-
+ docs/rust-rewrite/standalone.md                    |   8 +-
+ docs/rust-rewrite/substrate-p2-forgetting.md       |  22 +-
+ docs/rust-rewrite/tools-registry.md                |  24 +-
+ docs/rust-rewrite/vectors-embedding.md             |  28 +-
+ docs/rust-rewrite/workspace-skeleton.md            | 329 +++++++-------
+ ...T-G10-core-migration-rescan-final-2026-12-20.md |   6 +-
+ governance/T-G10/T-G10-core-migration-review.md    |  14 +-
+ .../T-G10/T-G10-final-closure-review-2026-12-20.md |   4 +-
+ .../T-G11-governance-doc-review-2026-12-20.md      |  24 +-
+ .../T-G11-governance-rescan-final-2026-12-20.md    |  37 +-
+ governance/T-G11/T-G11-governance-review.md        |  48 +-
+ .../T-G18-pushed-baseline-review-2026-12-20.md     | 492 +++++++++++++++++++++
+ .../T-G20/T-G20-governance-rescan-2026-12-20.md    |  18 +-
+ governance/T-G20/T-G20-governance-review.md        |  28 +-
+ governance/T-V03/T-V03-fixtures-verify.md          |  34 +-
+ governance/T-V04/T-V04-env-baseline-verify.md      |  81 ++--
+ .../T-V10/T-V10-workspace-skeleton-verify.md       |  32 +-
+ governance/T-V11/T-V11-ledger-verify.md            | 124 +++---
+ governance/T-V22/T-V22-ledger-lifecycle-verify.md  |  28 +-
+ verification/T-V15-substrate-p2-verify.md          |  46 +-
+ verification/T-V17-sidecar-verify.md               |  19 +-
+ verification/T-V18-standalone-verify.md            |  26 +-
+ verification/T-V24-tools-verify.md                 |  27 +-
+ verification/T-V25-mcp-verify.md                   |  32 +-
+ verification/T-VL01-license-release-verify.md      |  88 ++--
+ verification/T-VL01R-final-minimal.md              |   8 +-
+ verification/T-VL01R-incremental-reverify.md       |  14 +-
+ verification/T-VL01R-license-release-reverify.md   |  28 +-
+ 63 files changed, 2791 insertions(+), 1762 deletions(-)
+--- diff --name-status main..tg18r/agent-g18r-fix
+M	.gitignore
+M	NOTICE
+M	README.md
+M	SECURITY.md
+M	docs/deliveries/T-B01/env-baseline.md
+M	docs/deliveries/T-B02/fixtures-manifest.md
+M	docs/deliveries/T-B03/dsh-baseline-recheck.md
+M	docs/deliveries/T-B04/workspace-skeleton.md
+M	docs/deliveries/T-B05/windows-build-test-checklist.md
+M	docs/deliveries/T-C01/contract-baseline.md
+M	docs/deliveries/T-C02/ui-contract-baseline.md
+A	docs/deliveries/T-G18R/T-G18R-fix-report.md
+M	docs/deliveries/T-I10/SUPERSEDED.md
+M	docs/deliveries/T-I11/ledger-format.md
+M	docs/deliveries/T-I11/workspace-skeleton.md
+M	docs/deliveries/T-I16/config-extensions.md
+M	docs/deliveries/T-I22/ledger-lifecycle.md
+M	docs/deliveries/T-I25/mcp-tools.md
+M	docs/deliveries/T-L02/T-L02-security-report.md
+M	docs/deliveries/T-L03/report.md
+M	docs/deliveries/T-L04/release-checklist.md
+M	docs/deliveries/T-L05/naming-consistency-report.md
+M	docs/deliveries/T-V13/T-V13-migration-verify.md
+M	docs/deliveries/T-V16R/T-V16R-config-extensions-reverify.md
+M	docs/deliveries/T-V23/T-V23-vectors-verify.md
+M	docs/rust-rewrite/cold-index.md
+M	docs/rust-rewrite/config-extensions.md
+A	docs/rust-rewrite/dsh-official-baseline.md
+M	docs/rust-rewrite/ledger-format.md
+M	docs/rust-rewrite/ledger-lifecycle.md
+M	docs/rust-rewrite/license-provenance.md
+M	docs/rust-rewrite/mcp-tools.md
+M	docs/rust-rewrite/memory-core.md
+M	docs/rust-rewrite/migration.md
+M	docs/rust-rewrite/sidecar-ipc.md
+M	docs/rust-rewrite/standalone.md
+M	docs/rust-rewrite/substrate-p2-forgetting.md
+M	docs/rust-rewrite/tools-registry.md
+M	docs/rust-rewrite/vectors-embedding.md
+M	docs/rust-rewrite/workspace-skeleton.md
+M	governance/T-G10/T-G10-core-migration-rescan-final-2026-12-20.md
+M	governance/T-G10/T-G10-core-migration-review.md
+M	governance/T-G10/T-G10-final-closure-review-2026-12-20.md
+M	governance/T-G11/T-G11-governance-doc-review-2026-12-20.md
+M	governance/T-G11/T-G11-governance-rescan-final-2026-12-20.md
+M	governance/T-G11/T-G11-governance-review.md
+A	governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md
+M	governance/T-G20/T-G20-governance-rescan-2026-12-20.md
+M	governance/T-G20/T-G20-governance-review.md
+M	governance/T-V03/T-V03-fixtures-verify.md
+M	governance/T-V04/T-V04-env-baseline-verify.md
+M	governance/T-V10/T-V10-workspace-skeleton-verify.md
+M	governance/T-V11/T-V11-ledger-verify.md
+M	governance/T-V22/T-V22-ledger-lifecycle-verify.md
+M	verification/T-V15-substrate-p2-verify.md
+M	verification/T-V17-sidecar-verify.md
+M	verification/T-V18-standalone-verify.md
+M	verification/T-V24-tools-verify.md
+M	verification/T-V25-mcp-verify.md
+M	verification/T-VL01-license-release-verify.md
+M	verification/T-VL01R-final-minimal.md
+M	verification/T-VL01R-incremental-reverify.md
+M	verification/T-VL01R-license-release-reverify.md
+===== T-G18R ancestry / thread checks
+main=6be44566bb9477b7ea39241e0722de756df6cfe6
+g18r=0a401db4dc22d63abdcf969bbafc157be5bdc582
+merge_commits=0
+non_doc_config_files=0
+total_changed_files=63
+diff_check_exit=0
+cherry_pick_report_blob_equal=yes
+317282e_vs_06d6f1c_diff_bytes=0
+6ce1167_vs_a67e91c_diff_bytes=0
+T_G18_report_blob_at_g18r_tip=a926b1fa270e94c2392addc235000860feb1a2ac

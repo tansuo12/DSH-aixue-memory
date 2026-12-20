@@ -1,0 +1,40 @@
+## CI 原始日志独立解析 2026-12-20T21:24:51+08:00
+===== run 50618365638
++ system.txt job ref
+2026-12-20T11:19:31.1440000Z Job defined at: tansuo12/DSH-aixue-memory/.github/workflows/ci.yml@refs/heads/main
++ checkout ref & git log -1
+2026-12-20T11:19:41.2217408Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-20T11:19:41.2681908Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T11:19:41.2712197Z 6be44566bb9477b7ea39241e0722de756df6cfe6
++ canonical full log 0_linux-x64.txt test result parse
+suites=74 passed=519 failed=0 ignored=1
+===== run 50620086689
++ system.txt job ref
+2026-12-20T11:37:32.0800000Z Job defined at: tansuo12/DSH-aixue-memory/.github/workflows/ci.yml@refs/heads/trae/agent-dfb1bbdcad79679a
++ checkout ref & git log -1
+2026-12-20T11:37:45.7538229Z [command]/usr/bin/git checkout --progress --force -B trae/agent-dfb1bbdcad79679a refs/remotes/origin/trae/agent-dfb1bbdcad79679a
+2026-12-20T11:37:45.8072705Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T11:37:45.8085243Z 78a681fd26d0fe7466f0423221c11c4ab0a8475c
++ canonical full log 0_linux-x64.txt test result parse
+suites=74 passed=519 failed=0 ignored=1
+===== run 50621197194
++ system.txt job ref
+2026-12-20T11:49:06.0640000Z Job defined at: tansuo12/DSH-aixue-memory/.github/workflows/ci.yml@refs/heads/trae/agent-4b1b6e0bee5dec50
++ checkout ref & git log -1
+2026-12-20T11:49:16.5985146Z [command]/usr/bin/git checkout --progress --force -B trae/agent-4b1b6e0bee5dec50 refs/remotes/origin/trae/agent-4b1b6e0bee5dec50
+2026-12-20T11:49:16.6544553Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T11:49:16.6569804Z 06d6f1cfc4709bf1abf7ebd514a07e52880f08d6
++ canonical full log 0_linux-x64.txt test result parse
+suites=74 passed=519 failed=0 ignored=1
+===== run 50622078598
++ system.txt job ref
+2026-12-20T11:58:26.5600000Z Job defined at: tansuo12/DSH-aixue-memory/.github/workflows/ci.yml@refs/heads/trae/agent-Fel7W2
++ checkout ref & git log -1
+2026-12-20T11:58:36.6387736Z [command]/usr/bin/git checkout --progress --force -B trae/agent-Fel7W2 refs/remotes/origin/trae/agent-Fel7W2
+2026-12-20T11:58:36.6917246Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T11:58:36.6976711Z a67e91cb243bb8479d962558d1c49cb83c79babf
++ canonical full log 0_linux-x64.txt test result parse
+suites=74 passed=519 failed=0 ignored=1
++ 6_cargo test.txt step log test result parse (dedup source)
+suites=74 passed=519 failed=0 ignored=1
+--- note: 4 个 run 的负向许可证校验步骤中出现的 licenses FAILED 属 test-license-policy.sh 预期负向证明；见 50618365638 日志 line 2274 附近：optional GPL / copyleft samples must fail, RESULT=REJECT/PASS。

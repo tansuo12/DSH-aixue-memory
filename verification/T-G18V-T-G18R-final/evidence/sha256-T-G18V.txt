@@ -1,0 +1,30 @@
+ci-logs/50618365638/50618365638.zip: OK
+ci-logs/50618365638/extracted/0_linux-x64.txt: OK
+ci-logs/50618365638/extracted/linux-x64/system.txt: OK
+ci-logs/50620086689/50620086689.zip: OK
+ci-logs/50620086689/extracted/0_linux-x64.txt: OK
+ci-logs/50620086689/extracted/linux-x64/system.txt: OK
+ci-logs/50621197194/50621197194.zip: OK
+ci-logs/50621197194/extracted/0_linux-x64.txt: OK
+ci-logs/50621197194/extracted/linux-x64/system.txt: OK
+ci-logs/50622078598/50622078598.zip: OK
+ci-logs/50622078598/extracted/0_linux-x64.txt: OK
+ci-logs/50622078598/extracted/linux-x64/10_Install audit tools.txt: OK
+ci-logs/50622078598/extracted/linux-x64/11_License policy (SPDX whitelist + copyleft rejection config, all features).txt: OK
+ci-logs/50622078598/extracted/linux-x64/12_License policy negative proof (copyleft rejected, MIT accepted, optional feature).txt: OK
+ci-logs/50622078598/extracted/linux-x64/13_cargo-deny (advisories, bans, licenses, sources, all features).txt: OK
+ci-logs/50622078598/extracted/linux-x64/14_cargo-audit.txt: OK
+ci-logs/50622078598/extracted/linux-x64/1_Set up job.txt: OK
+ci-logs/50622078598/extracted/linux-x64/28_Post Run actions_checkout@v4.txt: OK
+ci-logs/50622078598/extracted/linux-x64/29_Complete job.txt: OK
+ci-logs/50622078598/extracted/linux-x64/2_Run actions_checkout@v4.txt: OK
+ci-logs/50622078598/extracted/linux-x64/3_Install pinned Rust toolchain.txt: OK
+ci-logs/50622078598/extracted/linux-x64/4_Show toolchain.txt: OK
+ci-logs/50622078598/extracted/linux-x64/5_cargo check.txt: OK
+ci-logs/50622078598/extracted/linux-x64/6_cargo test.txt: OK
+ci-logs/50622078598/extracted/linux-x64/7_Dependency budget.txt: OK
+ci-logs/50622078598/extracted/linux-x64/8_Unsafe policy.txt: OK
+ci-logs/50622078598/extracted/linux-x64/9_SPDX header existence gate.txt: OK
+ci-logs/50622078598/extracted/linux-x64/system.txt: OK
+MANIFEST.txt: OK
+T-G18V-baseline-and-fixes.bundle: OK

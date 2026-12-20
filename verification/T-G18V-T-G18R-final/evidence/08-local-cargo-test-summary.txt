@@ -1,0 +1,36 @@
+## 本地独立 cargo test 摘要 2026-12-20T21:25:45+08:00
+===== baseline
+6be44566bb9477b7ea39241e0722de756df6cfe6
+rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1
+EXIT=0
+before: ## HEAD (no branch)
+after: ## HEAD (no branch)
+===== dfb1bb
+78a681fd26d0fe7466f0423221c11c4ab0a8475c
+rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1
+EXIT=0
+before: ## HEAD (no branch)
+after: ## HEAD (no branch)
+===== 4b1b
+06d6f1cfc4709bf1abf7ebd514a07e52880f08d6
+rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1
+EXIT=0
+before: ## HEAD (no branch)
+after: ## HEAD (no branch)
+===== Fel7W2
+a67e91cb243bb8479d962558d1c49cb83c79babf
+rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1
+EXIT=0
+before: ## HEAD (no branch)
+after: ## HEAD (no branch)
+===== g18r
+0a401db4dc22d63abdcf969bbafc157be5bdc582
+rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1
+EXIT=0
+before: ## HEAD (no branch)
+after: ## HEAD (no branch)

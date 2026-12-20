@@ -1,0 +1,3 @@
+MANIFEST.txt: OK
+T-G18R-fix-branch.bundle: OK
+T-G18R-fix-report.md: OK

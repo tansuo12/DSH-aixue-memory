@@ -1,0 +1,85 @@
+## T-G18V 修复声称核对 2026-12-20T21:25:06+08:00
+===== G18-01 (06d6f1c @ /tmp/tg18r-wt/4b1b)
+-- stale pattern grep (expect empty)
+(empty)
+-- current metrics in doc
+10:| 结论 | 当前基线（根提交 `6be4456`）workspace 含 **8 个成员 crate**；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤60**、UI 新增运行时 npm 依赖 **0**。基线实测（易变计数以 CI 输出为准）：第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**16**（直接 3 + 纯传递 13）、tier2 全量审计（许可证覆盖，lockfile 外部）**60**（默认目标 normal 16 + 可选 embedding/TLS Linux normal 13 + Windows 目标可选 normal 1 + 非目标条件边 normal 25 + build-only 5）、tier3 实际编译复核 **16**（与 tier1 MATCH）；三档均 ≤60；`Cargo.lock` 共 **68 包 = 8 工作区 + 60 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；基线 `check-license-policy.py` 输出 `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`；8 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；SPDX 头门禁基线 `187/187`；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测；**许可证清单与拒绝族待用户最终确认** |
+19:4. **许可证与审计跑通（T-L03 v4 沿用 T-B04 策略，全特性覆盖 F-06）**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 及任何未列入白名单的许可证；`cargo-deny 0.22.3` 已移除 `[licenses] deny`，拒绝由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证。**许可证门禁统一 `--all-features`**：`deny.toml` `[graph] all-features = true`；`scripts/check-license-policy.py` 读取 `cargo metadata --locked --all-features` 并输出 `packages_checked` 与 `gathered_crates`（基线实测：68 包 = 8 工作区 + 60 外部、`gathered_crates=43`；以 CI 输出为准；旧 T-I23 6 成员 66 包 / gathered 41 为历史口径，已被当前基线取代）；`scripts/test-license-policy.sh` 实测 GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL、optional-feature GPL（exit 4）与 MIT 正对照（exit 0）。`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]` 覆盖冻结平台矩阵；`cargo deny --all-features check advisories bans licenses sources` 四类 ok；`cargo-audit 0.23.0` 扫描 `Cargo.lock` 0 漏洞（基线 68 包；以 CI 输出为准）。**许可证清单与拒绝族待用户最终确认**（wasm-only / 非目标条件边不在 `cargo deny` 目标图，其许可证仍登记于 §5.2 与 `ledger-format.md` §7）。
+72:├── Cargo.lock                              # 68 包 = 8 工作区 + 60 外部（默认目标 normal 16 + 可选 embedding/TLS normal 13 + Windows 可选 1 + 非目标条件边 normal 25 + build-only 5）
+158:workspace_members=8
+245:workspace_members=8
+313:说明：基线 `gathered_crates=43` = 8 个工作区 + 35 个外部包（Linux x64 全特性 normal 29 + Windows x64 全特性额外 1（`schannel`）+ build-only 5）；其余 25 个非目标条件边外部包由 `check-license-policy.py` 的全特性 metadata 判定（68 包）与 `cargo audit` 覆盖。`45 notes` 含未命中白名单项提示与逐 crate 提示；0 errors / 0 warnings。旧 T-I23 6 成员链的 `66 包 / gathered 41` 为历史口径，已被当前 8 成员基线（68 包 / gathered 43）取代。
+-- docs/rust-rewrite count
+actual_md_count=14; README_mentions_list=0
+-- independent check-deps.py
+workspace_members=8
+workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 8/8)
+workspace_internal_runtime_edges=13 (dao-ipc-protocol->dao-core, dao-memory->dao-config, dao-memory->dao-core, dao-memory->dao-substrate, dao-migrate->dao-core, dao-plugin-sidecar->dao-config, dao-plugin-sidecar->dao-core, dao-plugin-sidecar->dao-ipc-protocol, dao-plugin-sidecar->dao-memory, dao-standalone->dao-core, dao-standalone->dao-ipc-protocol, dao-standalone->dao-memory, dao-standalone->dao-plugin-sidecar)
+tier1_external_total=16 (limit=60) PASS
+tier1_RESULT=PASS
+tier2_external_total=60 (limit=60 conservative reference) PASS
+tier2_RESULT=PASS
+tier3_external_total=16 (limit=60) PASS
+tier3_RESULT=PASS
+RESULT=PASS
+-- check-unsafe.sh
+forbid_unsafe_code=OK (8/8 crate roots)
+unsafe_token_occurrences=0
+platform_exception_path=see docs/rust-rewrite/workspace-skeleton.md
+RESULT=PASS
+-- check-spdx-headers.py
+scanned_files=187
+spdx_header_files=OK (187/187)
+RESULT=PASS
+-- G18-02 ledger-format §7 table vs Cargo.lock
+doc_rows=60 doc_unique_names=60 lock_external=60 missing=[] extra=[]
+section7_title= #### 60 包全量明细表（tier2 lockfile 外部包，基线快照；机器权威为 `Cargo.lock` + CI 输出）
+===== G18-04 (a67e91c @ /tmp/tg18r-wt/Fel7W2)
+docs/rust-rewrite/config-extensions.md:250:### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 T-C01 §6.6.2）
+docs/rust-rewrite/config-extensions.md:527:1. **23 个新增稳定错误码清单**：§4.1 增列 23 个 T-I16 新增稳定码（来源 T-I16、是否属于旧基线=否、触发条件、所属模块、替代/对应的交接包行为），与 T-C01 §6.6.2 对齐（已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2）；`EMBEDDING_CONFIG_INVALID` 为交接包既有码（T-C01 §6.5 #1）不重复登记；不计入旧 §6.1 40 个 `MEMORY_*`，不改写既有 `MEMORY_*`/`EMBEDDING_*` 语义。
+docs/rust-rewrite/ledger-lifecycle.md:148:| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:226:| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:227:| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:262:- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 T-C01 §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
+docs/rust-rewrite/ledger-lifecycle.md:336:| 1 | `LEDGER_OUTBOX_TRANSITION_INVALID` | `LedgerOutboxTransitionInvalid` | outbox 操作在非法起始状态执行（如 pending 上 extract/stage/fail/complete、committed 上 extract/stage/fail、dead_lettered 上 fail/complete） | **已登记**（`docs/deliveries/T-C01/contract-baseline.md` §6.6.1；新格式新增，来源 T-I22） |
+docs/rust-rewrite/ledger-lifecycle.md:337:| 2 | `LEDGER_PURGE_ALREADY_COMPLETED` | `LedgerPurgeAlreadyCompleted` | 已 purge（receipt `purged`/tombstone head）后再次 purge、rollback 或 mark | **已登记**（同上，§6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:338:| 3 | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE` | `LedgerErasureRollbackUnavailable` | 对未 mark 或 receipt 非 `marked` 的 root 调 rollback | **已登记**（同上，§6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:339:| 4 | `LEDGER_WRITER_LOCKED` | `LedgerWriterLocked` | 同账本目录已有活动写者（同进程或跨进程），第二个写者被拒绝 | **已登记**（同上，§6.6.1） |
+docs/rust-rewrite/migration.md:247:> 契约基线登记（已落表）：上表 15 项已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.3，标注为“一次性迁移新增稳定码（来源 T-I13，新能力新增、非旧基线码）”；并注明 `dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。
+6.6.1 data_rows 5
+6.6.2 data_rows 23
+6.6.3 data_rows 15
+===== G18-05
+docs/rust-rewrite/memory-core.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） |
+docs/rust-rewrite/substrate-p2-forgetting.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，含 SPDX 头门禁；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）→ T-I14 记忆核心（`650d533f…`，已通过 T-V14 复验）；**本行为 T-I15 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**；均以 `deliveries/` 当前件为准 |
+docs/rust-rewrite/workspace-skeleton.md:378:- T-I23 全特性链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03→T-I14 650d533f→T-I23 29a55f72）实测：`packages_checked=66 (workspace=6 external=60)`、`external_packages=60`、`all_package_licenses_allowed=OK (66 packages)`、`gathered_crates=41`；60 个外部包全部通过 7 项白名单。
+===== G18-06
+3:本仓库为 DSH-DAO 的 Rust 重写底座（8 个 workspace 成员 crate）：包含 T-I10 工作区骨架、T-I11/T-I12/T-I22 账本与冷检索/生命周期、T-I13 一次性迁移工具、T-I16 配置体系 crate、T-I14 记忆核心 crate（唤醒/召回、别名去重、工作记忆与摘要、工具契约）、T-I15 基底 crate/P2 默认关闭与遗忘提议、T-I23 向量/embedding、T-I24 工具注册与处理器、T-I25 MCP 工具、T-I17 sidecar JSON-RPC 协议与可执行体、T-I18 独立形态 CLI/MCP/本地 RPC；工具链固定、目录分层、依赖预算、SPDX 头门禁、许可证白名单、审计与 CI 门禁约束已落地。
+10:- 详细说明（`docs/rust-rewrite/` 共 14 篇）：
+35:│       └── dao-migrate/               # T-I13 一次性迁移 CLI（dry-run/备份/verify/回滚/反向导出）
+76:| 可执行 | `crates/bins/dao-migrate` | T-I13 一次性迁移 CLI：dry-run / 备份 / verify / 回滚 / 反向导出 / 状态诊断 | 真实旧数据夹具验收（外部阻塞） |
+79:分层依赖方向（工作区内部路径依赖共 13 条边）：`dao-migrate → dao-core`；`dao-memory → dao-core / dao-config / dao-substrate`；`dao-ipc-protocol → dao-core`；`dao-plugin-sidecar → dao-ipc-protocol / dao-memory / dao-config / dao-core`；`dao-standalone → dao-ipc-protocol / dao-plugin-sidecar / dao-memory / dao-core`。核心 crate（`dao-core`、`dao-config`、`dao-substrate`）不反向依赖适配层或可执行层，且三者无工作区内部依赖。
+actual_docs=14 missing_from_README=[]
+===== G18-08
+IGNORED: .gitignore:3:node_modules/	node_modules/x
+IGNORED: .gitignore:4:.env	.env
+IGNORED: .gitignore:5:.env.*	.env.local
+IGNORED: .gitignore:6:*.patch	x.patch
+IGNORED: .gitignore:7:evidence/	evidence/x
+IGNORED: .gitignore:8:*.o	foo.o
+IGNORED: .gitignore:9:*.a	foo.a
+IGNORED: .gitignore:10:*.so	foo.so
+IGNORED: .gitignore:11:*.dll	foo.dll
+IGNORED: .gitignore:12:*.dylib	foo.dylib
+IGNORED: .gitignore:13:*.exe	foo.exe
+IGNORED: .gitignore:14:*.pdb	foo.pdb
+IGNORED: .gitignore:15:*.rlib	foo.rlib
+IGNORED: .gitignore:16:*.rmeta	foo.rmeta
+IGNORED: .gitignore:2:**/target/	target/x
+IGNORED: .gitignore:17:.DS_Store	.DS_Store
+===== G18-12
+-- old path grep (expect empty)
+(empty)
+9:| 当前状态 | 开发中快照，尚未形成稳定发布版；已实现 SQLite 账本与生命周期、冷索引、配置体系、记忆核心/基底、向量/embedding、工具与 MCP、迁移工具、sidecar IPC 与独立形态 CLI；真实旧数据迁移、Windows x64 与 DSH 宿主接入未验收 |
+-- citation range check
+citations_checked=118 unique=87 bad=0
