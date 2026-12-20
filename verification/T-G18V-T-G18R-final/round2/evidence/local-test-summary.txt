@@ -1,0 +1,5 @@
+HEAD: cc336336d8bcb0636edce60260898868243b2b6e
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+suites=74 passed=519 failed=0 ignored=1 measured=0 filtered=0
+EXIT: 0
+after_status: ## HEAD (no branch)

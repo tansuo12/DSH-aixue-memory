@@ -1,0 +1,21 @@
+## round2 input verification
+2026-12-20T21:39:13+08:00
++ sha256sum -c
+MANIFEST.txt: OK
+T-G18R-fix-branch.bundle: OK
+T-G18R-fix-report.md: OK
++ bundle verify
+/trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18R/T-G18R-fix-branch.bundle is okay
+The bundle contains these 2 refs:
+6be44566bb9477b7ea39241e0722de756df6cfe6 refs/heads/main
+cc336336d8bcb0636edce60260898868243b2b6e refs/heads/trae/agent-g18r-fix
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
++ refs
+refs/heads/main 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/remotes/tg18r/agent-g18r-fix cc336336d8bcb0636edce60260898868243b2b6e
++ worktree heads
+cc336336d8bcb0636edce60260898868243b2b6e
+6be44566bb9477b7ea39241e0722de756df6cfe6
+
++ T-G18V bundle sha256 (unchanged from round1 manifest): 2a1ce99f8ecd88b7dbd9b31406b8e35404250a33a6d654921466de318d501ccc

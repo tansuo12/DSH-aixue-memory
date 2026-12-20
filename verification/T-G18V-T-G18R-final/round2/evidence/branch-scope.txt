@@ -1,0 +1,22 @@
+## round2 branch scope/ancestry
+main=6be44566bb9477b7ea39241e0722de756df6cfe6
+tip=cc336336d8bcb0636edce60260898868243b2b6e
+3c2e700 6be4456 feat: update workspace
+317282e 3c2e700 feat: update workspace
+6ce1167 317282e docs: 修复 T-G18 中低优先文档事实（G18-04/05/06/08/12）
+2c6b832 6ce1167 docs: 统一参照本体术语（G18-15）
+a815059 2c6b832 docs: 修正路径引用并标记外部历史与占位本地路径（G18-10/G18-11）
+c4f1719 a815059 docs: 按 T-G18R 刷新 T-L04 事实与私有口径（G18-03/07/13/14）
+0b93d78 c4f1719 docs: 记录 G18-14 登记口径并产出 T-G18R 修复报告
+96cf09e 0b93d78 docs: 按官方 DSH 实际对照面修正术语与基线
+0a401db 96cf09e docs: 补充 T-G18R 官方 DSH 对照面修正报告
+cc33633 0a401db docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）
+merge_commits=0
+main_ancestor_exit=0
+tip_in_main_exit=1
+changed_files=63
+non_doc_config=0
+diff_check_exit=0
+tip_non_md_changes=0
+snapshot_blob=a926b1fa270e94c2392addc235000860feb1a2ac
+snapshot_diff_0a401db_bytes=0

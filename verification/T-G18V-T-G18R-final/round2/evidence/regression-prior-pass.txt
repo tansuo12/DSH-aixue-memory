@@ -1,0 +1,65 @@
+## 上一轮 PASS 条目回归复核 2026-12-20T21:39:28+08:00
+-- worktree status
+## HEAD (no branch)
+-- G18-01 stale patterns (expect 0)
+0
+-- G18-02 section7 rows vs lock
+doc_rows=60 unique=60 equals_lock_external=True
+title= #### 60 包全量明细表（tier2 lockfile 外部包，基线快照；机器权威为 `Cargo.lock` + CI 输出）
+-- G18-04 status lines
+docs/rust-rewrite/config-extensions.md:250:### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 T-C01 §6.6.2）
+docs/rust-rewrite/ledger-lifecycle.md:148:| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:226:| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:227:| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 T-C01 §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:262:- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 T-C01 §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
+docs/rust-rewrite/migration.md:247:> 契约基线登记（已落表）：上表 15 项已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.3，标注为“一次性迁移新增稳定码（来源 T-I13，新能力新增、非旧基线码）”；并注明 `dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。
+-- G18-04 T-C01 rows
+6.6.1 5
+6.6.2 23
+6.6.3 15
+-- G18-05 old hash annotated occurrences in docs/rust-rewrite
+docs/rust-rewrite/ledger-format.md:392:`cargo deny --all-features --log-level info check advisories bans licenses sources`（基线复跑 exit=0）：`advisories ok, bans ok, licenses ok, sources ok`（`gathered 43 crate
+docs/rust-rewrite/ledger-format.md:474:- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖
+docs/rust-rewrite/ledger-format.md:545:| `cargo deny` 报 `foldhash` license 未允许 | `deny.toml` 未包含 `Zlib` | 使用当前 `deny.toml`（T-L03 v4 沿用 T-B04 七项白名单，含 `Zlib`；补丁 SHA-256 `8ea0
+docs/rust-rewrite/memory-core.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate
+docs/rust-rewrite/substrate-p2-forgetting.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，
+docs/rust-rewrite/workspace-skeleton.md:9:| 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deli
+docs/rust-rewrite/workspace-skeleton.md:10:| 结论 | 当前基线（根提交 `6be4456`）workspace 含 **8 个成员 crate**；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直�
+docs/rust-rewrite/workspace-skeleton.md:377:说明：`cargo-deny 0.22.3` 配置中写入 `[licenses] deny` 会触发 `error[deprecated]: this key has been removed` 且配置校验失败（exit 1），故拒绝只能通�
+-- G18-06 README docs & dao-migrate
+3:本仓库为 DSH-DAO 的 Rust 重写底座（8 个 workspace 成员 crate）：包含 T-I10 工作区骨架、T-I11/T-I12/T-I22 账本与冷检索/生命周期、T-I13 一次性迁移工具、T-I16 配置体系 crate、T-I14 记忆核心 crate（唤醒/召回、别名去重、工作记忆与摘要、工具契约）、T-I15 基底 crate/P2 默认关闭与遗忘提议、T-I23 向量/embedding、T-I24 工具注册与处理器、T-I25 MCP 工具、T-I17 sidecar JSON-RPC 协议与可执行体、T-I18 独立形态 CLI/MCP/本地 RPC；工具链固定、目录分层、依赖预算、SPDX 头门禁、许可证白名单、审计与 CI 门禁约束已落地。
+10:- 详细说明（`docs/rust-rewrite/` 共 15 篇）：
+37:│       └── dao-migrate/               # T-I13 一次性迁移 CLI（dry-run/备份/verify/回滚/反向导出）
+79:| 可执行 | `crates/bins/dao-migrate` | T-I13 一次性迁移 CLI：dry-run / 备份 / verify / 回滚 / 反向导出 / 状态诊断 | 真实旧数据夹具验收（外部阻塞） |
+82:分层依赖方向（工作区内部路径依赖共 13 条边）：`dao-migrate → dao-core`；`dao-memory → dao-core / dao-config / dao-substrate`；`dao-ipc-protocol → dao-core`；`dao-plugin-sidecar → dao-ipc-protocol / dao-memory / dao-config / dao-core`；`dao-standalone → dao-ipc-protocol / dao-plugin-sidecar / dao-memory / dao-core`。核心 crate（`dao-core`、`dao-config`、`dao-substrate`）不反向依赖适配层或可执行层，且三者无工作区内部依赖。
+-- G18-08 check-ignore
+.gitignore:3:node_modules/	node_modules/x
+.gitignore:4:.env	.env
+.gitignore:5:.env.*	.env.local
+.gitignore:6:*.patch	x.patch
+.gitignore:7:evidence/	evidence/x
+.gitignore:8:*.o	foo.o
+.gitignore:9:*.a	foo.a
+.gitignore:10:*.so	foo.so
+.gitignore:11:*.dll	foo.dll
+.gitignore:12:*.dylib	foo.dylib
+.gitignore:13:*.exe	foo.exe
+.gitignore:14:*.pdb	foo.pdb
+.gitignore:15:*.rlib	foo.rlib
+.gitignore:16:*.rmeta	foo.rmeta
+.gitignore:2:**/target/	target/x
+.gitignore:17:.DS_Store	.DS_Store
+-- G18-12 SECURITY status/path/citations
+9:| 当前状态 | 开发中快照，尚未形成稳定发布版；已实现 SQLite 账本与生命周期、冷索引、配置体系、记忆核心/基底、向量/embedding、工具与 MCP、迁移工具、sidecar IPC 与独立形态 CLI；真实旧数据迁移、Windows x64 与 DSH 宿主接入未验收 |
+(old path none)
+citations=118 unique=87 bad=0
+-- G18-07 visibility
+./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md:190:  派单背景明确当前仓库为**私有**，且 T-L04 自身 `§7` 是“私有→公开步骤（尚未执行）”、`§1` 当前判定 `FAIL —— 不得公开`。
+./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md:191:- **影响**：对外/对内都写“公开”，与仓库实际可见性和“先私有、后公开”三道门冲突；若被引用为当前状态，会误导发布前门禁判断（属对外事实/发布状态漂移，建议升级 manager）。
+-- G18-10/11 paths
+4
+relative_links=125 broken=0
+-- TERM docs/rust-rewrite old hits
+docs/rust-rewrite/dsh-official-baseline.md:80:| 9 包整体 | **历史非官方 TS 包快照**（需要数量时写“历史非官方 TS 包快照（9 个 TS 包）”） |
+docs/rust-rewrite/dsh-official-baseline.md:84:- 禁止再以旧术语（上一轮的 9 包整体/单包/压缩包称谓）作为现行规范术语指代这 9 个 TS 包。
+docs/rust-rewrite/dsh-official-baseline.md:105:- T-C01 契约基线 §1（9 包清单）：`docs/deliveries/T-C01/contract-baseline.md`

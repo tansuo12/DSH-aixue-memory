@@ -1,0 +1,31 @@
+scope tracked_md=61 plus NOTICE = 62 files
+== evidence/: total_matching_lines=349 marked=336 unmarked_other=0 unmarked_TG18=13
+  TG18 21 4. **发布门关键脚本与证据不在树中**：`scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`deliveries/` 补丁、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/` 均缺失；全树共 **340 个不同本
+  TG18 22 5. **禁入物当前干净但 `.gitignore` 覆盖不足**：受控文件中未发现 `target/`、`node_modules/`、`.env*`、`*.patch`、`evidence/`、构建产物或密钥模式；但仓库 `.gitignore` 仅忽略 `target/`，`node_modules/` 仅因沙箱全局 exclude 才被忽略，`.en
+  TG18 207   $ git check-ignore -v node_modules/x .env x.patch evidence/x foo.o foo.dll target/x
+  TG18 210   # 其余 .env / .env.local / x.patch / evidence/x / foo.o / foo.dll 无输出（NOT_IGNORED）
+  TG18 212 - **影响**：当前树干净（0 禁入文件、0 密钥模式命中），但 `.gitignore` 只覆盖 `target/`；`node_modules/` 在本沙箱仅靠全局 exclude（`/app/etc/.gitignore_global`）才被忽略，用户/CI 新环境没有该全局配置。后续开发一旦产生 `.env*`、`*.patch`、`evidenc
+  TG18 213 - **建议修复角色**：`dsh-backend`（仓库维护/T-I10 归属）补齐 `.gitignore`（`node_modules/`、`.env*`、`*.patch`、`evidence/`、常见构建产物/二进制/编辑器文件）；`dsh-eng-manager` 复核。
+  TG18 235   T-L04 声明的 `scripts/release-check.sh`（11 处引用）、`scripts/check-doc-consistency.sh`（7 处引用）、`evidence/`（317 处缺失引用，含 `verify.log` 等）、`deliveries/`（466 处，含 17 步补丁与 `SHA256SUMS`）、`USER-S
+  TG18 237 - **建议修复角色**：`dsh-eng-manager` 裁定发布物是否应包含 `deliveries/`/`evidence/`/发布脚本（若仅留文档，则重写 T-L04 交付边界与证据索引）；`dsh-backend`（T-L04 文档）与 `dsh-test-engineer`（证据复核）配合。
+  TG18 353 | `target/`、`node_modules/`、`.env*`、`*.patch`、`evidence/`、二进制/构建产物 | `git ls-files` 正则扫描 | 0 个受控文件；`.gitignore` 覆盖不足见 G18-08 |
+  TG18 388 1. **先修发布门口径（高）**：G18-13（重开 T-L04 冻结窗口、刷新 CI/D4/哈希/未闭项）＋ G18-09（决定 evidence/deliveries/脚本是否纳管）＋ G18-03（独立复跑测试裁定 518/519）。
+  TG18 473 | `evidence/deps.log` | 33 | `docs/rust-rewrite/ledger-format.md:405`、`workspace-skeleton.md:205,224` |
+  TG18 478 | `evidence/clean-apply.log` | 20 | `migration.md:332`、`substrate-p2-forgetting.md:147` |
+  TG18 481 | `evidence/results.tsv` / `evidence/verify.log` / `evidence/baseline-sha256.log` | 12 / 12 / 6 | `T-L04/release-checklist.md` 多处 |
+== deliveries/: total_matching_lines=301 marked=289 unmarked_other=0 unmarked_TG18=12
+  TG18 21 4. **发布门关键脚本与证据不在树中**：`scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`deliveries/` 补丁、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/` 均缺失；全树共 **340 个不同本
+  TG18 235   T-L04 声明的 `scripts/release-check.sh`（11 处引用）、`scripts/check-doc-consistency.sh`（7 处引用）、`evidence/`（317 处缺失引用，含 `verify.log` 等）、`deliveries/`（466 处，含 17 步补丁与 `SHA256SUMS`）、`USER-S
+  TG18 237 - **建议修复角色**：`dsh-eng-manager` 裁定发布物是否应包含 `deliveries/`/`evidence/`/发布脚本（若仅留文档，则重写 T-L04 交付边界与证据索引）；`dsh-backend`（T-L04 文档）与 `dsh-test-engineer`（证据复核）配合。
+  TG18 245   - `docs/rust-rewrite/config-extensions.md:7`、`ledger-format.md:7` 等 → `deliveries/T-C01/contract-baseline.md`（缺失，实际在 `docs/deliveries/T-C01/`；24 处）
+  TG18 249   - `SECURITY.md:108,118,122,218` → `deliveries/T-I13/migration.md`（缺失；迁移文档实际在 `docs/rust-rewrite/migration.md`）
+  TG18 273 - **影响**：文档依赖特定沙箱用户/旧 Agent 共享目录，换环境即失效；也违反团队“路径 `deliveries/<任务>/`”与“不写私有路径/未脱敏本地环境”的文档口径（T-L04 D4-02 已记 119 行路径问题，本次按另一扫描口径在 43 个 md 文件中仍测得 299 行）。
+  TG18 286   但 `SECURITY.md:9` 仍写“已实现 SQLite 账本与账本生命周期，适配层/可执行层入口仍为骨架”，与同文件 `:20`（`dao-plugin-sidecar` T-I17、`dao-standalone` T-I18 已实现）及树内代码矛盾；`:108,118,122,218` 引用 `deliveries/T-I13/migrati
+  TG18 467 未抽样但已做范围校验的其余 51 条唯一引用同样 `bad=0`；完整校验输出为 `unique citations=91 ok=91 bad=0`。注意：`SECURITY.md:108,118,122,218` 的 `deliveries/T-I13/migration.md` 文字引用不在 `path:line` 语法集合内，已按 G18-10/G18
+  TG18 474 | `deliveries/T-I11/` | 32 | `config-extensions.md:8`、`ledger-format.md:523` |
+  TG18 475 | `deliveries/T-C01/contract-baseline.md` | 24 | `config-extensions.md:7`、`ledger-format.md:7` |
+  TG18 476 | `deliveries/T-I22/ledger-lifecycle.md` | 21 | `docs/rust-rewrite/ledger-lifecycle.md:8` |
+  TG18 477 | `deliveries/T-I10/` | 20 | `config-extensions.md:8`、`ledger-format.md:7` |
+== T-L04/scripts: total_matching_lines=18 marked=16 unmarked_other=0 unmarked_TG18=2
+  TG18 221   $ for p in scripts/release-check.sh scripts/check-doc-consistency.sh deliverables/T-L04/scripts/release-check.sh deliverables/T-L04/USER-SIGNOFF.tsv fixtures/rust-rewrite-real; d
+  TG18 224   MISSING deliverables/T-L04/scripts/release-check.sh
