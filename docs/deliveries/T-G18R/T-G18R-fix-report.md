@@ -1,0 +1,240 @@
+# T-G18R 聚合修复报告（2026-12-20）
+
+| 项 | 值 |
+|---|---|
+| 任务 | T-G18R：T-G18 剩余聚合修复（文档/配置，不改 Rust 代码、不运行会生成 `target/` 的构建） |
+| 分支 | `trae/agent-g18r-fix`（基于 `main` `6be4456`；未切换/新建分支、未 push、未改 `main`、未改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文） |
+| 执行日期 | 2026-12-20（Asia/Shanghai） |
+| 主交付物 | 本报告 `docs/deliveries/T-G18R/T-G18R-fix-report.md`（唯一新增主报告；未新增 `scripts/` 或其他非文档文件） |
+| 结论摘要 | G18-03/07/09/10/11/13/14/15 已在本次聚合提交处理；G18-01/02/04/05/06/08/12 由既有 cherry-pick 提交覆盖；**本轮不判定发布、不要求签字**；当前为私有仓库，公开时点待定（留白） |
+
+## 1. 任务、输入与用户裁定
+
+### 1.1 输入基线
+
+- 基线：`main` `6be4456`（T-I00 Rust 基线）。
+- 既有 cherry-pick（不改动，仅引用）：
+  - `3c2e700`：T-G18 报告落盘（`governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md`）；
+  - `317282e`：G18-01/02（`workspace-skeleton.md` / `ledger-format.md`）；
+  - `6ce1167`：G18-04/05/06/08/12（README / `.gitignore` / SECURITY / 8 篇 rust-rewrite）。
+- 本分支新增提交：
+  1. `2c6b832`：G18-15 术语统一（参照本体/参照包）；
+  2. `a815059`：G18-10/G18-11 路径引用修正、本地路径占位与外部历史标记；
+  3. `c4f1719`：G18-03/07/13/14 T-L04 事实刷新、私有口径与 T-L05 过期自述修正；
+  4. 本报告所在提交：G18-14 登记口径记录 + T-G18R 报告。
+
+### 1.2 用户三项裁定（原文要点）
+
+1. **G18-09**：仓库只放源码与文档；`scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`deliveries/` 补丁、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/` 都不纳管（外置/历史证据）。 【外部历史】
+2. **G18-07**：仓库保持私有；文档只写“当前为私有仓库”，公开时点留白待定；清掉暗示已公开或即将公开的措辞；S5-03 公开时点标为待定。
+3. **G18-13**：重开冻结窗口，按新基线刷新事实（suites=74 / passed=519 / failed=0 / ignored=1，取证 GitHub Actions run `50618365638`，main 提交 `6be4456`，托管 CI success），但**不做发布判定、不要求签字**；签字表与 evidence 按 G18-09 不进仓库，外置留档；G18-13 对外结论改为“**本轮不判定发布**”，不写 PASS/FAIL 的发布判定。
+
+### 1.3 执行范围
+
+- 仅修改文档/配置型 Markdown 文本；未改 Rust 代码、`Cargo.toml`/`Cargo.lock`/`deny.toml`、发布脚本或 `Cargo` 构建命令；未运行 `cargo`。
+- 未修改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文（作为历史治理快照例外，见 §5.3、§6.2）。
+- 已对既有 cherry-pick 新增的 `governance/`、`verification/`、`docs/` 文件纳入同一扫描与处理。
+
+## 2. 变更清单与 G18-01..15 逐条状态
+
+| 编号 | 状态 | 覆盖提交/说明 |
+|---|---|---|
+| G18-01 | 已覆盖（既有 cherry-pick） | `317282e`：`workspace-skeleton.md` 按 8 成员/68 包当前树重写；本报告未改 Rust 代码 |
+| G18-02 | 已覆盖（既有 cherry-pick） | `317282e`：`ledger-format.md` 更新（§7 外部包口径与 8 成员一致） |
+| G18-03 | 已覆盖（本轮 `c4f1719`） | 518→519、527→528；T-L04 记录 run `50618365638` / main `6be4456` / `suites=74` / `passed=519` / `failed=0` / `ignored=1`；C2-09 改为托管 CI success/PASS（证据外置）；`T-V18-standalone-verify.md` 加 2026-12-20 T-G18R 校正说明（不伪造新日志）。详见 §3 |
+| G18-04 | 已覆盖（既有 cherry-pick） | `6ce1167`：契约基线/文档 §6.6 状态与镜像表述同步 |
+| G18-05 | 已覆盖（既有 cherry-pick） | `6ce1167`：链序/旧哈希口径更新（含历史快照标注） |
+| G18-06 | 已覆盖（既有 cherry-pick） | `6ce1167`：README 补齐 `dao-migrate` 与 14 篇文档、依赖方向 |
+| G18-07 | 已覆盖（本轮 `c4f1719`） | 可见性口径统一为“当前为私有仓库；公开时点待定（留白）”；T-L04 / `license-provenance.md` / `naming-consistency-report.md` R4 / `verification/T-VL01*.md`。详见 §4 【外部历史】 |
+| G18-08 | 已覆盖（既有 cherry-pick） | `6ce1167`：`.gitignore` 覆盖 `node_modules/`、`.env*`、`*.patch`、`evidence/` 等 |
+| G18-09 | 已按裁定处理（本轮 `c4f1719` + 本报告） | 仓库只放源码与文档；T-L04 §0.4/§9 明确外部化与替代做法；不新增被排除文件。详见 §7 |
+| G18-10 | 已覆盖（本轮 `a815059`） | 可修正路径改至 `docs/deliveries/...` / 正确路径（修正 369 处）；其余缺失路径统一标记 `【外部历史】`；真实相对链接 broken=0。详见 §5 |
+| G18-11 | 已覆盖（本轮 `a815059`） | `<历史工作区>` 对应旧共享盘/工作区绝对路径与旧共享 ID（正则见 §5.2/§6.2） 清零（T-G18 历史快照原文保留，见例外）；统一占位符 `<历史工作区>`。详见 §5 |
+| G18-12 | 已覆盖（既有 cherry-pick） | `6ce1167`：SECURITY 状态句与迁移文档路径更新；行号抽样沿用既有验证 |
+| G18-13 | 已覆盖（本轮 `c4f1719`） | T-L04 顶部“2026-12-20 裁定刷新（T-G18R）”区块、§0.1 事实基线与历史外部门禁分离、§6/§7/§9.1/Context 刷新；对外结论为“本轮不判定发布”，不写 PASS/FAIL 发布判定。详见 §8 |
+| G18-14 | 已覆盖（本轮 `c4f1719` + 本报告） | 新登记 ID `registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 仅写入本报告（不写 README/NOTICE）；T-L05 R4.1 过期自述改为历史快照并附带 grep 口径。详见 §6.1 |
+| G18-15 | 已覆盖（本轮 `2c6b832` + `c4f1719`） | `docs/rust-rewrite/*.md` 旧异名 0 命中；docs/deliveries 正常行文 0 命中（历史报告/规则/旧称引文例外见 §6.2）；governance/verification 可无改义替换者已替换，历史快照例外列明。详见 §6.2 【外部历史】 |
+| T-G18G/后续 | 留待 | 合并后由 T-G18G 按 §8.2 重扫入口全量复跑并更新外部证据归档；历史快照例外（T-G18 报告、T-L05/T-L04 规则语境）按裁定保留或后续另行处理 |
+
+### 2.1 本分支提交清单（不 push）
+
+| 提交 | 内容 |
+|---|---|
+| `2c6b832` | `docs: 统一参照本体术语（G18-15）`（33 文件） |
+| `a815059` | `docs: 修正路径引用并标记外部历史与占位本地路径（G18-10/G18-11）`（57 文件） |
+| `c4f1719` | `docs: 按 T-G18R 刷新 T-L04 事实与私有口径（G18-03/07/13/14）`（8 文件，含 T-V18 校正） |
+| 本报告提交 | 新增 `docs/deliveries/T-G18R/T-G18R-fix-report.md` |
+
+## 3. G18-03 证据与测试计数口径
+
+- **取证事实（用户/派单提供，本报告未独立调用 GitHub API；沙箱 `gh` 未登录）**：
+  - 取证 GitHub Actions run：`50618365638`；
+  - `main` 提交：`6be4456`；
+  - 托管 CI：**success**（证据外置归档，不写入仓库）；
+  - 测试事实（默认特性）：**suites=74 / passed=519 / failed=0 / ignored=1**。
+- **all-features 口径**：`docs/rust-rewrite/standalone.md:229-232` 记录默认 `519 passed; 0 failed; 1 ignored（74 suites）`、all-features `528 passed; 0 failed; 1 ignored（74 suites）`；528 由静态 `#[test]`/feature-gated 计数推得。**CI run `50618365638` 仅验证默认特性 519，未单独验证 all-features 528**；本报告不把 528 表述为该 run 的实测结果。
+- **文档落地**：
+  - `docs/deliveries/T-L04/release-checklist.md`：所有旧计数（默认 518→519、all-features 527→528）统一；顶部与 §0.1 记录 run/suites/passed/failed/ignored/main/CI success；C2-04/C2-09/§8/§9 同步；
+  - `verification/T-V18-standalone-verify.md`：原 518/527 改为 519/528，并加“2026-12-20 T-G18R 校正”说明原 518/527 为旧计数；未伪造新日志，历史日志证据保留；
+  - 全仓复核：除 T-G18 历史治理快照引文与 T-V18 校正说明中的“原 518/527”字样外，无旧 518/527 过时计数残留（旧默认 518 / all-features 527）。
+
+## 4. G18-07 可见性口径改写清单
+
+统一口径：**当前为私有仓库；公开时点待定（留白）**。以下为实际改动位置（不改上游 `deepseek-ai/deepseek-harness` 的“公开仓库”、公开 npm registry、公开联系方式、公开 API/接口/字段/库接口与 `memory-core.md` 的“已公开的 `is_han`”）：
+
+| 文件 | 改写摘要 |
+|---|---|
+| `docs/deliveries/T-L04/release-checklist.md` | 标题改为“当前私有；公开时点待定；本轮不判定发布”；顶栏/主仓库行/当前发布判定/§0.1 改私有口径；S5-03 状态改为“待定（保持私有；用户未定公开时点；本轮不要求签字）”，S5-01/02/04 标“本轮不要求签字（历史 PENDING）”；§6 标题与签字说明改为历史签字项、本轮不要求签字；§7 改为“仓库可见性变更预案与回滚（仅预案；当前私有，公开时点待定；本轮不执行）”；§9.1 改为“本轮不判定发布”；删除旧公开门措辞（正则 `不[得可]公开|公[开]前|公[开]后|先[私]有|后[公]开|私有→公[开]`；发布门规则改为“未关闭不得判定通过发布门”）；文末 Context 同步 |
+| `docs/rust-rewrite/license-provenance.md` | 仓库状态改为“当前为私有仓库，接入中；公开时点待定（留白）”；状态声明与 §1/§5 的旧措辞（`不[可]公开`/发布前需…）改为“当前为私有仓库（公开时点待定）；未获法律批准；T-L04 本轮不要求签字/不做发布判定”；“T-L04 签字 PENDING”改为本轮不要求签字/历史 PENDING 留档外置 |
+| `docs/deliveries/T-L05/naming-consistency-report.md` | R4 事实基线“（GitHub，公开）”改为“（GitHub，当前为私有仓库；公开时点待定（留白））”；清理旧措辞（`换环境/公[开]后`、`须在公[开]前`、`若对外发布`）；R4.1 过期自述改为历史快照并加 T-G18R 校正（见 §6.1） |
+| `verification/T-VL01-license-release-verify.md` | 增加“历史验证结论说明（2026-12-20 T-G18R）”；清理旧阻断表述（`不[得]公开`）并补注裁定后口径；独立验证事实/哈希/证据未改动 |
+| `verification/T-VL01R-license-release-reverify.md` | 增加历史验证结论说明；`FAIL（旧“不[得]公开”表述）` 改为“FAIL（历史验证结论；2026-12-20 裁定后：公开时点待定，本轮不判定发布）”；正文与汇总表同步；事实记录未改动 |
+| `verification/T-VL01R-final-minimal.md` | 顶部增加历史验证结论说明（当前私有、公开时点待定、本轮不判定发布） |
+| `verification/T-VL01R-incremental-reverify.md` | 顶部增加历史验证结论说明（同上） |
+| `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` | **未改动**（历史治理快照例外；其中“公开”等为 G18 发现原文引用，见 §5.3） |
+
+保留未改的合法语境：上游“公开仓库/公开可达/公开 npm registry/公开联系方式/公开 API/公开库接口/公开导出”与 `docs/rust-rewrite/memory-core.md` 的“已公开的 `is_han`”。
+
+## 5. G18-10/G18-11 路径引用与本地路径重扫口径
+
+### 5.1 扫描范围与解析规则（可复跑口径）
+
+- **范围**：仓库根下全部 `*.md`（排除 `.git/`、`target/`）；最终含 60 个 Markdown（含本报告）。
+- **路径前缀**：`docs/`、`deliveries/`、`evidence/`、`fixtures/`、`scripts/`、`verification/`、`governance/`。
+- **候选提取**：匹配上述前缀后接 `[A-Za-z0-9_./+\-]+` 的连续 token；去除末尾标点、`:line` / `:line-line` 行号后缀、`#fragment`；跳过含 `< > $ { } * ? … | % \` 的模板/通配/占位符。围栏代码块的开/闭围栏行本身不抽取。
+- **解析规则**：去尾部 `/` 后按**仓库根相对** `os.path.exists` 判断（目录型引用用目录存在性）。`deliveries/<任务>/<文件>` 若在 `docs/deliveries/<任务>/<文件>` 存在则修正为 `docs/deliveries/...`；`docs/rust-rewrite/contract-baseline.md` 等短路径若仓库内有对应文件则修正；其余不存在路径统一视为“外部/历史证据（不在仓库）”。 【外部历史】
+- **可复跑命令/逻辑**（逻辑等价于自检脚本；不新增脚本文件）：
+  ```bash
+  # 1) 路径引用扫描（Python 3，仓库根执行；与本次自检同口径的伪代码见下方）
+  python3 - <<'PY'
+  import os, re
+  PREFIXES = ('docs/', 'deliveries/', 'evidence/', 'fixtures/', 'scripts/', 'verification/', 'governance/')
+  CAND = re.compile(r'(?<![A-Za-z0-9_./-])((?:' + '|'.join(re.escape(p) for p in PREFIXES) + r')[A-Za-z0-9_./+\-]+)')
+  MARK = '【外部历史】'
+  # 逐行抽取；clean = 去尾部标点/:line/#fragment；含 < > $ { } * ? … | % \ 则跳过
+  # exists = os.path.exists(path.rstrip('/'))
+  # marked = MARK in line 或 (在围栏块内 且 开围栏行或其上一行含 MARK)
+  PY
+  ```
+  本次实际自检脚本逻辑：按上述规则抽取并按行记录；围栏块内缺失引用由“开围栏行或其上一行含 `【外部历史】`”整体视为已标记；行级缺失引用由“所在行含 `【外部历史】`”视为已标记。
+- **标记语法（统一、可机检）**：
+  1. 行级：在同一行（行尾或表格最后单元格内）附 `【外部历史】`；
+  2. 围栏代码块级：在开围栏行前一行插入 `> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。`；块内引用视为已标记；
+  3. 历史治理快照例外：`governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 按“不修改原文”约定保留原样，不计入本仓库修复后的未标记缺失（单独列为快照例外）。
+- **Markdown 链接**：重扫真实相对链接 broken=**0**（排除代码块内自检正则/示例字符串 2 处：`governance/T-G18/...:253` 的示例链接文本与 `docs/deliveries/T-C01/contract-baseline.md:1145` 的 `[:, 'EMBEDDING_[A-Z0-9_]+'` 正则示例）。
+
+### 5.2 before/after 指标（同口径）
+
+- **before 基线**（`main` `6be4456` 导出到临时目录后用同一扫描器运行）：
+  - missing（按仓库根不存在）**352 distinct / 1164 occurrences**；`missing_by_first_segment`：`deliveries` 590、`docs` 143、`evidence` 334、`fixtures` 16、`governance` 4、`scripts` 5、`verification` 72。
+  - 与 T-G18 原报告“340 distinct / 990 occurrences”的差异：本次口径还计入了目录型引用（带/不带尾斜杠去重不同）、`governance/`、`verification/` 及部分代码/表格 token（T-G18 口径未逐项公开脚本）；两者均为“按仓库根解析不存在”的同一判定方向，不将不同口径数字混用。
+  - 本地绝对路径/旧 ID：**299 行 / 43 个 Markdown**（与 T-G18 报告在 main 上 299/43 一致）。
+- **after（含本报告后的最终状态）**：
+  - 总路径引用：`2112` occurrences / `405` distinct；
+  - missing（按仓库根仍不存在）：`854` occurrences / `317` distinct；
+  - 已标记外部历史（marked_external）：`810` occurrences / `309` distinct；
+  - **unmarked_missing（全仓）**：`44` occurrences / `25` distinct；**全部位于 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 历史治理快照（未改原文例外）；剔除该快照后 unmarked_missing = 0**；
+  - **corrected_in_repo_paths = 369** occurrences（48 类目标；含 `deliveries/...`→`docs/deliveries/...`、`docs/rust-rewrite/contract-baseline.md`→`docs/deliveries/T-C01/contract-baseline.md`、`docs/rust-rewrite/ui-contract-baseline.md`→`docs/deliveries/T-C02/ui-contract-baseline.md` 等）； 【外部历史】
+  - **本地绝对路径 旧共享盘/工作区绝对路径与旧共享 ID（正则见下方）**：除 T-G18 报告历史快照原文 4 行（记为快照例外）外，全仓文本 **0 残留**（`local/workspace/host` 为产品 scope 字段默认值，不是绝对路径，未误改）。
+- **根文件 `USER-SIGNOFF.tsv`**：虽非前缀路径（无一元前缀/斜杠），提及行也统一标记 `【外部历史】`（按 G18-09 不纳管；除 T-G18 历史快照外）。
+- **重扫命令（本地绝对路径/旧 ID）**：
+  ```bash
+  grep -RInP --exclude-dir=.git --include='*.md' \
+    '(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}' .
+  # 预期：仅 governance/T-G18 历史治理快照原文（4 行）命中；其他为 0
+  ```
+
+### 5.3 例外与标记说明
+
+- `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md`：历史治理快照，按要求未改原文；其中路径/旧术语/本地路径引用保留为当时证据，标记为文件级历史快照例外。
+- `docs/deliveries/T-L05/naming-consistency-report.md`：历史治理报告，正文中明确引用旧异名/旧路径/旧仓库名的分析语境保留（见 §6.2）；其中可修正路径已改写，其余外部历史引用已按行标记。
+- `docs/deliveries/T-L04/release-checklist.md`：历史外部扫描正则字面量（如旧异名/旧名扫描命令）与历史旧称引文保留（见 §6.2）；其余外部路径与本地路径按规则标记/占位。
+- 未修改任何被裁定排除的文件；未新增 `scripts/` 或其他非文档文件。
+
+## 6. G18-14 登记口径与 G18-15 术语
+
+### 6.1 G18-14 新登记 ID 与 T-L05 过期自述
+
+- **经理裁定**：新登记 ID **`registration39e154cab930f59df933c3a49482a4ee0ae82cf1`** 不写入 README / NOTICE 等对外文件；写入本次 T-G18R 修复报告作为仓库登记口径记录（即本节）。仓库内其他位置不新增该 ID。
+- **T-L05 R4.1 过期自述修正**（`docs/deliveries/T-L05/naming-consistency-report.md`）：原“`:245` 旧名 1 处已替换”的现状描述改为历史快照，并标注当前 `:245` 行号已漂移、现为附录 A 映射表行、不含旧仓库名字面；补充 T-G18R grep 口径。
+- **旧名有效残留状态（grep 复核）**：
+  - 模式：完整旧名 `AIxue/DSH-DAO[-]memory`；裸旧名 `(?<!AIxue/)DSH-DAO[-]memory`；对照保留 `AIxue/AIDao`。
+  - `docs/deliveries/T-L05/naming-consistency-report.md`：有效旧仓库名残留 **0**（旧标识以拆分/规则/历史引文形式出现，不构成旧仓库名字面残留）。
+  - 当前仓库内旧仓库名字面仅存在于：`docs/deliveries/T-L04/release-checklist.md` 4 行（作废声明/扫描规则/D4-04 历史记录/证据索引说明，属规则或作废声明语境）与 `governance/T-G18/...` 历史快照引文；`docs/` 其余、`verification/`（非 T-G18）、`governance/`（非 T-G18）、README/SECURITY 无有效残留。
+  - 旧登记 ID/旧提交哈希：本报告未新增；T-G18 历史快照保留。
+  - 新登记 ID：本报告记录 1 处（本节），不写入 README/NOTICE。
+
+### 6.2 G18-15 术语统一口径与计数
+
+- **规范**：整体称“参照本体”（首次/需要可写“参照本体（9 个 TS 参照包）”或“9 个 TS 参照包（参照本体）”）；单个 TS 包称“参照包 `<pkg>`”；压缩包称“参照本体压缩包”；禁止再用旧异名（正则 `交[接]包|9 ?个 ?(DAO ?)?包|9 ?包|DAO ?包|移植交[接]包`）指代 9 个 TS 参照包。
+- **替换规则**（按 T-L05 附录 A 与语境）：
+  - `交[接]包` → 整体 `参照本体`；具体包 `参照包 \`<pkg>\``；压缩包 `参照本体压缩包`；
+  - `9 ?个 ?DAO ?包` / `9 ?个 ?包` → `9 个 TS 参照包`；
+  - `9 ?包` → `参照本体`；`DAO ?包` → `参照本体`；
+  - `移植交[接]包` → `参照本体`；
+  - 保留 T-L04/T-L05 的扫描正则、历史引文与 T-G18 历史快照原文（例外见下）。
+- **before/after 计数（`*.md`，按含旧异名行数 / 出现次数；before 为 `main` `6be4456`，after 含本报告）**：
+  - 全仓（`docs/` + `verification/` + `governance/` + `README.md` + `SECURITY.md`）：before **35 文件 / 356 行 / 504 次** → after **3 文件 / 70 行 / 163 次**（均为下述例外）；
+  - `docs/rust-rewrite/*.md`：before **80 行 / 94 次** → after **0 行 / 0 次**；
+  - `docs/deliveries/`：before **230 行 / 355 次** → after **65 行 / 147 次**（仅 T-L05 历史治理报告 62 行 + T-L04 3 处规则/引文）；
+  - `verification/`：before **5 行 / 6 次** → after **0 行 / 0 次**；
+  - `governance/`：before **41 行 / 49 次** → after **5 行 / 16 次**（仅 T-G18 历史治理快照原文）；
+  - `README.md` / `SECURITY.md`：before/after 均 **0**。
+- **例外清单（口径：正常行文 0 命中；下列为规则/正则字面量、历史报告明确引用旧异名或不可改历史快照）**：
+  1. `docs/deliveries/T-L05/naming-consistency-report.md`（62 行）：历史治理报告，逐项分析/T-L05-02 旧异名清单/自检正则/附录 A 映射表必须引用旧异名，保持原文（R4/R4.1 已按 T-G18R 校正）；
+  2. `docs/deliveries/T-L04/release-checklist.md`（3 处）：D4-01 扫描正则（2 行）与历史旧称说明（1 行）；属规则/历史引文；
+  3. `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md`（5 行）：历史治理快照原文，按要求不修改。
+- **复核命令**：
+  ```bash
+  grep -RInP --include='*.md' \
+    '交[接]包|9[ \t]*个[ \t]*(DAO[ \t]*)?包|9[ \t]*包|DAO[ \t]*包|移植交[接]包' \
+    docs verification governance README.md SECURITY.md
+  # 预期：仅命中上述 3 个例外文件（T-L05 / T-L04 规则与历史引文 / T-G18 快照）
+  ```
+
+## 7. G18-09：发布门自动化的影响与替代做法
+
+- **影响**：按用户裁定，仓库只放源码与文档；以下发布门工件/脚本**不纳管**（外置/历史证据）：`scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`deliveries/` 下的补丁（`*.patch` 等）、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/`。因此 T-L04 原“一键复跑 / 链序 apply=0 / verify 日志 / 签字表”不再可从仓库执行或复核；T-L04 §0.2 已改标为历史外部命令记录，§9 已标“外部历史不纳管”。 【外部历史】
+- **替代方案**：
+  1. **CI 内联只读检查**：`.github/workflows/ci.yml` 内联只读检查/现有仓库脚本（依赖预算、unsafe、SPDX 头、许可证策略、负向样例、`cargo deny --all-features`、`cargo audit`）；GitHub Actions run 日志与导出日志作为外置证据（本次取证 run `50618365638`，main `6be4456`，CI success）。
+  2. **外部发布脚本与外部证据归档**：由独立私有运维目录/仓库保存发布脚本（`release-check.sh`、`check-doc-consistency.sh`）、`evidence/`、`USER-SIGNOFF.tsv`、真实夹具 `fixtures/rust-rewrite-real/` 及 `SHA256SUMS.txt`/清单。外置留档形式建议：`<外部发布归档根>/scripts/`、`evidence/`、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/`、`SHA256SUMS.txt`（记录全部外置文件 SHA-256 与取证 run/commit），由运维目录版本控制或私有归档介质保管。 【外部历史】
+- **仓库内引用方式**：仓库只保留对历史证据路径的引用并统一标记 `【外部历史】`；T-L04 §0.4/§9 与 `verification/T-VL01*.md` 已标明证据外置；不新增被裁定排除的文件（仓库内无 `scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`*.patch`、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/`）。
+
+## 8. T-L04 事实刷新与 T-G18G 重扫入口
+
+### 8.1 T-L04 刷新与“不判定发布、不要求签字”
+
+- `docs/deliveries/T-L04/release-checklist.md` 顶部新增“2026-12-20 裁定刷新（T-G18R；重开冻结窗口）”显著区块；主表、§0.1、§0.4、§3、§6、§7、§8、§9、§9.1、文末 Context 均已对齐：
+  - 事实基线：main `6be4456`；run `50618365638`；CI success；suites=74 / passed=519 / failed=0 / ignored=1；all-features 静态推导 528（CI run 仅默认特性 519）；
+  - 当前发布结论：**本轮不判定发布**（不做发布判定、不要求签字；不写 PASS/FAIL 发布判定）；历史外部门禁记录仅留档、不纳管；
+  - C2-09 托管 CI 改为 **PASS（托管 CI success；证据外置归档，不写入仓库）**；
+  - S5-03 当前状态：**待定（保持私有；用户未定公开时点；本轮不要求签字）**；S5-01/02/04 标“本轮不要求签字（历史 PENDING）”；
+  - §7 改为“仓库可见性变更预案与回滚（仅预案；当前私有，公开时点待定；本轮不执行）”；
+  - §9 交付物/证据索引明确外部历史不纳管。
+- 其他文件同步：`docs/rust-rewrite/license-provenance.md`、`docs/deliveries/T-L05/naming-consistency-report.md` 与 `verification/T-VL01*.md` 按 §4 同步；本报告 §4/§8 记录 T-L04 刷新口径。 【外部历史】
+
+### 8.2 T-G18G 后续重扫入口
+
+合并本分支后，由 T-G18G 按以下入口全量复扫并归档结果（不依赖被排除脚本）：
+
+1. **路径引用重扫**：在仓库根对全部 `*.md`（排除 `.git/`、`target/`）按 §5.1 口径重跑，验证：范围前缀解析、`deliveries/<任务>/<文件>`→`docs/deliveries/...` 可修正项已为 0、剩余缺失均为 marked_external（除 T-G18 快照例外）、`unmarked_missing = 0`（剔除 T-G18 快照后）、真实相对 Markdown 链接 broken=0；
+2. **本地路径/旧 ID 重扫**：`(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`，验证除 T-G18 快照原文外 0 命中；
+3. **术语重扫**：按 §6.2 正则验证 `docs/rust-rewrite` 0 命中、docs/deliveries/README/SECURITY 正常行文 0 命中（例外清单与口径同 §6.2）； 【外部历史】
+4. **旧名/登记 ID 重扫**：`AIxue/DSH-DAO[-]memory` / `(?<!AIxue/)DSH-DAO[-]memory` 仅规则/作废声明/T-G18 快照语境；`registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 只在 T-G18R 报告出现（不写入 README/NOTICE）；
+5. **G18-13 事实**：确认 T-L04 仍为“本轮不判定发布”，无 PASS/FAIL 发布判定、无旧公开门措辞（`不[得可]公开|公[开]前|公[开]后`）；CI run `50618365638` / main `6be4456` / suites=74 / 519/0/1 与 all-features 528 口径。
+6. 重扫发现的例外仅在报告中登记；不得修改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文。
+
+### 8.3 自检摘要（本报告提交前）
+
+- `git status`：提交后工作区干净；`git log --oneline -8` 显示 3 个既有 cherry-pick + 本分支 4 个提交（详见 §2）。
+- 旧 518/527 测试计数：无过时计数残留（除 T-G18 历史快照引文与 T-V18 校正说明中的“原 518/527”字样）；当前 519/528 与 `standalone.md` 一致。
+- 旧共享盘/工作区绝对路径与旧共享 ID（正则 `(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`）：除 T-G18 历史快照原文外 0 残留（`local/workspace/host` 为产品默认 scope 值，未误改）。
+- 旧异名：`docs/rust-rewrite` 0；docs/deliveries 仅 T-L05/T-L04 例外；governance 仅 T-G18 快照；verification 0。
+- 旧仓库名：`docs/deliveries/T-L05` 有效 0；仅 T-L04 规则/作废声明与 T-G18 快照引文。
+- 未运行 `cargo`；未新增/修改 Rust 代码；未改动被裁定排除的文件。
+
+### 8.4 限制与说明
+
+- **CI run 与测试事实来源**：run `50618365638`、main `6be4456`、CI success 与默认 `suites=74 / passed=519 / failed=0 / ignored=1` 采信用户/派单提供与既有文档（`docs/rust-rewrite/standalone.md`）；本沙箱无法独立查询私有仓库的 GitHub Actions（未登录），未运行 `cargo test`；all-features 528 为静态推导口径，未由该 run 单独实测。
+- 历史外部脚本/证据不在仓库，无法在仓库内复跑；本报告对本仓库文档执行了路径/术语/本地路径/链接扫描并给出指标；T-G18 历史快照原文未改。
+- 外部证据归档（脚本、`evidence/`、`USER-SIGNOFF.tsv`、真实夹具与 SHA256 清单）需按 §7 由外部私有运维目录/仓库保存；本报告不声称已在外部完成归档动作。 【外部历史】

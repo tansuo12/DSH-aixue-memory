@@ -28,7 +28,7 @@
 4. `SECURITY.md` §15 的冷索引披露（三表、WAL/NORMAL、无静态加密、无目录写者锁、erasure 为查询过滤、Session 不经 memory erasure 过滤、热库 purge 不清冷库、损坏降级）与 T-I12 代码事实全部一致（26/26 项事实检查通过）。引用存在性与行范围复算：本报告覆盖 142 处（包含 T-L02 的 138 处及 4 处未计入项），文件存在/范围/端点非空 **bad=0**；内容锚点校验发现 1 处 Low 漂移（F-01）。
 5. T-L04 的文档计数 258/101 在**冻结快照**上精确复现（与检查单 §5.2 一致，256/97 的差异来源亦复算一致）；除本机无 `gcc` 导致 3 项编译相关检查无法原样通过外，`release-check.sh` 其余全部条目与文档记载一致。
 
-### 0.2 发布门：**FAIL（历史验证结论；2026-12-20 裁定后公开时点待定，本轮不判定发布）**——独立于 0.1 的结论
+### 0.2 发布门：**FAIL（历史验证结论；2026-12-20 裁定后：公开时点待定，本轮不判定发布）**——独立于 0.1 的结论
 
 按 T-L04 检查单与本次原样复跑，`RELEASE_GATE=FAIL`，`release-check.sh` exit **1**：
 
@@ -249,7 +249,7 @@ DOC_CONSISTENCY=FAIL
 | U3-01 Windows | NOT_RUN | NOT_RUN | 无 sentinel |
 | U3-02 真实夹具 | L2 | L2 | 无 sentinel |
 | U3-03 DSH 宿主 | NOT_RUN | NOT_RUN | 无 sentinel |
-| S5-01～04 签字 | PENDING×4 | PENDING×4 | 无 `USER-SIGNOFF.tsv` |
+| S5-01～04 签字 | PENDING×4 | PENDING×4 | 无 `USER-SIGNOFF.tsv` 【外部历史】 |
 
 ```text
 文档记载：SUMMARY PASS=20 FAIL=2 NOT_RUN=3 L2=1 PENDING=4 INFO=1
@@ -274,7 +274,7 @@ GATE_LICENSE=PASS  GATE_CI=FAIL  GATE_DOCS=FAIL  GATE_USER=FAIL  GATE_SIGNOFF=FA
 | 判定对象 | 结论 | 依据 |
 |---|---|---|
 | 许可事实与发布链工件本身（冻结快照） | **PASS**（含 Low 文档瑕疵 F-01～F-03；无 High/Medium 阻断） | 哈希/清单一致；链正逆全 0；上游文本逐字节一致；NOTICE/派生头/SPDX/registry/负向正对照全通过；§15 事实 26/26；T-L04 文档计数与哈希在当前冻结件可复现 |
-| 发布门（T-L04 `RELEASE_GATE`） | **FAIL（历史发布门判定；2026-12-20 裁定后公开时点待定，本轮不判定发布）** | 用户侧：C2-09 NOT_RUN、U3-01 NOT_RUN、U3-02 L2、U3-03 NOT_RUN、S5-01～04 PENDING；同时 T-L04 文档一致性门 D4-01/D4-02 仍 FAIL（258/101）；本机另因无 gcc 无法复跑 C2-04/C2-12/C2-07 |
+| 发布门（T-L04 `RELEASE_GATE`） | **FAIL（历史发布门判定；2026-12-20 裁定后：公开时点待定，本轮不判定发布）** | 用户侧：C2-09 NOT_RUN、U3-01 NOT_RUN、U3-02 L2、U3-03 NOT_RUN、S5-01～04 PENDING；同时 T-L04 文档一致性门 D4-01/D4-02 仍 FAIL（258/101）；本机另因无 gcc 无法复跑 C2-04/C2-12/C2-07 |
 
 ---
 
@@ -296,7 +296,7 @@ GATE_LICENSE=PASS  GATE_CI=FAIL  GATE_DOCS=FAIL  GATE_USER=FAIL  GATE_SIGNOFF=FA
 - **C2-04 / C2-12 / C2-07**：在 `release-check.sh` 原样复跑中因上述环境 FAIL；不视为工件缺陷。已独立执行不依赖编译的门禁：`check-deps.py` exit 0、`check-unsafe.sh` exit 0、`cargo deny --offline check advisories bans licenses sources` exit 0（两树）、`cargo audit` exit 0（扫描 37/36 deps）。
 - **C2-09 托管 CI**：NOT_RUN（无 push/PR、无 run URL）。
 - **U3-01 Windows**：NOT_RUN；**U3-02 真实夹具**：L2；**U3-03 DSH 宿主**：NOT_RUN。
-- **S5-01～04**：全部 PENDING，无 `USER-SIGNOFF.tsv`。
+- **S5-01～04**：全部 PENDING，无 `USER-SIGNOFF.tsv`。 【外部历史】
 - **非冻结交付**：T-I13/T-V13/T-I15/T-I23 等不在冻结哈希清单；其更新/新增未纳入本判定（F-04）。
 - **T-L04 `release-checklist`/`release-check.sh` 自身签名/日期**：仅校验内容与哈希、复跑行为；未做法律意见或独立第三方安全审计。
 - **T-L03/T-L01 运行态**：未在 Windows/托管 runner 实测；Linux 本地环境限制同上。

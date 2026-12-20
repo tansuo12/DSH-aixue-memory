@@ -62,7 +62,7 @@ bash deliveries/T-L04/scripts/release-check.sh \
   --evidence deliveries/T-L04/evidence \
   --scope release
 echo "exit=$?"
-# 历史外部预期输出（不构成当前发布判定）：历史脚本曾输出 RELEASE_GATE=FAIL / exit=1
+# 历史外部预期输出（不构成当前发布判定）：历史脚本门禁结果与外置退出码见外部归档
 ```
 
 历史脚本曾在外部 `--evidence` 写出：`env-versions.txt`、`baseline-sha256.log`、`clean-apply.log`（含 T-I14 最终链）、`clean-apply-no-ti14.log`（不含 T-I14 链）、`verify.log/.exit`（含 T-I14）、`verify-no-ti14.log/.exit`（不含 T-I14）、`workspace-members-final.log`、`workspace-members-no-ti14.log`、`negative-proof.log/.exit`、`license-policy.log/.exit`、`license-provenance-checks.log`、`license-header-scan.log`、`license-registry.log`、`ci-wiring.log`、`leak-check.log`、`naming-mapping-check.log`、`docs-consistency.log`、`chain-order-probes.log`、`results.tsv`、`release-check.log/.exit`。 【外部历史】
@@ -401,14 +401,14 @@ grep -RInE --exclude-dir=.git --exclude-dir=target --exclude-dir=evidence --excl
 
 ## 6. 历史签字项（S5；本轮不要求签字）
 
-> 按 2026-12-20 用户裁定（G18-13），本轮不做发布判定、不要求签字；下表为历史签字项记录，签字表 `USER-SIGNOFF.tsv` 按 G18-09 不纳管（外置留档）。
+> 按 2026-12-20 用户裁定（G18-13），本轮不做发布判定、不要求签字；下表为历史签字项记录，签字表 `USER-SIGNOFF.tsv` 按 G18-09 不纳管（外置留档）。 【外部历史】
 
 | ID | 历史必须签字的内容 | 用户需提供的证据（历史） | 当前状态 |
 |---|---|---|---|
-| S5-01 | **许可证清单与拒绝族**：7 项白名单 `MIT`/`Apache-2.0`/`BSD-2-Clause`/`BSD-3-Clause`/`ISC`/`Zlib`/`Unicode-3.0`；拒绝 copyleft（`GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*`）；确认 T-L01 来源/BSD-3 两时点/派生与不主张背书登记（不构成法律意见） | `USER-SIGNOFF.tsv` 中 `license_list` 行 `approved` + 日期/签名；可附审阅版本哈希（外部归档） | **本轮不要求签字（历史 PENDING）** |
-| S5-02 | **Windows x64 实测通过**：按 T-B05 与 §4.1 在当前权威链执行；附 `results.tsv`、日志与退出码；任何 fail/blocked/not run 不得签署为通过 | `USER-SIGNOFF.tsv` 中 `windows_x64` 行 `approved` + Windows 证据目录/结果哈希（外部归档） | **本轮不要求签字（历史 PENDING）** |
-| S5-03 | **仓库可见性/公开时点与方式**：仓库可见性切换、release/tag/commit、通知与记录人（公开时点留白待定） | `USER-SIGNOFF.tsv` 中 `release_time` 行 `approved` + 日期/签名（若未来用户决定时另行决定；本轮不要求签字） | **待定（保持私有；用户未定公开时点；本轮不要求签字）** |
-| S5-04 | **L2-受限与风险披露接受**：真实旧数据夹具缺失、DSH 宿主集成未测、Windows 未测、文档门历史未闭合等风险由用户知悉（历史记录） | `USER-SIGNOFF.tsv` 中 `risk_disclosure` 行 `approved` + 说明（外部归档） | **本轮不要求签字（历史 PENDING）** |
+| S5-01 | **许可证清单与拒绝族**：7 项白名单 `MIT`/`Apache-2.0`/`BSD-2-Clause`/`BSD-3-Clause`/`ISC`/`Zlib`/`Unicode-3.0`；拒绝 copyleft（`GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*`）；确认 T-L01 来源/BSD-3 两时点/派生与不主张背书登记（不构成法律意见） | `USER-SIGNOFF.tsv` 中 `license_list` 行 `approved` + 日期/签名；可附审阅版本哈希（外部归档） | **本轮不要求签字（历史 PENDING）** 【外部历史】 |
+| S5-02 | **Windows x64 实测通过**：按 T-B05 与 §4.1 在当前权威链执行；附 `results.tsv`、日志与退出码；任何 fail/blocked/not run 不得签署为通过 | `USER-SIGNOFF.tsv` 中 `windows_x64` 行 `approved` + Windows 证据目录/结果哈希（外部归档） | **本轮不要求签字（历史 PENDING）** 【外部历史】 |
+| S5-03 | **仓库可见性/公开时点与方式**：仓库可见性切换、release/tag/commit、通知与记录人（公开时点留白待定） | `USER-SIGNOFF.tsv` 中 `release_time` 行 `approved` + 日期/签名（若未来用户决定时另行决定；本轮不要求签字） | **待定（保持私有；用户未定公开时点；本轮不要求签字）** 【外部历史】 |
+| S5-04 | **L2-受限与风险披露接受**：真实旧数据夹具缺失、DSH 宿主集成未测、Windows 未测、文档门历史未闭合等风险由用户知悉（历史记录） | `USER-SIGNOFF.tsv` 中 `risk_disclosure` 行 `approved` + 说明（外部归档） | **本轮不要求签字（历史 PENDING）** 【外部历史】 |
 
 签字表模板（历史外部文件 `USER-SIGNOFF.tsv` 按 G18-09 不纳管、外置留档；脚本读取该文件；无序言/未签字不得通过历史门禁）： 【外部历史】
 
@@ -421,7 +421,7 @@ release_time	approved	YYYY-MM-DD	<user>	仓库可见性/公开时点与方式（
 risk_disclosure	approved	YYYY-MM-DD	<user>	已阅读 L2-受限/未实测/残余风险
 ```
 
-**本轮（T-G18R）不要求签字、不做发布判定；历史 `USER-SIGNOFF.tsv` 与 S5-01～S5-04 记录按 G18-09 外置留档（历史 PENDING），不纳入仓库。未来若用户决定变更仓库可见性或发布时点，由用户另行决定。**
+**本轮（T-G18R）不要求签字、不做发布判定；历史 `USER-SIGNOFF.tsv` 与 S5-01～S5-04 记录按 G18-09 外置留档（历史 PENDING），不纳入仓库。未来若用户决定变更仓库可见性或发布时点，由用户另行决定。** 【外部历史】
 
 ## 7. 仓库可见性变更预案与回滚（仅预案；当前私有，公开时点待定；本轮不执行）
 
@@ -471,7 +471,7 @@ risk_disclosure	approved	YYYY-MM-DD	<user>	已阅读 L2-受限/未实测/残余�
 | 文件 | 说明 |
 |---|---|
 | `release-checklist.md` | 本检查单（唯一主交付物） |
-| `scripts/release-check.sh` | 历史一键发布门执行器（外部归档，不纳管）：历史输出 `RELEASE_GATE=FAIL` / exit 1；不构成当前发布判定 【外部历史】 |
+| `scripts/release-check.sh` | 历史一键发布门执行器（外部归档，不纳管）：历史门禁结果与外置退出码见外部归档；不构成当前发布判定 【外部历史】 |
 | `scripts/check-doc-consistency.sh` | 文档术语/路径自检脚本（只读） 【外部历史】 |
 | `evidence/release-check.log` / `.exit` | 本次一键实跑完整输出与退出码 1 【外部历史】 |
 | `evidence/results.tsv` | 逐项 PASS/FAIL/NOT_RUN/L2/PENDING/INFO 机读表（20 PASS / 3 FAIL / 3 NOT_RUN / 1 L2 / 4 PENDING / 1 INFO） 【外部历史】 |

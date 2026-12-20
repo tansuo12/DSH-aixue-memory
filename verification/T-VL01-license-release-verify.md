@@ -361,7 +361,7 @@ RELEASE_GATE=FAIL
 - **Windows x64 本地实测（U3-01）**：NOT_RUN，无 Windows 证据。
 - **真实旧数据夹具迁移/等价复跑（U3-02）**：L2-受限，仅 T-B02 合成夹具；T-I14 槽位未交付。
 - **DSH 宿主集成（U3-03）**：NOT_RUN，T-I17/I19/I20 未在当前链中。
-- **用户签字 S5-01～S5-04**：全部 PENDING，`USER-SIGNOFF.tsv` 不存在。
+- **用户签字 S5-01～S5-04**：全部 PENDING，`USER-SIGNOFF.tsv` 不存在。 【外部历史】
 - **完整 `cargo check` / `cargo test` / `scripts/verify.sh`**：本任务沙箱无 `gcc`/`cc`/`make`，未独立重跑 `rusqlite bundled` 编译与全量测试（T-L01/T-L03/T-L04 证据自述 167 passed / 0 failed / 1 ignored，但本报告不将其当作独立实测证据）；本任务已独立执行与许可证/发布链相关的全部脚本与负向证明。
 - **T-L05 命名一致性**：不在本次派单范围；仅记录其历史报告仍引用旧 T-L03 哈希，未做全量命名复核。
 - **工作区初始副本**：本沙箱 `<历史工作区>` 初始为空；先复制共享盘 `rust-rewrite/` 后验证，09:46:47 前 `cmp` 与共享盘一致；此后共享盘并发更新导致 T-L01/T-C01/T-I13/T-I14 分歧（F-11），新快照未验证。

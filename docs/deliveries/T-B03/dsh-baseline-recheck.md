@@ -3,7 +3,7 @@
 | 项 | 内容 |
 |---|---|
 | 任务卡 | T-B03「DSH 最新基线重核」（任务图 `dao-rust-task-graph-routing-2026-12-19.md` §5.2.1，sha256 `2d2a7bafb54284637a098ecfdc829e69211cd7070fdeae8fa2d36be71162670f`，88858B，已核对一致） |
-| 责任角色 | 测试 `agv2_91ad06ff155f2db53244e021456c004c0fadab2d` |
+| 责任角色 | 测试 `<历史工作区旧ID>` |
 | 执行时间 | 2026-12-20 07:44–08:00 +08:00 |
 | 唯一主交付物 | `docs/deliveries/T-B03/dsh-baseline-recheck.md`（交付副本 `docs/deliveries/T-B03/dsh-baseline-recheck.md`） |
 | 结论 | **不通过项 0；外部不可达项 1（D-B03-01，需用户/上游裁定，不阻塞本卡交付）**；官方最新与参考提交为**同一提交**，提交/文件差异为 0；行为验收基线仍以参照本体为准，未发生任何静默替换 |
