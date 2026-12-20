@@ -165,7 +165,7 @@ $ cargo test -p dao-memory --all-features --locked          # 177 passed（169 +
 
 分组：`dao-config` 60、`dao-core` 104 passed + 1 ignored（T-I11 既有子进程辅助）、`dao-memory` 169（`--all-features` 177）、`dao-substrate` 26、`dao-ipc-protocol` 1、`dao-plugin-sidecar` 1、`dao-standalone` 1；默认合计 362，`--all-features` 370（默认构建下 `embedding_http` 0 个用例，feature 下 8 个）。
 
-门禁（证据见 `evidence/`）：
+门禁（证据见 `evidence/`）： 【外部历史】
 
 ```text
 $ python3 scripts/check-deps.py

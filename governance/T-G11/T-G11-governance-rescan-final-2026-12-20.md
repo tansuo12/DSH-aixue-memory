@@ -25,7 +25,7 @@
 
 ## 2. 修复声明逐条核实
 
-> 核实方式：最终树重建（`<历史工作区>/work/final`）、静态代码/测试逐行核对、脚本/清单独立重跑；未重跑 `cargo check/test/deny/audit`（本沙箱无 `gcc/cc`，且用户明确无需重跑上一轮全部代码检查），测试执行结果引用交付 `evidence/` 与 T-V11 最终节（均按最终哈希核对）。
+> 核实方式：最终树重建（`<历史工作区>/work/final`）、静态代码/测试逐行核对、脚本/清单独立重跑；未重跑 `cargo check/test/deny/audit`（本沙箱无 `gcc/cc`，且用户明确无需重跑上一轮全部代码检查），测试执行结果引用交付 `evidence/` 与 T-V11 最终节（均按最终哈希核对）。 【外部历史】
 
 | 修复项 | 核实结论 | 证据 |
 |---|---|---|
@@ -60,7 +60,7 @@ git apply T-I10 + T-I11 on empty repo -> 30 files, exit 0
 - T-C01 `contract-baseline.md`：129848B / `995b393a…`（含 §6.6，与最终声明一致）。
 - T-V11：65261B / `cff2b9cf…`（含 §8 最终节）。
 - T-I10：三处 `workspace-skeleton.md` 已删除（`find docs/deliveries/T-I10 -name workspace-skeleton.md` 仅命中历史补丁文件名 `T-I10-workspace-skeleton.patch`）；`SUPERSEDED.md` 1943B / `6a719621d1d808e0861bd8f2cb83953efcb6e975923a8946474787920d3034b2` 指向 T-I11 权威副本；T-I10 `FILES.tsv` 42 行全部存在、`SHA256SUMS.txt` 42 项校验通过。
-- 同名文件冲突：权威 `workspace-skeleton.md` 仅存在于 `docs/deliveries/T-I11/`（36609B / `661742ea…`）；T-I10 仅保留历史补丁内旧文档并向 `SUPERSEDED.md` 指向权威，无同路径文件冲突。两目录中同名的 `evidence/*.log`、`FILES.tsv`、`SHA256SUMS.txt` 分属独立交付目录且 T-I10 已标 SUPERSEDED，不构成权威冲突。
+- 同名文件冲突：权威 `workspace-skeleton.md` 仅存在于 `docs/deliveries/T-I11/`（36609B / `661742ea…`）；T-I10 仅保留历史补丁内旧文档并向 `SUPERSEDED.md` 指向权威，无同路径文件冲突。两目录中同名的 `evidence/*.log`、`FILES.tsv`、`SHA256SUMS.txt` 分属独立交付目录且 T-I10 已标 SUPERSEDED，不构成权威冲突。 【外部历史】
 
 ---
 
@@ -117,7 +117,7 @@ git apply T-I10 + T-I11 on empty repo -> 30 files, exit 0
 | 文档数字一致性 | 两文档 grep 3/16/31/16/26、22 passed/1 ignored、deny 双目标、5 build-only 名称 | 所有计数与 TARGET 结果一致；仅 R-01 明细引用/许可证表缺 5 项、R-03 可选性、R-02 旧节 |
 | 依赖脚本口径 | 本沙箱重跑 Linux/Windows | `3/16/31/16 MATCH PASS` 两目标一致，输出与 `evidence/deps.log` 一致；`scripts/check-deps.py` 哈希 `4c69fae5…` 【外部历史】 |
 
-**未复跑项（透明声明）**：本沙箱无 `gcc/cc`，未独立重跑 `cargo check/test/deny/audit`；上述测试/审计结论基于交付 `evidence/`（`cargo-test.log` 22 passed/1 ignored、`cargo-deny.log` 四类 ok、`cargo-audit.log` 35 包 0 漏洞）与 T-V11 §8 独立记录，并与最终补丁/文档哈希交叉核对。本报告未修改任何交付物、契约基线、夹具、任务图或 T-V11 报告。
+**未复跑项（透明声明）**：本沙箱无 `gcc/cc`，未独立重跑 `cargo check/test/deny/audit`；上述测试/审计结论基于交付 `evidence/`（`cargo-test.log` 22 passed/1 ignored、`cargo-deny.log` 四类 ok、`cargo-audit.log` 35 包 0 漏洞）与 T-V11 §8 独立记录，并与最终补丁/文档哈希交叉核对。本报告未修改任何交付物、契约基线、夹具、任务图或 T-V11 报告。 【外部历史】
 
 ---
 

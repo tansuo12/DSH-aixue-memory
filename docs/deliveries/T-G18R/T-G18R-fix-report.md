@@ -25,6 +25,7 @@
   4. `0b93d78`：G18-14 登记口径记录 + T-G18R 报告（首版）；
   5. `96cf09e`：按官方 DSH 实际对照面修正术语与基线（新增 `docs/rust-rewrite/dsh-official-baseline.md`，全仓文档术语替换，README 15 篇，T-L04 口径/§5，T-L05 历史口径标注）；
   6. 本报告补充提交：T-G18R 官方 DSH 对照面修正章节与状态同步（仅本报告）。
+  7. 本次复核修复提交：`docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`（独立验证 FAIL 项：全仓裸目录/脚本引用标记归零、§5 口径与 tracked `*.md` 数量更正为 61、T-L04 `SECURITY.md` 当前快照刷新；RES-01/RES-02 关闭，见 §10）。
 
 ### 1.2 用户三项裁定（原文要点）
 
@@ -49,8 +50,8 @@
 | G18-05 | 已覆盖（既有 cherry-pick） | `6ce1167`：链序/旧哈希口径更新（含历史快照标注） |
 | G18-06 | 已覆盖（既有 cherry-pick） | `6ce1167`：README 补齐 `dao-migrate` 与 14 篇文档、依赖方向 |
 | G18-07 | 已覆盖（本轮 `c4f1719`） | 可见性口径统一为“当前为私有仓库；公开时点待定（留白）”；T-L04 / `license-provenance.md` / `naming-consistency-report.md` R4 / `verification/T-VL01*.md`。详见 §4 【外部历史】 |
-| G18-08 | 已覆盖（既有 cherry-pick） | `6ce1167`：`.gitignore` 覆盖 `node_modules/`、`.env*`、`*.patch`、`evidence/` 等 |
-| G18-09 | 已按裁定处理（本轮 `c4f1719` + 本报告） | 仓库只放源码与文档；T-L04 §0.4/§9 明确外部化与替代做法；不新增被排除文件。详见 §7 |
+| G18-08 | 已覆盖（既有 cherry-pick） | `6ce1167`：`.gitignore` 覆盖 `node_modules/`、`.env*`、`*.patch`、`evidence/` 等 【外部历史】 |
+| G18-09 | 已按裁定处理（本轮 `c4f1719` + 本报告；2026-12-20 复核补齐标记） | 仓库只放源码与文档；T-L04 §0.4/§9 明确外部化与替代做法；不新增被排除文件。2026-12-20 复核补齐全仓裸 `evidence/`、`deliveries/` 与 `T-L04/scripts` 引用标记（见 §10）。详见 §7 【外部历史】 |
 | G18-10 | 已覆盖（本轮 `a815059`） | 可修正路径改至 `docs/deliveries/...` / 正确路径（修正 369 处）；其余缺失路径统一标记 `【外部历史】`；真实相对链接 broken=0。详见 §5 |
 | G18-11 | 已覆盖（本轮 `a815059`） | `<历史工作区>` 对应旧共享盘/工作区绝对路径与旧共享 ID（正则见 §5.2/§6.2） 清零（T-G18 历史快照原文保留，见例外）；统一占位符 `<历史工作区>`。详见 §5 |
 | G18-12 | 已覆盖（既有 cherry-pick） | `6ce1167`：SECURITY 状态句与迁移文档路径更新；行号抽样沿用既有验证 |
@@ -71,6 +72,7 @@
 | `0b93d78` | 新增 `docs/deliveries/T-G18R/T-G18R-fix-report.md`（本报告首版） |
 | `96cf09e` | `docs: 按官方 DSH 实际对照面修正术语与基线`（40 文件；新增 `docs/rust-rewrite/dsh-official-baseline.md`；全仓文档术语替换；README 15 篇；T-L04 口径/§5；T-L05 历史口径标注） |
 | 本报告补充提交 | `docs: 补充 T-G18R 官方 DSH 对照面修正报告`（仅更新本报告 §9 与相关状态/提交清单） |
+| 本次复核修复提交 | `docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`（全仓标记补齐、§5/§8 口径修订、T-L04 `SECURITY.md` 当前快照刷新；RES-01/RES-02 关闭） |
 
 ## 3. G18-03 证据与测试计数口径
 
@@ -106,8 +108,8 @@
 
 ### 5.1 扫描范围与解析规则（可复跑口径）
 
-- **范围**：仓库根下全部 `*.md`（排除 `.git/`、`target/`）；最终含 60 个 Markdown（含本报告）。
-- **路径前缀**：`docs/`、`deliveries/`、`evidence/`、`fixtures/`、`scripts/`、`verification/`、`governance/`。
+- **范围（标记扫描）**：全部 tracked `*.md` 与 `NOTICE`（`git ls-files '*.md'` 实测 **61** 个，另含 `NOTICE`；不是仅 `docs/`、`docs/rust-rewrite/` 或 `verification/`）；覆盖裸目录名 `evidence/`、`deliveries/` 以及 `T-L04/scripts/release-check.sh`、`T-L04/scripts/check-doc-consistency.sh` 引用。 【外部历史】
+- **路径前缀（文件型路径扫描）**：`docs/`、`deliveries/`、`evidence/`、`fixtures/`、`scripts/`、`verification/`、`governance/`。 【外部历史】
 - **候选提取**：匹配上述前缀后接 `[A-Za-z0-9_./+\-]+` 的连续 token；去除末尾标点、`:line` / `:line-line` 行号后缀、`#fragment`；跳过含 `< > $ { } * ? … | % \` 的模板/通配/占位符。围栏代码块的开/闭围栏行本身不抽取。
 - **解析规则**：去尾部 `/` 后按**仓库根相对** `os.path.exists` 判断（目录型引用用目录存在性）。`deliveries/<任务>/<文件>` 若在 `docs/deliveries/<任务>/<文件>` 存在则修正为 `docs/deliveries/...`；`docs/rust-rewrite/contract-baseline.md` 等短路径若仓库内有对应文件则修正；其余不存在路径统一视为“外部/历史证据（不在仓库）”。 【外部历史】
 - **可复跑命令/逻辑**（逻辑等价于自检脚本；不新增脚本文件）：
@@ -115,7 +117,7 @@
   # 1) 路径引用扫描（Python 3，仓库根执行；与本次自检同口径的伪代码见下方）
   python3 - <<'PY'
   import os, re
-  PREFIXES = ('docs/', 'deliveries/', 'evidence/', 'fixtures/', 'scripts/', 'verification/', 'governance/')
+  PREFIXES = ('docs/', 'deliveries/', 'evidence/', 'fixtures/', 'scripts/', 'verification/', 'governance/')  # 【外部历史】
   CAND = re.compile(r'(?<![A-Za-z0-9_./-])((?:' + '|'.join(re.escape(p) for p in PREFIXES) + r')[A-Za-z0-9_./+\-]+)')
   MARK = '【外部历史】'
   # 逐行抽取；clean = 去尾部标点/:line/#fragment；含 < > $ { } * ? … | % \ 则跳过
@@ -124,6 +126,10 @@
   PY
   ```
   本次实际自检脚本逻辑：按上述规则抽取并按行记录；围栏块内缺失引用由“开围栏行或其上一行含 `【外部历史】`”整体视为已标记；行级缺失引用由“所在行含 `【外部历史】`”视为已标记。
+- **裸目录/脚本行级扫描（独立验证口径，必须可复现）**：
+  - 正则：`(?<![A-Za-z0-9_./-])(evidence|deliveries)/`；脚本引用：`T-L04/scripts/(release-check|check-doc-consistency)\.sh`。 【外部历史】
+  - 判定：行级含 `【外部历史】` 视为已标；或处于围栏代码块内且“开围栏行或其上一非空行含 `【外部历史】`”视为已标。 【外部历史】
+  - 例外：`governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 历史快照按“不改原文”约定保留；其未标行继续作为已声明例外单列。
 - **标记语法（统一、可机检）**：
   1. 行级：在同一行（行尾或表格最后单元格内）附 `【外部历史】`；
   2. 围栏代码块级：在开围栏行前一行插入 `> 【外部历史】以下代码/输出引用外部或历史证据路径（不在本仓库，仅保留历史取证语义）。`；块内引用视为已标记；
@@ -136,11 +142,14 @@
   - missing（按仓库根不存在）**352 distinct / 1164 occurrences**；`missing_by_first_segment`：`deliveries` 590、`docs` 143、`evidence` 334、`fixtures` 16、`governance` 4、`scripts` 5、`verification` 72。
   - 与 T-G18 原报告“340 distinct / 990 occurrences”的差异：本次口径还计入了目录型引用（带/不带尾斜杠去重不同）、`governance/`、`verification/` 及部分代码/表格 token（T-G18 口径未逐项公开脚本）；两者均为“按仓库根解析不存在”的同一判定方向，不将不同口径数字混用。
   - 本地绝对路径/旧 ID：**299 行 / 43 个 Markdown**（与 T-G18 报告在 main 上 299/43 一致）。
-- **after（含本报告后的最终状态）**：
-  - 总路径引用：`2112` occurrences / `405` distinct；
-  - missing（按仓库根仍不存在）：`854` occurrences / `317` distinct；
-  - 已标记外部历史（marked_external）：`810` occurrences / `309` distinct；
-  - **unmarked_missing（全仓）**：`44` occurrences / `25` distinct；**全部位于 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 历史治理快照（未改原文例外）；剔除该快照后 unmarked_missing = 0**；
+- **独立复核（`0a401db` 实测；文件型路径扫描）**：
+  - tracked `*.md` = **61**（原报告所写 60 已更正为 61）；
+  - 总路径引用 `2147` occurrences / `406` distinct；missing（按仓库根仍不存在）`856` occurrences / `317` distinct；marked_external `809`；原报告 `2112/405`、`854/317`、`810` 为旧口径自检数字，已由独立复核数字取代；
+  - 裸目录/脚本行级扫描（独立验证规则，排除 T-G18 快照）：`evidence/` 338 行中未标 **41** 行、`deliveries/` 292 行中未标 **28** 行、`T-L04/scripts` 未标 **2** 行。 【外部历史】
+- **after（本次复核修复后实测；分开列两种口径，不混为同一数字）**：
+  - **文件型路径扫描**（本报告 §5.1 自检脚本复算，distinct 去尾斜杠归并）：总路径引用 `2153` occurrences / `406` distinct；missing `856` occurrences / `317` distinct；marked_external `812` occurrences / `309` distinct；unmarked_missing `44` occurrences / `25` distinct（全部位于 T-G18 快照，剔除后 = 0）。 【外部历史】
+  - **裸目录/脚本行级扫描**（全仓 tracked `*.md` + `NOTICE`，排除 T-G18 快照）：`evidence/` 未标 **0** 行、`deliveries/` 未标 **0** 行、`T-L04/scripts` 未标 **0** 行；`unmarked_missing = 0`（剔除 T-G18 快照）。 【外部历史】
+  - **T-G18 快照例外（两种口径不同，分列）**：裸目录/脚本行级扫描未标 = `evidence/` **13** 行、`deliveries/` **12** 行、`T-L04/scripts` **2** 行（按类别命中计，同一行可同时命中两类）；文件型路径扫描缺失 = **44** occurrences / **25** distinct（旧口径说明保留；仅 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md`，未改原文例外）。 【外部历史】
   - **corrected_in_repo_paths = 369** occurrences（48 类目标；含 `deliveries/...`→`docs/deliveries/...`、`docs/rust-rewrite/contract-baseline.md`→`docs/deliveries/T-C01/contract-baseline.md`、`docs/rust-rewrite/ui-contract-baseline.md`→`docs/deliveries/T-C02/ui-contract-baseline.md` 等）； 【外部历史】
   - **本地绝对路径 旧共享盘/工作区绝对路径与旧共享 ID（正则见下方）**：除 T-G18 报告历史快照原文 4 行（记为快照例外）外，全仓文本 **0 残留**（`local/workspace/host` 为产品 scope 字段默认值，不是绝对路径，未误改）。
 - **根文件 `USER-SIGNOFF.tsv`**：虽非前缀路径（无一元前缀/斜杠），提及行也统一标记 `【外部历史】`（按 G18-09 不纳管；除 T-G18 历史快照外）。
@@ -226,26 +235,29 @@
 
 合并本分支后，由 T-G18G 按以下入口全量复扫并归档结果（不依赖被排除脚本）：
 
-1. **路径引用重扫**：在仓库根对全部 `*.md`（排除 `.git/`、`target/`）按 §5.1 口径重跑，验证：范围前缀解析、`deliveries/<任务>/<文件>`→`docs/deliveries/...` 可修正项已为 0、剩余缺失均为 marked_external（除 T-G18 快照例外）、`unmarked_missing = 0`（剔除 T-G18 快照后）、真实相对 Markdown 链接 broken=0；
+1. **路径引用与标记重扫**：在仓库根对全部 tracked `*.md`（61 个）与 `NOTICE` 按 §5.1 口径重跑，验证：范围前缀解析、`deliveries/<任务>/<文件>`→`docs/deliveries/...` 可修正项已为 0、剩余缺失均为 marked_external（除 T-G18 快照例外）、`unmarked_missing = 0`（剔除 T-G18 快照后）、裸目录/脚本行级扫描（`evidence/`、`deliveries/`、`T-L04/scripts/release-check.sh`、`T-L04/scripts/check-doc-consistency.sh`）未标 = 0（剔除 T-G18 快照后）、真实相对 Markdown 链接 broken=0； 【外部历史】
 2. **本地路径/旧 ID 重扫**：`(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`，验证除 T-G18 快照原文外 0 命中；
 3. **术语重扫**：按 §6.2 正则验证 `docs/rust-rewrite` 0 命中、docs/deliveries/README/SECURITY 正常行文 0 命中（例外清单与口径同 §6.2）； 【外部历史】
 4. **旧名/登记 ID 重扫**：`AIxue/DSH-DAO[-]memory` / `(?<!AIxue/)DSH-DAO[-]memory` 仅规则/作废声明/T-G18 快照语境；`registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 只在 T-G18R 报告出现（不写入 README/NOTICE）；
 5. **G18-13 事实**：确认 T-L04 仍为“本轮不判定发布”，无 PASS/FAIL 发布判定、无旧公开门措辞（`不[得可]公开|公[开]前|公[开]后`）；CI run `50618365638` / main `6be4456` / suites=74 / 519/0/1 与 all-features 528 口径。
 6. 重扫发现的例外仅在报告中登记；不得修改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文。
 
-### 8.3 自检摘要（本报告提交前）
+### 8.3 自检摘要（本报告提交前及 2026-12-20 复核修复后）
 
-- `git status`：提交后工作区干净；`git log --oneline -8` 显示 3 个既有 cherry-pick + 本分支 4 个提交（首版时点；2026-12-20 官方基线修正追加 `96cf09e` 与本报告补充提交，详见 §2.1、§9）。
+- `git status`：提交后工作区干净；`git log --oneline -6` 展示既有 cherry-pick、本分支提交与本次复核修复提交（复核自检明细与 `git diff --stat 0a401db..HEAD` 见 §10）。
 - 旧 518/527 测试计数：无过时计数残留（除 T-G18 历史快照引文与 T-V18 校正说明中的“原 518/527”字样）；当前 519/528 与 `standalone.md` 一致。
 - 旧共享盘/工作区绝对路径与旧共享 ID（正则 `(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`）：除 T-G18 历史快照原文外 0 残留（`local/workspace/host` 为产品默认 scope 值，未误改）。
 - 旧异名：`docs/rust-rewrite` 0；docs/deliveries 仅 T-L05/T-L04 例外；governance 仅 T-G18 快照；verification 0。
 - 旧仓库名：`docs/deliveries/T-L05` 有效 0；仅 T-L04 规则/作废声明与 T-G18 快照引文。
-- 未运行 `cargo`；未新增/修改 Rust 代码；未改动被裁定排除的文件。
+- **2026-12-20 复核修复自检**：全部 tracked `*.md`（61 个）+ `NOTICE` 按独立验证规则复扫，排除 T-G18 快照后 `evidence/`、`deliveries/`、`T-L04/scripts` 未标均为 **0**；`unmarked_missing = 0`（剔除 T-G18 快照）；T-G18 快照例外命中 `evidence/` 13 行、`deliveries/` 12 行、`T-L04/scripts` 2 行；文件型路径扫描 after 指标见 §5.2。 【外部历史】
+- **RES-01 复核**：T-L04 中 `0d22f0b1`/`48851` 仅出现在明确“历史（T-L02 v5）”语境；`7 个 crate 根`/`未覆盖 dao-migrate` 不再作为当前状态；当前 `SECURITY.md` 为 `da518a65…` / 53618B / 8 成员（含 `dao-migrate`）。
+- 未运行 `cargo`；未新增/修改 Rust 代码或脚本；未改动被裁定排除的文件及 T-G18 历史快照原文。
 
 ### 8.4 限制与说明
 
 - **CI run 与测试事实来源**：run `50618365638`、main `6be4456`、CI success 与默认 `suites=74 / passed=519 / failed=0 / ignored=1` 采信用户/派单提供与既有文档（`docs/rust-rewrite/standalone.md`）；本沙箱无法独立查询私有仓库的 GitHub Actions（未登录），未运行 `cargo test`；all-features 528 为静态推导口径，未由该 run 单独实测。
 - 历史外部脚本/证据不在仓库，无法在仓库内复跑；本报告对本仓库文档执行了路径/术语/本地路径/链接扫描并给出指标；T-G18 历史快照原文未改。
+- **标记扫描口径限制**：独立验证的标记扫描覆盖全部 tracked `*.md` + `NOTICE`（不是仅 `docs/rust-rewrite/`、`verification/`），并包含裸目录名与脚本引用；它与文件型前缀路径扫描口径不同，两者数字在 §5.2 分列、不混用。T-G18 历史快照未标行继续作为已声明例外（裸目录/脚本行级：`evidence/` 13 行、`deliveries/` 12 行、`T-L04/scripts` 2 行；文件型缺失：44 occurrences / 25 distinct）。 【外部历史】
 - 外部证据归档（脚本、`evidence/`、`USER-SIGNOFF.tsv`、真实夹具与 SHA256 清单）需按 §7 由外部私有运维目录/仓库保存；本报告不声称已在外部完成归档动作。 【外部历史】
 
 ---
@@ -260,7 +272,7 @@
 - **官方实际对照面**：
   - UI：`apps/web/`、`apps/desktop/`、`packages/client/`（67 个 `ui-*` 包）、`packages/extensions/ui-cordis/`；
   - MCP：`packages/mcp/mcp-{client,manager,resources,account}/`，另有 `packages/computer-use/cua-mcp/` 等；
-  - 记忆：官方只有 `docs/user/guide/mcp-memory.md` 与默认关闭的第三方 MCP 示例，不是官方实现。
+  - 记忆：官方只有 `docs/user/guide/mcp-memory.md` 与默认关闭的第三方 MCP 示例，不是官方实现。 【外部历史】
 - **记忆/向量 Rust 侧**：按现有基线自证，不再等待官方参照。
 
 ### 9.2 9 个 TS 包定性、依据与经理裁定
@@ -304,3 +316,13 @@
 - **G18-15 原口径**（“参照本体/参照包/9 个 TS 参照包（参照本体）”）已被本次 2026-12-20 官方基线修正取代；G18-15 仍记为“已覆盖（文档层）”，但“已覆盖”仅指文档层修改已落地，不宣称独立验证通过。
 - 保留 G18-03/07/09/10/11/13/14 的全部既有结果与限制说明；本轮未改 `governance/T-G18/` 原文、未运行 `cargo`、未修改 Rust 代码、未推送、未切分支、未改 `main`。
 - 后续 T-I19/T-I20/T-I21 参照面按官方 UI/MCP 排期；记忆/向量按现有 Rust 基线自证；不再据历史非官方 TS 包快照排期新任务。
+
+## 10. 2026-12-20 复核修复记录（独立验证 FAIL 项关闭）
+
+- **新提交**：本次新增提交 `docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`（基于 `0a401db`；未 amend 既有提交、未切分支、未 push、未合并/改 `main`；仅改文档/配置，未改 Rust 代码与脚本，未改 T-G18 历史快照原文）。
+- **G18-09 标记补齐（唯一阻塞项）**：
+  - 范围：全部 tracked `*.md`（61 个）+ `NOTICE`；独立验证规则覆盖裸目录名 `evidence/`、`deliveries/` 与 `T-L04/scripts/release-check.sh`、`T-L04/scripts/check-doc-consistency.sh`；行级含 `【外部历史】` 或处于“开围栏行或其上一非空行含 `【外部历史】`”的围栏块内视为已标。 【外部历史】
+  - `0a401db` 实测未标（排除 T-G18 快照）：`evidence/` 41 行、`deliveries/` 28 行、`T-L04/scripts` 2 行；本次逐行补齐（普通正文行尾、表格最后单元格、围栏内 shell/Python 行尾注释或开围栏行标记），`README.md` 目录树中 `deliveries/` 误命中改写为 `deliveries（docs 内归档，非仓库根目录）`。 【外部历史】
+  - 复核后：排除 T-G18 快照，`evidence/`、`deliveries/`、`T-L04/scripts` 未标均 = **0**；`unmarked_missing = 0`；T-G18 快照例外未改动，继续为 `evidence/` 13 行、`deliveries/` 12 行、`T-L04/scripts` 2 行未标（文件型缺失 44 occurrences / 25 distinct，口径不同分列）。 【外部历史】
+- **报告口径更正（RES-02 关闭）**：tracked `*.md` 数量由 60 更正为实测 **61**；§5.1 补充全部 tracked `*.md` + `NOTICE` 的标记扫描范围、裸目录/脚本正则与围栏判定规则、T-G18 快照例外；§5.2 采纳独立复核 `0a401db` 文件型路径扫描数字（2147/406、缺失 856/317、marked 809）并分列本次实测 after 指标；§8.3/§8.4 同步自检与限制说明。
+- **RES-01 关闭（T-L04 SECURITY.md 当前快照刷新）**：`docs/deliveries/T-L04/release-checklist.md` 中“当前取件快照/当前 SECURITY.md/当前状态”统一刷新为实测 `da518a65255563e6e2bc04df3d344b29c144c5200c3201e57d974b97c6f42350` / 53618B / 8 个成员 crate 根（含 `dao-migrate`），并注明校验命令 `sha256sum SECURITY.md`、`wc -c SECURITY.md`；历史 T-L02 v5 记录（`0d22f0b1…` / 48851B / 7 个 crate 根 / 159 处引用 bad=0）逐项标注“历史时点”，不再作为当前状态；未虚构新引用计数，引用行号以当前 `SECURITY.md` 为准。

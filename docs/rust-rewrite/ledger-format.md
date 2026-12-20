@@ -557,7 +557,7 @@ git apply -R "$DELIVERY/T-I11/T-I11-sqlite-ledger.patch"
 - `T-I11-sqlite-ledger.patch`（T-I11 阶段基于 T-I10 骨架的增量补丁，历史交付文件名）
 - `ledger-format.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-format.md`，已按 8 成员基线同步）
 - `workspace-skeleton.md`（对应仓库 `docs/rust-rewrite/workspace-skeleton.md`，已按 8 成员基线同步）
-- `evidence/`（19 个 T-I11 阶段历史证据文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt`
+- `evidence/`（19 个 T-I11 阶段历史证据文件）：`env-versions.txt`、`cargo-check.log`、`cargo-check.exit`、`cargo-test.log`、`cargo-test.exit`、`deps.log`、`deps.exit`、`unsafe.log`、`unsafe.exit`、`cargo-deny.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit-json.exit`、`clean-apply.log`、`doc-cmp.log`、`deny-targets.log`、`sha256sums-clean.txt` 【外部历史】
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
 （本文件此前列举的独立 clean-verify 日志项并不存在于交付目录，已移除并改为上列实际证据文件；T-I10 历史日志见 `deliveries/T-I10/evidence/`，该目录已 SUPERSEDED。）本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】

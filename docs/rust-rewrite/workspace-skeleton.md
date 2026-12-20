@@ -5,7 +5,7 @@
 | 任务卡 | T-I10 Rust 工作区骨架与依赖预算；本文件由 T-I11 同步，T-L03 更新许可证与 CI 门禁章节；本次按 G18-01 同步到当前 8 成员基线（根提交 `6be44566bb9477b7ea39241e0722de756df6cfe6`，树 `a8b496512d197bffb3831fbde5574e353a736117`，275 文件 / 5,426,469 字节，SHA-1 对象格式） |
 | 责任角色 | 后端 |
 | 同步日期 | 2026-12-20（Asia/Shanghai） |
-| 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 |
+| 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 【外部历史】 |
 | 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deliveries/T-L03/T-L03-ci-gate.patch`（SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）、T-I11 账本补丁 `T-I11-sqlite-ledger.patch`、T-I10 骨架补丁 【外部历史】 |
 | 结论 | 当前基线（根提交 `6be4456`）workspace 含 **8 个成员 crate**；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤60**、UI 新增运行时 npm 依赖 **0**。基线实测（易变计数以 CI 输出为准）：第三方直接依赖 **3**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**16**（直接 3 + 纯传递 13）、tier2 全量审计（许可证覆盖，lockfile 外部）**60**（默认目标 normal 16 + 可选 embedding/TLS Linux normal 13 + Windows 目标可选 normal 1 + 非目标条件边 normal 25 + build-only 5）、tier3 实际编译复核 **16**（与 tier1 MATCH）；三档均 ≤60；`Cargo.lock` 共 **68 包 = 8 工作区 + 60 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；基线 `check-license-policy.py` 输出 `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`；8 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0；SPDX 头门禁基线 `187/187`；CI 仅 Linux x64，Windows 仅完成依赖图/许可证目标检查、运行时未实测；**许可证清单与拒绝族待用户最终确认** |
 
@@ -455,7 +455,7 @@ git apply --check "$DELIVERY/T-I11/T-G18-doc-sync.patch"   # 与 T-L03 下同名
 git apply "$DELIVERY/T-I11/T-G18-doc-sync.patch"
 ```
 
-夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。历史链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4）的补丁应用步骤与日志保留在各自 `deliveries/` 供追溯，不再作为当前 8 成员基线的应用步骤。
+夹具定位：测试读取 T-B02 合成夹具，解析顺序见 `docs/rust-rewrite/ledger-format.md` §6.2（环境变量 `DAO_SYNTHETIC_FIXTURES` → 仓库 `fixtures/...` → `<历史工作区>/fixtures/...` → 共享 T-B02 绝对路径）。历史链（T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4）的补丁应用步骤与日志保留在各自 `deliveries/` 供追溯，不再作为当前 8 成员基线的应用步骤。 【外部历史】
 
 ### 9.3 应用后验证命令与期望
 
@@ -493,7 +493,7 @@ bash scripts/test-license-policy.sh                   # copyleft 样例 exit 4 /
 git apply -R "$DELIVERY/T-I11/T-G18-doc-sync.patch"
 ```
 
-或丢弃干净验证目录。历史链补丁回滚见各 `deliveries/` 历史补丁。
+或丢弃干净验证目录。历史链补丁回滚见各 `deliveries/` 历史补丁。 【外部历史】
 
 ---
 
@@ -525,7 +525,7 @@ $ cargo audit
   Scanning Cargo.lock for vulnerabilities (68 crate dependencies); 0 vulnerabilities  exit=0
 ```
 
-T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`（T-I10 已标 SUPERSEDED）。
+T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`（T-I10 已标 SUPERSEDED）。 【外部历史】
 
 ---
 
@@ -544,4 +544,4 @@ T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`�
 
 当前基线文档同步（G18-01/G18-02）交付：更新后的 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/ledger-format.md` 与可干净应用补丁 `T-G18-doc-sync.patch`，随共享交付目录 `docs/deliveries/T-I11/`（两份文档）与 `docs/deliveries/T-L03/`（`workspace-skeleton.md`）的 `FILES.tsv`/`SHA256SUMS.txt` 一并登记。
 
-历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。
+历史交付（T-I10 骨架、T-I11 账本、T-L03 v4 CI 门禁）的补丁、证据与文档快照保留在各自 `deliveries/` 供追溯；本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。 【外部历史】

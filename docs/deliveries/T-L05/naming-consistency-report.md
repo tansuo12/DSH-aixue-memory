@@ -79,7 +79,7 @@ grep -rnI -E 'CONFIG_|PERSONA_|SKILL_|EXTENSION_|EMBEDDING_CREDENTIAL|LEDGER_|ME
   docs/deliveries/T-I22/ledger-lifecycle.md docs/deliveries/T-I11/ledger-format.md | head -200
 
 # 5) 交付清单完整性（独立只读核对）
-for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUMS.txt >/dev/null && echo "$d OK"); done
+for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUMS.txt >/dev/null && echo "$d OK"); done  # 【外部历史】
 ```
 
 ### 1.3 命中统计
@@ -314,7 +314,7 @@ for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUM
 | `deliveries/T-I16/evidence/cargo-test.log` | 各 `test result` 合计 **112 passed / 0 failed / 1 ignored**（`dao-config` 60 passed） | 一致 【外部历史】 |
 | `deliveries/T-I16/evidence/error-code-consistency.log` | `error_rs_as_str_codes=24`、`doc_main_table_codes=24`、`doc_pending_new_codes=23 (rows=23)`、`test_expected_codes=24`、`three_way_consistency=PASS` | 一致 【外部历史】 |
 | `deliveries/T-I16/evidence/license-headers.log` | `license_headers_ok files=23`、`cargo_toml_headers_ok=true` | 一致（但 `scripts/check-license-registry.py` 因 T-L01 未入链不存在，见 R2.3） 【外部历史】 |
-| `docs/deliveries/T-L03/` | 存在：`report.md`、`workspace-skeleton.md`（43432B）、`T-L03-ci-gate.patch`（80485B，sha256 `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`）、`evidence/`、`FILES.tsv`、`SHA256SUMS.txt`（`sha256sum -c` 全 OK） | 材料到位；但补丁与新版 T-I16 冲突（见 R2.4/R2-02） |
+| `docs/deliveries/T-L03/` | 存在：`report.md`、`workspace-skeleton.md`（43432B）、`T-L03-ci-gate.patch`（80485B，sha256 `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`）、`evidence/`、`FILES.tsv`、`SHA256SUMS.txt`（`sha256sum -c` 全 OK） | 材料到位；但补丁与新版 T-I16 冲突（见 R2.4/R2-02） 【外部历史】 |
 | `deliveries/T-L01/`、`docs/deliveries/T-L02/` | **在共享盘 `<历史工作区>/rust-rewrite/deliveries/` 与 `<历史工作区>` 均不存在**；全盘 `find / -iname '*T-L01*' -o -iname '*T-L02*'` 0 命中 | **未到位，无法复扫** 【外部历史】 |
 | rev2 任务图 `<历史工作区>/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` | **不存在**；全盘 `find` 0 命中；`docs/dao-rust-task-graph-routing-2026-12-19.md` 已于 08:54 更新（路径/命名改动，见 R2.3） | **未到位**；本轮以更新后的旧任务图当前件替代核对 【外部历史】 |
 | `T-L04`、`T-VL01` | 共享盘当前无对应交付目录；任务图当前件未检索到 `T-L04`/`T-VL01` 卡 | 尚未落地；不影响本轮判定，但发布门禁承接文件需后续补 |
@@ -608,7 +608,7 @@ bash deliveries/T-L04/scripts/check-doc-consistency.sh --deliveries deliveries -
 
 | 编号 | 本轮判定 | 本轮证据与说明 |
 |---|---|---|
-| **T-L05-05** | **闭合（附口径纠正）** | 当前 `T-L03/workspace-skeleton.md:10,16,141` 已为 **5 个成员 crate**、`workspace_members=5`、lock 36 包（5 工作区+31 外部）；全链独立应用后 `Cargo.toml` 成员 5 个（`dao-core`、`dao-config`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`）——**实测为 5，不是 6**，请 manager 核对「6 成员」口径。`T-I11/workspace-skeleton.md:10,16,138` 仍写 4 成员（冻结件未改），但 `T-L03/report.md:259` 明确「T-I11/T-I22 文档中的历史阶段输出（如 `crates_checked=4`、35 包快照）作为历史记录保留」，且 T-L03 `workspace-skeleton.md` 头部写明「T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯」。结论：以 T-L03 当前权威件为准已闭合；T-I11 自身无横幅属冻结快照可接受。 |
+| **T-L05-05** | **闭合（附口径纠正）** | 当前 `T-L03/workspace-skeleton.md:10,16,141` 已为 **5 个成员 crate**、`workspace_members=5`、lock 36 包（5 工作区+31 外部）；全链独立应用后 `Cargo.toml` 成员 5 个（`dao-core`、`dao-config`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`）——**实测为 5，不是 6**，请 manager 核对「6 成员」口径。`T-I11/workspace-skeleton.md:10,16,138` 仍写 4 成员（冻结件未改），但 `T-L03/report.md:259` 明确「T-I11/T-I22 文档中的历史阶段输出（如 `crates_checked=4`、35 包快照）作为历史记录保留」，且 T-L03 `workspace-skeleton.md` 头部写明「T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯」。结论：以 T-L03 当前权威件为准已闭合；T-I11 自身无横幅属冻结快照可接受。 【外部历史】 |
 | **T-L05-06** | **仍开（低，未变）** | `T-I22/ledger-lifecycle.md:29,148,226,227,262,336-339,537` 仍保留「待裁定」；`:330,546` 的历史指引与 T-C01 §6.6.2 已登记事实并存。T-L03 v3/T-L01 未改该交付件。非阻塞（已被 §7.2/§6.6 覆盖）。 |
 | **T-L05-08** | **仍开（发布前门禁，未变且随新文档扩大）** | T-L04 Gate D 当前独立复跑：`doc_path_hard_fail=97` 行 / 14 文件（T-L04 记录为 96 行，已过期 1 行）；含 `T-L01` 新交接件？当前列表：T-B01 27、T-B04 workspace 11、T-I11 workspace 10、T-L03 workspace 9、T-V16R 7、T-B02 5、T-I11 ledger-format 5、T-I12 cold-index 5、T-I22 4、T-L03 report 4、T-C01 3、T-L02 report 3、docs/contract-baseline 3、docs/intent 1。均按经理裁定归 T-L04/T-VL01 发布前门禁，不要求他人为术语/路径重卷冻结补丁。 【外部历史】 |
 | **T-L05-09** | **仍开（低；被新交付改变：新增 T-L04 旧哈希 pin）** | `docs/deliveries/T-L04/release-checklist.md:95,97,165` 现把已作废的 T-L03 v2 `b98470f1…`（80977B）和旧 T-L01 `43d98031…`（68502B）标为「当前哈希/当前件」，见 R3-01；`T-L03/report.md:7` 已将 v1/v2 标「失效不得引用」（合规）；旧任务图 `:9,369` 与裁定记录仍保留历史哈希（已标历史）。T-C01 旧哈希已在 R2 清除。 |
@@ -637,7 +637,7 @@ bash deliveries/T-L04/scripts/check-doc-consistency.sh --deliveries deliveries -
 
 ### 当前实测（独立执行 T-L04 脚本，2026-12-20）
 
-```text
+```text 【外部历史】
 scanned_markdown_files=28（排除 evidence/、T-L04/、T-L05/、DSH-DAO-Rust-task-graph-*.md）
 doc_term_hard_fail=256   (ts_phrase_variant=4, legacy_alias=252)
 doc_path_hard_fail=97    (14 文件；Windows staging 例外 1)
@@ -738,11 +738,11 @@ python3 scripts/check-license-policy.py      # 预期 RESULT=PASS（7 白名单/
 | `deliveries/T-L05/T-L05-naming-consistency-report.patch:251` | 随报告重卷补丁，旧 hunk 同步替换 | 历史快照：新补丁中旧名模式命中 **0**；按 G18-09 该补丁不入仓库（外部历史） 【外部历史】 |
 | 补丁验证 | 空仓库 `git apply --check` → `git apply` → `cmp` | 历史快照：全部 exit 0（`PATCH_APPLY_OK`），补丁仅新增本报告副本；补丁按 G18-09 外置不留库 |
 
-## R4.2 全量重扫：四根目录（`deliveries/`、`docs/`、`verification/`、`governance/`）
+## R4.2 全量重扫：四根目录（`deliveries/`、`docs/`、`verification/`、`governance/`） 【外部历史】
 
 ### 扫描口径与命令
 
-- 文件范围：`deliveries/`、`docs/`、`verification/`、`governance/` 全部文件；本轮共遍历 **1069 个文件**，其中 **1058 个 UTF-8 文本文件**（二进制/无权限/非 UTF-8 跳过；无 `.zip` 命中）。
+- 文件范围：`deliveries/`、`docs/`、`verification/`、`governance/` 全部文件；本轮共遍历 **1069 个文件**，其中 **1058 个 UTF-8 文本文件**（二进制/无权限/非 UTF-8 跳过；无 `.zip` 命中）。 【外部历史】
 - 模式（为避免本报告与补丁自身再次命中旧名，报告正文用等价正则书写）：
   - 完整旧名：`AIxue/DSH-DAO[-]memory`
   - 裸旧名：`(?<!AIxue/)DSH-DAO[-]memory`（即不含前缀的独立旧名）

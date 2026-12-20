@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I14 记忆核心（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） |
+| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件）→ T-L03 v3（`T-L03-ci-gate.patch`，019cea4b…；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）；**本行为 T-I14 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**（均以各 `deliveries/` 当前件为准） 【外部历史】 |
 | 输入 | 历史非官方 TS 包快照 `packages/experimental/dao-memory`（`wake-event.ts`、`wake-scoring.ts`、`recall.ts`、`cold-block.ts`、`context-zones.ts`、`handoff.ts`、`pointer-section.ts`、`service.ts`、`source.ts`、`visibility.ts`、`wake-telemetry.ts`、`alias-labels.ts`、`alias-write.ts`、`alias-backfill.ts`、`working-memory.ts`、`working-memory-consolidation.ts`、`tool-specs.ts`、`tools.ts`、`p2-tools.ts`、`p2-terminal.ts`、`outbox.ts` 去重逻辑、`duplicate-clusters.ts`）、T-C01 契约基线、T-B02 合成夹具 |
 | 唯一主交付物 | 可干净应用补丁 `T-I14-memory-core.patch`（交付副本 `deliveries/T-I14/T-I14-memory-core.patch`）；本文件 `docs/rust-rewrite/memory-core.md` 为行为/差异/验证说明 【外部历史】 |
 | 变更范围（F-02） | **不只新增 crate**：新增 `crates/core/dao-memory/`（依赖 `dao-core`、`dao-config` 与基线已有的 `serde_json`；无新增外部依赖）与 `docs/rust-rewrite/memory-core.md`；并修改根 `Cargo.toml`（+1 行加入 workspace 成员）、`Cargo.lock`（+9 行新增 `dao-memory` 成员条目，无外部包版本变化）、`README.md`（+9/−6，合并 `dao-memory` 说明并保留 T-L03 的 SPDX 头门禁/许可证白名单/CI 门禁段落；F-02 裁定接受该 README 变更） |
@@ -201,7 +201,7 @@ $ cargo test --workspace --locked                    # exit 0
 
 忽略项说明：唯一 `ignored` 为 T-I11 基线 `tests/ledger_concurrency.rs::crash_child_helper` 子进程辅助测试（仅由父测试以 `--ignored` 拉起），本卡未修改。
 
-门禁（证据文件见 `evidence/`）：
+门禁（证据文件见 `evidence/`）： 【外部历史】
 
 ```text
 $ python3 scripts/check-deps.py

@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I15 基底/闭合/遗忘 + P2 默认关闭（修订；责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，含 SPDX 头门禁；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）→ T-I14 记忆核心（`650d533f…`，已通过 T-V14 复验）；**本行为 T-I15 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**；均以 `deliveries/` 当前件为准 |
+| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）→ T-L03 v3（`019cea4b…`，含 SPDX 头门禁；v3 已作废，当前门禁为 T-L03 v4 `8ea044d5…`）→ T-I14 记忆核心（`650d533f…`，已通过 T-V14 复验）；**本行为 T-I15 阶段交付时快照，当前 8 成员发布链见 `license-provenance.md` 基线起点**；均以 `deliveries/` 当前件为准 【外部历史】 |
 | 输入 | 历史非官方 TS 包 `dao-substrate` 6 个 spec 与源码（`frame.ts`、`write-gate.ts`、`closure.ts`、`forgetting.ts`、`state.ts`、`agent.ts`、`types.ts`、`records.ts`）、`dao-memory` P2/遗忘参照（`p2-terminal.ts`、`p2-runtime.ts`、`p2-tools.ts`、`object-vector.ts`、`forgetting-proposals.ts`、`admin.ts` 的 collect/list/confirm/dismiss、`working-memory.ts::workingMemoryFocusFromVector`）、T-C01 契约基线 §2/§4.5/§5.1/§5.4/§6.1/§7 行 41/46/50/51/74–79、T-I14 记忆核心、T-I16 配置 |
 | 唯一主交付物 | `deliveries/T-I15/T-I15-substrate-p2-forgetting.patch`（本文件副本 `deliveries/T-I15/substrate-p2-forgetting.md`） 【外部历史】 |
 | 变更范围 | 新增 crate `crates/core/dao-substrate/`（依赖基线已有的 `serde_json`，无新增外部包）；新增 `crates/core/dao-memory/src/{p2_terminal,p2_runtime,p2_tools,object_vector,forgetting_proposals,p2_surface,p2_adapters,idgen}.rs` 与 5 个测试文件；修改 `crates/core/dao-memory/{Cargo.toml,src/lib.rs,src/config.rs,src/error.rs}`、根 `Cargo.toml`（+1 行 workspace 成员）、`Cargo.lock`（新增 `dao-substrate` 成员条目并在 `dao-memory` 依赖中加入 `dao-substrate`，无外部包版本变化）、`README.md`（新增 T-I15 说明）与本文件 |

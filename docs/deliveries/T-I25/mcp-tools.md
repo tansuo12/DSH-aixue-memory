@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24），均以 `deliveries/` 当前件为准 |
+| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`，已通过 T-V24），均以 `deliveries/` 当前件为准 【外部历史】 |
 | 输入 | T-C01 §3.2、§5.6、§6.1、§7 行 17–19、§10.1；T-I10/T-I12/T-I16/T-I24；历史非官方 TS 包 `dao-memory-mcp` 15 文件 / 3 spec 与 README（只读参照） |
 | 唯一主交付物 | 可干净应用补丁 `T-I25-mcp-tools.patch`（113061 字节 / `a7af5c402e66c3487bbb727fd726787b9e414390d4586eea67d62957c47ea610`） |
 | 本轮修订 | T-V25 复审整改：**F-01** 握手状态机改为只有成功 `initialize` 才置 initialized，`notifications/initialized` 不改变状态、前置时返回 `-32002`；**F-02** `DAO_MEMORY_LEDGER_PATH` 打开失败不再回显配置的绝对路径（固定脱敏文案） |

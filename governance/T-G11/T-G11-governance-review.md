@@ -22,7 +22,7 @@
   - `bash scripts/check-unsafe.sh`（RESULT=PASS，exit 0）；
   - Python 解析脚本比对 T-C01 §6.1/§6.2 与 `ledger-format.md` §5.3/§5.4 的集合与顺序；
   - Python `sqlite3` 探针验证 `PRAGMA quick_check(1)` 对绕过 CHECK 写入的坏行检测，以及 `INSERT OR REPLACE` 在 `lang` 大小写变化时的 alias 身份替换行为。
-- **限制（不隐瞒）**：本复核沙箱无 `gcc`/`cc`（`gcc: command not found`、`linker cc not found`），**未能独立重跑 `cargo check`/`cargo test`/`cargo deny`/`cargo audit`**；相关结论引用交付 `evidence/` 与 T-V11 的独立执行记录，并标注“未见本沙箱复跑”。本报告不把“零命中检索”推断为“整体无漂移”。
+- **限制（不隐瞒）**：本复核沙箱无 `gcc`/`cc`（`gcc: command not found`、`linker cc not found`），**未能独立重跑 `cargo check`/`cargo test`/`cargo deny`/`cargo audit`**；相关结论引用交付 `evidence/` 与 T-V11 的独立执行记录，并标注“未见本沙箱复跑”。本报告不把“零命中检索”推断为“整体无漂移”。 【外部历史】
 
 ---
 
@@ -223,7 +223,7 @@
 1. **快照持续漂移风险**：共享 `docs/deliveries/T-I11/` 在本复核期间已被外部改写（T-G11-02）；若后续再有写入，本报告与 T-V11 的哈希基线会继续失效，建议 `dsh-eng-manager` 立即冻结该目录或由交付负责人发布带版本号的新快照，并停止就地修改。
 2. **验收口径未决**：T-I11 任务图要求 outbox 状态机/erasure purge/Windows 说明，交付明确不做；需人工/manager 裁定是缩范围还是补做（T-G11-01）。在裁定前，T-V11 的“通过”不应作为下游任务的完整依赖依据。
 3. **许可证跨平台风险**：`Zlib` 已登记待确认，但 `[graph] targets` 仅 Linux；Windows x64 为必含平台，需补 Windows 目标许可证/漏洞检查或取得用户对目标过滤的明确接受（T-G11-09）。
-4. **未复跑测试**：本沙箱无 C 链接器，未能独立跑 `cargo test`；交付 21 passed 与 `cargo deny/audit` 结果仅来自 `evidence/` 与 T-V11 自述，建议在具备 gcc/cc 的验证环境按 T-V11 §5 再跑一次并留存新日志（尤其若 T-G11-02 的新文档被采纳）。
+4. **未复跑测试**：本沙箱无 C 链接器，未能独立跑 `cargo test`；交付 21 passed 与 `cargo deny/audit` 结果仅来自 `evidence/` 与 T-V11 自述，建议在具备 gcc/cc 的验证环境按 T-V11 §5 再跑一次并留存新日志（尤其若 T-G11-02 的新文档被采纳）。 【外部历史】
 5. **文档清理工作量**：`workspace-skeleton.md` 的 T-I10 旧事实分散在 10+ 处（T-G11-03），且 `ledger-format.md` 的覆盖声明/路径/字段表述有多处小漂移（T-G11-04/05/06/07/12）；建议作为一个文档一致性修复任务统一处理，并在修复后全量重扫。
 
 ---

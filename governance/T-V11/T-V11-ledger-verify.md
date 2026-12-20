@@ -69,7 +69,7 @@ sha256sum T-I11-sqlite-ledger.patch ledger-format.md
 实测：
 
 - 文件数 **21**、总字节 **326826**，与任务卡申报一致；无多余/缺失文件。
-- `SHA256SUMS.txt` 19 条（补丁 1 + `ledger-format.md` 1 + `evidence/` 17），`sha256sum -c` 全部 `OK`，exit 0。
+- `SHA256SUMS.txt` 19 条（补丁 1 + `ledger-format.md` 1 + `evidence/` 17），`sha256sum -c` 全部 `OK`，exit 0。 【外部历史】
 - `FILES.tsv` 表头 + 19 条数据行，字节数与 SHA-256 逐项与 `stat`/`sha256sum` 一致；`FILES.tsv` 与 `SHA256SUMS.txt` 自身不在清单内（与 T-V10 口径一致）。
 - 补丁 `942c2781c6d93348bc8b68c0fbf77182ebae6d18a7805cc074ee8a8315435201`；`ledger-format.md` `3814ca23a2b92bf66f45f21b00df888cad1cb0c09efbc83ba3c8bbaca009cb0a`，均与任务卡申报一致；补丁应用后仓库内 `docs/rust-rewrite/ledger-format.md` 哈希同为 `3814ca23…`。
 - 交付证据中的 7 个 `.exit` 文件内容均为 0（check/test/deps/unsafe/deny/audit/audit_json）。

@@ -53,7 +53,7 @@
 | `T-L02-security-md.patch` | 交付目录（并同步共享盘） | 仅新增 `SECURITY.md` 的统一补丁；无二进制、无 lock 文件改动 |
 | `SECURITY.md` | 交付目录副本 | 与补丁内容逐字节一致，便于审阅 |
 | `T-L02-security-report.md` | 交付目录 | 本文件 |
-| `evidence/` | 交付目录 | 环境版本、干净应用、check/test、unsafe、SPDX 头、依赖预算、引用校验、行号审计、敏感信息扫描日志 |
+| `evidence/` | 交付目录 | 环境版本、干净应用、check/test、unsafe、SPDX 头、依赖预算、引用校验、行号审计、敏感信息扫描日志 【外部历史】 |
 | `FILES.tsv` / `SHA256SUMS.txt` | 交付目录 | 文件清单、字节数与 SHA-256 |
 
 **无额外手工步骤**：补丁只新增一个 Markdown 文件，不涉及数据迁移、配置修改、依赖安装或二进制/lock 文件。
@@ -149,7 +149,7 @@ git apply -R /path/to/T-L02-security-md.patch
 
 ## 4. 验证与证据
 
-所有命令为本次独立执行并落盘于 `evidence/`；不引用他人“已通过”自述。
+所有命令为本次独立执行并落盘于 `evidence/`；不引用他人“已通过”自述。 【外部历史】
 
 ### 4.1 干净应用
 

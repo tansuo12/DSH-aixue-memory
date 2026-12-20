@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I24 12 个模型工具（核心 7 + P2 5；责任角色：`dsh-backend`） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（修订件）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）；**本行为 T-I24 补丁应用基线（止于 T-I23），当前 8 成员发布链见 `license-provenance.md` 基线起点**，均以 `deliveries/` 当前件为准 |
+| 基线链 | T-I10 → T-I11 → T-I22 → T-I12（`f67907e8…`）→ T-I16（修订件）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）；**本行为 T-I24 补丁应用基线（止于 T-I23），当前 8 成员发布链见 `license-provenance.md` 基线起点**，均以 `deliveries/` 当前件为准 【外部历史】 |
 | 输入 | T-C01 §3.1、§6.1、§6.4、§7 行 32/61、§8.3；T-I14 工具契约骨架；T-I15 P2 运行时/`P2Gate`；T-I23 向量索引与语义 embedding 接缝；历史非官方 TS 包 `dao-memory` `tool-specs.ts`/`tools.ts`/`tool-handlers.ts`/`p2-tools.ts`/`capability.ts`/`trace.ts` 与其 spec（只读参照） |
 | 唯一主交付物 | 可干净应用补丁 `T-I24-tools-registry.patch`（交付副本 `deliveries/T-I24/T-I24-tools-registry.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 【外部历史】 |
 | 变更范围 | 新增 `crates/core/dao-memory/src/{capability,tool_handlers,tool_registry,trace}.rs`、3 个测试文件 + 1 个测试辅助模块、本说明；修改 `src/error.rs`（仅新增既有基线码 `MEMORY_CAPABILITY_DENIED` 枚举变体与构造器）、`src/lib.rs`（新增模块与导出）。**不改 `Cargo.toml`/`Cargo.lock`/`deny.toml`/既有模块行为**，不新增外部 crate（含 optional）或 feature |
@@ -153,7 +153,7 @@
 | 许可证负向样例 | `bash scripts/test-license-policy.sh` | exit 0（copyleft 拒绝 + MIT 正对照通过） |
 | cargo-deny | `cargo deny check advisories bans licenses sources` | exit 0；advisories/bans/licenses/sources 全 ok |
 | cargo-audit | `cargo audit` | exit 0；扫描 Cargo.lock 67 依赖，无漏洞报告 |
-| 补丁应用 | 干净空目录按基线链 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向 | 见交付 `evidence/`（正向与反向均 exit 0） |
+| 补丁应用 | 干净空目录按基线链 `git apply --check`/apply 本补丁，再 `-R --check`/`-R` 反向 | 见交付 `evidence/`（正向与反向均 exit 0） 【外部历史】 |
 | 边界自查 | 无新增 crate/feature；无 `unsafe`；无密钥；无 TS 源码复制；未改既有测试 | 见交付 `evidence/boundary.log` 【外部历史】 |
 
 ### 5.1 新增测试清单

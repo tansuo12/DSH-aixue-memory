@@ -259,7 +259,7 @@ PROBE_ERROR_CODES capability_denied=baseline trace_unavailable=baseline new_stab
 | D-02 | 信息（按卡要求映射） | `trace` 源 `read_events` 失败在 Rust 返回文本 `MEMORY_TRACE_UNAVAILABLE: <detail>`（TS 为抛异常）；与交付文档 §4 一致，正是 T-V24 第 6 项要求核对的映射 | 不修 |
 | D-03 | 低（任务图文档命名漂移，非 T-I24 交付代码） | `docs/DSH-DAO-Rust-task-graph-rev2-2026-12-20.md` 中 T-I24 卡写主交付物 `T-I24-model-tools.patch`、T-V24 卡写 `deliveries/T-V24/T-V24-model-tools-verify.md`；实际交付/本报告按用户任务书为 `T-I24-tools-registry.patch` 与 `verification/T-V24-tools-verify.md`。交付文档与补丁内部一致，无功能影响 | 交治理角色后续统一任务图命名 【外部历史】 |
 | D-04 | 信息（覆盖说明） | `MemoryToolRegistry` 含 `Box<dyn ToolStore>`（非 `Send`），无法跨线程共享同一 registry；`invoke(&mut self)` 提供编译期串行约束。单写者约束在账本层独立验证（线程 1/7 + 跨进程双向 flock） | 不修；见未覆盖项 |
-| D-05 | 信息（证据备注） | 交付 `evidence/` 中 `clean-apply.log` 等记录了实现者环境路径 `<历史工作区>/ti24/...`；本次在独立路径复跑得到相同结果（4.1） | 不修 |
+| D-05 | 信息（证据备注） | 交付 `evidence/` 中 `clean-apply.log` 等记录了实现者环境路径 `<历史工作区>/ti24/...`；本次在独立路径复跑得到相同结果（4.1） | 不修 【外部历史】 |
 
 ---
 

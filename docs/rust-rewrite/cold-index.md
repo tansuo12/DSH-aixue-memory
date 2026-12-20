@@ -151,7 +151,7 @@ cargo deny check
 cargo audit
 ```
 
-实际输出保存在交付目录 `evidence/`（`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`）；结论见本文件顶部与交付报告。
+实际输出保存在交付目录 `evidence/`（`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`）；结论见本文件顶部与交付报告。 【外部历史】
 
 ### 6.3 Node 黄金值与 Han 区间复跑脚本（D-01/D-02）
 

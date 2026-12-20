@@ -83,7 +83,7 @@ grep -RIn -F b98470f1 deliveries docs governance
 
 ## 2. 发布链：全新仓库正向/逆向
 
-在全新 `mktemp -d` + `git init -q` 空仓库中，逐补丁校验 SHA-256 后执行 `git apply --check` → `git apply`；T-I14 为待交付槽位，按派单跳过并注明（当前 `deliveries/` 无 T-I14）。
+在全新 `mktemp -d` + `git init -q` 空仓库中，逐补丁校验 SHA-256 后执行 `git apply --check` → `git apply`；T-I14 为待交付槽位，按派单跳过并注明（当前 `deliveries/` 无 T-I14）。 【外部历史】
 
 | 步 | 补丁 | 实算 SHA-256（前缀） | 字节 | check | apply |
 |---:|---|---|---:|---:|---:|
@@ -393,7 +393,7 @@ RELEASE_GATE=FAIL
 
 ## 11. 下一步（建议，本任务不修改交付物）
 
-1. **T-L04 所有者**：将 `release-checklist.md` 与 `release-check.sh` 的期望哈希/字节数更新为当前 T-L03 v3（`019cea4b…`/110932B）与 T-L01（`eb5e76cc…`/44511B）；更新计数（69/46/23、256/97/86）与 CI/C2-11 描述；在当前共享件上重跑 `release-check.sh` 并更新 `evidence/*`；确保旧哈希仅出现在明确的失效说明中。
+1. **T-L04 所有者**：将 `release-checklist.md` 与 `release-check.sh` 的期望哈希/字节数更新为当前 T-L03 v3（`019cea4b…`/110932B）与 T-L01（`eb5e76cc…`/44511B）；更新计数（69/46/23、256/97/86）与 CI/C2-11 描述；在当前共享件上重跑 `release-check.sh` 并更新 `evidence/*`；确保旧哈希仅出现在明确的失效说明中。 【外部历史】
 2. **T-L02 所有者**：按当前全链刷新 `SECURITY.md` 全部源码行号引用；补充 T-I12 冷索引明文 SQLite/WAL/无静态加密/无目录写者锁/不受 ledger purge 清理的安全披露；重跑 refs 校验。
 3. **T-L01 所有者**：修正 `license-provenance.md` §3.2 陈旧表格；可选在 `NOTICE` 增补“派生/derived from”字面表述。
 4. **Manager 先锁定最终快照**（当前共享盘已含新 T-L01 `3808da26…`、T-I13/T-I14、更新后的 T-C01），确认 T-L04 与新 T-L01 的哈希/清单一致后，再重跑全链 **T-VL01**；新 T-L01 与新合入件不得沿用本报告结论。

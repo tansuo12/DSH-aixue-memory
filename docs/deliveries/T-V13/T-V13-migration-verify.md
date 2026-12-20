@@ -60,7 +60,7 @@ T-I13 补丁在 T-I10 → T-I11 → T-I22 → T-I12 → T-I16 基线链上可干
 |---|---|
 | `sha256sum T-I13-migration.patch` | `a192b9116eb1701003cf8894b9084ca164356555bb4595ba863626a7c7b472f6`，与声明一致 |
 | `sha256sum migration.md` | `13e9bdd42c368d5f19b27d7e86cd5cc4d1a12cef0d777e9f863604aae4cb4a3b`，与声明一致 |
-| `FILES.tsv` 复算 | 34 行；逐项 bytes + SHA-256 错误 0；`evidence/` 文件数 32 |
+| `FILES.tsv` 复算 | 34 行；逐项 bytes + SHA-256 错误 0；`evidence/` 文件数 32 【外部历史】 |
 | `FILES.tsv` 未列项 | 仅 `FILES.tsv`、`SHA256SUMS.txt` 自身，符合清单惯例 |
 | `SHA256SUMS.txt` 复算 | 35 行；哈希错误 0；仅未列自身 |
 | 共享盘 vs 工作区副本 | `<历史工作区>` 初始为空，无独立工作区原件；将共享盘 `deliveries/T-I13` 复制到 `<历史工作区>/verification-input/T-I13` 后，`diff -qr` exit 0，36 个文件逐字节 `cmp` 全一致 【外部历史】 |
@@ -211,7 +211,7 @@ T-I13 补丁：
 | cargo-deny | `cargo deny --offline check` | 0 | advisories/bans/licenses/sources 全 `ok` |
 | cargo-deny（在线刷新） | `cargo deny check` | 1 | 仅环境问题：共享 advisory-db 的 `.git/index.lock` 存在且索引异常，无法 reset/fetch；离线检查通过（见 `08-deny-online-failure.log`） |
 | cargo-audit | `cargo audit --no-fetch` | 0 | Loaded 1663 advisories；扫描 37 crate dependencies；无漏洞 |
-| fmt/clippy | 未执行 | — | `rustup component list --installed` 仅 cargo/rustc/rust-std；`migration.md §9.7` 已声明组件未安装、未执行；交付 `evidence/` 无 fmt/clippy 记录 |
+| fmt/clippy | 未执行 | — | `rustup component list --installed` 仅 cargo/rustc/rust-std；`migration.md §9.7` 已声明组件未安装、未执行；交付 `evidence/` 无 fmt/clippy 记录 【外部历史】 |
 
 依赖事实与实现方声明一致：未新增第三方 crate；`dao-migrate` 仅使用 workspace `dao-core` 与已有 `serde_json`。
 
@@ -257,7 +257,7 @@ T-I13 补丁：
 ### 7.1 取件、清单与差异范围
 
 - 新顶层哈希全部核对一致：补丁 `64416dd8…`、`migration.md` `17a515f6…`、`FILES.tsv` `c84e4139…`、`SHA256SUMS.txt` `d72bffa2…`。
-- 新 `FILES.tsv` 41 行、SHA 错误 0；`SHA256SUMS.txt` 42 行、错误 0；目录 43 文件，其中 `evidence/` 39 文件（旧件为 36 文件 / 32 证据）。新件复制到工作区后 `diff -qr` 一致。
+- 新 `FILES.tsv` 41 行、SHA 错误 0；`SHA256SUMS.txt` 42 行、错误 0；目录 43 文件，其中 `evidence/` 39 文件（旧件为 36 文件 / 32 证据）。新件复制到工作区后 `diff -qr` 一致。 【外部历史】
 - 与旧件 `a192b911…` 的交付差异：仅补丁、`migration.md`、`FILES.tsv`、`SHA256SUMS.txt` 及证据日志更新；证据新增 7 文件（`01-migrate.json`、`f01-export.*` 3 件、`f02-status.*` 2 件、`f04-idempotent.json`），无删除。
 - 应用后源码树对比旧件：**仅 4 个文件不同**——`crates/core/dao-core/src/migration/engine.rs`、`crates/core/dao-core/tests/migration_tool.rs`、`crates/bins/dao-migrate/tests/cli.rs`、`docs/rust-rewrite/migration.md`；补丁文件清单保持 14 个文件不变。修改严格落在 `export` 完整性、`status` invalid、文档与测试，未改 `ledger/`、`migration/legacy.rs`、`migration/ledger_io.rs` 或错误码集合。
 

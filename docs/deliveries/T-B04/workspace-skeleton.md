@@ -617,7 +617,7 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <docs/deliveries/T-B04/workspace-s
 
 - `T-B04-license-audit.patch`（基于 T-I10 + 当前 T-I11 + 当前 T-I22 的增量补丁：`deny.toml`、审计脚本、CI/verify 接入、文档更新与手工步骤）
 - `workspace-skeleton.md`（本文件，与补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节一致）
-- `evidence/`：T-B04 的 `cargo-deny.log`、`cargo-deny-info.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.json`、`cargo-audit.exit`、`license-policy.log`、`license-policy.exit`、`license-samples.log`、`license-samples.exit`、`clean-apply.log`、`clean-verify.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt` 等
+- `evidence/`：T-B04 的 `cargo-deny.log`、`cargo-deny-info.log`、`cargo-deny.exit`、`cargo-audit.log`、`cargo-audit.json`、`cargo-audit.exit`、`license-policy.log`、`license-policy.exit`、`license-samples.log`、`license-samples.exit`、`clean-apply.log`、`clean-verify.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt` 等 【外部历史】
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
 历史交付快照保留在 `docs/deliveries/T-I10/`（SUPERSEDED）、`docs/deliveries/T-I11/`、`docs/deliveries/T-I22/`。本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-B03/T-B05/T-C01/T-C02 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

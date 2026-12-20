@@ -27,7 +27,7 @@ E（环境） → P（补丁链） → B（构建/测试/审计） → W（路�
 ```powershell
 # 以普通用户 PowerShell 5.1+ 运行（管理员仅在 W-02/W-04 的 VSS/fsutil 步骤需要）
 $WORK     = 'C:\dao-rust\work\dao'          # 空目录，补丁链应用目标
-$DELIVERY = 'C:\dao-rust\delivery'          # 从共享目录整份拷贝的 deliveries/ 根
+$DELIVERY = 'C:\dao-rust\delivery'          # 从共享目录整份拷贝的 deliveries/ 根 【外部历史】
 $FIXTURES = 'C:\dao-rust\fixtures\rust-rewrite-synthetic\synthetic'
 $EV       = 'C:\dao-rust\evidence\T-B05'
 New-Item -ItemType Directory -Force -Path $WORK, $EV, "$EV\probe" | Out-Null
@@ -222,7 +222,7 @@ Invoke-Logged 'E-07' 'env-longpath-av' {
 | 3 | `T-I22\T-I22-ledger-lifecycle.patch` | `9cc57cd52f7dd33a3d8bcd7a8a7d507278068ceb535617216ed01f248ffb026c` | 12 | `deliveries/T-I22/SHA256SUMS.txt` 【外部历史】 |
 | 4 | `T-B04\T-B04-license-audit.patch` | **未知**（编写时 `docs/deliveries/T-B04/` 尚未出现） | — | 任务卡 T-B04 约定的唯一主交付物名 |
 
-> T-B04 编写时清点：`deliveries/` 现存 `T-B01`、`T-B02`、`T-C01`、`T-C02`、`T-I10`、`T-I11`、`T-I22`，无 `T-B04`。P-04 在补丁未就位时**只能记 `blocked`**，不得跳过、不得用旧 `deny.toml` 冒充 T-B04 终态。
+> T-B04 编写时清点：`deliveries/` 现存 `T-B01`、`T-B02`、`T-C01`、`T-C02`、`T-I10`、`T-I11`、`T-I22`，无 `T-B04`。P-04 在补丁未就位时**只能记 `blocked`**，不得跳过、不得用旧 `deny.toml` 冒充 T-B04 终态。 【外部历史】
 
 ### 2.2 准备空工作区
 

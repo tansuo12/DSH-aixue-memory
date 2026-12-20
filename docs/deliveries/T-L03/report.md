@@ -43,7 +43,7 @@ T-L03 已完成，交付物为 `docs/deliveries/T-L03/`。
 - `T-L03-ci-gate.patch`：可干净应用补丁（52 文件，含 3 个新增脚本）。
 - `report.md`：本报告。
 - `workspace-skeleton.md`：补丁内 `docs/rust-rewrite/workspace-skeleton.md` 逐字节副本（`evidence/doc-cmp.log` exit 0）。 【外部历史】
-- `evidence/`：原始命令输出与退出码（见 §5、§6、§8）。
+- `evidence/`：原始命令输出与退出码（见 §5、§6、§8）。 【外部历史】
 - `FILES.tsv`、`SHA256SUMS.txt`：交付文件字节数与 SHA-256 清单。
 
 ## 4. 应用命令与手工步骤
@@ -57,7 +57,7 @@ git apply /path/to/T-L03-ci-gate.patch
 
 手工步骤：
 
-1. 准备基线链补丁并依次应用：T-I10、T-I11、T-I22、T-I12、T-I16，再应用本补丁；基线补丁直接从各自 `deliveries/` 取当前件。
+1. 准备基线链补丁并依次应用：T-I10、T-I11、T-I22、T-I12、T-I16，再应用本补丁；基线补丁直接从各自 `deliveries/` 取当前件。 【外部历史】
 2. 工具链：Rust `1.100.1`（`rust-toolchain.toml` 固定）、`python3`、C 编译链（`gcc`/`make`，`rusqlite` bundled 需要）、`cargo-deny 0.22.3`、`cargo-audit 0.23.0`。
 3. 本地复验：`bash scripts/verify.sh`（或按 §5 分步执行）。
 4. CI 由 `.github/workflows/ci.yml` 的 `linux-x64` job 执行；**本次未在 GitHub Actions 托管 runner 实际运行，未 push/PR**，需用户放入仓库后实测验收。

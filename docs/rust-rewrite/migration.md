@@ -139,7 +139,7 @@ dao-migrate status   --target <dir>
 
 库接口（`dao_core::migration`）：`migrate(&MigrateOptions)`、`verify(Option<&Path>, target, sample)`、`verify_with_input_overrides(...)`、`rollback(target, backup, confirm)`、`export(target, out, confirm)`、`inspect_status(target)`、`MigrationErrorCode` / `MigrationError` / `INPUT_CATEGORIES`。
 
-### 6.1 命令级示例与预期输出（节选，原始 JSON 见交付 `evidence/`）
+### 6.1 命令级示例与预期输出（节选，原始 JSON 见交付 `evidence/`） 【外部历史】
 
 ```bash
 # 1) 默认 dry-run：不创建 target/backup

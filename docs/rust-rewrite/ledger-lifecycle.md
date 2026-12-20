@@ -556,7 +556,7 @@ git apply -R "$DELIVERY/T-I22/T-I22-ledger-lifecycle.patch"
 
 - `T-I22-ledger-lifecycle.patch`（基于 T-I10 + T-I11 的干净增量补丁）
 - `ledger-lifecycle.md`（本文件，对应仓库 `docs/rust-rewrite/ledger-lifecycle.md`）
-- `evidence/`：`env-versions.txt`、`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`、`sha256sums-clean.txt`
+- `evidence/`：`env-versions.txt`、`cargo-check.log`、`cargo-test.log`、`deps.log`、`unsafe.log`、`cargo-deny.log`、`cargo-audit.log`、`clean-apply.log`、`clean-verify.log`、`sha256sums-clean.txt` 【外部历史】
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件数与 SHA-256 清单；任务卡申报文件数与字节数以最终交付目录为准）
 
 未修改主仓库根、历史非官方 TS 包快照与 T-I10/T-I11/T-B01/T-B02/T-C01 既有交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

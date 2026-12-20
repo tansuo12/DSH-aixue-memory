@@ -52,10 +52,10 @@
 | `T-L02/T-L02-security-md.patch` | `9041de67…` | `9041de67caf80dc6411330aa13a75883526e3ac8db338b1a7815d65763aceccb` | 43497 | 匹配 |
 | `T-L02/SECURITY.md` | `a2801ef9…` | `a2801ef948e65dfbf27012c4614d22abe2faee3cae89cfa648a8a7b9aa63b447` | 43128 | 匹配 |
 | `T-L04/release-checklist.md` | 取件记录 | `9693cdfd4fc6b4f83c80e990baa5093444597d3fd2338db2df955f3c8854c306` | 48918 | 记录并匹配 |
-| `T-L04/scripts/release-check.sh` | 取件记录 | `f526dafcd59d91827e7732e64d6324e7177a3edc725ca0a12dbd03bd57de30b5` | 41187 | 记录并匹配 |
+| `T-L04/scripts/release-check.sh` | 取件记录 | `f526dafcd59d91827e7732e64d6324e7177a3edc725ca0a12dbd03bd57de30b5` | 41187 | 记录并匹配 【外部历史】 |
 | `T-I12/T-I12-cold-index.patch` | `f67907e8…` | `f67907e89e5d109174e3c85ba9095a6391065751bf4c9330e488c551d3b9ae96` | 319947 | 匹配 |
 | `T-I14/T-I14-memory-core.patch` | `650d533f…` | `650d533f86e00a9bf196ee2878ae6ca425507465dd2dbfc96af176d5d0147e1f` | 483433 | 匹配 |
-| `T-L04/scripts/check-doc-consistency.sh` | 取件记录 | `906da16766971521bc99a3aa546e4f16cc911ee97f17c16eae259e08c4895b9c` | 5984 | 记录并匹配 |
+| `T-L04/scripts/check-doc-consistency.sh` | 取件记录 | `906da16766971521bc99a3aa546e4f16cc911ee97f17c16eae259e08c4895b9c` | 5984 | 记录并匹配 【外部历史】 |
 
 T-L01 主补丁 5 个新增文件：`NOTICE`、`docs/rust-rewrite/license-provenance.md`、`licenses/DSH-BSD-3-Clause.txt`、`licenses/DSH-MIT.txt`、`scripts/check-license-registry.py`。
 
@@ -82,7 +82,7 @@ T-L01 主补丁 5 个新增文件：`NOTICE`、`docs/rust-rewrite/license-proven
 
 ### 1.3 取件后共享盘非冻结变更（不改变冻结件判定）
 
-验证期间共享盘 `deliveries/` 新增/更新了**不在本次冻结哈希清单内**的内容：
+验证期间共享盘 `deliveries/` 新增/更新了**不在本次冻结哈希清单内**的内容： 【外部历史】
 
 - 新增 `deliveries/T-I15/`（10:18:56 左右）、`deliveries/T-I23/`（10:15:33 左右）； 【外部历史】
 - `docs/deliveries/T-V13/T-V13-migration-verify.md` 被更新并新增 `evidence/14…19-reverify-*`； 【外部历史】

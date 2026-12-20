@@ -89,7 +89,7 @@ patch --stat：26 files changed, 7102 insertions(+), 19 deletions(-)；非头部
 patch 内 docs/rust-rewrite/sidecar-ipc.md 与交付 sidecar-ipc.md sha256 相同
 ```
 
-> 观察 O-1：任务描述称 `evidence/` 23 文件，实际 `evidence/` 为 20 份；`FILES.tsv` 22 数据行（20 证据 + md + patch），`SHA256SUMS.txt` 23 条（加 FILES.tsv）。口径差异仅计数，不影响完整性校验结果。
+> 观察 O-1：任务描述称 `evidence/` 23 文件，实际 `evidence/` 为 20 份；`FILES.tsv` 22 数据行（20 证据 + md + patch），`SHA256SUMS.txt` 23 条（加 FILES.tsv）。口径差异仅计数，不影响完整性校验结果。 【外部历史】
 
 ### 4.2 密码学正确性 — 向量与边界通过；随机源存在 F-02
 
@@ -224,7 +224,7 @@ removed: tests::manifest_pins_toolchain_and_links_layers（dao-plugin-sidecar �
 - **执行中不可抢占**：同步核心开始执行后超时/取消不能中断；写提交前有取消检查，但仍存在“检查后进入 invoke 才到达取消”的窗口（本次未观察到部分写入，SQLite 单语句/事务完整性正常）。
 - **TCP 握手窗口**：连接建立后 10 秒握手超时；16 个半开握手可占满 `max_connections`（同机可达者需持有令牌文件权限才构成实际攻击面，文档已说明威胁模型）。
 - **未覆盖**：Windows 实机（含 `RandomState` 回退质量、ACL、父进程监督）；真实 DSH 插件/Cordis/UI 桥接（T-I19/T-I20）；冷索引/embedding 接线；长时间稳定性与性能压测。
-- **证据计数**：任务描述 `evidence/` 23 文件与实际 20 份不一致（见 O-1），不影响交付完整性。
+- **证据计数**：任务描述 `evidence/` 23 文件与实际 20 份不一致（见 O-1），不影响交付完整性。 【外部历史】
 
 ---
 

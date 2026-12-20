@@ -455,7 +455,7 @@ $ cmp docs/rust-rewrite/workspace-skeleton.md <docs/deliveries/T-I11/workspace-s
 - `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架的增量补丁）
 - `ledger-format.md`（T-I11 新格式账本规范，含 U-04/U-05、T-G11-08 三档口径与 T-G11 修复）
 - `workspace-skeleton.md`（本文件）
-- `evidence/`：`cargo-audit-json.exit`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit.log`、`cargo-check.exit`、`cargo-check.log`、`cargo-deny.exit`、`cargo-deny.log`、`cargo-test.exit`、`cargo-test.log`、`clean-apply.log`、`deps.exit`、`deps.log`、`deny-targets.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt`、`unsafe.exit`、`unsafe.log`
+- `evidence/`：`cargo-audit-json.exit`、`cargo-audit.exit`、`cargo-audit.json`、`cargo-audit.log`、`cargo-check.exit`、`cargo-check.log`、`cargo-deny.exit`、`cargo-deny.log`、`cargo-test.exit`、`cargo-test.log`、`clean-apply.log`、`deps.exit`、`deps.log`、`deny-targets.log`、`doc-cmp.log`、`env-versions.txt`、`sha256sums-clean.txt`、`unsafe.exit`、`unsafe.log` 【外部历史】
 - `FILES.tsv`、`SHA256SUMS.txt`（交付目录文件字节数与 SHA-256 清单）
 
 本交付未修改主仓库根、历史非官方 TS 包快照、T-B01/T-B02/T-C01 交付物；未写入密钥、`.env*`、个人数据或未脱敏日志。

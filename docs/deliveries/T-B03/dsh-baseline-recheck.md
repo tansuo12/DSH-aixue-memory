@@ -290,7 +290,7 @@ fs.writeFileSync("/tmp/hostpkgs.tsv",out.join("\n")+"\n");'
 
 - **独立文件（推荐）**：把 `dsh-baseline-recheck.md` 放到目标搭仓的 `docs/deliveries/T-B03/dsh-baseline-recheck.md`；无需其它改动。
 - **补丁**：`T-B03.patch` 为新增文件补丁，在目标仓库根执行 `git apply --check T-B03.patch && git apply T-B03.patch`。
-- 手工步骤：仅需保证 `docs/rust-rewrite/` 目录存在；`evidence/` 为旁证，入仓可选（本卡按独立交付，未编入补丁）。
+- 手工步骤：仅需保证 `docs/rust-rewrite/` 目录存在；`evidence/` 为旁证，入仓可选（本卡按独立交付，未编入补丁）。 【外部历史】
 
 ---
 

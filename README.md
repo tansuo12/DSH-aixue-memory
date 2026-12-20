@@ -12,7 +12,7 @@
   - 记忆核心/基底/向量：`memory-core.md`（T-I14 记忆核心）、`substrate-p2-forgetting.md`（T-I15 基底/闭合/遗忘与 P2 默认关闭）、`vectors-embedding.md`（T-I23 向量与 embedding）、`tools-registry.md`（T-I24 工具注册）、`mcp-tools.md`（T-I25 MCP 工具）
   - 形态/协议/许可：`sidecar-ipc.md`（T-I17 sidecar IPC）、`standalone.md`（T-I18 独立形态）、`license-provenance.md`（T-L01 来源与许可登记）
   - 官方基线/边界：`dsh-official-baseline.md`（官方 DSH 固定快照、实际对照面与历史非官方 TS 包快照边界）
-- 官方对照基线与历史快照边界（2026-12-20 追加裁定）：官方仓库 `deepseek-ai/deepseek-harness`（公开、非 fork、MIT、默认分支 `master`）固定快照为 HEAD `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` / tag `dsh-v0.3.0-rc.4`（2026-12-17），不跟浮动 `master`。官方实际对照面为 UI（`apps/web/`、`apps/desktop/`、`packages/client/` 67 个 `ui-*` 包、`packages/extensions/ui-cordis/`）与 MCP（`packages/mcp/mcp-{client,manager,resources,account}/`、`packages/computer-use/cua-mcp/` 等）；官方没有 memory/vector 的一等 TS 包（`@deepseek-ai/dsh-memory`、`dsh-vector` npm 404；检索用 SQLite FTS5），记忆面仅有 `docs/user/guide/mcp-memory.md` 与默认关闭的第三方 MCP 示例。9 个历史 TS 包定性为**历史非官方 TS 包快照**（来源不可核验、非官方公开仓库），不再据此排期；记忆/向量按现有 Rust 基线自证；后续 T-I19/T-I20/T-I21 的参照面按官方 UI/MCP 排期。详见 `docs/rust-rewrite/dsh-official-baseline.md`。
+- 官方对照基线与历史快照边界（2026-12-20 追加裁定）：官方仓库 `deepseek-ai/deepseek-harness`（公开、非 fork、MIT、默认分支 `master`）固定快照为 HEAD `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` / tag `dsh-v0.3.0-rc.4`（2026-12-17），不跟浮动 `master`。官方实际对照面为 UI（`apps/web/`、`apps/desktop/`、`packages/client/` 67 个 `ui-*` 包、`packages/extensions/ui-cordis/`）与 MCP（`packages/mcp/mcp-{client,manager,resources,account}/`、`packages/computer-use/cua-mcp/` 等）；官方没有 memory/vector 的一等 TS 包（`@deepseek-ai/dsh-memory`、`dsh-vector` npm 404；检索用 SQLite FTS5），记忆面仅有 `docs/user/guide/mcp-memory.md` 与默认关闭的第三方 MCP 示例。9 个历史 TS 包定性为**历史非官方 TS 包快照**（来源不可核验、非官方公开仓库），不再据此排期；记忆/向量按现有 Rust 基线自证；后续 T-I19/T-I20/T-I21 的参照面按官方 UI/MCP 排期。详见 `docs/rust-rewrite/dsh-official-baseline.md`。 【外部历史】
 
 ## 目录结构
 
@@ -44,7 +44,7 @@
 │   └── verify.sh                      # 本地全量校验
 ├── .github/workflows/ci.yml           # Linux x64 CI 门禁（Windows 不纳入 CI）
 ├── docs/
-│   ├── deliveries/                    # 各任务卡交付文档归档（T-*/…）
+│   ├── deliveries                     # 各任务卡交付文档归档（docs 内归档，非仓库根目录；T-*/…）
 │   └── rust-rewrite/                  # 当前权威技术说明（15 篇）
 │       ├── workspace-skeleton.md      # T-I10 骨架、依赖预算、审计输出与手工步骤
 │       ├── ledger-format.md           # T-I11 SQLite 新格式账本规范（阶段快照）

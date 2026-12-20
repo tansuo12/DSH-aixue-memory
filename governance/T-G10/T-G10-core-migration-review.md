@@ -51,7 +51,7 @@ T-I22 补丁范围复核：12 个 `diff --git` = 8 新增（3 个新源码 `eras
 
 - T-I10 目录内无 `workspace-skeleton.md` 副本（`find docs/deliveries/T-I10 -name workspace-skeleton.md` 无命中；仅历史补丁 `T-I10-workspace-skeleton.patch` 及 `SUPERSEDED.md` 指向权威 `docs/deliveries/T-I11/workspace-skeleton.md`，`SUPERSEDED.md` 哈希 `9a303852…` 与 T-I10 清单一致）。
 - 共享仅一份权威 `workspace-skeleton.md`（T-I11 / `8827f527…`）。
-- T-V22 报告 §2 条件 7 核对 T-I22 文档 49 处反引号文件引用 0 处无法解析；本复核抽查 T-I22 文档中 `evidence/*` 路径全部存在于交付目录，T-I11 文档无幽灵引用（`clean-verify.log` 仅保留“已移除”说明）。
+- T-V22 报告 §2 条件 7 核对 T-I22 文档 49 处反引号文件引用 0 处无法解析；本复核抽查 T-I22 文档中 `evidence/*` 路径全部存在于交付目录，T-I11 文档无幽灵引用（`clean-verify.log` 仅保留“已移除”说明）。 【外部历史】
 - `cargo` 依赖/unsafe 复跑：`check-deps.py` 三档 `direct=3 / tier1 external=16 / tier2=31 / tier3=16 MATCH`、`RESULT=PASS`；`check-unsafe.sh` `RESULT=PASS`（4/4 crate，token 0）。
 
 ---

@@ -26,7 +26,7 @@
 
 ## 1. 验收条件对照（自检口径）
 
-| 卡内验收项 | 落地与自检证据（原始日志见交付 `evidence/`） |
+| 卡内验收项 | 落地与自检证据（原始日志见交付 `evidence/`） 【外部历史】 |
 |---|---|
 | 1. CLI 子命令与退出码/stdout/stderr 契约有测试；MCP 命令 stdout 仅协议帧；配置校验失败定位字段且无 JS/YAML 求值 | `crates/bins/dao-standalone/tests/cli.rs`（4 组）：`--help`/无参数/未知命令退出码；`config validate` 输出 JSON 与字段路径错误；`mcp` 子命令 stdout 逐行协议帧、stderr 干净/前缀固定；严格 JSON 拒绝注释/尾逗号（`tests/assembly.rs::config_strict_json_v0_migration_and_field_locating`）；`str::json` 仅 `serde_json`，零 JS/YAML 引擎 |
 | 2. MCP 集成复用 T-I25，不复制第二套工具逻辑；通过 T-I25 契约与 `dao-memory-mcp` 3 spec 行为对照 | `dao-mcp` 与 `dao-standalone mcp` 均调用同一 `assembly::load_and_assemble_with` 与 T-I25 `MemoryMcpServer`；`tests/mcp_e2e.rs` 与 `tests/assembly.rs` 验证 initialize/tools list(6)/tools call/scope 参数拒绝/remember 仅候选/forget 仅撤回本连接候选；冷索引仅 memory；T-I25 既有 29 测试继续通过（二进制测试改为提供严格配置与显式路径） |
@@ -249,7 +249,7 @@ cargo audit                                    # 68 crate dependencies, exit 0
 
 说明：T-I13 新 rebase 补丁（`aafc214c…`）已补齐其 9 个新文件 SPDX 头；上述门禁为在 `…→T-I17→T-I13(aafc214c)→T-I18` 正式链上的重跑结果。
 
-原始日志见 `evidence/`。
+原始日志见 `evidence/`。 【外部历史】
 
 ### 8.4 环境
 

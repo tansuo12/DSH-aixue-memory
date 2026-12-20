@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-V25 MCP 六工具服务独立验证（责任角色：`dsh-test-engineer`；独立于实现者） |
 | 验证日期 | 2026-12-20（Asia/Shanghai） |
-| 被验对象 | `docs/deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 104403B / `14034e05e98a8f4f958652507c0fa528eb11663d69d0659b6b180370baa3311e`；文档 `mcp-tools.md` 22953B / `9f549ca68d6dd3ceabc52befa77517143776de6fac403d4da851ab149b4a6b32`；`FILES.tsv` 1728B / `179ba7bf119f64790098e56f8909b52a6b1db26c23ee27370fa3f73da9076d87`；`SHA256SUMS.txt`（19 条含 FILES.tsv）；`evidence/` 16 份 |
+| 被验对象 | `docs/deliveries/T-I25/`：补丁 `T-I25-mcp-tools.patch` 104403B / `14034e05e98a8f4f958652507c0fa528eb11663d69d0659b6b180370baa3311e`；文档 `mcp-tools.md` 22953B / `9f549ca68d6dd3ceabc52befa77517143776de6fac403d4da851ab149b4a6b32`；`FILES.tsv` 1728B / `179ba7bf119f64790098e56f8909b52a6b1db26c23ee27370fa3f73da9076d87`；`SHA256SUMS.txt`（19 条含 FILES.tsv）；`evidence/` 16 份 【外部历史】 |
 | 当前链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24(`11ecf0a9…`) → T-I25(`14034e05…`) |
 | 环境 | Linux x86_64（6.18.5），rustc/cargo 1.100.1，cargo-deny 0.22.3，cargo-audit 0.23.0，Python 3.13.5，git 2.47.3；`CARGO_NET_OFFLINE=true`；无系统 gcc，`python-zig 0.16.0` 的临时 `cc/ar` 包装仅环境适配（不写入仓库） |
 | 唯一主交付物 | 本文件 `verification/T-V25-mcp-verify.md` + `verification/T-V25-evidence/` 【外部历史】 |
@@ -211,7 +211,7 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 | D-04 | 信息 | JSON 浮点 `3.0`/`1.5` 作为 integer 被拒（JS `Number.isInteger(3.0)` 为真）；未声明参数错误按字典序而非 JS 插入序。 | `probe-t25.log`、`blackbox` T3 | 已在交付文档 §3 披露 |
 | D-05 | 信息 | `DSH_HOME=""` 被视为未设置（回退 `$HOME/.dsh`）；TS `??` 会保留空串。 | `probe-t25.log` | 边界观察，无合同冲突 |
 | D-06 | 信息 | `McpConfig` 不含 `embedding`/冷索引路径字段；冷路径仅由 `McpBundlePaths` 暴露；`dao-mcp` 不挂冷后端/向量/embedding（T-I18 装配）；`storage-json` root 常量未表示。 | 代码审阅 + `probe-t25.log` | 交付文档已披露，归 T-I18；记录 |
-| D-07 | 信息 | 交付 `evidence/` 日志含实现环境 `<历史工作区>/...` 路径；本次独立复跑得到相同计数与门禁结果。 | `delivery-integrity.log` | 不修；证据备注 |
+| D-07 | 信息 | 交付 `evidence/` 日志含实现环境 `<历史工作区>/...` 路径；本次独立复跑得到相同计数与门禁结果。 | `delivery-integrity.log` | 不修；证据备注 【外部历史】 |
 | D-08 | 信息 | 未发现请求路径 panic 源；未实现/文档化显式 panic hook（Rust 默认 hook 写 stderr）。 | `boundary-audit.log` | 静态确认；记录 |
 
 ---
