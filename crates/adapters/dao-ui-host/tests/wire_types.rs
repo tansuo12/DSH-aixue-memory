@@ -523,3 +523,65 @@ fn all_result_unions_emit_success_and_refusal_shapes() {
         json!({"ok": false, "code": "EMBEDDING_REQUEST_FAILED", "message": "network"})
     );
 }
+
+
+fn short_type_name<T>() -> &'static str {
+    std::any::type_name::<T>()
+        .rsplit("::")
+        .next()
+        .expect("type name")
+}
+
+#[test]
+fn wire_type_names_bind_to_declared_types() {
+    let declared = [
+        short_type_name::<WakeTelemetryView>(),
+        short_type_name::<MemoryValue>(),
+        short_type_name::<CandidateView>(),
+        short_type_name::<MemoryView>(),
+        short_type_name::<MemoryDraft>(),
+        short_type_name::<PanelRefusal>(),
+        short_type_name::<CandidateList>(),
+        short_type_name::<ConfirmResult>(),
+        short_type_name::<VectorIndexRebuildResult>(),
+        short_type_name::<RuntimeEmbedding>(),
+        short_type_name::<RuntimeInfoResult>(),
+        short_type_name::<MemoryPage>(),
+        short_type_name::<MemoryList>(),
+        short_type_name::<MemoryMutation>(),
+        short_type_name::<MemoryMutationResult>(),
+        short_type_name::<EmbeddingTestResult>(),
+        short_type_name::<EmbeddingTestDraft>(),
+        short_type_name::<BatchItemResult>(),
+        short_type_name::<BatchResult>(),
+        short_type_name::<TagCount>(),
+        short_type_name::<TagList>(),
+        short_type_name::<TagMutationOutcome>(),
+        short_type_name::<AliasView>(),
+        short_type_name::<AliasList>(),
+        short_type_name::<AliasRetireResult>(),
+        short_type_name::<AliasBackfillResult>(),
+        short_type_name::<ReviewAlert>(),
+        short_type_name::<ReviewAlertResult>(),
+        short_type_name::<WakeTelemetryResult>(),
+        short_type_name::<ForgettingProposalView>(),
+        short_type_name::<ForgettingProposalList>(),
+        short_type_name::<ForgettingConfirmationValue>(),
+        short_type_name::<ForgettingConfirmResult>(),
+        short_type_name::<ForgettingDismissResult>(),
+        short_type_name::<P2StatusView>(),
+        short_type_name::<P2StatusResult>(),
+        short_type_name::<DreamProposalView>(),
+        short_type_name::<P2DreamList>(),
+        short_type_name::<P2DreamResult>(),
+        short_type_name::<P2DreamDraft>(),
+        short_type_name::<ExperienceFeedbackKindView>(),
+        short_type_name::<P2FeedbackDraft>(),
+        short_type_name::<ExperienceFeedbackView>(),
+        short_type_name::<P2FeedbackResult>(),
+        short_type_name::<P2MaintenanceOutcomeView>(),
+        short_type_name::<P2MaintenanceResult>(),
+        short_type_name::<TagMutationResult>(),
+    ];
+    assert_eq!(declared, WIRE_TYPE_NAMES);
+}

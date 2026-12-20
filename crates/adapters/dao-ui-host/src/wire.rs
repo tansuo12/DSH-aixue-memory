@@ -1538,8 +1538,3 @@ pub fn refusal_json(error: &UiError) -> Value {
 pub fn local_refusal_json(code: UiLocalErrorCode) -> Value {
     PanelRefusal::new(code.as_str()).to_json()
 }
-
-/// `UiResult<T>` 映射为 `Result<T, PanelRefusal>`（诊断用）。
-pub fn into_refusal<T>(result: UiResult<T>) -> Result<T, PanelRefusal> {
-    result.map_err(|error| PanelRefusal::from_error(&error))
-}

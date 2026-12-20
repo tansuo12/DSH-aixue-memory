@@ -10,7 +10,7 @@
 
 本文件如实说明当前实现的安全属性、数据落盘方式、并发与恢复行为、隔离边界、已知风险和用户可执行的自保措施。**不得把本文件理解为“已通过安全认证”或“不会发生数据泄露”的承诺。** 本项目是独立开源项目，不主张与 DeepSeek、DSH 或任何官方团队存在背书、认证、隶属或支持关系。
 
-> **行号基线**：本文 `文件:行` 基于链 T-I10→I11→I22→T-I12→T-I16→T-L03 v4→T-I14→T-I15→T-I23→T-I24→T-I25→T-I17→T-I13→T-I18（8 成员）；叠加新补丁后需重算。
+> **行号基线**：本文 `文件:行` 基于链 T-I10→I11→I22→T-I12→T-I16→T-L03 v4→T-I14→T-I15→T-I23→T-I24→T-I25→T-I17→T-I13→T-I18→T-I20（9 成员）；叠加新补丁后需重算。
 
 ## 1. 支持范围与版本
 
@@ -163,7 +163,7 @@
 - Windows x64 未验证；网络文件系统/同步盘/杀软并发未验证；跨平台锁与路径风险见 [ledger-lifecycle.md](docs/rust-rewrite/ledger-lifecycle.md) §6。
 - 冷索引已实现（见 T-I12 与 §15），但其物理清理不在热账本内：冷库文档/评审/水位需按 §15 的边界处理；其他向量索引/别名向量索引不在当前六表账本范围内。
 - 未进行独立第三方安全审计或渗透测试；`cargo-audit` / `cargo-deny` 仅为交付时点的依赖公告与策略检查快照，不等于未来无漏洞；依赖许可证清单状态仍待用户最终确认（见 [workspace-skeleton.md](docs/rust-rewrite/workspace-skeleton.md) §5、§6、§11）。
-- 所有 Rust crate 根部（当前 8 个成员：`dao-core`、`dao-config`、`dao-memory`、`dao-substrate`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`、`dao-migrate`）启用 `#![forbid(unsafe_code)]` 且 `unsafe` token 扫描为 0（[dao-core/src/lib.rs](crates/core/dao-core/src/lib.rs) 第 10 行、[dao-config/src/lib.rs](crates/core/dao-config/src/lib.rs) 第 12 行、[dao-memory/src/lib.rs](crates/core/dao-memory/src/lib.rs) 第 19 行、[dao-substrate/src/lib.rs](crates/core/dao-substrate/src/lib.rs) 第 14 行、[dao-migrate/src/main.rs](crates/bins/dao-migrate/src/main.rs) 第 16 行、[check-unsafe.sh](scripts/check-unsafe.sh) 第 25、40–50 行），但这不替代对第三方依赖、平台与部署环境的审计。
+- 所有 Rust crate 根部（当前 9 个成员：`dao-core`、`dao-config`、`dao-memory`、`dao-substrate`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-ui-host`、`dao-standalone`、`dao-migrate`）启用 `#![forbid(unsafe_code)]` 且 `unsafe` token 扫描为 0（[dao-core/src/lib.rs](crates/core/dao-core/src/lib.rs) 第 10 行、[dao-ui-host/src/lib.rs](crates/adapters/dao-ui-host/src/lib.rs) 第 9 行、[dao-config/src/lib.rs](crates/core/dao-config/src/lib.rs) 第 12 行、[dao-memory/src/lib.rs](crates/core/dao-memory/src/lib.rs) 第 19 行、[dao-substrate/src/lib.rs](crates/core/dao-substrate/src/lib.rs) 第 14 行、[dao-migrate/src/main.rs](crates/bins/dao-migrate/src/main.rs) 第 16 行、[check-unsafe.sh](scripts/check-unsafe.sh) 第 25、40–50 行），但这不替代对第三方依赖、平台与部署环境的审计。
 
 ## 12. 已知风险清单与用户可执行缓解步骤
 
@@ -190,7 +190,7 @@
 
 ## 14. 安全事实与证据索引
 
-以下对应关系以当前仓库快照为准；源码行号基于链 T-I10→I11→I22→T-I12→T-I16→T-L03 v4→T-I14→T-I15→T-I23→T-I24→T-I25→T-I17→T-I13→T-I18（8 成员）；§14 覆盖当前链全部 8 个成员 crate 根（`dao-core`、`dao-config`、`dao-memory`、`dao-substrate`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-standalone`、`dao-migrate`）及其职责证据。
+以下对应关系以当前仓库快照为准；源码行号基于链 T-I10→I11→I22→T-I12→T-I16→T-L03 v4→T-I14→T-I15→T-I23→T-I24→T-I25→T-I17→T-I13→T-I18→T-I20（9 成员）；§14 覆盖当前链全部 9 个成员 crate 根（`dao-core`、`dao-config`、`dao-memory`、`dao-substrate`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-ui-host`、`dao-standalone`、`dao-migrate`）及其职责证据。
 
 | 安全事实 | 源码证据（文件:行） | 交付/文档证据 |
 |---|---|---|
@@ -211,7 +211,7 @@
 | 一次性迁移 CLI `dao-migrate`（T-I13：`migrate/verify/rollback/export/status`；默认 dry-run，显式 `--confirm` 才写盘） | `crates/bins/dao-migrate/src/main.rs:4-16` | `docs/rust-rewrite/migration.md` §2、§6、§10 |
 | 迁移库 `dao-core::migration`（T-I13：旧库只读加载、新账本/冷库 staging 写入、备份、校验/回滚、反向导出与 `legacy-preserved/` 原样保留） | `crates/core/dao-core/src/migration/mod.rs:4-24`；`crates/core/dao-core/src/migration/engine.rs:26-32`、`:514-519`；`crates/core/dao-core/src/migration/legacy.rs:4-6` | `docs/rust-rewrite/migration.md` §2、§4、§7、§9 第 2 条 |
 | 配置体系 crate `dao-config`（统一配置文档与严格 JSON、v0→v1 迁移、策略预设、embedding 解析与凭据脱敏、persona/工具/skill 配置、扩展点契约与注册表） | `crates/core/dao-config/src/lib.rs:4-12` | `docs/rust-rewrite/config-extensions.md` §1、§2、§3、§5–§7 |
-| 全部 8 个成员 crate 根 `#![forbid(unsafe_code)]` 与 unsafe token 门禁 | `crates/core/dao-core/src/lib.rs:10`；`crates/core/dao-config/src/lib.rs:12`；`crates/core/dao-memory/src/lib.rs:19`；`crates/core/dao-substrate/src/lib.rs:14`；`crates/adapters/dao-ipc-protocol/src/lib.rs:13`；`crates/adapters/dao-plugin-sidecar/src/lib.rs:9`；`crates/bins/dao-standalone/src/main.rs:5`；`crates/bins/dao-migrate/src/main.rs:16`；`scripts/check-unsafe.sh:25`、`:40-50` | T-I10/T-I11 `workspace-skeleton.md` §8；T-I22 `ledger-lifecycle.md` §8；`docs/rust-rewrite/config-extensions.md` §1；`memory-core.md` §1；`substrate-p2-forgetting.md` §1；`migration.md` §1；`sidecar-ipc.md` §8 |
+| 全部 9 个成员 crate 根 `#![forbid(unsafe_code)]` 与 unsafe token 门禁 | `crates/core/dao-core/src/lib.rs:10`；`crates/core/dao-config/src/lib.rs:12`；`crates/core/dao-memory/src/lib.rs:19`；`crates/core/dao-substrate/src/lib.rs:14`；`crates/adapters/dao-ipc-protocol/src/lib.rs:13`；`crates/adapters/dao-plugin-sidecar/src/lib.rs:9`；`crates/adapters/dao-ui-host/src/lib.rs:9`；`crates/bins/dao-standalone/src/main.rs:5`；`crates/bins/dao-migrate/src/main.rs:16`；`scripts/check-unsafe.sh:25`、`:40-50` | T-I10/T-I11 `workspace-skeleton.md` §8；T-I22 `ledger-lifecycle.md` §8；`docs/rust-rewrite/config-extensions.md` §1；`memory-core.md` §1；`substrate-p2-forgetting.md` §1；`migration.md` §1；`sidecar-ipc.md` §8 |
 | 依赖预算、SPDX/许可证与审计门禁；CI 仅 Linux x64；Windows 未实测 | `.github/workflows/ci.yml:11-55`；`scripts/check-deps.py`；`scripts/verify.sh` | `docs/rust-rewrite/workspace-skeleton.md` §5、§6、§7、§8；`docs/rust-rewrite/ledger-lifecycle.md` §6 |
 | 本地适配/执行层：sidecar 本地 UDS（主用，0700/0600）与 127.0.0.1 回环 TCP 回退 + 一次性令牌（无 TLS/公网监听）；standalone 本地 CLI；工具/MCP 已实现（T-I24/T-I25） | `crates/adapters/dao-plugin-sidecar/src/main.rs:4-8`、`crates/adapters/dao-plugin-sidecar/src/transport.rs:26-58`、`crates/adapters/dao-plugin-sidecar/src/auth.rs:4-11`、`crates/adapters/dao-ipc-protocol/src/lib.rs:4-13`、`crates/bins/dao-standalone/src/main.rs:3-18` | `docs/rust-rewrite/sidecar-ipc.md` §3、§3.3、§4.6；`standalone.md` §2、§3；`tools-registry.md` §1；`mcp-tools.md` §1 |
 | 冷索引（已实现，见 T-I12）：独立明文 SQLite 三表、WAL、无静态加密、无目录级写者锁、擦除重查过滤、损坏降级 | 见 §15；`crates/core/dao-core/src/cold/sqlite_store.rs:27-31`、`:163-203`；`crates/core/dao-core/src/cold/service.rs:557-589`；`crates/core/dao-core/tests/cold_store_fixtures.rs:391-445` | `docs/rust-rewrite/cold-index.md` §1.1、§5、§8 第 6 条 |

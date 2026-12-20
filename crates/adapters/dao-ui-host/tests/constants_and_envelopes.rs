@@ -2,13 +2,13 @@
 // Copyright (c) 2026 DSH-DAO
 
 use dao_ui_host::config::UiPanelConfig;
+use dao_config::plugins::CLIENT_UI_DAO_MEMORY_FIELDS;
+use dao_config::schema::DefaultSpec;
 use dao_ui_host::constants::{
     BATCH_LIMIT, CHANGE_REASON_DELETE, CHANGE_REASON_DELETE_MANY, CHANGE_REASON_REJECT,
-    CHANGE_REASON_REJECT_MANY, DEFAULT_MAX_BACKFILL_FACETS, DEFAULT_MAX_CANDIDATES,
-    DEFAULT_MAX_MEMORIES, DEFAULT_REVIEW_ALERT_THRESHOLD, DREAM_SOURCE_MAX_CHARS,
-    DREAM_SOURCES_MAX, DREAM_SUMMARY_MAX_CHARS, FEEDBACK_BODY_MAX_CHARS,
-    FEEDBACK_SUBJECT_MAX_CHARS, QUERY_MAX_CHARS, TAG_LIMIT, TAG_MANAGEMENT_PREFIX, TAG_MAX_CHARS,
-    UI_FIXED_CHANGE_REASONS, UI_METHODS, UI_METHOD_NAMES, UI_NO_SCOPE_METHODS,
+    CHANGE_REASON_REJECT_MANY, DREAM_SOURCE_MAX_CHARS, DREAM_SOURCES_MAX,
+    DREAM_SUMMARY_MAX_CHARS, FEEDBACK_BODY_MAX_CHARS, FEEDBACK_SUBJECT_MAX_CHARS, QUERY_MAX_CHARS,
+    TAG_LIMIT, TAG_MANAGEMENT_PREFIX, TAG_MAX_CHARS, UI_FIXED_CHANGE_REASONS, UI_METHODS,
     tag_management_reason,
 };
 use dao_ui_host::envelope::RemoteResult;
@@ -63,7 +63,7 @@ fn limits_match_contract_constants() {
     assert_eq!(TAG_MAX_CHARS, 32);
     assert_eq!(BATCH_LIMIT, 100);
     assert_eq!(QUERY_MAX_CHARS, 200);
-    assert_eq!(DEFAULT_MAX_MEMORIES, 500);
+    assert_eq!(UiPanelConfig::default().max_memories(), 500);
     assert_eq!(DREAM_SUMMARY_MAX_CHARS, 512);
     assert_eq!(DREAM_SOURCES_MAX, 32);
     assert_eq!(DREAM_SOURCE_MAX_CHARS, 256);
@@ -74,10 +74,18 @@ fn limits_match_contract_constants() {
 #[test]
 fn config_defaults_and_validation_messages() {
     let defaults = UiPanelConfig::default();
-    assert_eq!(DEFAULT_MAX_CANDIDATES, 20);
-    assert_eq!(DEFAULT_MAX_MEMORIES, 500);
-    assert_eq!(DEFAULT_MAX_BACKFILL_FACETS, 20);
-    assert_eq!(DEFAULT_REVIEW_ALERT_THRESHOLD, 5);
+    for (key, expected) in [
+        ("maxCandidates", 20),
+        ("maxMemories", 500),
+        ("maxBackfillFacets", 20),
+        ("reviewAlertThreshold", 5),
+    ] {
+        let spec = CLIENT_UI_DAO_MEMORY_FIELDS
+            .iter()
+            .find(|spec| spec.name == key)
+            .expect("dao-config UI field");
+        assert_eq!(spec.default, DefaultSpec::Int(expected));
+    }
     assert_eq!(
         defaults.to_json(),
         json!({
@@ -135,6 +143,11 @@ fn config_defaults_and_validation_messages() {
         UiPanelConfig::from_json(&json!({"maxMemories": "500"})).unwrap_err(),
         "dao-memory-panel: maxMemories must be a positive integer"
     );
+    assert_eq!(
+        UiPanelConfig::from_json(&json!({"maxCandidates": 3, "extra": 1})).unwrap_err(),
+        "dao-memory-panel: extra is not a supported configuration key"
+    );
+    assert!(UiPanelConfig::from_json(&json!({"maxCandidates": 3, "extra": 1})).is_err());
 }
 
 #[test]
@@ -161,16 +174,11 @@ fn four_ui_local_error_codes_are_typed() {
 #[test]
 fn thirty_method_metadata_scope_and_arity() {
     assert_eq!(UI_METHODS.len(), 30);
-    assert_eq!(UI_METHOD_NAMES.len(), 30);
-    for (index, spec) in UI_METHODS.iter().enumerate() {
-        assert_eq!(spec.name, UI_METHOD_NAMES[index]);
-    }
     let no_scope: Vec<&str> = UI_METHODS
         .iter()
         .filter(|spec| !spec.requires_scope)
         .map(|spec| spec.name)
         .collect();
-    assert_eq!(no_scope, UI_NO_SCOPE_METHODS);
     assert_eq!(no_scope, ["runtimeInfo", "rebuildVectorIndex", "testEmbedding", "wakeTelemetry"]);
     assert_eq!(UI_METHODS.iter().filter(|spec| spec.requires_scope).count(), 26);
     let arity = |name: &str| {

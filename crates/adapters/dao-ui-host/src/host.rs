@@ -221,16 +221,6 @@ pub struct UiHost {
 }
 
 impl UiHost {
-    /// 便捷构造：默认 `MemoryCoreConfig`、无 embedding/遥测/向量索引。
-    pub fn new(
-        ledger: Ledger,
-        scope: Option<Scope>,
-        panel: UiPanelConfig,
-    ) -> MemoryResult<Self> {
-        let parts = UiHostParts::new(Rc::new(RefCell::new(ledger)), scope, panel);
-        Self::from_parts(parts)
-    }
-
     /// 按注入的部件构造宿主。
     pub fn from_parts(parts: UiHostParts) -> MemoryResult<Self> {
         let forgetting = ForgettingProposalAdmin::new(
@@ -265,16 +255,6 @@ impl UiHost {
             now,
             backfill_completion: parts.backfill_completion,
         })
-    }
-
-    /// 当前 4 键配置。
-    pub fn config(&self) -> &UiPanelConfig {
-        &self.config
-    }
-
-    /// 当前绑定 scope（`None` 表示未绑定）。
-    pub fn scope(&self) -> Option<&Scope> {
-        self.scope.as_ref()
     }
 
     pub(crate) fn now_ms(&self) -> i64 {
@@ -316,6 +296,36 @@ impl UiHost {
         true
     }
 
+    fn roots_matching(
+        &self,
+        scope: &Scope,
+        include: impl Fn(MemoryStatus) -> bool,
+        live_at: Option<i64>,
+    ) -> UiResult<Vec<(RootRecord, RevisionRecord)>> {
+        let roots = {
+            let borrow = self.ledger.borrow();
+            borrow
+                .list_roots_in_scope(scope)
+                .map_err(|error| UiError::from(MemoryError::from(error)))?
+        };
+        let mut out = Vec::new();
+        for root in roots {
+            if !include(root.status) {
+                continue;
+            }
+            match self.read_memory(scope, &root.memory_id) {
+                Ok((root, revision)) => {
+                    if live_at.is_none_or(|at| Self::is_live_at(&revision, at)) {
+                        out.push((root, revision));
+                    }
+                }
+                Err(error) if error.code_str() == "MEMORY_NOT_FOUND" => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(out)
+    }
+
     /// 活动记忆（按插入顺序）分页后的原始条目，用于 `memories` / `tags`。
     pub(crate) fn active_entries(
         &self,
@@ -327,27 +337,11 @@ impl UiHost {
             return Ok(Vec::new());
         }
         let now = self.now_ms();
-        let roots = {
-            let borrow = self.ledger.borrow();
-            borrow
-                .list_roots_in_scope(scope)
-                .map_err(|error| UiError::from(MemoryError::from(error)))?
-        };
-        let mut all = Vec::new();
-        for root in roots {
-            if root.status != MemoryStatus::Active {
-                continue;
-            }
-            match self.read_memory(scope, &root.memory_id) {
-                Ok((root, revision)) => {
-                    if Self::is_live_at(&revision, now) {
-                        all.push((root, revision));
-                    }
-                }
-                Err(error) if error.code_str() == "MEMORY_NOT_FOUND" => continue,
-                Err(error) => return Err(error),
-            }
-        }
+        let all = self.roots_matching(
+            scope,
+            |status| status == MemoryStatus::Active,
+            Some(now),
+        )?;
         Ok(all.into_iter().skip(offset).take(limit).collect())
     }
 
@@ -361,26 +355,8 @@ impl UiHost {
         if limit == 0 {
             return Ok(Vec::new());
         }
-        let roots = {
-            let borrow = self.ledger.borrow();
-            borrow
-                .list_roots_in_scope(scope)
-                .map_err(|error| UiError::from(MemoryError::from(error)))?
-        };
-        let mut out = Vec::new();
-        for root in roots {
-            if root.status != status {
-                continue;
-            }
-            match self.read_memory(scope, &root.memory_id) {
-                Ok((root, revision)) => out.push((root, revision)),
-                Err(error) if error.code_str() == "MEMORY_NOT_FOUND" => continue,
-                Err(error) => return Err(error),
-            }
-            if out.len() >= limit {
-                break;
-            }
-        }
+        let mut out = self.roots_matching(scope, |current| current == status, None)?;
+        out.truncate(limit);
         Ok(out)
     }
 
@@ -389,24 +365,11 @@ impl UiHost {
         &self,
         scope: &Scope,
     ) -> UiResult<Vec<(RootRecord, RevisionRecord)>> {
-        let roots = {
-            let borrow = self.ledger.borrow();
-            borrow
-                .list_roots_in_scope(scope)
-                .map_err(|error| UiError::from(MemoryError::from(error)))?
-        };
-        let mut out = Vec::new();
-        for root in roots {
-            if !matches!(root.status, MemoryStatus::Active | MemoryStatus::Candidate) {
-                continue;
-            }
-            match self.read_memory(scope, &root.memory_id) {
-                Ok((root, revision)) => out.push((root, revision)),
-                Err(error) if error.code_str() == "MEMORY_NOT_FOUND" => continue,
-                Err(error) => return Err(error),
-            }
-        }
-        Ok(out)
+        self.roots_matching(
+            scope,
+            |status| matches!(status, MemoryStatus::Active | MemoryStatus::Candidate),
+            None,
+        )
     }
 
     /// 账本擦除（mark + purge），`reason` 写入 erasure rule。
@@ -455,10 +418,5 @@ impl UiHost {
         self.forgetting
             .collect_forgetting_proposals(&scope, request)
             .map_err(UiError::from)
-    }
-
-    /// 记录一次唤醒计数（仅测试/宿主接线使用）。
-    pub fn telemetry_mut(&mut self) -> Option<&mut WakeTelemetry> {
-        self.telemetry.as_mut()
     }
 }

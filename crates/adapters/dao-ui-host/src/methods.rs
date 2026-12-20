@@ -298,17 +298,15 @@ impl UiHost {
                 }
             }
             Err(error) => {
-                let code = if error.code() == EmbeddingErrorCode::Disabled {
-                    "EMBEDDING_DISABLED".to_owned()
-                } else {
-                    error.code_str().to_owned()
-                };
-                let message = if code == "EMBEDDING_DISABLED" {
+                let message = if error.code() == EmbeddingErrorCode::Disabled {
                     None
                 } else {
                     Some(error.message().to_owned())
                 };
-                EmbeddingTestResult::Failure { code, message }
+                EmbeddingTestResult::Failure {
+                    code: error.code_str().to_owned(),
+                    message,
+                }
             }
         }
     }
@@ -320,16 +318,7 @@ impl UiHost {
     /// `confirm(memoryId)`：确认候选/评审根为活动记忆。
     pub fn confirm(&self, memory_id: &str) -> UiResult<()> {
         let scope = self.require_scope()?;
-        let memory_id = Self::validate_id(memory_id)?;
-        let (root, _revision) = self.read_memory(&scope, &memory_id)?;
-        if !matches!(root.status, MemoryStatus::Candidate | MemoryStatus::Review) {
-            return Err(UiError::conflict("memory is not a candidate"));
-        }
-        let mut borrow = self.ledger.borrow_mut();
-        borrow
-            .compare_and_set_root(&scope, &memory_id, root.generation, MemoryStatus::Active)
-            .map_err(|error| UiError::from(MemoryError::from(error)))?;
-        Ok(())
+        self.confirm_in_scope(&scope, memory_id)
     }
 
     /// `reject(memoryId)`：驳回候选（erase 根，固定中文 reason）。
@@ -845,7 +834,7 @@ impl UiHost {
 
     /// `renameTag(from, to)`：跨记忆（含候选）重命名标签，绝不确认候选。
     pub fn rename_tag(&self, from: &str, to: &str) -> UiResult<TagMutationOutcome> {
-        let _scope = self.require_scope()?;
+        let scope = self.require_scope()?;
         let from = validate_tag_input(from)?;
         let to = validate_tag_input(to)?;
         if from == to {
@@ -854,7 +843,6 @@ impl UiHost {
                 failed: Vec::new(),
             });
         }
-        let scope = self.require_scope()?;
         self.rewrite_tags(&scope, Some((&from, &to)), &from)
     }
 

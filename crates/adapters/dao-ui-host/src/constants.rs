@@ -1,20 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DSH-DAO
 
-//! T-C02 冻结常量、配置默认值、上限、固定中文 `changeReason` 串与 30 方法元数据。
+//! T-C02 冻结常量、配置键、上限、固定中文 `changeReason` 串与 30 方法元数据。
 
 use dao_core::cold::utf16_prefix;
 
-/// 宿主配置键 `maxCandidates` 默认值（T-C01 §5.5）。
-pub const DEFAULT_MAX_CANDIDATES: i64 = 20;
-/// 宿主配置键 `maxMemories` 默认值（T-C01 §5.5）。
-pub const DEFAULT_MAX_MEMORIES: i64 = 500;
-/// 宿主配置键 `maxBackfillFacets` 默认值（T-C01 §5.5）。
-pub const DEFAULT_MAX_BACKFILL_FACETS: i64 = 20;
-/// 宿主配置键 `reviewAlertThreshold` 默认值（T-C01 §5.5）。
-pub const DEFAULT_REVIEW_ALERT_THRESHOLD: i64 = 5;
-
-/// 宿主配置键 `DEFAULT_MAX_MEMORIES` 的代码常量名（T-C02 §5）。
+/// 宿主配置键 `maxCandidates` 的代码常量名（T-C02 §5）。
 pub const CONFIG_KEY_MAX_CANDIDATES: &str = "maxCandidates";
 /// 宿主配置键名。
 pub const CONFIG_KEY_MAX_MEMORIES: &str = "maxMemories";
@@ -120,45 +111,3 @@ pub const UI_METHODS: [UiMethodSpec; 30] = [
 pub fn ui_method_spec(name: &str) -> Option<&'static UiMethodSpec> {
     UI_METHODS.iter().find(|spec| spec.name == name)
 }
-
-/// 30 个方法名（顺序即 T-C02 §4）。
-pub const UI_METHOD_NAMES: [&str; 30] = [
-    "list",
-    "memories",
-    "tags",
-    "runtimeInfo",
-    "rebuildVectorIndex",
-    "testEmbedding",
-    "confirm",
-    "reject",
-    "confirmMany",
-    "rejectMany",
-    "aliases",
-    "retireAlias",
-    "backfillAliases",
-    "wakeTelemetry",
-    "reviewAlert",
-    "forgettingProposals",
-    "confirmForgetting",
-    "dismissForgetting",
-    "p2Status",
-    "p2DreamProposals",
-    "proposeP2Dream",
-    "decideP2Dream",
-    "recordP2Feedback",
-    "runP2Maintenance",
-    "create",
-    "update",
-    "deleteMemory",
-    "deleteMany",
-    "renameTag",
-    "deleteTag",
-];
-
-/// 4 个免 scope 方法名（T-C02 §4）。
-pub const UI_NO_SCOPE_METHODS: [&str; 4] = [
-    "runtimeInfo",
-    "rebuildVectorIndex",
-    "testEmbedding",
-    "wakeTelemetry",
-];

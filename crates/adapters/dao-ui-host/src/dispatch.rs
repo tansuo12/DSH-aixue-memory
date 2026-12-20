@@ -5,8 +5,7 @@
 
 use serde_json::Value;
 
-use crate::constants::{UI_METHODS, ui_method_spec};
-use crate::config::MAX_SAFE_INTEGER;
+use crate::constants::ui_method_spec;
 use crate::envelope::RemoteResult;
 use crate::error::{UiError, UiLocalErrorCode};
 use crate::host::UiHost;
@@ -19,6 +18,8 @@ use crate::wire::{
     TagList, TagMutationResult, VectorIndexRebuildResult, WakeTelemetryResult,
     local_refusal_json, refusal_json,
 };
+
+const JS_MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 fn string_param(value: &Value, name: &str) -> Result<String, UiError> {
     value
@@ -51,12 +52,12 @@ fn safe_int_param(value: &Value) -> Option<i64> {
         if !float.is_finite() || float.fract() != 0.0 {
             return None;
         }
-        if float < -(MAX_SAFE_INTEGER as f64) || float > MAX_SAFE_INTEGER as f64 {
+        if float < -(JS_MAX_SAFE_INTEGER as f64) || float > JS_MAX_SAFE_INTEGER as f64 {
             return None;
         }
         float as i64
     };
-    if !(-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&integer) {
+    if !(-JS_MAX_SAFE_INTEGER..=JS_MAX_SAFE_INTEGER).contains(&integer) {
         return None;
     }
     Some(integer)
@@ -272,10 +273,5 @@ impl UiHost {
                 "unknown UI method: {method}"
             ))),
         }
-    }
-
-    /// 方法元数据全集（供契约核对）。
-    pub fn method_specs() -> &'static [crate::constants::UiMethodSpec] {
-        &UI_METHODS
     }
 }

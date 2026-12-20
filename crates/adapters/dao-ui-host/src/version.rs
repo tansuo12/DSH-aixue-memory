@@ -12,7 +12,7 @@
 
 use serde_json::{Map, Value};
 
-use crate::constants::UI_METHOD_NAMES;
+use crate::constants::UI_METHODS;
 use crate::error::{UiError, UiResult};
 
 /// UI 协议名。
@@ -209,6 +209,6 @@ pub fn initialize_ui_rpc(requested: Option<&str>) -> UiResult<UiInitializeResult
         protocol_version: negotiated,
         api_version: UI_RPC_API_VERSION,
         supported_protocol_versions: UI_SUPPORTED_PROTOCOL_VERSIONS.to_vec(),
-        methods: UI_METHOD_NAMES.to_vec(),
+        methods: UI_METHODS.iter().map(|spec| spec.name).collect(),
     })
 }

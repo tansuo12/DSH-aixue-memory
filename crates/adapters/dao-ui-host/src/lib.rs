@@ -25,6 +25,3 @@ pub use error::{UiError, UiErrorCode, UiLocalErrorCode, UiResult};
 pub use host::{UiHost, UiHostParts};
 pub use version::*;
 pub use wire::*;
-
-/// 当前 crate 名称（骨架/治理自检用）。
-pub const CRATE_NAME: &str = env!("CARGO_PKG_NAME");

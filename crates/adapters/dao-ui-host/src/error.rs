@@ -82,7 +82,6 @@ impl fmt::Display for UiErrorCode {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UiError {
     code: UiErrorCode,
-    violations: Vec<String>,
     detail: String,
 }
 
@@ -90,19 +89,6 @@ impl UiError {
     pub fn new(code: UiErrorCode, detail: impl Into<String>) -> Self {
         Self {
             code,
-            violations: Vec::new(),
-            detail: detail.into(),
-        }
-    }
-
-    pub fn with_violations(
-        code: UiErrorCode,
-        violations: Vec<String>,
-        detail: impl Into<String>,
-    ) -> Self {
-        Self {
-            code,
-            violations,
             detail: detail.into(),
         }
     }
@@ -131,20 +117,8 @@ impl UiError {
         Self::new(UiErrorCode::Memory(MemoryErrorCode::Conflict), detail)
     }
 
-    pub fn disabled(detail: impl Into<String>) -> Self {
-        Self::new(UiErrorCode::Memory(MemoryErrorCode::Disabled), detail)
-    }
-
-    pub fn code(&self) -> UiErrorCode {
-        self.code
-    }
-
     pub fn code_str(&self) -> &'static str {
         self.code.as_str()
-    }
-
-    pub fn violations(&self) -> &[String] {
-        &self.violations
     }
 
     pub fn detail(&self) -> &str {
@@ -162,14 +136,8 @@ impl std::error::Error for UiError {}
 
 impl From<MemoryError> for UiError {
     fn from(error: MemoryError) -> Self {
-        let violations = error
-            .violations()
-            .iter()
-            .map(|violation| violation.as_str().to_owned())
-            .collect();
-        Self::with_violations(
+        Self::new(
             UiErrorCode::Memory(error.code()),
-            violations,
             error.detail().to_owned(),
         )
     }
