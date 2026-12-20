@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I17 sidecar JSON-RPC 协议与可执行体（责任角色：后端） |
-| 基线链 | T-I10 → T-I11 → T-I22 → T-I12(`f67907e8…`) → T-I16 → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) → T-I25(`a7af5c40…`) |
+| 基线链 | T-I10 → T-I11 → T-I22 → T-I12(`f67907e8…`) → T-I16 → T-L03 v4(`8ea044d5…`) → T-I14(`650d533f…`) → T-I15(`aa9692e6…`) → T-I23(`74e18c59…`) → T-I24(`11ecf0a9…`) → T-I25(`a7af5c40…`)；**本行为 T-I17 补丁应用基线（止于 T-I25，T-I13/T-I18 为其后链），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
 | 唯一主交付物（总任务卡原名） | `deliveries/T-I17/T-I17-sidecar-rpc.patch` |
 | 本链交付文件名（用户指定） | `deliveries/T-I17/T-I17-sidecar-ipc.patch`（同内容补丁；说明文档 `sidecar-ipc.md`） |
 | 变更范围 | 实现 `crates/adapters/dao-ipc-protocol`（协议/帧/能力 token/随机源）与 `crates/adapters/dao-plugin-sidecar`（可执行体/服务装配/传输/生命周期），新增测试与本说明；修改两 crate 的 `Cargo.toml` 与 `Cargo.lock`（仅工作区内部依赖边与既有 `serde_json` 直连，**零新增外部 crate**）；不修改 `dao-core`/`dao-config`/`dao-memory`/`dao-substrate`/`dao-mcp` 行为 |

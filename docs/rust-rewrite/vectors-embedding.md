@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I23 向量与别名向量 + embedding 抽象与语义唤醒（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
-| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件，35 文件）→ T-L03 v4（`8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`，119013B；v3 已作废）→ T-I14 记忆核心修订件（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`） |
+| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件，35 文件）→ T-L03 v4（`8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`，119013B；v3 已作废）→ T-I14 记忆核心修订件（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）；**本行为 T-I23 补丁应用基线（止于 T-I15），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
 | 输入 | 交接包 `dao-memory`（`vector-index.ts`、`vector-index-file.ts`、`alias-vector-index.ts`、`embedding.ts`、`wake-semantic.ts` 及 `tests/vector-index.spec.ts`、`tests/alias-vector-index.spec.ts`、`tests/embedding.spec.ts`、`tests/wake-semantic.spec.ts`、`tests/wake-semantic-multilingual.spec.ts`、`tests/fixtures/wake-semantic-multilingual.json`）；T-C01 §4.4/§5.1（embedding）/§6.5/§7 行 29/37/64/69/70；T-I10/T-I11/T-I12/T-I16/T-L03/T-I14/T-I15 当前交付件；T-V23 独立验证报告（F-01/F-02/F-03/F-05/F-07/F-08/F-04）；T-B02 合成夹具（vector-index / alias-vector / corrupted，只读） |
 | 唯一主交付物 | 可干净应用补丁 `T-I23-vectors-embedding.patch`（交付副本 `deliveries/T-I23/T-I23-vectors-embedding.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 |
 | 依赖 | T-I10、T-I14、T-I16、T-I15（顺序 T-I15 → T-I23；以基线链当前件为准） |

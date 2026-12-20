@@ -4,7 +4,7 @@
 |---|---|
 | 任务卡 | T-I13 一次性迁移工具与回滚/反向导出（`docs/dao-rust-task-graph-routing-2026-12-19.md` §5.3；rev2 依赖更新为 T-I11、T-I22、T-I12） |
 | 责任角色 | 后端（dsh-backend） |
-| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件）→ T-L03 v4 CI/许可门禁（`8ea044d5…`）→ T-I14 记忆核心（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）→ T-I23 向量/embedding（`74e18c59…`）→ T-I24 工具注册（`11ecf0a9…`）→ T-I25 MCP 工具（`a7af5c40…`）→ T-I17 sidecar IPC（`fc7b31e5…`） |
+| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置体系（修订件）→ T-L03 v4 CI/许可门禁（`8ea044d5…`）→ T-I14 记忆核心（`650d533f…`）→ T-I15 基底/P2/遗忘（`aa9692e6…`）→ T-I23 向量/embedding（`74e18c59…`）→ T-I24 工具注册（`11ecf0a9…`）→ T-I25 MCP 工具（`a7af5c40…`）→ T-I17 sidecar IPC（`fc7b31e5…`）；**本行为 T-I13 补丁应用基线（止于 T-I17，T-I13/T-I18 为其后链），当前 8 成员发布链见 `license-provenance.md` 基线起点** |
 | 工具链 | Rust 1.100.1 / edition 2024，固定 `rust-toolchain.toml` |
 | 数据级别 | **L2-受限**：仅 T-B02 合成夹具；真实旧数据夹具与旧存储布局说明缺失，完成门保持关闭（见 §9） |
 | 结论 | 已实现一次性迁移 CLI/库：默认 dry-run、显式确认落盘、备份、独占目标写入（staging + 原子 rename）、erasure 优先、计数/哈希/抽样校验、幂等重跑、半迁移识别、回滚与反向导出；合成夹具往返测试通过。真实旧数据与 Windows 未验收。 |
@@ -224,7 +224,7 @@ $ dao-migrate status --target ./corrupt-manifest
 
 ## 8. 迁移错误码（独立于业务码，新能力新增、非旧基线码）
 
-以下 15 个稳定码由 T-I13 定义，**不属于** `MEMORY_*` / `MEMORY_COLD_*` / `EMBEDDING_*` / `CONFIG_*`，不复用或改写旧基线语义。本补丁不修改 T-C01 的 `contract-baseline.md`（他人交付物）；建议由经理/治理在后续基线登记到 §6.6（例如新小节 §6.6.3）：
+以下 15 个稳定码由 T-I13 定义，**不属于** `MEMORY_*` / `MEMORY_COLD_*` / `EMBEDDING_*` / `CONFIG_*`，不复用或改写旧基线语义。本补丁不修改 T-C01 的 `contract-baseline.md`（他人交付物）；该 15 项已由经理/治理登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.3（一次性迁移新增稳定码）：
 
 | # | 错误码 | 触发条件 | 归属 |
 |---:|---|---|---|
@@ -244,7 +244,7 @@ $ dao-migrate status --target ./corrupt-manifest
 | 14 | `MIGRATION_ROLLBACK_UNAVAILABLE` | 备份缺失/损坏、目标来源不符或含未知条目 | 新能力新增，来源 T-I13，非旧基线码 |
 | 15 | `MIGRATION_EXPORT_FAILED` | 反向导出前置条件不满足或写入失败 | 新能力新增，来源 T-I13，非旧基线码 |
 
-> 提示契约基线登记（待治理落表）：将上表 15 项登记为“新格式一次性迁移工具稳定错误码（来源 T-I13，新能力新增、非旧基线码）”，并注明 `dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。
+> 契约基线登记（已落表）：上表 15 项已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.3，标注为“一次性迁移新增稳定码（来源 T-I13，新能力新增、非旧基线码）”；并注明 `dao-migrate` 退出码 1 时 stderr 输出 `{"error":{"code","detail"}}`。
 
 ## 9. 限制、风险与未决
 
@@ -322,7 +322,7 @@ cargo run -p dao-migrate -- --help
 
 按任务指定顺序对 12 个链上补丁逐个 `git apply --check` + `git apply`（全部 exit 0）：
 
-T-I10（`09e56adf…`）→ T-I11（`0e2e6784…`）→ T-I22（`9cc57cd5…`）→ T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`）→ T-I25（`a7af5c40…`）→ T-I17（`fc7b31e5…`）。
+T-I10（`09e56adf…`）→ T-I11（`0e2e6784…`）→ T-I22（`9cc57cd5…`）→ T-I12（`f67907e8…`）→ T-I16（`e03ba31f…`）→ T-L03 v4（`8ea044d5…`）→ T-I14（`650d533f…`）→ T-I15（`aa9692e6…`）→ T-I23（`74e18c59…`）→ T-I24（`11ecf0a9…`）→ T-I25（`a7af5c40…`）→ T-I17（`fc7b31e5…`）。（本补丁应用基线，止于 T-I17；当前完整 8 成员发布链见 `license-provenance.md` 基线起点）
 
 随后 T-I13 补丁 rebase 到该链：
 
