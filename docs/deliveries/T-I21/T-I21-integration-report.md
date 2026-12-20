@@ -8,6 +8,7 @@
 | 基线 | `main` `cc336336d8bcb0636edce60260898868243b2b6e`（`cc33633`） |
 | 集成分支 | `trae/agent-i21-dual-form`（基于 `cc33633`，未合并 main、未改 main） |
 | 合入来源 | `trae/agent-i19-plugin-adapter` `dae36495872af0a29d85dd466d0cde3da6068c54`（merge `121cd4c`）；`trae/agent-i20-ui-host` `883ec023a122525181259c78688fcd80d6ee1caf`（merge `2f2919a`） |
+| T-I21G 复核修正 | 在 `fcca3ea` 上仅做文档/交付包卫生面修正（T-I21G-01～04）；代码/测试/契约 `git diff = 0`；新 tip 与 bundle SHA 见 `MANIFEST.md` |
 | 唯一主交付物 | 集成分支 + 本报告 + 联调证据包（bundle 与 SHA256 见共享 `T-I21/MANIFEST.md`） |
 | 状态声明 | **实现者自检/联调记录，非独立验证结论；真实 DSH 宿主、TS/Cordis 壳、React UI、Windows x64、Node ≥24.9 均未具备，不宣称“可用”；未经用户实测不得标为可用** |
 
@@ -16,7 +17,7 @@
 ## 1. 结论
 
 - 已从 `main` `cc33633` 建立集成分支 `trae/agent-i21-dual-form`，按 `--no-ff` 顺序合入 T-I19 与 T-I20，两条分支 tip 均为当前 HEAD 祖先；**未合并 main、未改 main**。两条分支无文件级文本冲突；T-I20 更新后的文档口径（9 成员 / 69 包 / 16 条内部边，含 `dao-ui-host`）在合并树中保持成立。
-- 固定工具链 **rustc/cargo 1.100.1**（仓库 `rust-toolchain.toml` 钉死版本，未使用 `--ignore-rust-version`）复跑结果：`cargo test --workspace --locked` **84 suites / 608 passed / 0 failed / 1 ignored**（74+5+5、519+40+49）；`cargo check --workspace --all-targets --locked` **0 warning**；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` 均 **PASS**；`git diff --check main...HEAD` exit 0。集成分支 bundle 已在空目录干净检出（非浅克隆、完整 22 提交、`origin/main` 为 HEAD 祖先），并在克隆内复跑 `cargo test --workspace --locked` 同样得 **84/608/0/1**（见 `evidence/19-*`、`evidence/20-*`）。
+- 固定工具链 **rustc/cargo 1.100.1**（仓库 `rust-toolchain.toml` 钉死版本，未使用 `--ignore-rust-version`）复跑结果：`cargo test --workspace --locked` **84 suites / 608 passed / 0 failed / 1 ignored**（74+5+5、519+40+49）；`cargo check --workspace --all-targets --locked` **0 warning**；`check-deps.py` / `check-unsafe.sh` / `check-spdx-headers.py` 均 **PASS**；`git diff --check main...HEAD` exit 0。集成分支 bundle 已在空目录干净检出（非浅克隆、完整历史：`fcca3ea` 时点 23 提交，含本次 T-I21G 文档复核提交后为 24 提交、`origin/main` 为 HEAD 祖先），并在克隆内复跑 `cargo test --workspace --locked` 同样得 **84/608/0/1**（`fcca3ea` 时点，见 `evidence/19-*`、`evidence/20-*`；T-I21G 修正代码 diff=0，未重跑测试）。
 - Linux x64 双形态联调五组场景全部执行并通过断言：① sidecar 直接生命周期/双实例/单写者/强杀重启；② `dao-standalone serve` + `dao-ui-host` 代表性方法（Tier A 读写、P2、别名、`runtimeInfo`/`testEmbedding`/`rebuildVectorIndex`）与落盘核对；③ `PluginAdapter` 对真实 sidecar 的启动/监督/让出/降级/18 方法桥；④ 4 配置键严格 JSON 与 `0600`；⑤ 重启/强杀恢复/降级路径。原始日志与 SQLite 落盘证据见证据包。
 - **关键边界（如实披露）**：真实 DSH 宿主与 TS/Cordis 壳、React UI/五视图/locale/6 spec、Windows x64、Node ≥24.9 不可用或未提供；`dao-ui-host` 目前只有 Rust 库契约，没有本地 RPC 传输暴露 30 个 UI 方法，因此②以联调夹具**在独立进程内**驱动 `UiHost` 并对同一磁盘配置/路径核对落盘（与 `serve` 通过单写者锁顺序交接，不并发持有账本）；`write_facet`/`dao_memory_remember` 当前仅产生 `pending` ingest 行，现仓库二进制无 ingest 处理器将其提升为候选根，故②的候选确认/驳回使用落盘候选夹具根，不宣称“独立形态写入→UI 候选列表”已闭环。详见 §5/§6。
 
@@ -25,7 +26,9 @@
 ## 2. 集成分支与提交可追溯性
 
 ```text
-* <report commit> docs: 添加 T-I21 双形态联调报告
+* <T-I21G 复核提交> docs: 处理 T-I21G 治理发现（报告路径占位/提交计数/外部历史标注）  [最终 tip]
+* fcca3ea docs: 补充 T-I21 集成分支 bundle 干净检出与复跑证据说明
+* f9480e4 docs: 添加 T-I21 双形态联调报告
 *   2f2919a merge: 合入 T-I20 UI 宿主契约与管理面（883ec023a122525181259c78688fcd80d6ee1caf）到 T-I21 集成
 |\
 | * 883ec02 chore(ui-host): 清理 T-I20G 复扫残留（报告计数、死导出、重复断言）
@@ -49,8 +52,9 @@
 | 合并顺序 | 先 T-I19（`--no-ff`），再 T-I20（`--no-ff`）；两次均无冲突 |
 | 文件重叠 | `git diff --name-only main...I19` 与 `main...I20` 交集为空 |
 | 文档冲突 | 无文本冲突；根文档采用 T-I20 更新口径：9 成员 / 69 包（9 工作区 + 60 外部）/ 16 条内部边；`README.md`、`SECURITY.md`、`docs/rust-rewrite/workspace-skeleton.md` 的数字与合并后 `check-deps.py` 实测一致 |
-| 历史口径保留 | T-I19/T-I20 各自报告内的基线条目（T-I19 8 成员/559 passed、T-I20 201/201 SPDX 等）为各自分支时点历史事实，未改写他人交付物；合并后 SPDX 扫描为 **213/213**（两分支新增文件合并后的实际计数） |
+| 历史口径保留 | `docs/deliveries/T-I19/T-I19-impl-report.md` 与 `docs/deliveries/T-I20/T-I20-impl-report.md` 各自报告内的基线条目（T-I19 8 成员/559 passed、T-I20 201/201 SPDX 等）为各自分支时点历史事实【外部历史】，未改写他人交付物；合并后 SPDX 扫描为 **213/213**（两分支新增文件合并后的实际计数） |
 | 未改动内容 | 未改 T-I19/T-I20 源码/测试/报告；未改 `SIDECAR_METHODS`（22 方法）、契约文档、依赖与 `Cargo.lock`（仅 T-I20 原有变更）、`rust-toolchain.toml`；未新增外部 crate/npm 依赖 |
+| T-I21G 复核（本提交） | 仅文档/交付包卫生面修正（T-I21G-01～04）；`git diff fcca3ea..HEAD -- '*.rs' '*.toml' '*.lock'` 为空，代码/测试/契约零改动；T-I21G-01/02 的报告与夹具路径改为占位符，MANIFEST 补充夹具替换步骤 |
 
 ---
 
@@ -59,7 +63,7 @@
 ### 3.1 环境
 
 - Linux x86_64（`uname` 见证据 `00-environment.log`）；仓库 `rust-toolchain.toml` 为 `channel = "1.100.1"`。本环境已安装 `1.100.1-x86_64-unknown-linux-gnu`，**直接使用 1.100.1，未传 `--ignore-rust-version`**（与 T-I19/T-I20 实现沙箱的 1.96.0 适配不同）。
-- 沙箱无系统 `cc/gcc`：使用环境变量（不写入仓库）指向本地 zig 包装器 `/tmp/zig-cc/bin/cc`、`/tmp/zig-cc/bin/ar`（`python3 -m ziglang` 0.16.0，clang 21.1.0；包装器仅把 `--target=x86_64-unknown-linux-gnu` 规范为 `x86_64-linux-gnu`）。仅用于 `libsqlite3-sys` 的 C 编译与链接，不改变 Rust 代码/依赖/锁文件。
+- 沙箱无系统 `cc/gcc`：使用环境变量（不写入仓库）指向本地 zig 包装器 `<zig-cc-wrapper>`、`<zig-ar-wrapper>`（`python3 -m ziglang` 0.16.0，clang 21.1.0；包装器仅把 `--target=x86_64-unknown-linux-gnu` 规范为 `x86_64-linux-gnu`）。仅用于 `libsqlite3-sys` 的 C 编译与链接，不改变 Rust 代码/依赖/锁文件。
 - `CARGO_NET_OFFLINE=true`、`CARGO_TERM_COLOR=never`、`NO_COLOR=1`。
 
 复现命令（在集成分支工作区）：
@@ -128,7 +132,7 @@ git diff --check main...HEAD
 
 **B. `dao-ui-host` 阶段（联调夹具进程内驱动，同配置/同账本路径）**
 
-说明：当前仓库没有把 30 个 UI 方法经本地 RPC 暴露的独立形态客户端（T-I20 §8 GAP-T-I20-01 外部依赖），且单写者锁禁止 `serve` 与 UI 宿主同时持有账本，因此阶段 B 在 `serve` 退出后打开同一配置/账本/向量/P2 状态路径，用 `UiHost::from_parts` 装配真实磁盘运行时并调用代表性方法。确认/驳回候选使用在真实账本上预置的两条候选根夹具（`fixture-confirm`、`fixture-reject`，日志中有 `seeded_fixture` 标注），不把它们算作 standalone 写入产物。
+说明：当前仓库没有把 30 个 UI 方法经本地 RPC 暴露的独立形态客户端（`docs/deliveries/T-I20/T-I20-impl-report.md` §8 GAP-T-I20-01，外部依赖【外部历史】），且单写者锁禁止 `serve` 与 UI 宿主同时持有账本，因此阶段 B 在 `serve` 退出后打开同一配置/账本/向量/P2 状态路径，用 `UiHost::from_parts` 装配真实磁盘运行时并调用代表性方法。确认/驳回候选使用在真实账本上预置的两条候选根夹具（`fixture-confirm`、`fixture-reject`，日志中有 `seeded_fixture` 标注），不把它们算作 standalone 写入产物。
 
 | 代表方法 | 调用/落盘结果 |
 |---|---|
@@ -202,17 +206,17 @@ git diff --check main...HEAD
 
 ## 5. 明确限制与未覆盖项（不宣称可用）
 
-1. **真实 DSH 宿主与 TS/Cordis 壳不可用**：未挂载 `deepseek-ai/deepseek-harness` 宿主（固定基线 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`，tag `dsh-v0.3.0-rc.4`）；Cordis `apply/dispose`、`ctx.tools.register`、`agent/pre-step`、`sessionQuery` 真实宿主实现未联调；T-I19 仅以 Rust `PluginAdapter` 宿主无关门面验证。
+1. **真实 DSH 宿主与 TS/Cordis 壳不可用**：未挂载 `deepseek-ai/deepseek-harness` 宿主（固定基线 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`，tag `dsh-v0.3.0-rc.4`）【外部历史】；Cordis `apply/dispose`、`ctx.tools.register`、`agent/pre-step`、`sessionQuery` 真实宿主实现未联调；T-I19 仅以 Rust `PluginAdapter` 宿主无关门面验证。
 2. **React UI/五视图/locale/6 spec 不可用**：TS/React UI 包为外部依赖；五标签交互、设置页、locale（panel 162 key/8 语言、settings 156 key/2 语言）、6 spec 118 用例、`panel.host/manager/panel/mount/settings/store` 均未运行；本仓库无 `.ts/.tsx/package.json`。
 3. **无独立形态 UI 本地 RPC**：`dao-ui-host` 为 Rust 库契约（30 方法/47 类型/49 测试），没有把 30 方法经本地 RPC 暴露的传输层；本次②以联调夹具进程内调用 `UiHost`，未验证浏览器/最小客户端跨进程调用 30 方法。
 4. **ingest 未被提升为候选根**：`write_facet` 与 `dao_memory_remember` 在当前 sidecar/standalone 二进制中只入队 `pending` ingest 行（无 ingest 处理器/worker 将其转为候选根）；故 standalone 写入→`UiHost.list` 候选列表未闭环，②的 confirm/reject 使用落盘候选夹具根；跨形态已验证「UiHost 活动记忆 → standalone `tools/call` 搜索可见」与「两边共享账本单写者锁/落盘」。
 5. **Windows x64 不可用**：未在 Windows 构建/运行；Unix socket/权限位/文件锁/`--parent-pid` 仅 Linux 实测；TCP 回环+令牌路径本次未加联调用例（沿用既有测试）。
-6. **Node ≥24.9 不可用**：未安装/未运行 Node 构建链、TS 测试与 DSH 官方对照宿主。
+6. **Node ≥24.9 不可用**：未安装/未运行 Node 构建链、TS 测试与 DSH 官方对照宿主【外部历史】。
 7. **真实外部 embedding Provider 未测**：embedding feature 关闭；`testEmbedding` 成功分支使用夹具内真实回环 TCP/HTTP 传输（非外部 Provider、非 mock 逻辑）；`wakeSemantic`/向量检索语义未实测。
 8. **P2 状态与遥测**：`p2-state.json` 落盘已验证，`wakeTelemetry` 仅验证接线投影（全 0）；真实后台 P2 定时执行与维护运行器仍由宿主注入（T-I19 边界）。
 9. **别名补齐 completion 为夹具替身**：`backfillAliases` 的 completion 接缝注入固定 JSON 夹具，仅验证编排与落盘，未验证真实 LLM 路由。
-10. **既有未决项**：DEC-09 `contentHash` 跨语言规范化待裁定（本次仅用 UiHost 自算 hash 落盘，未与历史 TS 包快照做跨语言 golden 对照）；`tags()` 同数排序使用 Rust 字典序近似 `localeCompare`（GAP-I20-03）；单实例单 scope、单写者、无静态加密等既有基线限制保持。
-11. **未运行的检查**：`cargo-deny`、`cargo-audit`、`check-license-policy.py` 本任务未要求，未执行；T-I20/T-I19 报告的独立验证/治理结论不因本联调自动改变。
+10. **既有未决项**：DEC-09 `contentHash` 跨语言规范化待裁定（本次仅用 UiHost 自算 hash 落盘，未与历史 TS 包快照做跨语言 golden 对照）【外部历史】；`tags()` 同数排序使用 Rust 字典序近似 `localeCompare`（GAP-I20-03）；单实例单 scope、单写者、无静态加密等既有基线限制保持。
+11. **未运行的检查**：`cargo-deny`、`cargo-audit`、`check-license-policy.py` 本任务未要求，未执行；`docs/deliveries/T-I20/T-I20-impl-report.md` 与 `docs/deliveries/T-I19/T-I19-impl-report.md` 的独立验证/治理结论不因本联调自动改变。
 12. **验证独立性**：本报告与证据均为实现者联调自检，不构成独立验证（T-V21）或治理复核结论；未经用户实测不得声称可用。
 
 ---
@@ -223,7 +227,7 @@ git diff --check main...HEAD
 |---|---|
 | OBS-I21-01（范围缺口） | `dao-ui-host` 无本地 RPC 暴露，独立形态最小客户端/TS Host Remote 仍缺失（GAP-T-I20-01）；需 manager/用户裁定是否另派跨层任务补 RPC 传输与 TS/React 联调 |
 | OBS-I21-02（写入管线） | standalone/sidecar 写路径仅产出 `pending` ingest 行，未见 ingest 处理器提升候选根；若独立形态 UI 需展示 standalone 写入的候选，需明确 ingest 处理归属（不属本任务修改范围） |
-| OBS-I21-03（文档口径） | 合并后 SPDX 文件数由 T-I20 分支口径 201/201 变为 213/213；本报告记录实际 213/213，未改写 T-I20 报告历史数字 |
+| OBS-I21-03（文档口径） | 合并后 SPDX 文件数由 T-I20 分支口径 201/201 变为 213/213；本报告记录实际 213/213，未改写 `docs/deliveries/T-I20/T-I20-impl-report.md` 历史数字 |
 | 下一步（manager） | ① 独立验证（T-V21）复跑固定 1.100.1 全量测试/门禁与本证据包；② 治理复核（T-I21G）；③ 用户实测真实 DSH 宿主/React UI/Windows/Node 环境；④ 对 OBS-I21-01/02 决定后续任务与验收条件 |
 
 ---
@@ -241,17 +245,19 @@ git diff --check main...HEAD
 | `evidence/14-adapter.log` | 场景③ PluginAdapter 启动/监督/让出/降级/18 方法桥 |
 | `evidence/15-config-gates.log`、`16-standalone-validates-bridged-config.log` | 场景④ 4 键严格 JSON/0600/拒绝路径与 standalone 加载 |
 | `evidence/18-vector-files.log` | 重建后向量/别名向量文件内容（`entries:[]`）与 P2 状态文件大小 |
-| `evidence/19-clean-clone-bundle-verify.log`、`20-clean-clone-cargo-test.log` | 集成 bundle 头/verify、空目录克隆检出（22 提交、非浅克隆）与克隆内 `cargo test --workspace --locked` 计数（84/608/0/1） |
-| `harness/Cargo.toml`、`harness/src/*.rs` | 联调夹具源码（仓库外临时工程，仅公开 API/真实二进制） |
+| `evidence/19-clean-clone-bundle-verify.log`、`20-clean-clone-cargo-test.log` | 集成 bundle 头/verify、空目录克隆检出（`fcca3ea` 时点 23 提交；T-I21G 修正后最终 tip 24 提交、非浅克隆）与克隆内 `cargo test --workspace --locked` 计数（84/608/0/1；代码 diff=0，未重跑） |
+| `evidence/21-t-i21g-fix-verification.log` | T-I21G-01～04 修正自检：`fcca3ea..HEAD` 仅改报告（代码/测试/契约 diff=0）、报告本地绝对路径 0 命中、外部历史标注与占位符检查、交付包私有绝对路径检查 |
+| `harness/Cargo.toml`、`harness/src/*.rs` | 联调夹具源码（仓库外临时工程，仅公开 API/真实二进制；依赖路径为 `<repo-root>` 占位，按 MANIFEST「夹具使用步骤」替换后编译） |
 
 复跑联调夹具（示例）：
 
 ```bash
 # 先构建被测二进制（固定 1.100.1，按 §3.1 设置 CC/AR/LINKER）
 cargo build --workspace --bins --locked
-# 在 harness/ 目录编译夹具（路径依赖指向集成分支工作区，离线可用）
+# 在 harness/ 目录将 <repo-root> 替换为集成分支检出路径（见 MANIFEST「夹具使用步骤」），再离线编译
+sed -i 's#<repo-root>#<repo-checkout>#g' Cargo.toml
 cargo build --offline
-WORK=/tmp/i21-work
+WORK=<work-dir>
 i21-harness config-gates "$WORK"
 i21-harness sidecar-direct <repo>/target/debug/dao-plugin-sidecar "$WORK"
 i21-harness standalone-begin <repo>/target/debug/dao-standalone "$WORK"
@@ -271,7 +277,7 @@ i21-harness adapter <repo>/target/debug/dao-plugin-sidecar "$WORK"
 - 合并提交：`121cd4c`（T-I19 `dae3649`）、`2f2919a`（T-I20 `883ec02`）；分支 `trae/agent-i21-dual-form`；未合并 main、未改 main。
 - 未修改 T-I19/T-I20 代码、测试、报告与契约；未新增依赖或锁文件改动；未在仓库内放脚本/evidence/夹具源码。
 
-[Context: 使用率约 78%；状态摘要：T-I21 集成分支已合并 T-I19/T-I20，固定 1.100.1 复跑 84 suites/608 passed/0 failed/1 ignored、cargo check 0 warning、三项门禁 PASS；五组 Linux x64 联调场景通过并采集原始证据；报告已写入 docs/deliveries/T-I21/T-I21-integration-report.md；下一步打包证据/bundle 到共享 T-I21 并回报 SHA256。]
+[Context: 使用率约 60%；状态摘要：T-I21 集成分支基于 fcca3ea 完成 T-I21G-01～04 文档/交付包卫生面修正（报告本地路径占位、外部历史标注、提交计数与谱系补齐、夹具/说明可移植占位 + MANIFEST 替换步骤），代码/测试/契约 diff=0；固定 1.100.1 下 84/608/0/1、cargo check 0 warning、三项门禁 PASS 证据保留，测试未重跑；bundle/MANIFEST/SHA256SUMS 已重导并同步共享与工作区副本。]
 
 ---
 
@@ -282,7 +288,7 @@ i21-harness adapter <repo>/target/debug/dao-plugin-sidecar "$WORK"
 | T-C02 §12 解耦点（`remote` 挂载/`daoMemoryPanel` 30 方法/活动源/llm 目录/slots/locale/connection.generation/configForms/ui-primitives/dsh-client-store/Cordis/宿主侧） | Rust `dao-ui-host` 30 方法、47 wire 类型、双层信封、版本协商、固定中文串、4 键配置、scope 矩阵由既有 49 测试 + 本联调代表性方法覆盖 | TS Host Remote、React UI、五标签/slots/locale/configForms/ui-primitives、最小客户端本地 RPC 外部依赖未测 |
 | T-C02 §13 六 spec 118 用例 | 无 | 无 TS/React 环境与外部包，未运行 |
 | T-C02 §14 既有已知限制 | 单实例单 scope、单写者、候选确认后编辑、别名逐 facet、补齐按上限、P2 opt-in 关闭返回 `MEMORY_DISABLED` 在联调中体现 | 页面级分页/批量 UI 行为未测 |
-| T-C02 §15 静态检查 S1–S20 | 无 | 属历史非官方 TS 包快照检查，本仓库无该快照 |
+| T-C02 §15 静态检查 S1–S20 | 无 | 属历史非官方 TS 包快照检查【外部历史】，本仓库无该快照 |
 | gap §7.3 验收② 固定中文串/五标签/设置页真实宿主可见 | 固定中文串在账本 `erasure_rules` 落盘 hex 断言；设置/`runtimeInfo`/`testEmbedding`/`rebuildVectorIndex` 后端行为验证 | 五标签/设置页真实宿主 UI 不可见（外部依赖） |
 | gap §7.3 验收④ Windows x64 实测 | 无 | 平台不可用，未测 |
 | gap §7.3 验收⑤ 独立形态无 DSH 依赖等价/显式降级 | `dao-standalone serve` 独立运行、`UiHost` 同磁盘落盘、无 DSH 依赖；`testEmbedding` 禁用/失败返回既有码 | 独立形态最小客户端与本地 UI RPC 未交付，显式记录为限制 |
