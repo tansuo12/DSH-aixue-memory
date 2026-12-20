@@ -1,0 +1,8 @@
+scope tracked_md=61 plus NOTICE = 62 files
+== evidence/: total_lines=352 marked=339 unmarked_other=0 unmarked_TG18=13
+== deliveries/: total_lines=303 marked=291 unmarked_other=0 unmarked_TG18=12
+== T-L04/scripts: total_lines=18 marked=16 unmarked_other=0 unmarked_TG18=2
+== scripts/release-check.sh: total_lines=23 marked=18 unmarked_other=0 unmarked_TG18=5
+== scripts/check-doc-consistency.sh: total_lines=18 marked=14 unmarked_other=0 unmarked_TG18=4
+== USER-SIGNOFF.tsv: total_lines=23 marked=21 unmarked_other=0 unmarked_TG18=2
+== fixtures/rust-rewrite-real: total_lines=19 marked=15 unmarked_other=0 unmarked_TG18=4

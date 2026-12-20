@@ -1,0 +1,37 @@
+## round3 input verify
+2026-12-20T22:00:48+08:00
++ sha256sum -c
+MANIFEST.txt: OK
+T-G18R-fix-branch.bundle: OK
+T-G18R-fix-report.md: OK
++ bundle verify/refs
+## f6aca68 input & scope
+2026-12-20T22:00:20+08:00
++ sha256sum -c
+MANIFEST.txt: OK
+T-G18R-fix-branch.bundle: OK
+T-G18R-fix-report.md: OK
++ bundle verify
+/trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18R/T-G18R-fix-branch.bundle is okay
+The bundle contains these 2 refs:
+6be44566bb9477b7ea39241e0722de756df6cfe6 refs/heads/main
+f6aca68a2f275ae971815273575d41f540e4be18 refs/heads/trae/agent-g18r-fix
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
++ refs
+refs/heads/main 6be44566bb9477b7ea39241e0722de756df6cfe6
+refs/remotes/tg18r/agent-g18r-fix f6aca68a2f275ae971815273575d41f540e4be18
++ report hashes
+42760a78bbe01bfbf79669fd70ec35798963c4b6e9e29d25fd029b9a9c2a5a52  /trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18R/T-G18R-fix-report.md
+42760a78bbe01bfbf79669fd70ec35798963c4b6e9e29d25fd029b9a9c2a5a52  -
++ T-G18V bundle sha256
+2a1ce99f8ecd88b7dbd9b31406b8e35404250a33a6d654921466de318d501ccc  /trae/shared/agv2_c836eea971e4c7e3d665f9ac6377571f7fc2cdcd/T-G18V/T-G18V-baseline-and-fixes.bundle
++ commit chain
+3c2e700 6be4456 feat: update workspace
+317282e 3c2e700 feat: update workspace
+6ce1167 317282e docs: 修复 T-G18 中低优先文档事实（G18-04/05/06/08/12）
+2c6b832 6ce1167 docs: 统一参照本体术语（G18-15）
+a815059 2c6b832 docs: 修正路径引用并标记外部历史与占位本地路径（G18-10/G18-11）
+c4f1719 a815059 docs: 按 T-G18R 刷新 T-L04 事实与私有口径（G18-03/07/13/14）
+0b93d78 c4f1719 docs: 记录 G18-14 登记口径并产出 T-G18R 修复报告
+96cf09e 0b93d78 docs: 按官方 DSH 实际对照面修正术语与基线

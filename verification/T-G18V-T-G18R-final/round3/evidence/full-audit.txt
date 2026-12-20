@@ -1,0 +1,66 @@
+## f6aca68 全量复核
++ date -Is
+2026-12-20T22:00:05+08:00
+=== G18-09 excluded paths
+(none tracked)
+ABSENT scripts/release-check.sh
+ABSENT scripts/check-doc-consistency.sh
+ABSENT evidence
+ABSENT deliveries
+ABSENT USER-SIGNOFF.tsv
+ABSENT fixtures/rust-rewrite-real
+=== snapshot
+blob=a926b1fa270e94c2392addc235000860feb1a2ac
+diff_cc33633_bytes=0
+=== G18-07 forbidden old visibility words
+./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md:190:  派单背景明确当前仓库为**私有**，且 T-L04 自身 `§7` 是“私有→公开步骤（尚未执行）”、`§1` 当前判定 `FAIL —— 不得公开`。
+./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md:191:- **影响**：对外/对内都写“公开”，与仓库实际可见性和“先私有、后公开”三道门冲突；若被引用为当前状态，会误导发布前门禁判断（属对外事实/发布状态漂移，建议升级 manager）。
+=== G18-03 stale counts
+(no stale)
+229:... 519 passed; 0 failed; 1 ignored（74 suites）
+232:... 528 passed; 0 failed; 1 ignored（74 suites）
+=== G18-10/11
+local abs path hits: 4
+relative links: total=125 broken=0
+=== G18-13 / RES-01 T-L04
+1:# T-L04 发布事实刷新与检查单（当前私有；公开时点待定；本轮不判定发布）
+4:> - **用户三项裁定**：① G18-09：仓库只放源码与文档；`scripts/release-check.sh`、`scripts/check-doc-consistency.sh`、`evidence/`、`deliveries/` 补丁、`USER-SIGNOFF.tsv`、`fixtures/rust-rewrite-real/` 均不纳管（外部/历史证据）。② G18-07：仓库保持私有；文档只写“当前为私有仓库”，公开时点留白待定。③ G18-13：重开冻结窗口、按新基线刷新事实，但**不做发布判定、不要求签字**。 【外部历史】
+5:> - **事实基线**：`main` 提交 `6be4456`；取证 GitHub Actions run `50618365638`（托管 CI **success**）；默认特性测试 `suites=74` / `passed=519` / `failed=0` / `ignored=1`（`docs/rust-rewrite/standalone.md`）；all-features 静态推导 `528 passed / 0 failed / 1 ignored`（74 suites；CI run 仅默认特性验证 519，528 未由该 run 单独实测）。
+6:> - **发布结论**：**本轮不判定发布**（不做发布判定、不要求签字，不写 PASS/FAIL 发布判定）；当前为私有仓库，公开时点待定（留白）。
+14:| 当前发布判定 | **本轮不判定发布**（不做发布判定、不要求签字）；当前为私有仓库，公开时点待定（留白）。历史 `RELEASE_GATE` 输出见外部证据归档（不纳管） |
+17:| 当前取件快照 | **T-L03 v4 / T-I18 扩展链快照**：T-L03 v4 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562` / 119013B；T-L01 主 `d94866e3f79edfa84ad9cb78ff59f703d73f43fc677643f5774707fa691b4950` / 43609B（5 文件）；T-L01 manifest `da94aedffa0bb7932503b1d7564ce923464bd867c68fec52182cc4956f210ff5` / 1237B（4 manifest）；T-I12 `f67907e8…`；T-I14 `650d533f…`；T-I15 `aa9692e6…`；T-I23 `74e18c59…`；T-I24 `11ecf0a9…`；T-I25 `a7af5c40…`；T-I17 `fc7b31e5…`；T-I13 `aafc214c…`；T-I18 `106a489e…`；T-L02 patch `464c1d5f725920a4e35bac6a384278c3add07c080ede5e2e2eaa1b2b8fad0b29` / SECURITY.md `da518a65255563e6e2bc04df3d344b29c144c5200c3201e57d974b97c6f42350` / 53618B（当前已按 8 成员含 `dao-migrate` 刷新；校验命令 `sha256sum SECURITY.md`、`wc -c SECURITY.md`；T-L02 v5 历史时点为 `0d22f0b1…` / 48851B / 7 个 crate 根） |
+20:> **冻结说明**：主仓库更名为 `tansuo12/DSH-aixue-memory`；链已延至 T-I18（T-I14/T-I15/T-I23/T-I24/T-I25/T-I17/T-I13/T-I18）；本检查单哈希表、脚本常量与全部证据均按当前件重跑。自此冻结，后续改动需重新开冻结窗口并全链重跑。**2026-12-20 T-G18R 重开冻结窗口并按新基线刷新事实（见顶部裁定刷新）；本轮不做发布判定、不要求签字。**
+30:- **基线**：`main` 提交 `6be4456`；8 成员 / 68 包（8 工作区 + 60 外部）。
+31:- **取证 CI**：GitHub Actions run `50618365638`，托管 CI **success**（运行日志与导出日志外置归档，不写入仓库）。
+32:- **测试事实**：默认特性 `cargo test` **suites=74 / passed=519 / failed=0 / ignored=1**；all-features 静态推导 **528 passed / 0 failed / 1 ignored（74 suites）**（run `50618365638` 仅默认特性验证 519；528 由 `docs/rust-rewrite/standalone.md` 与静态计数推得，未由该 run 单独实测）。
+34:- **本轮结论**：**本轮不判定发布**（不做发布判定、不要求签字）。
+40:> | 门① 来源与许可 | 历史 L1-01～L1-08 PASS（外部归档） | 许可证白名单/拒绝族仍待用户最终确认；本轮不要求签字 |
+41:> | 门② CI 门禁 | 历史本地门禁 PASS；C2-09 托管 CI 当时 NOT_RUN | C2-09 已由 run `50618365638`（main `6be4456`）托管 CI **success/PASS** 取证（证据外置归档，不写入仓库）；本轮不做发布判定 |
+42:> | 门③ 用户实测 | Windows NOT_RUN、真实夹具 L2-受限、DSH 宿主 NOT_RUN | 事实保留；本轮不要求签字、不判定发布 |
+44:> | S5 签字 | 历史 S5-01～S5-04 PENDING（外部签字表） | 本轮不要求签字（历史 PENDING 留档外置） |
+77:| L2 | L2-受限（仅合成夹具/环境受限） | **阻断或由用户按签字项明确处理（本轮不要求签字）** |
+85:1. **CI 内联只读检查**：`.github/workflows/ci.yml` 内联只读检查/现有仓库脚本（`check-deps.py`、`check-unsafe.sh`、`check-spdx-headers.py`、`check-license-policy.py`、`test-license-policy.sh`、`cargo deny`、`cargo audit`）；GitHub Actions run 日志与导出日志作为外置证据（取证 run `50618365638`）。
+125:| 15 | `T-L02/T-L02-security-md.patch` | `464c1d5f725920a4e35bac6a384278c3add07c080ede5e2e2eaa1b2b8fad0b29` | 已实测 check/apply=0 | T-L02 v5 历史时点：新增 `SECURITY.md`（历史 `0d22f0b1…` / 48851B；补丁 49230B）；当前 `SECURITY.md` 已刷新为 `da518a65…` / 53618B（8 成员含 `dao-migrate`） |
+=== G18-14 identity
+old repo name files: ./docs/deliveries/T-L04/release-checklist.md ./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md 
+new reg id files: ./docs/deliveries/T-G18R/T-G18R-fix-report.md ./governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md 
+=== terminology across repo
+参照本体 files=4 lines=59 occ=109
+   ('governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md', 2, 2)
+   ('docs/deliveries/T-L04/release-checklist.md', 2, 2)
+   ('docs/deliveries/T-G18R/T-G18R-fix-report.md', 15, 27)
+   ('docs/deliveries/T-L05/naming-consistency-report.md', 40, 78)
+参照包 files=4 lines=57 occ=92
+   ('governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md', 3, 3)
+   ('docs/deliveries/T-L04/release-checklist.md', 3, 3)
+   ('docs/deliveries/T-G18R/T-G18R-fix-report.md', 12, 24)
+   ('docs/deliveries/T-L05/naming-consistency-report.md', 39, 62)
+交接包 files=3 lines=53 occ=85
+   ('governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md', 5, 8)
+   ('docs/deliveries/T-L04/release-checklist.md', 3, 3)
+   ('docs/deliveries/T-L05/naming-consistency-report.md', 45, 74)
+9个包类 files=4 lines=47 occ=104
+   ('governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md', 4, 12)
+   ('docs/deliveries/T-L04/release-checklist.md', 4, 4)
+   ('docs/deliveries/T-G18R/T-G18R-fix-report.md', 6, 6)
+   ('docs/deliveries/T-L05/naming-consistency-report.md', 33, 82)

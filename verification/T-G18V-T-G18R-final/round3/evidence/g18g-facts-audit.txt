@@ -1,0 +1,52 @@
+## T-G18G-01…08 事实核对
+-- G18G-01 workspace docs 15
+actual_docs=15
+docs/rust-rewrite/workspace-skeleton.md:100:├── docs/rust-rewrite/                      # 15 份设计与实现文档（本文件、ledger-format.md 等）
+docs/rust-rewrite/workspace-skeleton.md:104:`docs/rust-rewrite/` 当前 15 份文档：`workspace-skeleton.md`、`ledger-format.md`、`ledger-lifecycle.md`、`cold-index.md`、`migration.md`、`memory-core.md`、`substrate-p2-forgetting.md`、`config-extensions.md`、`vectors-embedding.md`、`sidecar-ipc.md`、`standalone.md`、`tools-registry.md`、`mcp-tools.md`、`license-provenance.md`、`dsh-official-baseline.md`。
+README.md:10:- 详细说明（`docs/rust-rewrite/` 共 15 篇）：
+workspace_list_missing= [] actual= 15 stale_14= 0
+readme_missing= []
+-- G18G-02/G18-04 banners & refs
+docs/deliveries/T-I11/workspace-skeleton.md: 1
+docs/deliveries/T-I11/ledger-format.md: 1
+docs/deliveries/T-I16/config-extensions.md: 1
+docs/deliveries/T-I22/ledger-lifecycle.md: 1
+docs/deliveries/T-I25/mcp-tools.md: 1
+T-C01 mirror in docs/rust-rewrite: ABSENT
+short T-C01 refs in docs/rust-rewrite: 0
+docs/deliveries/T-I11/ledger-format.md:409:#### T-I11 交付时点快照（31 包）；非当前权威；当前 60 包明细见 docs/rust-rewrite/ledger-format.md §7（机器权威 Cargo.lock + CI 输出）
+docs/deliveries/T-I16/config-extensions.md:252:### 4.1 交付时点待登记清单（23 个新稳定码，来源 T-I16，非旧基线码；2026-12-20 已登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.2，当前权威见 docs/rust-rewrite/config-extensions.md）
+docs/deliveries/T-I22/ledger-lifecycle.md:321:## 7. 错误码与交付时点待裁定清单（2026-12-20 已裁定/登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，当前权威见 docs/rust-rewrite/ledger-lifecycle.md）
+-- G18G-03 SUPERSEDED hashes
+3:- **当前权威文档**：`docs/rust-rewrite/workspace-skeleton.md`（当前 8 成员基线：8 成员 / 68 包 = 8 工作区 + 60 外部 / `gathered_crates=43`；以该文档与当前 CI 输出为准）。
+4:- **T-I11 交付时点历史快照（T-G18G 修复后实测）**：`docs/deliveries/T-I11/workspace-skeleton.md` 与 `docs/deliveries/T-I11/ledger-format.md` 均为 T-I11 交付时点历史副本，不再维护，已补历史快照横幅，与当前权威文档 `docs/rust-rewrite/workspace-skeleton.md` / `docs/rust-rewrite/ledger-format.md` 不再逐字节一致：
+5:  - `docs/deliveries/T-I11/workspace-skeleton.md`：**36829B**，SHA-256 `f9d88b4a052367cc4e3e17e8a4f669f105d943b4eba434db87c732cdd06465f5`；
+6:  - `docs/deliveries/T-I11/ledger-format.md`：**45689B**，SHA-256 `4613c9fb49e4b7a8c2e2831675844161981341e64347fbe244639d0cb530927f`；
+8:- 本目录（`docs/deliveries/T-I10/`）**不再保留任何 workspace-skeleton.md 副本**：已按收口要求移除 `T-I10/workspace-skeleton.md`、`T-I10/T-G11-08/workspace-skeleton.md` 与 `T-I10/skeleton/docs/rust-rewrite/workspace-skeleton.md`；本文件是 T-I10 目录内唯一指向当前权威文档的说明。
+-- G18G-04 ledger-lifecycle banner/headings
+3:> **历史阶段快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I22 阶段（2026-12-20）交付说明，文中 4 成员、31 个外部包（35 包 = 4 工作区 + 31 外部）、52 passed 等为 T-I22 阶段值，不代表当前全量。当前 8 成员基线（68 包 = 8 工作区 + 60 外部，74 suites / 519 passed / 0 failed / 1 ignored，all-features 静态推导 528）见 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/standalone.md`；T-I22 之后的能力与测试计数以对应当前权威文档/交付记录为准。 【外部历史】
+32:- **冻结文档说明**：`docs/rust-rewrite/ledger-format.md` 保持 T-I11 冻结基线原样，本补丁不改写其中 §5.2/§5.5/§6.1 的 T-I11 范围表述；T-I22 之后的生命周期能力、错误码扩展与测试计数按当前权威口径执行：当前 8 成员基线（68 包 = 8 工作区 + 60 外部，74 suites / 519 passed / 0 failed / 1 ignored，all-features 静态推导 528）见 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/standalone.md`；T-I22 之后的能力与测试计数以对应当前权威文档/交付记录为准。
+321:## 7. 错误码与交付时点待裁定清单（T-I22 阶段快照；2026-12-20 已裁定/登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，当前权威见 docs/rust-rewrite/ledger-lifecycle.md）
+348:## 8. 依赖、`unsafe` 与审计（T-I22 阶段快照）
+359:### 9.1 测试清单（T-I22 阶段快照；T-I22 新增 30 个，与 T-I11 基线合计 53 个用例）
+378:### 9.3 真实命令与输出摘要（T-I22 阶段快照）
+463:## 10. 手工步骤（T-I22 阶段快照）
+-- G18G-05 T-L04 D4-04
+397:- **D4-04 旧仓库名残留（历史时点记录）**：T-L04 冻结时（历史时点）扫描 444 个文本文件命中 **2 处**，均在 `docs/deliveries/T-L05/`（报告 `.md` 与补丁 `.patch` 各 1）；`AIxue/AIDao` 为另一独立仓库、明确排除，不匹配旧名模式。**当前 tracked 仓库有效旧仓库名残留 0**（T-L05 报告 `:245` 现为术语映射行不含旧名；`T-L05-*.patch` 按 G18-09 外置不在仓库；旧名仅余 T-L04 规则/作废声明与 T-G18 快照）；历史 D4-04 FAIL 仅作历史时点存档，不构成当前判定。 【外部历史】
+455:| 历史外部记录（不纳管） | D4-04 旧仓库名残留历史记录：`docs/deliveries/T-L05/naming-consistency-report.md:245`、`T-L05-naming-consistency-report.patch:251`（历史快照；补丁不在仓库） | `evidence/old-repo-name-check.log`；T-L05 R4.1 已按 T-G18R 标注历史快照；`AIxue/AIDao` 为另一独立仓库，已排除 【外部历史】 |
+492:| `evidence/old-repo-name-check.log` | D4-04 旧仓库名残留扫描（`AIxue/DSH-DAO-memory` / `DSH-DAO-memory`），历史时点（T-L04 冻结时）2 处命中记录（T-L05 报告 md / 补丁 patch，其中 T-L05 `:245` 现为术语映射行、patch 按 G18-09 外置不在仓库）；**当前 tracked 仓库有效旧仓库名残留 0**，旧名仅余 T-L04 规则/作废声明与 T-G18 快照；历史 D4-04 FAIL 仅作历史时点存档，不构成当前判定 【外部历史】 |
+-- G18G-06/07 docs/rust-rewrite old terms
+(0 hits)
+80:| 整体（9 个 TS 包） | **历史非官方 TS 包快照**（需要数量时写“历史非官方 TS 包快照（9 个 TS 包）”） |
+84:- 禁止再以上一轮旧称谓作为现行规范术语指代这 9 个 TS 包；旧称谓仅保留在历史治理报告中。
+105:- T-C01 契约基线 §1（历史非官方 TS 包快照清单，9 个 TS 包）：`docs/deliveries/T-C01/contract-baseline.md`
+-- G18G-08 mcp-tools
+6:| 基线链 | T-I10 → T-I11 → T-I22 → T-I12 → T-I16 → T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24（本行为 T-I25 补丁应用基线，止于 T-I24）；当前 8 成员发布链见 `license-provenance.md` 基线起点 |
+54:## 5. 与历史非官方 TS 包快照的已知差异
+56:| 主题 | 历史非官方 TS 包快照 | Rust 实现 | 说明 |
+TS 参照 occurrences: 0
+-- global facts
+da518a65255563e6e2bc04df3d344b29c144c5200c3201e57d974b97c6f42350  SECURITY.md
+53618 SECURITY.md
+tracked_md=61
+ledger_table_match=True

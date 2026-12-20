@@ -1,0 +1,49 @@
+## 上一轮 PASS 条目回归复核 f6aca68
+-- worktree status
+## HEAD (no branch)
+-- check-deps
+workspace_members=8
+workspace_manifest_check=OK (edition=2024, rust-version=1.100.1, 8/8)
+workspace_internal_runtime_edges=13 (dao-ipc-protocol->dao-core, dao-memory->dao-config, dao-memory->dao-core, dao-memory->dao-substrate, dao-migrate->dao-core, dao-plugin-sidecar->dao-config, dao-plugin-sidecar->dao-core, dao-plugin-sidecar->dao-ipc-protocol, dao-plugin-sidecar->dao-memory, dao-standalone->dao-core, dao-standalone->dao-ipc-protocol, dao-standalone->dao-memory, dao-standalone->dao-plugin-sidecar)
+tier1_external_total=16 (limit=60) PASS
+tier1_RESULT=PASS
+tier2_external_total=60 (limit=60 conservative reference) PASS
+tier2_RESULT=PASS
+tier3_external_total=16 (limit=60) PASS
+tier3_RESULT=PASS
+RESULT=PASS
+-- check-unsafe
+forbid_unsafe_code=OK (8/8 crate roots)
+unsafe_token_occurrences=0
+platform_exception_path=see docs/rust-rewrite/workspace-skeleton.md
+RESULT=PASS
+-- check-spdx
+scanned_files=187
+spdx_header_files=OK (187/187)
+RESULT=PASS
+-- G18-01 stale patterns
+0
+-- G18-04 current doc status refs
+docs/rust-rewrite/config-extensions.md:250:### 4.1 新增稳定码清单（23 个，来源 T-I16，非旧基线码；已登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.2）
+docs/rust-rewrite/ledger-lifecycle.md:150:| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:228:| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:229:| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
+docs/rust-rewrite/ledger-lifecycle.md:264:- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
+6.6.1 5
+6.6.2 23
+6.6.3 15
+-- G18-05 old chain annotations
+docs/rust-rewrite/ledger-format.md:392:`cargo deny --all-features --log-level info check advisories bans licenses sources`（基线复跑 exit=0）：`advisories ok, bans ok, licenses ok, so
+docs/rust-rewrite/ledger-format.md:474:- `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_
+docs/rust-rewrite/ledger-format.md:545:| `cargo deny` 报 `foldhash` license 未允许 | `deny.toml` 未包含 `Zlib` | 使用当前 `deny.toml`（T-L03 v4 沿用 T-B04 七项白名单，含
+docs/rust-rewrite/memory-core.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（当前件 f67907e8…）→ T-I16 配置体系（修订件�
+docs/rust-rewrite/substrate-p2-forgetting.md:7:| 基线链 | T-I10 骨架 → T-I11 账本 → T-I22 账本生命周期 → T-I12 冷索引（`f67907e8…`）→ T-I16 配置（修订件）�
+docs/rust-rewrite/workspace-skeleton.md:9:| 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内�
+docs/rust-rewrite/workspace-skeleton.md:10:| 结论 | 当前基线（根提交 `6be4456`）workspace 含 **8 个成员 crate**；工具链固定 1.100.1 / edition 2024。依赖预算硬约�
+docs/rust-rewrite/workspace-skeleton.md:377:说明：`cargo-deny 0.22.3` 配置中写入 `[licenses] deny` 会触发 `error[deprecated]: this key has been removed` 且配置校验失败（ex
+-- G18-08 check-ignore
+check_ignore_all_covered=done
+-- G18-12 SECURITY citations
+9:| 当前状态 | 开发中快照，尚未形成稳定发布版；已实现 SQLite 账本与生命周期、冷索引、配置体系、记忆核心/基底、向量/embedding、工具与 MCP、迁移工具、sidecar IPC 与独立形态 CLI；真实旧数据迁移、Windows x64 与 DSH 宿主接入未验收 |
+(old path none)
+citations=118 unique=87 bad=0
