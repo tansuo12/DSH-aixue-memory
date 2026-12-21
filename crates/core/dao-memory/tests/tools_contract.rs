@@ -67,7 +67,7 @@ fn twelve_model_tool_specs_match_contract_and_are_not_registered() {
     let schema = search.to_json();
     assert_eq!(schema["inputSchema"]["additionalProperties"], json!(false));
     assert_eq!(schema["inputSchema"]["required"], json!(["query"]));
-    assert_eq!(schema["outputSchema"]["type"], json!("string"));
+    assert!(schema.get("outputSchema").is_none());
     assert_eq!(render_text_output("ok"), json!([{"type":"text","text":"ok"}]));
 
     let contracts = tool_contracts();

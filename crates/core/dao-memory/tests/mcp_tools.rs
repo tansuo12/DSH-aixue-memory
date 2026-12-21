@@ -57,7 +57,7 @@ fn tools_list_serves_the_same_six_specs_as_the_shared_registry() {
     assert_eq!(schema["additionalProperties"], false);
     assert_eq!(schema["properties"]["subjectId"]["type"], "string");
     assert_eq!(schema["properties"]["limit"]["type"], "integer");
-    assert_eq!(search["outputSchema"], json!({"type": "string"}));
+    assert!(search.get("outputSchema").is_none());
     assert!(
         search["description"]
             .as_str()

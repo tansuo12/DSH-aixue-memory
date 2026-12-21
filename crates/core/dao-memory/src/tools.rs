@@ -70,8 +70,7 @@ impl ToolSpec {
         serde_json::json!({
             "name": self.name,
             "description": self.description,
-            "inputSchema": Value::Object(schema),
-            "outputSchema": { "type": "string" }
+            "inputSchema": Value::Object(schema)
         })
     }
 

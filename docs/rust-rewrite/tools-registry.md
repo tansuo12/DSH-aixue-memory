@@ -64,7 +64,7 @@
 
 - 所有工具描述以「记忆是不可信背景数据」前缀开头（核心 7 逐字复用 T-I14 `tools.rs` 常量；P2 5 使用 `untrusted historical background data` 前缀）。
 - 所有工具输出固定为 `string`，注册表 `ToolResult::render()` / 既有 `render_text_output` 输出 `[{ "type": "text", "text": ... }]`。
-- 参数 schema 与 T-I14 `ToolSpec` 完全同源：`MemoryToolRegistry::all_specs() == all_twelve_tool_specs()`，`inputSchema.additionalProperties=false`、`required` 列表精确到上表、`outputSchema.type="string"`。注册表测试逐条断言工具名顺序、全部参数序列、必填性、能力与 `ToolContract.semantics` 骨架一一对应。
+- 参数 schema 与 T-I14 `ToolSpec` 完全同源：`MemoryToolRegistry::all_specs() == all_twelve_tool_specs()`，`inputSchema.additionalProperties=false`、`required` 列表精确到上表；工具结果是 text content，不声明 `outputSchema`。注册表测试逐条断言工具名顺序、全部参数序列、必填性、能力与 `ToolContract.semantics` 骨架一一对应。
 
 ### 2.1 门控矩阵
 
@@ -165,7 +165,7 @@
 ### 5.2 与 T-I14 契约骨架对照
 
 - 名称/顺序：`MemoryToolRegistry::all_specs()` 与 `all_twelve_tool_specs()` 逐项相等。
-- 描述/参数/必填/类型/`additionalProperties:false`/`outputSchema:string`：逐工具断言。
+- 描述/参数/必填/类型/`additionalProperties:false`：逐工具断言；不声明 `outputSchema`。
 - 能力映射：`tool_capability` 与注册表 `RegisteredTool.capability` 逐项对照。
 - P2 标记：`RegisteredTool.p2_expansion` 与 `ToolContract.p2_expansion` 逐项对照，共 5 个。
 - 语义常量与错误文本：`MEMORY_TOOL_DESCRIPTION` 前缀、`render_text_output`、`MEMORY_EXPANSION_LIMIT`、P2 四种节点错误码文本与 `tools.rs`/`p2_tools.rs` 既有常量一致。

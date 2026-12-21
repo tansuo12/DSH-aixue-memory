@@ -43,7 +43,7 @@ Rust 侧 MCP stdio 服务：固定单 scope，向 MCP 客户端暴露 `dao_memor
 
 ## 4. 六工具投影与门控
 
-- `tools/list` 直接取 `MemoryToolRegistry::tool_spec(name).to_json()`，顺序固定为 six 工具，不暴露 `dao_memory_trace` 或五个 `expand_*`；名称/schema/描述/`outputSchema` 与 T-I24 同源。
+- `tools/list` 直接取 `MemoryToolRegistry::tool_spec(name).to_json()`，顺序固定为 six 工具，不暴露 `dao_memory_trace` 或五个 `expand_*`；名称/schema/描述与 T-I24 同源，不声明 `outputSchema`。
 - 参数校验在调用共享处理器前完成，失败返回 `isError: true` 固定文本：`unknown argument(s): ...`、`invalid arguments: missing required property "<name>"`、`invalid arguments: "<name>" must be a <type>`。
 - 未知工具返回 `isError: true` 文本 `unknown tool "<name>"`；处理器返回的 `MemoryError` 以其 Display 文本作为 `isError: true` 结果。
 - scope 由启动配置固定并传给共享处理器；工具参数出现 `scope` 在 handler 前拒绝，不触存储。
@@ -55,7 +55,7 @@ Rust 侧 MCP stdio 服务：固定单 scope，向 MCP 客户端暴露 `dao_memor
 
 | 主题 | 历史非官方 TS 包快照 | Rust 实现 | 说明 |
 |---|---|---|---|
-| 工具声明 | `mcpToolOf` 输出 `name/description/inputSchema` | 复用 `ToolSpec::to_json()`，额外含 `outputSchema={"type":"string"}` | 与 T-I24 共享定义逐项一致；`outputSchema` 为附加字段 |
+| 工具声明 | `mcpToolOf` 输出 `name/description/inputSchema` | 复用 `ToolSpec::to_json()`，同样不声明 `outputSchema` | 工具结果为 text content；MCP SDK 要求 `outputSchema` 为 object，旧的 string 声明会导致 `tools/list` 被客户端判定非法 |
 | 参数投影 | `callsOf` 仅转发部分声明参数（§10.1） | 同一投影：`search` 仅 `query/subjectId/limit`；`get` `memoryId/includeHistory`；`object` `subjectId/asOf`；`facets` `objectType`；`remember` 仅 `body/subjectId/facetId/sourceRef/changeReason`；`forget` `operationId` | 按基线保留并由测试记录，不擅自修复 |
 | 生命周期 | Cordis `appReady/appExit` + SDK transport | 内置 stdio 循环与可执行入口；不接 launcher | launcher 装配归 T-I18 |
 | 冷索引后端 | Cordis `ctx.get('daoMemoryCold')` | `MemoryOnlyColdIndex` 接缝 + `ColdService` 适配 | 真实冷服务接线归 T-I18 |

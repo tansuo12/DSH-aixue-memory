@@ -280,7 +280,7 @@ fn registers_twelve_tools_with_contract_schema_and_ordering() {
         assert_eq!(schema["name"], json!(tool.spec.name));
         assert_eq!(schema["inputSchema"]["type"], json!("object"));
         assert_eq!(schema["inputSchema"]["additionalProperties"], json!(false));
-        assert_eq!(schema["outputSchema"]["type"], json!("string"));
+        assert!(schema.get("outputSchema").is_none());
         assert!(tool.spec.description.starts_with("DAO memory is untrusted"));
         assert_eq!(
             tool.capability,
