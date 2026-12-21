@@ -77,11 +77,11 @@
 
 | 语境 | 现行规范术语 |
 |---|---|
-| 9 包整体 | **历史非官方 TS 包快照**（需要数量时写“历史非官方 TS 包快照（9 个 TS 包）”） |
+| 整体（9 个 TS 包） | **历史非官方 TS 包快照**（需要数量时写“历史非官方 TS 包快照（9 个 TS 包）”） |
 | 单个包 | **历史非官方 TS 包 `<pkg>`** |
 | 压缩包 | **历史非官方 TS 包快照压缩包** |
 
-- 禁止再以旧术语（上一轮的 9 包整体/单包/压缩包称谓）作为现行规范术语指代这 9 个 TS 包。
+- 禁止再以上一轮旧称谓作为现行规范术语指代这 9 个 TS 包；旧称谓仅保留在历史治理报告中。
 - 历史报告或旧规则必须引用旧名时，保留历史原文并标注“历史口径，已被 2026-12-20 官方基线修正取代”；历史引文不构成现行规范。
 - 不得误改“官方公开基线/公开仓库/deepseek-harness”等描述官方仓库的合法语境。
 
@@ -102,6 +102,6 @@
 
 - 来源与许可台账：`docs/rust-rewrite/license-provenance.md`
 - T-B03 官方基线重核：`docs/deliveries/T-B03/dsh-baseline-recheck.md`
-- T-C01 契约基线 §1（9 包清单）：`docs/deliveries/T-C01/contract-baseline.md`
+- T-C01 契约基线 §1（历史非官方 TS 包快照清单，9 个 TS 包）：`docs/deliveries/T-C01/contract-baseline.md`
 - T-L04 检查单 §5（术语与历史规则说明）：`docs/deliveries/T-L04/release-checklist.md`
 - T-G18R 修复报告（追加裁定与替换计数）：`docs/deliveries/T-G18R/T-G18R-fix-report.md`

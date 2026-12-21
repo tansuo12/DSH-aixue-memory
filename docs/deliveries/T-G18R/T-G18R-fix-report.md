@@ -46,7 +46,7 @@
 | G18-01 | 已覆盖（既有 cherry-pick） | `317282e`：`workspace-skeleton.md` 按 8 成员/68 包当前树重写；本报告未改 Rust 代码 |
 | G18-02 | 已覆盖（既有 cherry-pick） | `317282e`：`ledger-format.md` 更新（§7 外部包口径与 8 成员一致） |
 | G18-03 | 已覆盖（本轮 `c4f1719`） | 518→519、527→528；T-L04 记录 run `50618365638` / main `6be4456` / `suites=74` / `passed=519` / `failed=0` / `ignored=1`；C2-09 改为托管 CI success/PASS（证据外置）；`T-V18-standalone-verify.md` 加 2026-12-20 T-G18R 校正说明（不伪造新日志）。详见 §3 |
-| G18-04 | 已覆盖（既有 cherry-pick） | `6ce1167`：契约基线/文档 §6.6 状态与镜像表述同步 |
+| G18-04 | 已覆盖（既有 cherry-pick + 本轮 T-G18G 复核修复） | `6ce1167`：契约基线/文档 §6.6 状态与镜像表述同步；本轮补齐 5 份同名交付副本历史快照横幅/状态标注、保留 `docs/deliveries/T-C01/contract-baseline.md` 单一权威（不在 `docs/rust-rewrite/` 新增镜像）、统一 `docs/rust-rewrite` 中 T-C01 §6.6.x 全路径引用；G18-04 PARTIAL 关闭，待 T-G18G 复扫确认（见 §11） |
 | G18-05 | 已覆盖（既有 cherry-pick） | `6ce1167`：链序/旧哈希口径更新（含历史快照标注） |
 | G18-06 | 已覆盖（既有 cherry-pick） | `6ce1167`：README 补齐 `dao-migrate` 与 14 篇文档、依赖方向 |
 | G18-07 | 已覆盖（本轮 `c4f1719`） | 可见性口径统一为“当前为私有仓库；公开时点待定（留白）”；T-L04 / `license-provenance.md` / `naming-consistency-report.md` R4 / `verification/T-VL01*.md`。详见 §4 【外部历史】 |
@@ -58,7 +58,7 @@
 | G18-13 | 已覆盖（本轮 `c4f1719`） | T-L04 顶部“2026-12-20 裁定刷新（T-G18R）”区块、§0.1 事实基线与历史外部门禁分离、§6/§7/§9.1/Context 刷新；对外结论为“本轮不判定发布”，不写 PASS/FAIL 发布判定。详见 §8 |
 | G18-14 | 已覆盖（本轮 `c4f1719` + 本报告） | 新登记 ID `registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 仅写入本报告（不写 README/NOTICE）；T-L05 R4.1 过期自述改为历史快照并附带 grep 口径。详见 §6.1 |
 | G18-15 | 已覆盖（`2c6b832` + `c4f1719`；术语口径已由 2026-12-20 追加裁定 `96cf09e` 修正取代） | 原「参照本体/参照包」术语方案已被新术语取代：9 包整体「历史非官方 TS 包快照」（数量时「历史非官方 TS 包快照（9 个 TS 包）」）、单包「历史非官方 TS 包 `<pkg>`」、压缩包「历史非官方 TS 包快照压缩包」；`docs/rust-rewrite/` 旧词 0 命中；新增 `docs/rust-rewrite/dsh-official-baseline.md`；T-L04 口径/§5 与 T-L05 历史口径标注已更新；历史报告/旧规则引文例外见 §6.2、§9。详见 §9（§6.2 为历史口径） 【外部历史】 |
-| T-G18G/后续 | 留待 | 合并后由 T-G18G 按 §8.2 重扫入口全量复跑并更新外部证据归档；历史快照例外（T-G18 报告、T-L05/T-L04 规则语境、本报告历史引文）按裁定保留或后续另行处理 |
+| T-G18G/后续 | 已重扫并修复（本轮处置） | T-G18G 已对 `cc33633` 全量重扫（结论 CONDITIONAL：原 15 条 14 CLOSED、G18-04 PARTIAL；新增 T-G18G-01…08 非阻塞文档漂移）；本轮逐条处置 T-G18G-01…08 并补齐 G18-04（见 §11），待 T-G18G 复扫确认；历史快照例外（T-G18 报告、T-L05/T-L04 规则语境、本报告历史引文）按裁定保留 |
 
 > “已覆盖”仅表示对应文档层修改已落地，不宣称独立验证通过；本报告未运行 `cargo`、未执行独立验证或第三方复核，测试/CI 事实仍以用户提供与既有文档记录为准。
 
@@ -73,6 +73,7 @@
 | `96cf09e` | `docs: 按官方 DSH 实际对照面修正术语与基线`（40 文件；新增 `docs/rust-rewrite/dsh-official-baseline.md`；全仓文档术语替换；README 15 篇；T-L04 口径/§5；T-L05 历史口径标注） |
 | 本报告补充提交 | `docs: 补充 T-G18R 官方 DSH 对照面修正报告`（仅更新本报告 §9 与相关状态/提交清单） |
 | 本次复核修复提交 | `docs: 补齐外部历史标记并刷新 SECURITY 当前快照（T-G18R 复核修复）`（全仓标记补齐、§5/§8 口径修订、T-L04 `SECURITY.md` 当前快照刷新；RES-01/RES-02 关闭） |
+| 本轮 T-G18G 复核修复提交 | `docs: 按 T-G18G 复扫修复文档漂移与历史快照口径`（仅文档；处置 T-G18G-01…08、补齐 G18-04 交付副本历史快照标注与全路径引用；T-G18G 复核扫描见 §11；未 amend/未切分支/未 push/未合并/未改 T-G18 快照原文） |
 
 ## 3. G18-03 证据与测试计数口径
 
@@ -147,7 +148,7 @@
   - 总路径引用 `2147` occurrences / `406` distinct；missing（按仓库根仍不存在）`856` occurrences / `317` distinct；marked_external `809`；原报告 `2112/405`、`854/317`、`810` 为旧口径自检数字，已由独立复核数字取代；
   - 裸目录/脚本行级扫描（独立验证规则，排除 T-G18 快照）：`evidence/` 338 行中未标 **41** 行、`deliveries/` 292 行中未标 **28** 行、`T-L04/scripts` 未标 **2** 行。 【外部历史】
 - **after（本次复核修复后实测；分开列两种口径，不混为同一数字）**：
-  - **文件型路径扫描**（本报告 §5.1 自检脚本复算，distinct 去尾斜杠归并）：总路径引用 `2153` occurrences / `406` distinct；missing `856` occurrences / `317` distinct；marked_external `812` occurrences / `309` distinct；unmarked_missing `44` occurrences / `25` distinct（全部位于 T-G18 快照，剔除后 = 0）。 【外部历史】
+  - **文件型路径扫描**（本报告 §5.1 自检脚本复算，distinct 去尾斜杠归并）：总路径引用 `2230` occurrences / `405` distinct（T-G18G 复核修复后实测；本轮新增交付副本横幅/当前权威指针引用使 occurrences 由 2153 增至 2230，§8.2 口径改写移除 1 个旧伪路径 token 使 distinct 由 406 变为 405）；missing `855` occurrences / `316` distinct；marked_external `811` occurrences / `308` distinct；unmarked_missing `44` occurrences / `25` distinct（全部位于 T-G18 快照，剔除后 = 0）。 【外部历史】
   - **裸目录/脚本行级扫描**（全仓 tracked `*.md` + `NOTICE`，排除 T-G18 快照）：`evidence/` 未标 **0** 行、`deliveries/` 未标 **0** 行、`T-L04/scripts` 未标 **0** 行；`unmarked_missing = 0`（剔除 T-G18 快照）。 【外部历史】
   - **T-G18 快照例外（两种口径不同，分列）**：裸目录/脚本行级扫描未标 = `evidence/` **13** 行、`deliveries/` **12** 行、`T-L04/scripts` **2** 行（按类别命中计，同一行可同时命中两类）；文件型路径扫描缺失 = **44** occurrences / **25** distinct（旧口径说明保留；仅 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md`，未改原文例外）。 【外部历史】
   - **corrected_in_repo_paths = 369** occurrences（48 类目标；含 `deliveries/...`→`docs/deliveries/...`、`docs/rust-rewrite/contract-baseline.md`→`docs/deliveries/T-C01/contract-baseline.md`、`docs/rust-rewrite/ui-contract-baseline.md`→`docs/deliveries/T-C02/ui-contract-baseline.md` 等）； 【外部历史】
@@ -237,8 +238,8 @@
 
 1. **路径引用与标记重扫**：在仓库根对全部 tracked `*.md`（61 个）与 `NOTICE` 按 §5.1 口径重跑，验证：范围前缀解析、`deliveries/<任务>/<文件>`→`docs/deliveries/...` 可修正项已为 0、剩余缺失均为 marked_external（除 T-G18 快照例外）、`unmarked_missing = 0`（剔除 T-G18 快照后）、裸目录/脚本行级扫描（`evidence/`、`deliveries/`、`T-L04/scripts/release-check.sh`、`T-L04/scripts/check-doc-consistency.sh`）未标 = 0（剔除 T-G18 快照后）、真实相对 Markdown 链接 broken=0； 【外部历史】
 2. **本地路径/旧 ID 重扫**：`(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`，验证除 T-G18 快照原文外 0 命中；
-3. **术语重扫**：按 §6.2 正则验证 `docs/rust-rewrite` 0 命中、docs/deliveries/README/SECURITY 正常行文 0 命中（例外清单与口径同 §6.2）； 【外部历史】
-4. **旧名/登记 ID 重扫**：`AIxue/DSH-DAO[-]memory` / `(?<!AIxue/)DSH-DAO[-]memory` 仅规则/作废声明/T-G18 快照语境；`registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 只在 T-G18R 报告出现（不写入 README/NOTICE）；
+3. **术语重扫**：按 §6.2 旧异名正则实测 `docs/rust-rewrite` 0 命中（`dsh-official-baseline.md` 术语映射表/历史称谓与关联文档行文已按现行规范改写，见 §11）；全范围命中仅余历史例外：T-L05 62 行、T-L04 5 行（历史规则/引文）、本报告 T-G18R 历史对照与 §6.2 正则示例、T-G18 历史快照 5 行；README/SECURITY/NOTICE 与 verification 0； 【外部历史】
+4. **旧名/登记 ID 重扫**：`AIxue/DSH-DAO[-]memory` / `(?<!AIxue/)DSH-DAO[-]memory` 仅规则/作废声明/T-G18 快照语境；`registration39e154cab930f59df933c3a49482a4ee0ae82cf1` 在现行可维护文档中仅在 T-G18R 报告出现；T-G18 历史快照另有 grep 命令/表格引文（历史例外，未改原文），不写入 README/NOTICE；
 5. **G18-13 事实**：确认 T-L04 仍为“本轮不判定发布”，无 PASS/FAIL 发布判定、无旧公开门措辞（`不[得可]公开|公[开]前|公[开]后`）；CI run `50618365638` / main `6be4456` / suites=74 / 519/0/1 与 all-features 528 口径。
 6. 重扫发现的例外仅在报告中登记；不得修改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文。
 
@@ -247,11 +248,13 @@
 - `git status`：提交后工作区干净；`git log --oneline -6` 展示既有 cherry-pick、本分支提交与本次复核修复提交（复核自检明细与 `git diff --stat 0a401db..HEAD` 见 §10）。
 - 旧 518/527 测试计数：无过时计数残留（除 T-G18 历史快照引文与 T-V18 校正说明中的“原 518/527”字样）；当前 519/528 与 `standalone.md` 一致。
 - 旧共享盘/工作区绝对路径与旧共享 ID（正则 `(?<![A-Za-z0-9_-])/(?:trae/shared|workspace)/|agv2_35be5[0-9a-f]{4}`）：除 T-G18 历史快照原文外 0 残留（`local/workspace/host` 为产品默认 scope 值，未误改）。
-- 旧异名：`docs/rust-rewrite` 0；docs/deliveries 仅 T-L05/T-L04 例外；governance 仅 T-G18 快照；verification 0。
+- 旧异名（T-G18G 复核修复后实测）：`docs/rust-rewrite` 0；全范围仅余 T-L05（62 行）、T-L04（5 行，规则/历史引文）、本报告 T-G18R 历史对照（见 §6.2/§9.3）、T-G18 快照（5 行）；verification 0、README/SECURITY/NOTICE 0。
+- **2026-12-20 T-G18G 复核修复自检**（仓库根执行）：`scan_paths.py` total 2230 occurrences / 405 distinct、missing 855/316、marked_missing 811、unmarked_missing 0（剔除 T-G18 快照；快照 44/25）；裸目录/脚本行级扫描 `evidence/`、`deliveries/`、`T-L04/scripts` 未标（剔除 T-G18 快照）均为 0；`scan_links.py` 125 条相对链接 broken=0；详见 §11。 【外部历史】
 - 旧仓库名：`docs/deliveries/T-L05` 有效 0；仅 T-L04 规则/作废声明与 T-G18 快照引文。
 - **2026-12-20 复核修复自检**：全部 tracked `*.md`（61 个）+ `NOTICE` 按独立验证规则复扫，排除 T-G18 快照后 `evidence/`、`deliveries/`、`T-L04/scripts` 未标均为 **0**；`unmarked_missing = 0`（剔除 T-G18 快照）；T-G18 快照例外命中 `evidence/` 13 行、`deliveries/` 12 行、`T-L04/scripts` 2 行；文件型路径扫描 after 指标见 §5.2。 【外部历史】
 - **RES-01 复核**：T-L04 中 `0d22f0b1`/`48851` 仅出现在明确“历史（T-L02 v5）”语境；`7 个 crate 根`/`未覆盖 dao-migrate` 不再作为当前状态；当前 `SECURITY.md` 为 `da518a65…` / 53618B / 8 成员（含 `dao-migrate`）。
 - 未运行 `cargo`；未新增/修改 Rust 代码或脚本；未改动被裁定排除的文件及 T-G18 历史快照原文。
+- **T-G18G 复核修复轮**：本轮仅改文档（`*.md`），未运行 `cargo`；`docs/rust-rewrite/workspace-skeleton.md` 文档计数、5 份交付副本历史快照横幅、`SUPERSEDED.md` 实测哈希、`ledger-lifecycle.md` 阶段快照标注与术语/链序口径均为文档变更；`scan_paths.py`/`scan_links.py` 同口径实测见 §11。 【外部历史】
 
 ### 8.4 限制与说明
 
@@ -326,3 +329,30 @@
   - 复核后：排除 T-G18 快照，`evidence/`、`deliveries/`、`T-L04/scripts` 未标均 = **0**；`unmarked_missing = 0`；T-G18 快照例外未改动，继续为 `evidence/` 13 行、`deliveries/` 12 行、`T-L04/scripts` 2 行未标（文件型缺失 44 occurrences / 25 distinct，口径不同分列）。 【外部历史】
 - **报告口径更正（RES-02 关闭）**：tracked `*.md` 数量由 60 更正为实测 **61**；§5.1 补充全部 tracked `*.md` + `NOTICE` 的标记扫描范围、裸目录/脚本正则与围栏判定规则、T-G18 快照例外；§5.2 采纳独立复核 `0a401db` 文件型路径扫描数字（2147/406、缺失 856/317、marked 809）并分列本次实测 after 指标；§8.3/§8.4 同步自检与限制说明。
 - **RES-01 关闭（T-L04 SECURITY.md 当前快照刷新）**：`docs/deliveries/T-L04/release-checklist.md` 中“当前取件快照/当前 SECURITY.md/当前状态”统一刷新为实测 `da518a65255563e6e2bc04df3d344b29c144c5200c3201e57d974b97c6f42350` / 53618B / 8 个成员 crate 根（含 `dao-migrate`），并注明校验命令 `sha256sum SECURITY.md`、`wc -c SECURITY.md`；历史 T-L02 v5 记录（`0d22f0b1…` / 48851B / 7 个 crate 根 / 159 处引用 bad=0）逐项标注“历史时点”，不再作为当前状态；未虚构新引用计数，引用行号以当前 `SECURITY.md` 为准。
+
+---
+
+## 11. 2026-12-20 T-G18G 复核修复记录
+
+- **本轮提交**：新增提交（基于 `cc33633`；提交信息 `docs: 按 T-G18G 复扫修复文档漂移与历史快照口径`；未 amend 既有提交、未切分支、未 push、未合并/改 `main`；仅改 `*.md` 文档，未改 Rust 代码/脚本，未改 `governance/T-G18/T-G18-pushed-baseline-review-2026-12-20.md` 原文）。
+- **输入**：T-G18G 重扫报告（`T-G18G-rescan-report.md`，结论 CONDITIONAL：原 15 条 14 CLOSED、G18-04 PARTIAL；新增 T-G18G-01…08）。
+- **逐条处置**：
+  1. **T-G18G-01（已修复）**：`docs/rust-rewrite/workspace-skeleton.md:100,104` 文档计数由 14 份/14 篇改为 15 份/15 篇，清单补齐 `dsh-official-baseline.md`，与 `README.md` 一致。
+  2. **T-G18G-02 + G18-04 PARTIAL（已关闭，待 T-G18G 复扫）**：
+     - 按经理裁定不删除交付副本，5 份同名交付副本顶部（标题后、表格前）统一加“历史快照声明（2026-12-20 T-G18G 复核修复）”横幅，明确历史快照不再维护并指向当前权威 `docs/rust-rewrite/<同名文档>`；
+     - `docs/deliveries/T-I11/workspace-skeleton.md`：横幅说明 4 成员/31 外部/35 包为 T-I11 阶段值，当前 8 成员/68 包（8+60）/`gathered_crates=43` 见 `docs/rust-rewrite/workspace-skeleton.md`；`:8` 自称“权威副本…逐字节一致”改为当前权威 `docs/rust-rewrite/workspace-skeleton.md`、本文件为历史副本不再逐字节一致；
+     - `docs/deliveries/T-I11/ledger-format.md`：横幅说明 `workspace_members=4` 等为 T-I11 阶段值；§7 标题与“31 包全量明细/唯一权威明细”改为“T-I11 交付时点快照（31 包）；非当前权威；当前 60 包明细见 docs/rust-rewrite/ledger-format.md §7（机器权威 Cargo.lock + CI 输出）”；
+     - `docs/deliveries/T-I16/config-extensions.md`：横幅统一说明“待登记”为交付时点状态；`### 4.1 待登记清单（…）` 改为“交付时点待登记清单（…；2026-12-20 已登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.2，当前权威见 docs/rust-rewrite/config-extensions.md）”，历史表格保留；
+     - `docs/deliveries/T-I22/ledger-lifecycle.md`：横幅统一说明“待裁定”为交付时点状态；`## 7. 错误码与待裁定清单` 改为“错误码与交付时点待裁定清单（2026-12-20 已裁定/登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，当前权威见 docs/rust-rewrite/ledger-lifecycle.md）”；§7.2 表前新增“下表状态列为 T-I22 交付时点记录；当前登记状态见 docs/deliveries/T-C01/contract-baseline.md §6.6.1”；
+     - `docs/deliveries/T-I25/mcp-tools.md`：顶部横幅指向 `docs/rust-rewrite/mcp-tools.md`，基线链补当前指针与交付时点说明；
+     - 不新增 `docs/rust-rewrite/` 下的 `contract-baseline.md` 镜像（单一权威保留 `docs/deliveries/T-C01/contract-baseline.md`）；`docs/rust-rewrite/config-extensions.md`（250/252/528/529）与 `docs/rust-rewrite/ledger-lifecycle.md`（29/148/226/227/262）中 `T-C01 §6.6.x` 简称统一为全路径 `docs/deliveries/T-C01/contract-baseline.md §6.6.x`（历史快照原文不改）。
+  3. **T-G18G-03（已修复）**：改写 `docs/deliveries/T-I10/SUPERSEDED.md`：当前权威为 `docs/rust-rewrite/workspace-skeleton.md`（8 成员基线）；T-I11 交付副本为历史快照（加横幅后与当前权威不再逐字节一致）；更新实测值（T-I11 交付时点历史副本，T-G18G 修复后实测）：`workspace-skeleton.md` 36829B / `f9d88b4a052367cc4e3e17e8a4f669f105d943b4eba434db87c732cdd06465f5`、`ledger-format.md` 45689B / `4613c9fb49e4b7a8c2e2831675844161981341e64347fbe244639d0cb530927f`；消除旧失效哈希与逐字节一致断言，历史作废哈希列表保留；末尾事实指针改为 `docs/rust-rewrite/workspace-skeleton.md` 与当前 CI 输出。
+  4. **T-G18G-04（已修复）**：`docs/rust-rewrite/ledger-lifecycle.md` 顶部新增“历史阶段快照声明”横幅（4 成员/31 外部/52 passed 为 T-I22 阶段值；当前 8 成员基线 68 包 = 8+60、74 suites / 519 passed / 0 failed / 1 ignored、all-features 静态推导 528 见 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/standalone.md`）；`:30` 改为当前权威指针口径；§7、§8、§9.1、§9.3、§10 标题标注“T-I22 阶段快照”。
+  5. **T-G18G-05（已修复）**：`docs/deliveries/T-L04/release-checklist.md:397,492` 改为历史时点（T-L04 冻结时）2 处命中记录 + **当前 tracked 仓库有效旧仓库名残留 0**（T-L05 报告 `:245` 现为术语映射行不含旧名；`T-L05-*.patch` 按 G18-09 外置不在仓库；旧名仅余 T-L04 规则/作废声明与 T-G18 快照）；历史 D4-04 FAIL 仅作历史时点存档、不构成当前判定；两行保留 `【外部历史】`。
+  6. **T-G18G-06/07（已修复）**：`docs/rust-rewrite/dsh-official-baseline.md:80` 改为“整体（9 个 TS 包）”；`:84` 改为不含旧异名的表述（“禁止再以上一轮旧称谓作为现行规范术语指代这 9 个 TS 包；旧称谓仅保留在历史治理报告中”）；`:105` 改为“T-C01 契约基线 §1（历史非官方 TS 包快照清单，9 个 TS 包）”；`docs/rust-rewrite` 旧异名正则命中 0。§8.2 两条口径按实测修正（术语 0 命中与例外清单；新登记 ID 在现行可维护文档中仅本报告出现、T-G18 快照另有 grep 命令/表格引文）。
+  7. **T-G18G-08（已修复）**：`docs/rust-rewrite/mcp-tools.md:6` 基线链补“本行为 T-I25 补丁应用基线，止于 T-I24；当前 8 成员发布链见 `license-provenance.md` 基线起点”；`:56` 表头 `TS 参照` 改为 `历史非官方 TS 包快照`（全文件无其它 `TS 参照` 简写）；T-I25 交付副本加历史快照横幅并对齐基线链当前指针。
+- **验证（2026-12-20，仓库根，只读）**：
+  - `python3 <T-G18G>/evidence/scan_paths.py`：`files_scanned 62 md 61 plus_NOTICE 1`；`total_refs_occurrences 2230 distinct 405`；`missing_occurrences 855 distinct 316`；`marked_missing_occurrences 811`；`snapshot_unmarked_missing_occurrences 44 distinct 25`；`unmarked_missing_occurrences 0 distinct 0`；裸目录/脚本行级扫描 `evidence/`、`deliveries/`、`T-L04/scripts` 未标（剔除快照）均 0，快照例外 13 / 12 / 2 行。 【外部历史】
+  - `python3 <T-G18G>/evidence/scan_links.py`：`total_relative_links 125 broken 0`。
+  - 独立同口径裸目录/脚本扫描（全部 tracked `*.md` 61 个 + `NOTICE`；排除 T-G18 快照）：`evidence/`、`deliveries/`、`T-L04/scripts` 未标均为 0。 【外部历史】
+  - 复核：`docs/rust-rewrite` 旧异名正则 0 命中（全范围例外仅 T-L05 62 行、T-L04 5 行、T-G18R 6 行历史对照、T-G18 快照 5 行）；`docs/rust-rewrite` 含 `14 份|14 篇|当前 14` 0；T-L04 无“当前 2 命中/待 T-L05 清理”；`SUPERSEDED` 无旧失效哈希与逐字节一致断言；`ledger-lifecycle` 已标历史阶段快照；`mcp-tools` 链序已补；5 份交付副本均有历史快照横幅。

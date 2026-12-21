@@ -1,5 +1,7 @@
 # T-I11 — SQLite 新格式账本（formatVersion = 1）规范与实现说明
 
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I11 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/ledger-format.md`。文中 `workspace_members=4`、35 包（4 工作区 + 31 外部）、31 个外部包等为 T-I11 阶段值；当前 8 成员 / 68 包（8+60）、60 个外部包明细见 `docs/rust-rewrite/ledger-format.md` §7（机器权威 `Cargo.lock` + CI 输出）。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
@@ -402,9 +404,9 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
   - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：`Cargo.lock` 全部外部包 **31 个** = 16 个 Linux x64 目标 normal 包 + 10 个非目标 normal 包 + **5 个 build-only**；按 ≤60 做保守上限比对并输出 PASS/FAIL；许可证覆盖以本档 31 为准；
   - **实际编译口径（独立复核用，tier3）**：`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析的唯一外部包 **16 个**；必须与 tier1 MATCH（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），按 ≤60 比对并输出 PASS/FAIL；`--target x86_64-pc-windows-msvc` 实测同为 16 且 MATCH；
   - 未按 target 过滤的 metadata normal 计数为 26（16 目标 + 10 非目标），仅用于解释 31 与 16 的差额，**不得作为判定口径**；三档均 ≤60，不改变预算结论；`workspace-skeleton.md` §5.2/§5.3/§6 已同步同一口径与汇总数字。
-- **逐包唯一明细入口（R-01）**：**31 包全量明细直接见本节下表**（包名/版本/用途类别/许可证）；`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不再复制逐包表；脚本原始逐包输出（tier1/tier2/tier3 三段）见 `evidence/deps.log`。 【外部历史】
+- **逐包明细入口（R-01；T-I11 交付时点快照，31 包，非当前权威）**：**T-I11 交付时点快照（31 包）**见本节下表（包名/版本/用途类别/许可证）；非当前权威；当前 60 包明细见 `docs/rust-rewrite/ledger-format.md` §7（机器权威 `Cargo.lock` + CI 输出）；`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不再复制逐包表；脚本原始逐包输出（tier1/tier2/tier3 三段）见 `evidence/deps.log`。 【外部历史】
 
-#### 31 包全量明细表（tier2 lockfile 外部包，唯一权威明细）
+#### T-I11 交付时点快照（31 包）；非当前权威；当前 60 包明细见 docs/rust-rewrite/ledger-format.md §7（机器权威 Cargo.lock + CI 输出）
 
 > 下表共 31 行 = tier2 全量审计口径；用途类别为 `normal（直接）`（3）与 `normal（Linux x64 目标编译传递）`（13）的 16 行即 tier1/tier3 目标集合；`normal（非 Linux 目标条件边）`（10）与 `build-only`（5）仅存在于 lockfile 全量审计。
 

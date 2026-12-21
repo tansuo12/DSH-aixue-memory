@@ -1,5 +1,7 @@
 # T-I22 — 账本状态机与清理（outbox / erasure mark-purge / alias 级联 / 单写者锁 / Windows 说明）
 
+> **历史阶段快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I22 阶段（2026-12-20）交付说明，文中 4 成员、31 个外部包（35 包 = 4 工作区 + 31 外部）、52 passed 等为 T-I22 阶段值，不代表当前全量。当前 8 成员基线（68 包 = 8 工作区 + 60 外部，74 suites / 519 passed / 0 failed / 1 ignored，all-features 静态推导 528）见 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/standalone.md`；T-I22 之后的能力与测试计数以对应当前权威文档/交付记录为准。 【外部历史】
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I22 — 账本状态机与清理（责任角色：后端） |
@@ -26,8 +28,8 @@
 - **不改 T-I11 已冻结的六表结构与基础读写语义**：`roots`/`revisions`/`ingest`/`erasure_rules`/`facet_schemas`/`aliases` 的 DDL、主键/唯一索引/触发器/延迟外键不变；不新增业务表；`ledger_meta` 仍为 `formatVersion=1, domainVersion=12`；`PRAGMA user_version=1` 不变。
 - **不做迁移工具**（T-I13）；不碰 UI、Remote、冷索引/向量索引实现、业务工具。
 - **不新增依赖**：`Cargo.toml`/`Cargo.lock` 不变；仍 direct=3；T-I11 三档口径 tier1（目标过滤 normal 外部）16、tier2（lockfile 外部）31、tier3（Linux x64 实际编译）16（未过滤 metadata normal=26 仅解释差额，不作判定）；无 `tokio`/`sqlx`/`napi`；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
-- **新错误码不静默新增**：4 个不在基线 `40+1` 内的码在 §7 逐条列明并标注“待裁定”（交付时状态；2026-12-20 已裁定并登记于 T-C01 §6.6.1，见 §7.2）；2 个基线码按基线语义实现。
-- **冻结文档说明**：`docs/rust-rewrite/ledger-format.md` 保持 T-I11 冻结基线原样，本补丁不改写其中 §5.2/§5.5/§6.1 的 T-I11 范围表述；T-I22 之后的生命周期能力、错误码扩展与测试计数以本文件 §2–§9 为准。
+- **新错误码不静默新增**：4 个不在基线 `40+1` 内的码在 §7 逐条列明并标注“待裁定”（交付时状态；2026-12-20 已裁定并登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，见 §7.2）；2 个基线码按基线语义实现。
+- **冻结文档说明**：`docs/rust-rewrite/ledger-format.md` 保持 T-I11 冻结基线原样，本补丁不改写其中 §5.2/§5.5/§6.1 的 T-I11 范围表述；T-I22 之后的生命周期能力、错误码扩展与测试计数按当前权威口径执行：当前 8 成员基线（68 包 = 8 工作区 + 60 外部，74 suites / 519 passed / 0 failed / 1 ignored，all-features 静态推导 528）见 `docs/rust-rewrite/workspace-skeleton.md`、`docs/rust-rewrite/standalone.md`；T-I22 之后的能力与测试计数以对应当前权威文档/交付记录为准。
 - 说明：历史非官方 TS 包快照方法对越状态调用较宽松（如 `extract`/`stage`/`fail`/`complete` 仅部分检查状态）；本卡按任务要求把“合法迁移”显式化，非法迁移返回 `LEDGER_OUTBOX_TRANSITION_INVALID`，主流程行为与 TS 契约一致（差异见 §2.6）。
 
 ### 1.3 代码与文档落点
@@ -145,7 +147,7 @@ reconcile: leased/extracted/candidate
 
 | 场景 | 稳定码 |
 |---|---|
-| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 T-C01 §6.6.1） |
+| 非法状态迁移（pending 上 extract/stage/fail/complete；committed 上 extract/stage/fail；dead_lettered 上 fail/complete 等） | `LEDGER_OUTBOX_TRANSITION_INVALID`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
 | operationId 不存在（extract/stage/settle/complete/record_dedupe/fail） | `MEMORY_NOT_FOUND` |
 | 空 source/changeReason | `MEMORY_INPUT_INVALID` + `violations=[MISSING_SOURCE, MISSING_CHANGE_REASON]` |
 | 候选非法（aliases>4、长度越界等）、空 extractorVersion、空 stage 列表、>8 候选、`error>512`、负时间/租期 | `MEMORY_INPUT_INVALID` |
@@ -223,8 +225,8 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 |---|---|
 | 内存存在但不在绑定 scope（mark/rollback/purge） | `MEMORY_SCOPE_DENIED`（基线码 #32） |
 | memory 不存在（任意 scope）/ purge 未标记的 active root / 未删除 root | `MEMORY_NOT_FOUND` |
-| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 T-C01 §6.6.1） |
-| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 T-C01 §6.6.1） |
+| purge 已成功后再 purge；purge 后再 rollback 或 mark | `LEDGER_PURGE_ALREADY_COMPLETED`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
+| 未标记/无 mark receipt 的 root 执行 rollback | `LEDGER_ERASURE_ROLLBACK_UNAVAILABLE`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1） |
 | 标记时同一 memory 已被不同 ruleId 标记 | `MEMORY_CONFLICT` |
 | 非 memory 目标规则用于 `mark_erasure`、负时间戳、非法规则字段 | `MEMORY_INPUT_INVALID` |
 | `max_erasure_rules` 超限 | `MEMORY_CAPACITY_EXCEEDED` |
@@ -259,7 +261,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 - 获取时机：`Ledger::open_with_options` 在创建 SQLite `Connection` 与 `initialize` **之前**获取锁；锁 guard 存入 `Ledger.writer_lock`，随 `Ledger` 释放；打开失败（版本不兼容/损坏等）时局部 guard 自动 drop 释放。
 - 获取方式：`std::fs::File::try_lock()`（Rust 1.100.1 标准库稳定 API；Linux 底层 `flock`，Windows 底层 `LockFileEx` 风格字节锁），配合进程内 `Mutex<HashSet<PathBuf>>` 目录登记；遇到占用立即返回 `LEDGER_WRITER_LOCKED`，**不进入 `busy_timeout`/重试睡眠**。
 - 释放：`Drop` 从进程内登记移除并 `unlock`；进程退出/崩溃时 OS 自动释放文件锁；锁文件本身不删除（避免 unlink 竞争，残留空文件不影响下次 `try_lock` 成功）。
-- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 T-C01 §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
+- 稳定码：`LEDGER_WRITER_LOCKED`（新码，已登记 docs/deliveries/T-C01/contract-baseline.md §6.6.1）；非 `WouldBlock` 的 I/O 错误映射为 `MEMORY_STORE_QUARANTINED`（不误报锁占用）。
 
 ### 5.2 行为矩阵
 
@@ -316,7 +318,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ---
 
-## 7. 错误码与登记清单（交付时待裁定，2026-12-20 已裁定登记）
+## 7. 错误码与交付时点待裁定清单（T-I22 阶段快照；2026-12-20 已裁定/登记于 docs/deliveries/T-C01/contract-baseline.md §6.6.1，当前权威见 docs/rust-rewrite/ledger-lifecycle.md）
 
 ### 7.1 基线 `40+1` 内本卡新实现的码（2 个，沿用基线语义，非新码）
 
@@ -343,7 +345,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ---
 
-## 8. 依赖、`unsafe` 与审计
+## 8. 依赖、`unsafe` 与审计（T-I22 阶段快照）
 
 - **依赖**：未新增任何直接或传递依赖；`Cargo.toml`/`Cargo.lock` 与 T-I11 相同。第三方直接依赖 **3**（`rusqlite 0.44.0`、`serde_json 1.0.157`、`unicode-normalization 0.1.25`，≤10）；按 T-I11 同步后的 `check-deps.py` 三档口径：**tier1 硬预算（判定用）目标过滤 normal 外部 16**（直接 3 + 纯传递 13，≤60）、**tier2 全量审计 lockfile 外部 31**（含 5 个 build-only，≤60）、**tier3 实际编译 16**（与 tier1 MATCH）；未过滤 metadata normal=26 仅用于解释差额、不作判定；无 `tokio`/`sqlx`/`napi`/`napi-derive`。SHA-256 使用本文件内纯 Rust 实现（`outbox.rs`），不引入哈希 crate。
 - **`unsafe`**：核心 crate 维持 `#![forbid(unsafe_code)]`；`scripts/check-unsafe.sh` 报 `crates_checked=4`、`unsafe_token_occurrences=0`、`RESULT=PASS`。
@@ -354,7 +356,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ## 9. 测试与真实输出
 
-### 9.1 测试清单（T-I22 新增 30 个，与 T-I11 基线合计 53 个用例）
+### 9.1 测试清单（T-I22 阶段快照；T-I22 新增 30 个，与 T-I11 基线合计 53 个用例）
 
 | 测试文件 | 用例数 | 分类（正常 / 边界·拒绝 / 辅助） | 覆盖摘要 |
 |---|---:|---|---|
@@ -373,7 +375,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 - 其余状态/容量/锁/崩溃/级联场景用等价构造（`RevisionRecord`/`IngestCandidate`/`AliasRecord` JSON 构造、临时 SQLite 文件、原生触发器注入失败、子进程崩溃）覆盖；不冒充真实旧数据验收。
 - 每个测试类均满足“≥3 正常 + ≥2 边界/拒绝”，并逐项断言具体稳定错误码（字符串/枚举）。
 
-### 9.3 真实命令与输出摘要
+### 9.3 真实命令与输出摘要（T-I22 阶段快照）
 
 环境按 T-B01 §8 复现：`sudo ... apt-get install -y build-essential`（代理），Rust 1.100.1 使用 `/home/trae/.cargo/bin`（`RUSTUP_HOME=/home/trae/.rustup`）。
 
@@ -458,7 +460,7 @@ Scanning Cargo.lock for vulnerabilities (35 crate dependencies)
 
 ---
 
-## 10. 手工步骤
+## 10. 手工步骤（T-I22 阶段快照）
 
 ### 10.1 环境复现（新沙箱）
 

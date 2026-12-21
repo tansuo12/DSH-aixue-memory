@@ -97,11 +97,11 @@ cargo-audit-audit 0.23.0
 │       ├── dao-standalone/                 # 独立形态 CLI/严格配置/MCP/本地 RPC
 │       └── dao-migrate/                    # 一次性旧数据迁移 CLI（dry-run/备份/verify/回滚/反向导出）
 ├── fixtures/rust-rewrite-synthetic/        # 合成夹具生成脚本
-├── docs/rust-rewrite/                      # 14 份设计与实现文档（本文件、ledger-format.md 等）
+├── docs/rust-rewrite/                      # 15 份设计与实现文档（本文件、ledger-format.md 等）
 └── docs/deliveries/、governance/、verification/  # 交付镜像、治理复核与独立验证记录
 ```
 
-`docs/rust-rewrite/` 当前 14 份文档：`workspace-skeleton.md`、`ledger-format.md`、`ledger-lifecycle.md`、`cold-index.md`、`migration.md`、`memory-core.md`、`substrate-p2-forgetting.md`、`config-extensions.md`、`vectors-embedding.md`、`sidecar-ipc.md`、`standalone.md`、`tools-registry.md`、`mcp-tools.md`、`license-provenance.md`。
+`docs/rust-rewrite/` 当前 15 份文档：`workspace-skeleton.md`、`ledger-format.md`、`ledger-lifecycle.md`、`cold-index.md`、`migration.md`、`memory-core.md`、`substrate-p2-forgetting.md`、`config-extensions.md`、`vectors-embedding.md`、`sidecar-ipc.md`、`standalone.md`、`tools-registry.md`、`mcp-tools.md`、`license-provenance.md`、`dsh-official-baseline.md`。
 
 ### 3.1 各 crate 职责与任务落点
 
