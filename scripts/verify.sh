@@ -19,14 +19,29 @@ cargo check --workspace --all-targets --locked
 echo "== cargo test =="
 cargo test --workspace --locked
 
-echo "== dependency budget =="
+echo "== dependency budget (default) =="
 python3 scripts/check-deps.py
+
+echo "== dependency budget (all features) =="
+python3 scripts/check-deps.py --all-features
 
 echo "== unsafe policy =="
 bash scripts/check-unsafe.sh
 
-echo "== SPDX headers =="
+echo "== SPDX headers (exact MIT) =="
 python3 scripts/check-spdx-headers.py
+
+echo "== license registry (provenance + derived attribution) =="
+python3 scripts/check-license-registry.py
+
+echo "== license registry negative proof =="
+bash scripts/test-license-registry.sh
+
+echo "== secret scan (pinned ruleset) =="
+python3 scripts/check-secrets.py
+
+echo "== secret scan negative proof =="
+bash scripts/test-secret-scan.sh
 
 echo "== license policy =="
 python3 scripts/check-license-policy.py
@@ -39,7 +54,7 @@ echo "== cargo-audit =="
 cargo audit --version
 cargo audit
 
-echo "== license policy samples (copyleft rejection + MIT positive control) =="
+echo "== license policy samples (missing-license/copyleft rejection + MIT positive control) =="
 bash scripts/test-license-policy.sh
 
 echo "RESULT=ALL_PASS"

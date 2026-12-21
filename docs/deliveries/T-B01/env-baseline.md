@@ -1,5 +1,7 @@
 # T-B01 环境与 DSH 基线准备报告
 
+> 历史证据说明：本文为历史交付快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-B01 — 环境与 DSH 基线准备 |
@@ -43,12 +45,12 @@
 |---|---|---|
 | C 编译链 | `gcc (Debian 14.2.0-19) 14.2.0`、`cc` 同、`GNU Make 4.4.1`、glibc 2.41、`build-essential 12.12` | 经 `deb.debian.org` + 代理安装；原 `mirrors.volces.com` 不可达（见 F-03） |
 | apt 源变更 | `/etc/apt/sources.list.d/debian.sources` 由 `http://mirrors.volces.com/debian*` 改为 `http://deb.debian.org/debian*` | 原文件备份于 `<历史工作区>/setup/debian.sources.orig` |
-| Rust 工具链 | `rustc 1.100.1 (20ddd0171 2026-11-25)`、`cargo 1.100.1 (3acc79c0c 2026-11-05)`、`rustup 1.29.4 (373310ae7 2026-12-15)` | `RUSTUP_HOME=/home/trae/.rustup`、`CARGO_HOME=/home/trae/.cargo`；二进制已链接到 `/usr/local/bin/{rustc,cargo,rustup,rustdoc,cargo-clippy,clippy-driver}` |
+| Rust 工具链 | `rustc 1.100.1 (20ddd0171 2026-11-25)`、`cargo 1.100.1 (3acc79c0c 2026-11-05)`、`rustup 1.29.4 (373310ae7 2026-12-15)` | `RUSTUP_HOME=/home/<用户>/.rustup`、`CARGO_HOME=/home/<用户>/.cargo`；二进制已链接到 `/usr/local/bin/{rustc,cargo,rustup,rustdoc,cargo-clippy,clippy-driver}` |
 | 已安装工具链 | `1.100.1-x86_64-unknown-linux-gnu (active, default)` | 仅此一条；组件：`cargo`、`rust-std`、`rustc`（profile minimal） |
 | Node | `v24.24.0`，`/opt/nodejs/node-v24.24.0-linux-x64/bin/node` | 由官方 tarball 安装；`/usr/local/bin/{node,npm,npx,corepack}` 已指向新版本；SHA-256 与 `SHASUMS256.txt` 一致（`e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17`） |
 | npm | `11.21.3` | 随 Node v24.24.0 附带 |
 | pnpm | `10.12.4` | 环境原有 `/usr/local/bin/pnpm -> /opt/trae/package-managers/node_modules/.bin/pnpm`，在 Node v24.24.0 下可用；未改动 |
-| cargo-deny | `cargo-deny 0.22.3` | `cargo install --locked cargo-deny cargo-audit` 安装，`/home/trae/.cargo/bin/cargo-deny`，已链接到 `/usr/local/bin/cargo-deny` |
+| cargo-deny | `cargo-deny 0.22.3` | `cargo install --locked cargo-deny cargo-audit` 安装，`/home/<用户>/.cargo/bin/cargo-deny`，已链接到 `/usr/local/bin/cargo-deny` |
 | cargo-audit | `cargo-audit-audit 0.23.0` | 同上，`/usr/local/bin/cargo-audit` |
 | 历史非官方 TS 包快照 | `<历史工作区>/handoff` | 解压自 `dao-rust-handoff-2026-12-19.zip`；`MANIFEST.json` 282 文件 SHA-256 全部一致 |
 
@@ -100,7 +102,7 @@ $ rustup toolchain list
 1.100.1-x86_64-unknown-linux-gnu (active, default)
 $ rustup show
 Default host: x86_64-unknown-linux-gnu
-rustup home:  /home/trae/.rustup
+rustup home:  /home/<用户>/.rustup
 
 installed toolchains
 --------------------
@@ -145,7 +147,7 @@ $ which node pnpm rustc cargo
 /usr/local/bin/cargo
 ```
 
-干净环境（`env -i HOME=/home/trae PATH=/usr/local/bin:/usr/bin:/bin`）复核：
+干净环境（`env -i HOME=/home/<用户> PATH=/usr/local/bin:/usr/bin:/bin`）复核：
 
 ```text
 $ rustc --version
@@ -283,10 +285,10 @@ exit=0
 ```text
 $ cargo install --locked cargo-deny cargo-audit
 ...
-   Installing /home/trae/.cargo/bin/cargo-deny
+   Installing /home/<用户>/.cargo/bin/cargo-deny
    Installed package `cargo-deny v0.22.3`
 ...
-   Installing /home/trae/.cargo/bin/cargo-audit
+   Installing /home/<用户>/.cargo/bin/cargo-audit
    Installed package `cargo-audit v0.23.0` (executable `cargo-audit`)
      Summary Successfully installed cargo-deny, cargo-audit!
 cargo_install_exit=0
@@ -349,7 +351,7 @@ cargo-audit-audit 0.23.0
 exit=0
 $ cargo audit
     Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
-      Loaded 1663 security advisories (from /home/trae/.cargo/advisory-db)
+      Loaded 1663 security advisories (from /home/<用户>/.cargo/advisory-db)
     Updating crates.io index
     Scanning Cargo.lock for vulnerabilities (1 crate dependencies)
 exit=0
@@ -526,8 +528,8 @@ make --version | head -1
 
 ```bash
 # 关键：覆盖环境预置的阿里云镜像（该镜像无 1.100.1，见 F-02）
-export RUSTUP_HOME=/home/trae/.rustup
-export CARGO_HOME=/home/trae/.cargo
+export RUSTUP_HOME=/home/<用户>/.rustup
+export CARGO_HOME=/home/<用户>/.cargo
 export RUSTUP_DIST_SERVER=https://static.rust-lang.org
 export RUSTUP_UPDATE_ROOT=https://static.rust-lang.org/rustup
 
@@ -536,7 +538,7 @@ sh <历史工作区>/setup/rustup-init.sh -y --no-modify-path --profile minimal 
 
 # 链接到 PATH
 for b in cargo rustc rustdoc rustup cargo-clippy clippy-driver; do
-  sudo ln -sf /home/trae/.cargo/bin/$b /usr/local/bin/$b
+  sudo ln -sf /home/<用户>/.cargo/bin/$b /usr/local/bin/$b
 done
 
 # 校验
@@ -636,10 +638,10 @@ cargo test;  echo "test_exit=$?"
 ### 8.5 cargo-deny 与 cargo-audit
 
 ```bash
-export CARGO_HOME=/home/trae/.cargo
+export CARGO_HOME=/home/<用户>/.cargo
 cargo install --locked cargo-deny cargo-audit
-sudo ln -sf /home/trae/.cargo/bin/cargo-deny /usr/local/bin/cargo-deny
-sudo ln -sf /home/trae/.cargo/bin/cargo-audit /usr/local/bin/cargo-audit
+sudo ln -sf /home/<用户>/.cargo/bin/cargo-deny /usr/local/bin/cargo-deny
+sudo ln -sf /home/<用户>/.cargo/bin/cargo-audit /usr/local/bin/cargo-audit
 
 cd <历史工作区>/smoke-2024
 cargo deny --version

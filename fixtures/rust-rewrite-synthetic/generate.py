@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
 """Deterministic synthetic fixtures for the DSH-DAO Rust rewrite (task T-B02).
 
 Only the Python standard library is used. All identifiers, content, timestamps

@@ -39,6 +39,20 @@ EOF
   cp "$ROOT/deny.toml" "$dir/deny.toml"
 }
 
+make_sample_no_license() {
+  local dir="$1"
+  mkdir -p "$dir/src"
+  : > "$dir/src/lib.rs"
+  cat > "$dir/Cargo.toml" <<EOF
+[package]
+name = "sample-no-license"
+version = "0.1.0"
+edition = "2024"
+publish = false
+EOF
+  cp "$ROOT/deny.toml" "$dir/deny.toml"
+}
+
 make_optional_sample() {
   local dir="$1"
   local root_license="$2"
@@ -134,6 +148,39 @@ if [ "$optional_negative_exit" -eq 0 ]; then
 fi
 if ! printf '%s\n' "$optional_negative_output" | grep -q "rejected: license is not explicitly allowed"; then
   echo "FAIL: cargo-deny --all-features output did not report explicit rejection for GPL optional dep" >&2
+  exit 1
+fi
+
+echo "== negative proof: crate without license field (cargo-deny and script must reject) =="
+make_sample_no_license "$TMP/no-license"
+set +e
+no_license_output="$(cd "$TMP/no-license" && cargo deny --all-features --color never check licenses 2>&1)"
+no_license_exit=$?
+set -e
+echo "no_license_sample_manifest=$(tr '\n' ' ' < "$TMP/no-license/Cargo.toml")"
+echo "no_license_sample_command=cargo deny --all-features --color never check licenses"
+printf '%s\n' "$no_license_output"
+echo "cargo_deny_no_license_exit=$no_license_exit"
+if [ "$no_license_exit" -eq 0 ]; then
+  echo "FAIL: cargo-deny accepted crate without license field" >&2
+  exit 1
+fi
+if ! printf '%s\n' "$no_license_output" | grep -qiE 'rejected|missing.*license|license.*missing|not allowed|not explicitly allowed'; then
+  echo "FAIL: cargo-deny output did not report rejection for missing license field" >&2
+  exit 1
+fi
+set +e
+no_license_script_output="$(python3 scripts/check-license-policy.py --check-expression "" 2>&1)"
+no_license_script_exit=$?
+set -e
+printf '%s\n' "$no_license_script_output"
+echo "check_license_policy_no_license_exit=$no_license_script_exit"
+if [ "$no_license_script_exit" -eq 0 ]; then
+  echo "FAIL: check-license-policy.py accepted empty (missing) license expression" >&2
+  exit 1
+fi
+if ! printf '%s\n' "$no_license_script_output" | grep -q "RESULT=REJECT"; then
+  echo "FAIL: check-license-policy.py did not report RESULT=REJECT for missing license" >&2
   exit 1
 fi
 

@@ -118,7 +118,18 @@ def main() -> int:
         metavar="PATH",
         help="write per-file provenance classification rows as TSV",
     )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="repository root to verify (default: repository root)",
+    )
     args = parser.parse_args()
+
+    global ROOT, SPDX_GATE
+    if args.root is not None:
+        ROOT = args.root.resolve()
+        SPDX_GATE = ROOT / "scripts/check-spdx-headers.py"
 
     failures: list[str] = []
 

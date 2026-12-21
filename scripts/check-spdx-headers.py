@@ -4,12 +4,17 @@
 """Dynamic SPDX/copyright header existence gate (T-L03).
 
 Scans every Rust/Python/shell source file under:
-  crates/**/*.rs, scripts/**/*.py, scripts/**/*.sh
+  crates/**/*.rs, scripts/**/*.py, scripts/**/*.sh, fixtures/**/*.py
 while excluding target/ build output and tests/fixtures/ data files.
 
 Every scanned file must contain both markers in its first 5 lines:
-  SPDX-License-Identifier:
+  SPDX-License-Identifier: MIT
   Copyright (c) 2026 DSH-DAO
+
+The SPDX identifier must be exactly MIT (an expression such as
+"MIT OR Apache-2.0" or any other license is rejected). DSH-derived
+attribution is verified separately and continuously by
+scripts/check-license-registry.py.
 
 This gate is independent from scripts/check-license-policy.py (which checks
 package license expressions and the allowlist/copyleft policy). It exists so
@@ -23,10 +28,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER_LINES = 5
-REQUIRED_MARKERS = (
-    "SPDX-License-Identifier:",
-    "Copyright (c) 2026 DSH-DAO",
+SCAN_PATTERNS = (
+    "crates/**/*.rs",
+    "scripts/**/*.py",
+    "scripts/**/*.sh",
+    "fixtures/**/*.py",
 )
+EXPECTED_SPDX_IDENTIFIER = "MIT"
+SPDX_MARKER = "SPDX-License-Identifier:"
+COPYRIGHT_MARKER = "Copyright (c) 2026 DSH-DAO"
 
 
 def is_excluded(path: Path) -> bool:
@@ -41,7 +51,7 @@ def is_excluded(path: Path) -> bool:
 
 def source_files() -> list[Path]:
     files: list[Path] = []
-    for pattern in ("crates/**/*.rs", "scripts/**/*.py", "scripts/**/*.sh"):
+    for pattern in SCAN_PATTERNS:
         for path in ROOT.glob(pattern):
             if not path.is_file():
                 continue
@@ -52,26 +62,44 @@ def source_files() -> list[Path]:
     return sorted(files, key=lambda item: item.relative_to(ROOT).as_posix())
 
 
+def check_header(path: Path) -> list[str]:
+    head_lines = path.read_text(encoding="utf-8").splitlines()[:HEADER_LINES]
+    problems: list[str] = []
+    spdx_lines = [line for line in head_lines if SPDX_MARKER in line]
+    if not spdx_lines:
+        problems.append(f"missing {SPDX_MARKER}")
+    else:
+        value = spdx_lines[0].split(SPDX_MARKER, 1)[1].strip()
+        if value != EXPECTED_SPDX_IDENTIFIER:
+            problems.append(
+                f"SPDX-License-Identifier must be exactly {EXPECTED_SPDX_IDENTIFIER} "
+                f"(found {value!r})"
+            )
+    if not any(COPYRIGHT_MARKER in line for line in head_lines):
+        problems.append(f"missing {COPYRIGHT_MARKER}")
+    return problems
+
+
 def main() -> int:
     print("spdx_header_gate=START")
-    print("scan_scope=crates/**/*.rs,scripts/**/*.py,scripts/**/*.sh")
+    print(f"scan_scope={','.join(SCAN_PATTERNS)}")
     print("excluded=tests/fixtures/,target/")
     print(f"header_lines=first {HEADER_LINES}")
+    print(f"spdx_identifier_exact={EXPECTED_SPDX_IDENTIFIER}")
 
     files = source_files()
     failures: list[tuple[str, list[str]]] = []
     for path in files:
         rel = path.relative_to(ROOT).as_posix()
-        head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:HEADER_LINES])
-        missing = [marker for marker in REQUIRED_MARKERS if marker not in head]
-        if missing:
-            failures.append((rel, missing))
+        problems = check_header(path)
+        if problems:
+            failures.append((rel, problems))
 
     print(f"scanned_files={len(files)}")
     if failures:
         print(f"spdx_header_files=FAIL ({len(files) - len(failures)}/{len(files)})")
-        for rel, missing in failures:
-            print(f"FAIL: {rel}: missing {', '.join(missing)}")
+        for rel, problems in failures:
+            print(f"FAIL: {rel}: {'; '.join(problems)}")
         print("RESULT=FAIL")
         return 1
 

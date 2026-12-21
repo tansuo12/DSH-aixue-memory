@@ -1,5 +1,7 @@
 # DSH-DAO Rust 配置体系、版本迁移与个性化扩展（T-I16）
 
+> 计数口径：本文中的测试、包、头文件或依赖计数为对应阶段快照，非当前 main 计数；当前代码事实、版本、已验证环境与复现命令见仓库根 [PROGRESS.md](../PROGRESS.md)。构建机主目录路径统一以 `<用户主目录>` 占位。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I16 — 配置体系、版本迁移与 persona/skill 个性化扩展 |
@@ -57,7 +59,7 @@
       }
     },
     "dao-memory-store": {},
-    "dao-memory-cold": { "path": "/home/user/.dsh/storages/dao-memory-cold.sqlite" },
+    "dao-memory-cold": { "path": "<用户主目录>/.dsh/storages/dao-memory-cold.sqlite" },
     "dao-substrate": { "mode": "host" },
     "client-ui-dao-memory": {},
     "dao-memory-mcp": {

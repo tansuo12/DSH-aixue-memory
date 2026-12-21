@@ -1,5 +1,7 @@
 # T-V25 独立验证报告 — T-I25 MCP 六工具服务
 
+> 历史证据说明：本文为历史验证快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，示例路径以 `<用户主目录>` 占位。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-V25 MCP 六工具服务独立验证（责任角色：`dsh-test-engineer`；独立于实现者） |
@@ -147,7 +149,7 @@ source:   crates/core/dao-memory/src/mcp/server.rs:151-153
 
 - `McpConfig::default()`：scope `local/workspace/host`，`hot_limit=128`、`max_expanded_bytes=8192`、`vector_index_path=""`、`query_instruction=""`。
 - `McpConfig::from_document`：T-I16 `load_config_value` 产物仅给 scope+向量路径时默认值正确（128/8192/空指令）；显式 `hotLimit=7/maxExpandedBytes=33/vectorIndexPath="/v.json"/queryInstruction="prefix"` 与 scope 原样；缺插件块报错含 `dao-memory-mcp`；缺 scope 由 T-I16 schema 或 from_document 拒绝；`hotLimit=0/-1/"7"`、`maxExpandedBytes=0`、空/空白 scope 分量均被加载或 `validate()` 拒绝；`build_registry` 映射 `top_k/hot_limit/max_expanded_bytes/max_evidence_hits=0/scope/query_instruction`，`p2` 关闭、能力非 enforced。
-- bundle 等价：`MCP_BUNDLE_ROWS` 6 行 id/包名与 `bundle.spec.ts` 完全一致且无 `llm/telemetry/skill/tools/agent/prompt`；`MCP_BUNDLE_COLD_OPEN_AT="first-search"`、`RELATION_EXPANSION="off"`；`McpBundlePaths::from_dsh_home("/home/me/.dsh")` = `.../storages/dao-memory-cold.sqlite` 与 `.../storages/dao-memory-vectors.json`；`default_dsh_home` 按 `DSH_HOME → HOME/.dsh → .dsh`；`from_env_with` 读取 `DSH_MEMORY_TENANT/WORKSPACE/OWNER` 覆盖 scope 与 `DSH_HOME`。
+- bundle 等价：`MCP_BUNDLE_ROWS` 6 行 id/包名与 `bundle.spec.ts` 完全一致且无 `llm/telemetry/skill/tools/agent/prompt`；`MCP_BUNDLE_COLD_OPEN_AT="first-search"`、`RELATION_EXPANSION="off"`；`McpBundlePaths::from_dsh_home("<用户主目录>/.dsh")` = `.../storages/dao-memory-cold.sqlite` 与 `.../storages/dao-memory-vectors.json`；`default_dsh_home` 按 `DSH_HOME → HOME/.dsh → .dsh`；`from_env_with` 读取 `DSH_MEMORY_TENANT/WORKSPACE/OWNER` 覆盖 scope 与 `DSH_HOME`。
 - `DAO_MEMORY_LEDGER_PATH`：空/缺失 → 内存账本（exit 0，无文件）；指向不存在文件（含多级不存在父目录）→ 自动建目录并创建真实 SQLite（头部 `SQLite format 3\0` 校验通过），`remember` 落盘 `ingest pending`、roots/revisions 0；跨进程重开可读到 `ingest` 但活跃记忆仍空、旧连接候选不可 forget；损坏文件（含哨兵）→ exit 1、stdout 空、stderr `dsh: MCP startup failed: open ledger: MEMORY_STORE_QUARANTINED: file is not a database`、不泄露文件内容；父路径为普通文件 → exit 1、仅 stderr、无路径回显；路径为目录 → exit 1、仅 stderr，但 **F-02** 回显绝对路径。
 - 观察（信息）：`McpConfig` 仅存 `vector_index_path/query_instruction`，不含 `embedding` 字段与冷索引路径字段；冷路径经 `McpBundlePaths` 常量/函数暴露；`dao-mcp` 当前不挂冷索引/向量/embedding（交付文档 §3/§7 已披露，真实装配归 T-I18）；`storage-json` 的 `root=dshHomePath('storages')` 未以常量表示（信息）。
 
@@ -193,7 +195,7 @@ cargo test --workspace --all-features --locked：exit 0 → 439 passed / 0 faile
 
 ### 4.9 脱敏 — 部分不通过（F-02 低）
 
-- 黑盒 T7 构造：明文哨兵 query/未知字段值、超长 remember body 含哨兵、畸形 JSON 含哨兵、超 1MiB 帧含哨兵。断言 stdout/stderr 均不含全部哨兵；`remember` 超长正文返回 `MEMORY_INPUT_INVALID: MEMORY_INPUT_INVALID`（不回声正文）；未知字段错误只回显字段名不回显值；正常会话 stdout/stderr 不含 `<历史工作区>`、`/home/trae`、`/trae/shared`、`/tmp/`。
+- 黑盒 T7 构造：明文哨兵 query/未知字段值、超长 remember body 含哨兵、畸形 JSON 含哨兵、超 1MiB 帧含哨兵。断言 stdout/stderr 均不含全部哨兵；`remember` 超长正文返回 `MEMORY_INPUT_INVALID: MEMORY_INPUT_INVALID`（不回声正文）；未知字段错误只回显字段名不回显值；正常会话 stdout/stderr 不含 `<历史工作区>`、`/home/<用户>`、`/trae/shared`、`/tmp/`。
 - stderr 诊断仅固定 `mcp: ...` 文案（无请求内容）；损坏账本文件中的哨兵内容不被回显；工具错误 message 不含正文/凭据/绝对路径。
 - **F-02**（`repro-f02.log`，exit 1）：`DAO_MEMORY_LEDGER_PATH` 指向目录时，stderr 为 `dsh: MCP startup failed: open ledger: MEMORY_STORE_QUARANTINED: unable to open database file: <历史工作区>/tv25/...`，回显配置的绝对路径。
 

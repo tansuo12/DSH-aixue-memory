@@ -1,5 +1,7 @@
 # T-V16R 限定复验报告 — T-I16 配置体系（T-L05 修订重发）
 
+> 历史证据说明：本文为历史验证快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务 | T-V16R — T-I16 按 T-L05 修订重发后的限定复验 |
@@ -52,7 +54,7 @@ declared=15 extra=['FILES.tsv', 'SHA256SUMS.txt'] missing=[]
 bad=0
 ```
 
-工作区比对：`find <历史工作区> -maxdepth 3 -type d -name deliveries` 命中 0；`<历史工作区>` 与 `/home/trae` 下仅存在上轮旧件（36143B）及本轮应用仓库，未找到新件工作区副本。交叉核对：全新链应用（见 2.2）后仓库内 `docs/rust-rewrite/config-extensions.md` 的 sha256 同为 `a43248c9…`，与共享盘交付副本逐字节一致。
+工作区比对：`find <历史工作区> -maxdepth 3 -type d -name deliveries` 命中 0；`<历史工作区>` 与 `/home/<用户>` 下仅存在上轮旧件（36143B）及本轮应用仓库，未找到新件工作区副本。交叉核对：全新链应用（见 2.2）后仓库内 `docs/rust-rewrite/config-extensions.md` 的 sha256 同为 `a43248c9…`，与共享盘交付副本逐字节一致。
 
 ### 2.2 干净应用 — 通过
 

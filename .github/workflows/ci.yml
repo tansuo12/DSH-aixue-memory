@@ -30,14 +30,29 @@ jobs:
       - name: cargo test
         run: cargo test --workspace --locked
 
-      - name: Dependency budget
+      - name: Dependency budget (default)
         run: python3 scripts/check-deps.py
+
+      - name: Dependency budget (all features)
+        run: python3 scripts/check-deps.py --all-features
 
       - name: Unsafe policy
         run: bash scripts/check-unsafe.sh
 
-      - name: SPDX header existence gate
+      - name: SPDX header gate (exact MIT + copyright)
         run: python3 scripts/check-spdx-headers.py
+
+      - name: License registry gate (provenance + derived attribution)
+        run: python3 scripts/check-license-registry.py
+
+      - name: License registry negative proof (missing derived attribution / tampered NOTICE)
+        run: bash scripts/test-license-registry.sh
+
+      - name: Secret scan (pinned ruleset, registered synthetic literals excluded)
+        run: python3 scripts/check-secrets.py
+
+      - name: Secret scan negative proof (temporary synthetic invalid key must fail)
+        run: bash scripts/test-secret-scan.sh
 
       - name: Install audit tools
         run: cargo install --locked cargo-deny@0.22.3 cargo-audit@0.23.0
@@ -45,7 +60,7 @@ jobs:
       - name: License policy (SPDX whitelist + copyleft rejection config, all features)
         run: python3 scripts/check-license-policy.py
 
-      - name: License policy negative proof (copyleft rejected, MIT accepted, optional feature)
+      - name: License policy negative proof (missing license/copyleft rejected, MIT accepted, optional feature)
         run: bash scripts/test-license-policy.sh
 
       - name: cargo-deny (advisories, bans, licenses, sources, all features)

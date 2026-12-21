@@ -1,5 +1,7 @@
 # T-I11 — SQLite 新格式账本（formatVersion = 1）规范与实现说明
 
+> 历史证据说明：本文为历史交付快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
@@ -459,12 +461,12 @@ sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
 sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
   -o Acquire::http::Proxy=$PROXY -o Acquire::https::Proxy=$PROXY install -y build-essential
 
-export RUSTUP_HOME=/home/trae/.rustup CARGO_HOME=/home/trae/.cargo
+export RUSTUP_HOME=/home/<用户>/.rustup CARGO_HOME=/home/<用户>/.cargo
 export RUSTUP_DIST_SERVER=https://static.rust-lang.org
 export RUSTUP_UPDATE_ROOT=https://static.rust-lang.org/rustup
 # 若未安装 Rust 1.100.1，按 T-B01 §8.2 执行 rustup-init
 for b in cargo rustc rustdoc rustup cargo-clippy clippy-driver cargo-deny cargo-audit; do
-  sudo ln -sf /home/trae/.cargo/bin/$b /usr/local/bin/$b
+  sudo ln -sf /home/<用户>/.cargo/bin/$b /usr/local/bin/$b
 done
 rustc --version && cargo --version && cargo deny --version && cargo audit --version
 ```

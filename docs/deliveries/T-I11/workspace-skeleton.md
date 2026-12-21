@@ -1,5 +1,7 @@
 # DSH-DAO Rust 工作区骨架与依赖预算报告（T-I10 + T-I11 同步版）
 
+> 历史证据说明：本文为历史交付快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I10 Rust 工作区骨架与依赖预算；本文件由 T-I11 同步至当前权威状态（并完成 T-G11-03 清理） |
@@ -42,7 +44,7 @@
 按 T-B01 环境基线 §8 复现（新沙箱默认不含 gcc/cc/make 与 `/usr/local/bin/{rustc,cargo}` 链接）：
 
 - C 编译链：`apt-get install -y build-essential`（经代理）；实测 `gcc (Debian 14.2.0-19) 14.2.0`、`GNU Make 4.4.1`。
-- Rust：`RUSTUP_HOME=/home/trae/.rustup`、`CARGO_HOME=/home/trae/.cargo`，`1.100.1-x86_64-unknown-linux-gnu`；链接 `cargo/rustc/rustdoc/rustup/cargo-clippy/clippy-driver/cargo-deny/cargo-audit` 到 `/usr/local/bin`。
+- Rust：`RUSTUP_HOME=/home/<用户>/.rustup`、`CARGO_HOME=/home/<用户>/.cargo`，`1.100.1-x86_64-unknown-linux-gnu`；链接 `cargo/rustc/rustdoc/rustup/cargo-clippy/clippy-driver/cargo-deny/cargo-audit` 到 `/usr/local/bin`。
 - Node v24.24.0 仅用于环境复现确认；本 Rust workspace 不构建 UI，不依赖 Node/pnpm；预置 pnpm 10.12.4 不满足公开 DSH 的 `pnpm@11.28.5` 要求，本卡不声称满足。
 
 ```text
@@ -289,7 +291,7 @@ exit=0
 ```text
 $ cargo audit
     Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
-      Loaded 1663 security advisories (from /home/trae/.cargo/advisory-db)
+      Loaded 1663 security advisories (from /home/<用户>/.cargo/advisory-db)
     Updating crates.io index
     Scanning Cargo.lock for vulnerabilities (35 crate dependencies)
 exit=0
@@ -342,12 +344,12 @@ sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
 sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
   -o Acquire::http::Proxy=$PROXY -o Acquire::https::Proxy=$PROXY install -y build-essential
 
-export RUSTUP_HOME=/home/trae/.rustup CARGO_HOME=/home/trae/.cargo
+export RUSTUP_HOME=/home/<用户>/.rustup CARGO_HOME=/home/<用户>/.cargo
 export RUSTUP_DIST_SERVER=https://static.rust-lang.org
 export RUSTUP_UPDATE_ROOT=https://static.rust-lang.org/rustup
 # 若未安装 Rust 1.100.1，按 T-B01 §8.2 执行 rustup-init
 for b in cargo rustc rustdoc rustup cargo-clippy clippy-driver cargo-deny cargo-audit; do
-  sudo ln -sf /home/trae/.cargo/bin/$b /usr/local/bin/$b
+  sudo ln -sf /home/<用户>/.cargo/bin/$b /usr/local/bin/$b
 done
 rustc --version && cargo --version && gcc --version | head -1 && make --version | head -1
 ```

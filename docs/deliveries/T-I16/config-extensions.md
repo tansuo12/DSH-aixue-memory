@@ -1,5 +1,7 @@
 # DSH-DAO Rust 配置体系、版本迁移与个性化扩展（T-I16）
 
+> 历史证据说明：本文为历史交付快照；示例与构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I16 — 配置体系、版本迁移与 persona/skill 个性化扩展 |
@@ -57,7 +59,7 @@
       }
     },
     "dao-memory-store": {},
-    "dao-memory-cold": { "path": "/home/user/.dsh/storages/dao-memory-cold.sqlite" },
+    "dao-memory-cold": { "path": "/home/<用户>/.dsh/storages/dao-memory-cold.sqlite" },
     "dao-substrate": { "mode": "host" },
     "client-ui-dao-memory": {},
     "dao-memory-mcp": {

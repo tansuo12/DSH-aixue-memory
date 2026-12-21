@@ -322,7 +322,7 @@ RELEASE_GATE=FAIL
 - **禁止文件/目录**：T-L01～T-L04、`docs/` 与应用树中未发现 `.env`/`.env.*`、`target/`、`.o/.a/.so/.dll/.dylib/.exe/.pdb/.rlib/.rmeta`（两类扫描均 0 命中）。
 - **密钥/令牌模式**：扫描 T-L01～T-L04 + docs + 应用树，仅 1 处命中：`crates/core/dao-config/tests/embedding_secret.rs:282` 的 `sk-live-very-secret-value-123`，为 T-I16 测试中用于断言“内联密钥被拒绝且不回显”的**合成测试字面量**（非真实凭据，未出现在 T-L01～T-L04 交付文件中）。
 - **个人数据**：`583208922@qq.com` 出现在 `LICENSE` 联系方式、`NOTICE`、`license-provenance.md`、README（T-L03 patch）与 `T-L01` 证据中，属 T-L01 要求的公开 Contact 行（非凭据）；若团队“个人数据”口径要求最小化，需用户确认是否保留。未发现手机号/身份证等其他个人数据模式。
-- **内部路径**：T-L03 文档与 T-L04 证据含历史共享盘/工作区绝对路径（已占位为 `<历史工作区>/...`）、`/home/trae/.cargo` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
+- **内部路径**：T-L03 文档与 T-L04 证据含历史共享盘/工作区绝对路径（已占位为 `<历史工作区>/...`）、`/home/<用户>/.cargo` 等本地路径；已属文档一致性 D4-02 漂移，非密钥泄露。
 - **无 copyleft**：
   - `cargo metadata --locked`：36 包，`copyleft_or_missing=0`；许可证表达式为 MIT / Apache-2.0 / BSD / Zlib / Unicode-3.0 / `Unlicense OR MIT`（按 MIT 分支通过）；
   - 历史非官方 TS 包快照压缩包 `dao-rust-handoff-2026-12-19.zip`：9 个 `package.json` 全部 `license=MIT`，0 个 copyleft/UNLICENSED；
@@ -349,7 +349,7 @@ RELEASE_GATE=FAIL
 | F-06 | **Low** | T-L04 | 计数陈旧：L1-06 写 `source_files=70 own=47 dsh_derived=23`，实际 `69/46/23`；D4-01/D4-02 写 257/96，实际 256/97（advisory 86）；C2-08 未列 `check-spdx-headers.py`；C2-11 说明未反映 SPDX 头门禁已接入 CI | `positive-gates.log`、`check-doc-consistency.log` | 更新检查单计数/措辞并重跑 |
 | F-07 | **Low** | T-L01 | `NOTICE` 未出现字面“派生/derived”，以“独立 Rust 重写 + 来源仓库 + 两时点”表述；显式 `DSH-derived` 在源文件头与台账。L1-05 门禁允许仅凭台账通过 | `license-official-verification.log` | 可在 NOTICE 补“派生/derived from”明确措辞；门禁可要求 NOTICE 自身含派生声明 |
 | F-08 | **Low** | T-L03 | T-L03 report 第 241/261 行仍写“T-L01 main 与 T-L03 冲突”，为 rebase 前旧说明，当前链已不冲突 | `positive-gates.log`、`chain-apply.log` | 清理历史说明或标注“已由 T-L01 当前件解决” |
-| F-09 | **Info** | T-L04/T-L03 | 本地路径（`/trae/shared`、`<历史工作区>`、`/home/trae`）残留在文档/证据，属 D4-02 范围 | `boundary-leak-copyleft.log` | 随文档清理收敛 |
+| F-09 | **Info** | T-L04/T-L03 | 本地路径（`/trae/shared`、`<历史工作区>`、`/home/<用户>`）残留在文档/证据，属 D4-02 范围 | `boundary-leak-copyleft.log` | 随文档清理收敛 |
 | F-10 | **Info** | T-I16/L01 | T-I16 测试含合成密钥字面量 `sk-live-very-secret-value-123`（非真实凭据）；`LICENSE`/`NOTICE` 含公开联系方式 `583208922@qq.com`（T-L01 要求项） | `boundary-leak-copyleft.log` | 无需安全处置；个人数据口径由用户确认 |
 | F-11 | **High（流程/范围）** | 团队共享盘 | 验证期间共享盘并发更新：09:44:59 出现 T-I14、09:46:59 出现 T-I13、T-C01 变更（`a95e17e2…`→`f56d2718…`）、09:48:37–52 T-L01 被替换为 `3808da26…`/43827B/provenance `c5e73ea6…`/31 文件/152785B。本报告仅验证派单快照（T-L01 `eb5e76cc…`/44511B/33 文件/155391B），新快照未复验；T-L04 仍引用旧 T-L03/T-L01 哈希 | `snapshot-drift.log`、`delivery-manifest-checks.log` | manager 确认最终验证快照（是否纳入新 T-L01、T-I13、T-I14 与更新后的 T-C01），锁定后重跑 T-VL01/T-VL04 检查单 |
 

@@ -1,5 +1,7 @@
 # T-I25 MCP 六工具服务（stdio / 固定 scope / 共享 tooling）
 
+> 计数口径：本文中的测试、包、头文件或依赖计数为对应阶段快照，非当前 main 计数；当前代码事实、版本、已验证环境与复现命令见仓库根 [PROGRESS.md](../PROGRESS.md)。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I25 6 个 MCP 工具（责任角色：`dsh-backend`） |

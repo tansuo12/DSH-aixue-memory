@@ -1,5 +1,7 @@
 # T-I22 — 账本状态机与清理（outbox / erasure mark-purge / alias 级联 / 单写者锁 / Windows 说明）
 
+> 历史证据说明：本文为历史交付快照；构建机主目录路径中的账户名已脱敏为 `<用户>`，仅保留路径语义。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I22 — 账本状态机与清理（责任角色：后端） |
@@ -375,7 +377,7 @@ active/other ──mark_erasure──► deleted + erasureReceipt{state:"marked"
 
 ### 9.3 真实命令与输出摘要
 
-环境按 T-B01 §8 复现：`sudo ... apt-get install -y build-essential`（代理），Rust 1.100.1 使用 `/home/trae/.cargo/bin`（`RUSTUP_HOME=/home/trae/.rustup`）。
+环境按 T-B01 §8 复现：`sudo ... apt-get install -y build-essential`（代理），Rust 1.100.1 使用 `/home/<用户>/.cargo/bin`（`RUSTUP_HOME=/home/<用户>/.rustup`）。
 
 ```text
 $ rustc --version
@@ -470,7 +472,7 @@ sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
 sudo -E DEBIAN_FRONTEND=noninteractive apt-get \
   -o Acquire::http::Proxy=http://127.0.0.1:18080 -o Acquire::https::Proxy=http://127.0.0.1:18080 install -y build-essential
 export PATH="$HOME/.cargo/bin:$PATH"
-export RUSTUP_HOME=/home/trae/.rustup CARGO_HOME=/home/trae/.cargo
+export RUSTUP_HOME=/home/<用户>/.rustup CARGO_HOME=/home/<用户>/.cargo
 rustc --version && cargo --version && gcc --version | head -1 && make --version | head -1
 ```
 
