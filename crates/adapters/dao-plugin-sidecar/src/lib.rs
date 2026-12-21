@@ -8,6 +8,7 @@
 //! 协议方法、错误码、上限、令牌与威胁模型见 `docs/rust-rewrite/sidecar-ipc.md`。
 #![forbid(unsafe_code)]
 
+pub mod adapter;
 pub mod auth;
 pub mod client;
 pub mod config;
