@@ -60,17 +60,50 @@ def run(command: list[str]) -> str:
     env.setdefault("NO_COLOR", "1")
     env["CARGO_TERM_COLOR"] = "never"
     try:
-        return subprocess.check_output(
+        completed = subprocess.run(
             command,
             cwd=WORKSPACE_ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,
+            check=False,
         )
-    except subprocess.CalledProcessError as exc:
-        print(f"FAIL: command failed: {' '.join(command)}", file=sys.stderr)
-        if exc.stderr:
-            print(exc.stderr.strip(), file=sys.stderr)
+    except OSError as exc:
+        print(f"FAIL: cannot execute command: {' '.join(command)}: {exc}", file=sys.stderr)
+        raise SystemExit(1)
+    if completed.returncode != 0:
+        print(
+            f"FAIL: command failed (exit {completed.returncode}): {' '.join(command)}",
+            file=sys.stderr,
+        )
+        if completed.stderr:
+            print(completed.stderr.strip(), file=sys.stderr)
+        raise SystemExit(1)
+    if completed.stdout is None:
+        print(f"FAIL: command produced no stdout: {' '.join(command)}", file=sys.stderr)
+        raise SystemExit(1)
+    return completed.stdout
+
+
+def parse_json(text: str, label: str, command: list[str]) -> dict:
+    if not isinstance(text, str) or not text.strip():
+        print(
+            f"FAIL: {label} produced empty or non-text output: {' '.join(command)}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        print(
+            f"FAIL: {label} is not valid JSON ({exc.msg} at line {exc.lineno} "
+            f"column {exc.colno}, output length={len(text)}): {' '.join(command)}",
+            file=sys.stderr,
+        )
+        print(f"output_head={text[:200]!r}", file=sys.stderr)
         raise SystemExit(1)
 
 
@@ -152,8 +185,9 @@ def main() -> None:
     elif features:
         meta_cmd.extend(["--features", ",".join(features)])
 
-    unfiltered = json.loads(run(meta_cmd))
-    filtered = json.loads(run(meta_cmd + ["--filter-platform", target]))
+    filtered_cmd = meta_cmd + ["--filter-platform", target]
+    unfiltered = parse_json(run(meta_cmd), "cargo metadata (unfiltered)", meta_cmd)
+    filtered = parse_json(run(filtered_cmd), "cargo metadata (filtered)", filtered_cmd)
 
     packages = {pkg["id"]: pkg for pkg in unfiltered["packages"]}
     workspace_ids = set(unfiltered["workspace_members"])
