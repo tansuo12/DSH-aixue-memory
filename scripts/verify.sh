@@ -58,6 +58,9 @@ cargo test --workspace --all-features --locked
 echo "== dependency budget =="
 "$PYTHON" scripts/check-deps.py
 
+echo "== check-deps encoding regression test =="
+"$PYTHON" scripts/test-check-deps.py
+
 echo "== unsafe policy =="
 bash scripts/check-unsafe.sh
 

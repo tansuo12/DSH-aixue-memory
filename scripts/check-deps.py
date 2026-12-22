@@ -96,7 +96,7 @@ def parse_json(text: str, label: str, command: list[str]) -> dict:
         )
         raise SystemExit(1)
     try:
-        return json.loads(text)
+        parsed = json.loads(text)
     except json.JSONDecodeError as exc:
         print(
             f"FAIL: {label} is not valid JSON ({exc.msg} at line {exc.lineno} "
@@ -105,6 +105,14 @@ def parse_json(text: str, label: str, command: list[str]) -> dict:
         )
         print(f"output_head={text[:200]!r}", file=sys.stderr)
         raise SystemExit(1)
+    if not isinstance(parsed, dict):
+        print(
+            f"FAIL: {label} expected JSON object, got {type(parsed).__name__}: "
+            f"{' '.join(command)}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    return parsed
 
 
 def collect_normal(

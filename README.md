@@ -44,6 +44,7 @@
 ├── js/dsh-dao-memory-napi/            # DSH 插件包（N-API 存储 Provider + 官方 DAO Cordis 包；memory/agent 变体；脚本/测试/README）
 ├── scripts/
 │   ├── check-deps.py                  # 依赖预算与 rust-version 检查
+│   ├── test-check-deps.py             # check-deps UTF-8 解码与 JSON 类型回归测试
 │   ├── check-license-policy.py        # SPDX 白名单/copyleft 拒绝族/全特性全量包表达式校验
 │   ├── check-spdx-headers.py          # 源文件 SPDX/版权头存在性动态门禁
 │   ├── check-unsafe.sh                # forbid(unsafe_code) 与 unsafe token 检查
@@ -101,6 +102,7 @@ cargo test --workspace --locked
 cargo check --workspace --all-targets --all-features --locked
 cargo test --workspace --all-features --locked
 python3 scripts/check-deps.py
+python3 scripts/test-check-deps.py
 bash scripts/check-unsafe.sh
 python3 scripts/check-spdx-headers.py
 python3 scripts/check-license-policy.py

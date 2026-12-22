@@ -53,6 +53,9 @@ jobs:
       - name: Dependency budget
         run: python scripts/check-deps.py
 
+      - name: Check-deps encoding regression test
+        run: python scripts/test-check-deps.py
+
       - name: Unsafe policy
         run: bash scripts/check-unsafe.sh
 
@@ -128,6 +131,9 @@ jobs:
 
       - name: Dependency budget
         run: python scripts/check-deps.py
+
+      - name: Check-deps encoding regression test
+        run: python scripts/test-check-deps.py
 
       - name: Unsafe policy
         shell: bash
