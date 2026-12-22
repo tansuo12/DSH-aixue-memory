@@ -193,8 +193,10 @@ cargo audit
 ```
 
 - `scripts/test-check-deps.py` 回归验证 Windows UTF-8 解码路径：`cargo metadata` 输出含
-  UTF-8 字节 `0x8d` 时，cp1252 默认解码会抛 `UnicodeDecodeError`，修复后的 `run()` 显式按
-  UTF-8 解码并通过 `parse_json()` 校验 JSON 对象类型。
+  UTF-8 字节 `0x8d` 时，Windows 默认 cp1252 解码在读线程抛 `UnicodeDecodeError`，旧
+  `check_output` 路径返回 `None` 并在 `json.loads(None)` 处报 `TypeError`（POSIX 上直接抛
+  `UnicodeDecodeError`）；修复后的 `run()` 先取 bytes 再显式按 UTF-8 解码，失败时报标签、
+  命令与解码错误，并通过 `parse_json()` 校验 JSON 对象类型。
 - 许可证白名单仍为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、
   `Unicode-3.0`；拒绝 copyleft；`pending_user_confirmation=true` 保持不变，**不构成法律批准**，
   白名单/拒绝族仍需用户最终确认（见 `docs/rust-rewrite/license-provenance.md`）。

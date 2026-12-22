@@ -4,9 +4,11 @@
 """Regression tests for scripts/check-deps.py output decoding and JSON parsing.
 
 Covers the Windows CI failure where cargo metadata emits UTF-8 containing byte
-0x8d: decoding with the Windows default cp1252 codec raises UnicodeDecodeError
-inside subprocess output reading, while the fixed runner explicitly decodes
-UTF-8 and returns the complete text.
+0x8d: on Windows the default cp1252 decode raises UnicodeDecodeError in the
+subprocess reader thread (old check_output returned None and json.loads(None)
+raised TypeError); on POSIX it raises UnicodeDecodeError directly. The fixed
+runner captures bytes and decodes UTF-8 explicitly, reporting label, command
+and decode error on failure.
 """
 
 from __future__ import annotations
@@ -58,7 +60,7 @@ class CheckDepsDecodingTest(unittest.TestCase):
                 stderr=subprocess.PIPE,
             )
 
-        output = self.module.run(command)
+        output = self.module.run(command, "utf8 payload")
         self.assertEqual(output, UTF8_PAYLOAD)
         parsed = self.module.parse_json(
             output,
@@ -66,6 +68,21 @@ class CheckDepsDecodingTest(unittest.TestCase):
             command,
         )
         self.assertEqual(parsed, json.loads(UTF8_PAYLOAD))
+
+    def test_run_rejects_invalid_utf8_with_diagnostic(self) -> None:
+        command = [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.buffer.write(b'\\xff')",
+        ]
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+            self.module.run(command, "bad payload")
+        self.assertEqual(ctx.exception.code, 1)
+        message = stderr.getvalue()
+        self.assertIn("FAIL: bad payload stdout is not valid UTF-8", message)
+        self.assertIn("can't decode byte 0xff", message)
+        self.assertIn(" ".join(command), message)
 
     def test_parse_json_rejects_non_object_with_diagnostic(self) -> None:
         cases = (("[]", "list"), ("null", "NoneType"), ("1", "int"))
