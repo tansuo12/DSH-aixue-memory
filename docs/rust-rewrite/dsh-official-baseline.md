@@ -1,6 +1,14 @@
 # DSH 官方对照基线与历史非官方 TS 包快照边界
 
 > 适用时点：2026-12-20（Asia/Shanghai）。本文是 G18-15 术语口径与后续排期参照面的权威说明；与旧报告/旧规则冲突时以本文与 2026-12-20 追加裁定为准。
+>
+> **2026-12-21 补充（不修改历史快照事实）**：官方公开基线（`9e7a095` / `dsh-v0.3.0-rc.4`）在 2026-12-20
+> 快照时点无一等 memory/vector TS 包，这一结论仍作为历史事实保留。2026-12-21 本地 DSH 源码树
+> `<DSH_REPO>/packages/experimental`（本机为 `D:/deepseek/packages/experimental`）包含 5 个官方实验 DAO 包
+> `@deepseek-ai/dsh-dao-memory`、`dsh-dao-memory-cold`、`dsh-dao-memory-store`、`dsh-dao-substrate`、
+> `dsh-client-ui-dao-memory`（版本 `0.3.0-rc.2`，MIT）；DSH N-API 插件在打包时以 `bundledDependencies`
+> 内嵌这 5 个包、不从 npm 拉取，因此不依赖官方公开基线新增包；当前接入实现与边界见
+> `napi-integration.md` 与 `build-and-release.md`。
 
 ## 1. 官方仓库坐标与固定快照
 

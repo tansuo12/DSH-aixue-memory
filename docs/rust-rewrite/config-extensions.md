@@ -1,5 +1,9 @@
 # DSH-DAO Rust 配置体系、版本迁移与个性化扩展（T-I16）
 
+> **边界更新（2026-12-21）**：本文 T-I16 交付时点的“不引入 N-API”约束仅描述当时记忆核心/配置层的范围；
+> 2026-12-21 按用户指令新增独立的 N-API 适配层 `crates/adapters/dao-napi`（不改配置模型与核心同步设计）。
+> 当前集成方式见 `napi-integration.md` 与 `build-and-release.md`。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I16 — 配置体系、版本迁移与 persona/skill 个性化扩展 |

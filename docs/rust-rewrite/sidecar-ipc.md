@@ -1,5 +1,9 @@
 # T-I17 — sidecar 运行时与 IPC 协议
 
+> **边界更新（2026-12-21）**：本文 T-I17 交付时点的“未引入 N-API/不引入 N-API”约束仅描述当时范围；
+> 2026-12-21 新增独立 N-API 适配层 `crates/adapters/dao-napi` 作为 DSH 主路径，sidecar/独立形态保留。
+> 见 `napi-integration.md` 与 `build-and-release.md`。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I17 sidecar JSON-RPC 协议与可执行体（责任角色：后端） |

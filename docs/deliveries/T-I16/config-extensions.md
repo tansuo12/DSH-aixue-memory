@@ -1,6 +1,6 @@
 # DSH-DAO Rust 配置体系、版本迁移与个性化扩展（T-I16）
 
-> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I16 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/config-extensions.md`。文中“待登记清单/待登记表”等为交付时点状态：2026-12-20 已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2，当前权威见 `docs/rust-rewrite/config-extensions.md`。 【外部历史】
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I16 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/config-extensions.md`。文中“待登记清单/待登记表”等为交付时点状态：2026-12-20 已登记于 `docs/deliveries/T-C01/contract-baseline.md` §6.6.2，当前权威见 `docs/rust-rewrite/config-extensions.md`。2026-12-21 用户指令引入 N-API 原生适配层（`crates/adapters/dao-napi`），T-I16 “不引入 N-API”的历史边界随之在集成层被取代，配置模型本身未变；见 `docs/rust-rewrite/napi-integration.md`。 【外部历史】
 
 | 项 | 值 |
 |---|---|

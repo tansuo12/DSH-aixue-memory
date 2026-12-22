@@ -1,5 +1,10 @@
 # T-I23 — 向量与别名向量 + embedding 抽象与语义唤醒
 
+> **边界更新（2026-12-21）**：本文 T-I23 交付时点的“不引入 N-API”约束仅描述当时范围；
+> 2026-12-21 新增独立 N-API 适配层 `crates/adapters/dao-napi`，并在 `build-native.mjs` 默认启用
+> `embedding` feature 供 N-API/standalone/sidecar 使用本地 OpenAI-compatible HTTP 端点。
+> 详见 `napi-integration.md` 与 `build-and-release.md`。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I23 向量与别名向量 + embedding 抽象与语义唤醒（责任角色：后端） |

@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {
+      "name": "dismiss onboarding dialogs",
+      "ok": true,
+      "detail": "remaining dialogs=0"
+    },
+    {
+      "name": "open memory manager via sidebar button",
+      "ok": true,
+      "detail": "dialog visible"
+    },
+    {
+      "name": "candidate tab lists seeded Rust candidate",
+      "ok": true,
+      "detail": "DAO 记忆管理 记忆 0 候选 1 标签 0 遗忘 0 P2 0 全选 已选 0 项 批量确认 批量驳回 final-lamp.material 观察 · inferred the final demo lamp is brass user said 来源 session:demo#2 观察于 2026/12/21 21:39:21 确认 驳回 唤醒 0 次 · 语义回退率 0.00 · 嵌入调用 0 次"
+    },
+    {
+      "name": "confirm candidate by clicking row confirm",
+      "ok": true,
+      "detail": "DAO 记忆管理 记忆 1 候选 0 标签 0 遗忘 0 P2 0 已保存 全选 已选 0 项 批量确认 批量驳回 没有待确认的候选 唤醒 0 次 · 语义回退率 0.00 · 嵌入调用 0 次"
+    },
+    {
+      "name": "confirmed memory becomes active in memories tab and searchable",
+      "ok": true,
+      "detail": "DAO 记忆管理 记忆 1 候选 0 标签 0 遗忘 0 P2 0 全部标签 新建记忆 补齐别名 全选 已选 0 项 删除所选 final-lamp.material 观察 · inferred the final demo lamp is brass 观察于 2026/12/21 21:39:21 别名 编辑 删除 唤醒 0 次 · 语义回退率 0.00 · 嵌入调用 0 次"
+    }
+  ],
+  "errors": [],
+  "url": "redacted",
+  "ok": true
+}

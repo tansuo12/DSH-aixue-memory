@@ -1,5 +1,10 @@
 # DSH-DAO Rust 重写 — 后端契约基线清单（T-C01）
 
+> **历史快照说明（2026-12-21 补充）**：本文件是 2026-12-20 契约冻结时点的基线记录，保留原文。
+> 2026-12-21 的 MCP 实现修复（工具声明不再输出 `outputSchema`；`tools/call` 参数由 `callsOf`
+> 投影改为校验后全量透传）与 N-API 主路径接入以 `docs/rust-rewrite/mcp-tools.md` 与
+> `docs/rust-rewrite/napi-integration.md` 为准；文中的 `callsOf` 投影与 MCP §3.2 细节为历史基线描述。
+
 - 任务：T-C01 后端契约基线清单（契约冻结，责任角色：后端）
 - 日期：2026-12-20
 - 状态：契约文字基线；本文件不构成独立验证结论，独立验证由 T-V01 执行

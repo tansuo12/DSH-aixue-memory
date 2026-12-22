@@ -272,3 +272,41 @@ bash scripts/verify.sh
 - 主补丁现在仅新增 5 个文件：`NOTICE`、`licenses/DSH-MIT.txt`、`licenses/DSH-BSD-3-Clause.txt`、`docs/rust-rewrite/license-provenance.md`、`scripts/check-license-registry.py`；不改 T-L03 / T-I12 / T-I16 任何既有文件。
 - 主补丁在当前最终链上 `git apply --check` / `git apply` 与逆序 `-R --check` 均退出 0；补充补丁已按当前链重卷（仅覆盖仍缺头的 4 个 manifest），叠加后同样通过。
 - 头归属：T-L03 v4 负责提供、一次性补齐与动态门禁（头部扫描范围、计数与结论以 T-L03 `check-spdx-headers.py` 输出为准）；T-L01 registry 只负责登记、provenance 分类与派生声明核验，不维护第二套头计数；manifest 由补充补丁负责。原始输出见 `evidence/full-chain-apply.log`、`evidence/full-chain-reverse.log`、`evidence/check-spdx-headers.log`、`evidence/verification-summary.log`。 【外部历史】
+
+---
+
+## 11. N-API 依赖 provenance 补充（2026-12-21）
+
+> 本节仅追加 2026-12-21 引入 `dao-napi` 后的依赖来源事实；不修改 T-L01 历史登记与统计口径。
+> 许可证策略仍保持 `pending_user_confirmation=true`，白名单/拒绝族待用户最终确认，不构成法律批准。
+
+2026-12-21 按用户指令引入 N-API（`crates/adapters/dao-napi`），`cargo metadata --locked
+--all-features --offline` 与 `python scripts/check-license-policy.py` 的当前结果：
+
+- 外部包：87 个（T-L01 历史为 68 个）；`gathered_crates=66`；workspace 成员 10 个，
+  外部依赖 77 个；依赖预算 80（tier1 35/80、tier2 77/80、tier3 35/80）；
+  `all_package_licenses_allowed=OK (87 packages)`，target graph Linux x64 / Windows x64 均 OK。
+- N-API 直接依赖：
+
+| crate | 版本 | 许可 | 用途 |
+|---|---|---|---|
+| `napi` | 2.16.17 | MIT | N-API 绑定（`dao-napi`） |
+| `napi-derive` | 2.16.13 | MIT | JS 导出宏 |
+| `napi-build` | 2.2.1 | MIT | `build.rs` 链接配置（`napi-derive-backend` 1.0.75 MIT、`napi-sys` 2.4.0 MIT） |
+
+- 相关新增传递依赖（均命中白名单）示例：`convert_case` 0.6.0 MIT、`libloading` 0.8.9 ISC、
+  `semver` 1.0.28 MIT OR Apache-2.0、`syn` 2.0.119/3.0.10 MIT OR Apache-2.0、`proc-macro2`
+  1.0.107 MIT OR Apache-2.0、`quote` 1.0.47 MIT OR Apache-2.0、`regex` 1.13.2 MIT OR
+  Apache-2.0、`regex-automata` 0.4.19 MIT OR Apache-2.0、`regex-syntax` 0.8.12 MIT OR
+  Apache-2.0、`aho-corasick` 1.1.5 Unlicense OR MIT、`memchr` 2.8.4 Unlicense OR MIT、
+  `bitflags` 2.13.2 MIT OR Apache-2.0、`cfg-if` 1.0.5 MIT OR Apache-2.0、`unicode-ident`
+  1.0.27 (MIT OR Apache-2.0) AND Unicode-3.0、`unicode-segmentation` 1.13.3 MIT OR
+  Apache-2.0、`windows-sys` 0.61.2/0.52.0 MIT OR Apache-2.0。
+- 2026-12-21 门禁复核：`check-license-policy.py` PASS（87 packages / gathered 66 / 预算内）；
+  `test-license-policy.sh` PASS（正对照 + GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL 负样例拒绝）；
+  `cargo deny --all-features --log-level info check licenses bans sources` PASS（0 errors/warnings）。
+  advisories/audit 的本机镜像证据见 `napi-integration.md` §5.1；不声称使用官方在线 advisory-db。
+- 随 N-API 打包的 5 个官方实验包（`@deepseek-ai/dsh-dao-memory`、`dsh-dao-memory-cold`、
+  `dsh-dao-memory-store`、`dsh-dao-substrate`、`dsh-client-ui-dao-memory`，版本
+  `0.3.0-rc.2`）均为 `MIT`；仅作为 tarball 的 `bundledDependencies` 内嵌，不新增 npm 拉取依赖，
+  也不改变本仓库 MIT 许可。

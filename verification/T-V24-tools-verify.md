@@ -1,5 +1,10 @@
 # T-V24 独立验证报告 — T-I24 12 个模型工具注册与处理器
 
+> **历史快照声明（2026-12-21 补充）**：本报告是 2026-12-20 对 T-I24 交付时点的独立验证记录，
+> 保留原文。文中涉及 `outputSchema` 的断言记录的是当时实现；2026-12-21 已从
+> `ToolSpec::to_json()` 移除 `outputSchema: {"type":"string"}`（MCP 客户端要求其为 object），
+> 当前 MCP 工具声明与验证以 `docs/rust-rewrite/mcp-tools.md` 为准。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-V24 独立验证 12 个模型工具（责任角色：`dsh-test-engineer`；独立于实现者） |

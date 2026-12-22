@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   linux-x64:
-    # 仅 Linux x64 纳入 CI；Windows x64 不纳入 CI，待用户本地实测（见 docs/rust-rewrite/workspace-skeleton.md）。
+    # Linux x64: full Rust default/all-features checks + full compliance/audit gates,
+    # plus the N-API addon build and core JS tests. Private-DSH integration tests
+    # and Playwright E2E are excluded (they need DSH official packages / a DSH checkout).
     name: linux-x64
     runs-on: ubuntu-latest
     steps:
@@ -18,32 +20,58 @@ jobs:
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.100.1 --profile minimal
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+
       - name: Show toolchain
         run: |
           rustc --version
           cargo --version
           rustup show active-toolchain
+          python --version
+          node --version
 
-      - name: cargo check
+      - name: cargo check (default)
         run: cargo check --workspace --all-targets --locked
 
-      - name: cargo test
+      - name: cargo test (default)
         run: cargo test --workspace --locked
 
+      - name: cargo check (all features)
+        run: cargo check --workspace --all-targets --all-features --locked
+
+      - name: cargo test (all features)
+        run: cargo test --workspace --all-features --locked
+
       - name: Dependency budget
-        run: python3 scripts/check-deps.py
+        run: python scripts/check-deps.py
 
       - name: Unsafe policy
         run: bash scripts/check-unsafe.sh
 
       - name: SPDX header existence gate
-        run: python3 scripts/check-spdx-headers.py
+        run: python scripts/check-spdx-headers.py
+
+      - name: Build N-API addon (debug, embedding on)
+        working-directory: js/dsh-dao-memory-napi
+        run: node scripts/build-native.mjs --debug
+
+      - name: Core JS tests (explicit core files, 15 tests)
+        working-directory: js/dsh-dao-memory-napi
+        run: node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs
 
       - name: Install audit tools
         run: cargo install --locked cargo-deny@0.22.3 cargo-audit@0.23.0
 
       - name: License policy (SPDX whitelist + copyleft rejection config, all features)
-        run: python3 scripts/check-license-policy.py
+        run: python scripts/check-license-policy.py
 
       - name: License policy negative proof (copyleft rejected, MIT accepted, optional feature)
         run: bash scripts/test-license-policy.sh
@@ -53,3 +81,65 @@ jobs:
 
       - name: cargo-audit
         run: cargo audit
+
+  windows-x64:
+    # Windows x64: Rust default/all-features checks + tests, N-API build/core JS tests,
+    # and the dependency/unsafe/SPDX gates. audit/license-policy + cargo-deny run in
+    # the Linux job (same lockfile and deny.toml; keeps the Windows job fast).
+    name: windows-x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: rustup toolchain install 1.100.1 --profile minimal
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+
+      - name: Show toolchain
+        shell: bash
+        run: |
+          rustc --version
+          cargo --version
+          rustup show active-toolchain
+          python --version
+          node --version
+
+      - name: cargo check (default)
+        run: cargo check --workspace --all-targets --locked
+
+      - name: cargo test (default)
+        run: cargo test --workspace --locked
+
+      - name: cargo check (all features)
+        run: cargo check --workspace --all-targets --all-features --locked
+
+      - name: cargo test (all features)
+        run: cargo test --workspace --all-features --locked
+
+      - name: Dependency budget
+        run: python scripts/check-deps.py
+
+      - name: Unsafe policy
+        shell: bash
+        run: bash scripts/check-unsafe.sh
+
+      - name: SPDX header existence gate
+        run: python scripts/check-spdx-headers.py
+
+      - name: Build N-API addon (debug, embedding on)
+        working-directory: js/dsh-dao-memory-napi
+        run: node scripts/build-native.mjs --debug
+
+      - name: Core JS tests (explicit core files, 15 tests)
+        working-directory: js/dsh-dao-memory-napi
+        run: node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs

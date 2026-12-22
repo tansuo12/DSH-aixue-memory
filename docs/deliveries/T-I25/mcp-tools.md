@@ -1,6 +1,6 @@
 # T-I25 — MCP 六工具服务（stdio / 固定 scope / 共享 tooling）
 
-> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I25 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/mcp-tools.md`。基线链当前指针与现行术语以 `docs/rust-rewrite/mcp-tools.md` 为准。 【外部历史】
+> **历史快照声明（2026-12-20 T-G18G 复核修复）**：本文件为 T-I25 交付时点历史快照，不再维护；当前权威文档见 `docs/rust-rewrite/mcp-tools.md`。基线链当前指针与现行术语以 `docs/rust-rewrite/mcp-tools.md` 为准。2026-12-21 后续修复（`ToolSpec` 不再输出 `outputSchema`、`tools/call` 参数校验后全量透传替代 `callsOf` 投影、真实 MCP 客户端与 Windows x64 实测）同样以当前权威文档为准。 【外部历史】
 
 | 项 | 值 |
 |---|---|
