@@ -1,5 +1,10 @@
 # T-I18 — 独立形态装配（CLI / 严格配置 / MCP 集成 / 本地 RPC）
 
+> **边界更新（2026-12-21）**：T-I18 交付时 MCP 为六工具/legacy 协议；后续 T-I25 已升级为
+> 现代 `2026-07-28` + legacy 协商，并默认投影共享注册表 12 工具（`p2Enabled`/
+> `p2ExpansionTools` 可关闭为 7 工具）。本文 §0/§1/§8 中的“六工具”“6 工具”为当时验收记录；
+> 当前行为与配置见 `mcp-tools.md` 与 `config-extensions.md`。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I18 独立形态装配（CLI/严格配置/MCP 集成/本地 RPC）（责任角色：后端 `dsh-backend`） |
@@ -29,7 +34,7 @@
 | 卡内验收项 | 落地与自检证据（原始日志见交付 `evidence/`） 【外部历史】 |
 |---|---|
 | 1. CLI 子命令与退出码/stdout/stderr 契约有测试；MCP 命令 stdout 仅协议帧；配置校验失败定位字段且无 JS/YAML 求值 | `crates/bins/dao-standalone/tests/cli.rs`（4 组）：`--help`/无参数/未知命令退出码；`config validate` 输出 JSON 与字段路径错误；`mcp` 子命令 stdout 逐行协议帧、stderr 干净/前缀固定；严格 JSON 拒绝注释/尾逗号（`tests/assembly.rs::config_strict_json_v0_migration_and_field_locating`）；`str::json` 仅 `serde_json`，零 JS/YAML 引擎 |
-| 2. MCP 集成复用 T-I25，不复制第二套工具逻辑；通过 T-I25 契约与 `dao-memory-mcp` 3 spec 行为对照 | `dao-mcp` 与 `dao-standalone mcp` 均调用同一 `assembly::load_and_assemble_with` 与 T-I25 `MemoryMcpServer`；`tests/mcp_e2e.rs` 与 `tests/assembly.rs` 验证 initialize/tools list(6)/tools call/scope 参数拒绝/remember 仅候选/forget 仅撤回本连接候选；冷索引仅 memory；T-I25 既有 29 测试继续通过（二进制测试改为提供严格配置与显式路径） |
+| 2. MCP 集成复用 T-I25，不复制第二套工具逻辑；通过 T-I25 契约与 `dao-memory-mcp` 3 spec 行为对照 | `dao-mcp` 与 `dao-standalone mcp` 均调用同一 `assembly::load_and_assemble_with` 与 T-I25 `MemoryMcpServer`；`tests/mcp_e2e.rs` 与 `tests/assembly.rs` 验证 initialize/tools list(当前为 12，交付时为 6)/tools call/scope 参数拒绝/remember 仅候选/forget 仅撤回本连接候选；冷索引仅 memory；T-I25 既有 29 测试继续通过（二进制测试改为提供严格配置与显式路径）；当前另有现代协议与 P2 12 工具测试见 `mcp-tools.md` §7 |
 | 3. migrate/verify/rollback 命令调用 T-I13 能力并遵循 dry-run 默认、备份/回滚；本地 RPC 与 T-I17 协议版本一致 | `dao-standalone` 直接依赖工作区 `dao-core::migration` 公开库接口（`src/migration.rs` 仅做参数/输出适配，不复制迁移逻辑、不 spawn 子进程、不新增接口）；`tests/cli.rs::migration_commands_delegate_to_t_i13_real_surface` 在真实新库上执行 migrate dry-run/confirm/verify/status/export/rollback/版本拒绝；`serve` 复用 `SidecarService::from_parts` 与 `dao-ipc-protocol::PROTOCOL_VERSION`，测试断言 `initialize` 返回 `dsh-dao-sidecar` / `1.0` |
 | 4. 依赖/unsafe/密钥检查通过；补丁干净可应用+手工步骤；独立验证 T-V18 通过 | `evidence/deps*.log`（tier2 60/60 未变、direct 3/5）、`unsafe.log`（8/8 forbid、0 token）、`spdx.log`（186/186）、`license-policy.log`、`cargo-deny.log`、`cargo-audit.log`；正向/反向 `git apply --check/--apply` 见 `clean-apply.log`；手工步骤见 §10；**T-V18 由测试角色另行执行，本文档不宣称已通过** 【外部历史】 |
 
@@ -80,7 +85,7 @@
    ┌─────────────┐        ┌────────────────┐      ┌──────────────────┐
    │ dao-mcp     │        │ dao-standalone │      │ dao-standalone    │
    │ MCP stdio   │        │ mcp (T-I25)    │      │ serve (本地 RPC)  │
-   │ 6 工具投影  │        │ stdout 仅协议帧│      │ T-I17 协议/传输   │
+   │ 12 工具投影 │        │ stdout 仅协议帧│      │ T-I17 协议/传输   │
    └─────────────┘        └────────────────┘      │ SidecarService    │
                                                   │ from_parts       │
                                                   └──────────────────┘
@@ -216,7 +221,7 @@
 | 测试文件 | 用例数 | 覆盖 |
 |---|---:|---|
 | `crates/core/dao-memory/tests/assembly.rs` | 6 默认 + 1 `embedding` feature | 真实组件装配与开关默认；真实 `ColdService` reconcile/搜索/重启持久化；P2 组合（含 MCP p2+tools=false 显式拒绝 F-02）；wakeSemantic/embedding feature-off 与凭据依赖错误；feature-on 本地 HTTP 真实 embedding + vector/alias 持久；路径冲突/缺失/损坏/权限/单写者；严格 JSON/v0 迁移/字段定位/凭据/无 JS |
-| `crates/core/dao-memory/tests/mcp_e2e.rs` | 1 | `dao-mcp` 二进制真实配置→账本→冷索引→六工具→remember/forget 候选语义→stdio 纯净→账本 ingest 落盘 |
+| `crates/core/dao-memory/tests/mcp_e2e.rs` | 1 | `dao-mcp` 二进制真实配置→账本→冷索引→12 工具→remember/forget 候选语义→stdio 纯净→账本 ingest 落盘 |
 | `crates/bins/dao-standalone/tests/cli.rs` | 5 | CLI 用法/退出码/config validate/self-check（initialize vs existing vs corrupt/冲突/缺失/权限/父目录可写性/embedding feature/依赖校验）；`mcp` 子命令真实全链与失败路径；`migrate/verify/status/export/rollback` 库委托；`serve` 协议版本/工具/冷搜索/单实例锁/单写者/重启；T-V18 F-01～F-05 回归（p2 禁用损坏状态、MCP p2+tools 冲突、只读目录、冷库权限 kind、serve 配置失败不残留 lock） |
 | 既有 T-I25 测试调整 | 3 个二进制用例 | 保留断言并改为提供严格 JSON 配置与显式 ledger/cold/vector 路径（由“默认内存”切换为 T-I18 显式路径契约） |
 

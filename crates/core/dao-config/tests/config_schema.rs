@@ -6,9 +6,7 @@ use dao_config::plugins::{
     DAO_MEMORY_NESTED, DAO_MEMORY_STORE_FIELDS, DAO_SUBSTRATE_FIELDS, DAO_TIER_B_PREVIEW_FIELDS,
     EMBEDDING_FIELDS,
 };
-use dao_config::{
-    ConfigErrorCode, MemoryScope, load_config_str, parse_strict_json,
-};
+use dao_config::{ConfigErrorCode, MemoryScope, load_config_str, parse_strict_json};
 use serde_json::{Value, json};
 
 fn fixture(relative: &str) -> String {
@@ -32,7 +30,11 @@ fn schema_field_counts_match_contract_baseline() {
     assert_eq!(DAO_MEMORY_COLD_FIELDS.len(), 6);
     assert_eq!(DAO_SUBSTRATE_FIELDS.len(), 7);
     assert_eq!(CLIENT_UI_DAO_MEMORY_FIELDS.len(), 4);
-    assert_eq!(DAO_MEMORY_MCP_FIELDS.len(), 4, "2 scalar + scope + embedding");
+    assert_eq!(
+        DAO_MEMORY_MCP_FIELDS.len(),
+        6,
+        "4 scalar + p2Enabled/p2ExpansionTools; scope + embedding nested"
+    );
     assert!(DAO_TIER_B_PREVIEW_FIELDS.is_empty());
 }
 
@@ -51,9 +53,18 @@ fn dao_memory_defaults_match_contract_fixture() {
     assert_eq!(plugin.get_f64("coldRecallMinScore"), Some(0.35));
     assert_eq!(plugin.get_bool("toolsEnabled"), Some(false));
     assert_eq!(plugin.get_str("strategy"), Some("balanced"));
-    assert!(plugin.get("modelProvider").is_none(), "no default for modelProvider");
-    assert!(plugin.get("scope").is_none(), "scope stays undefined when absent");
-    assert!(plugin.get("embedding").is_none(), "raw embedding stays absent");
+    assert!(
+        plugin.get("modelProvider").is_none(),
+        "no default for modelProvider"
+    );
+    assert!(
+        plugin.get("scope").is_none(),
+        "scope stays undefined when absent"
+    );
+    assert!(
+        plugin.get("embedding").is_none(),
+        "raw embedding stays absent"
+    );
 }
 
 #[test]
@@ -99,11 +110,17 @@ fn other_plugins_defaults_match_contract() {
     assert_eq!(ui.get_i64("reviewAlertThreshold"), Some(5));
 
     let mcp = loaded.plugin("dao-memory-mcp").unwrap();
-    assert_eq!(mcp.as_map().len(), 5, "scope + 4 defaults; embedding stays absent");
+    assert_eq!(
+        mcp.as_map().len(),
+        7,
+        "scope + 6 defaults; embedding stays absent"
+    );
     assert_eq!(mcp.get_i64("hotLimit"), Some(128));
     assert_eq!(mcp.get_i64("maxExpandedBytes"), Some(8192));
     assert_eq!(mcp.get_str("vectorIndexPath"), Some(""));
     assert_eq!(mcp.get_str("queryInstruction"), Some(""));
+    assert_eq!(mcp.get_bool("p2Enabled"), Some(true));
+    assert_eq!(mcp.get_bool("p2ExpansionTools"), Some(true));
     assert_eq!(
         mcp.scope(),
         Some(MemoryScope {
@@ -113,7 +130,13 @@ fn other_plugins_defaults_match_contract() {
         })
     );
 
-    assert!(loaded.plugin("dao-tier-b-preview").unwrap().as_map().is_empty());
+    assert!(
+        loaded
+            .plugin("dao-tier-b-preview")
+            .unwrap()
+            .as_map()
+            .is_empty()
+    );
 }
 
 #[test]
@@ -283,7 +306,10 @@ fn tools_enabled_requires_scope_but_plain_default_does_not() {
         }}
     }));
     assert_eq!(
-        loaded.plugin("dao-memory").unwrap().get_bool("toolsEnabled"),
+        loaded
+            .plugin("dao-memory")
+            .unwrap()
+            .get_bool("toolsEnabled"),
         Some(true)
     );
 }
@@ -357,9 +383,16 @@ fn multiple_field_errors_are_collected() {
         "configVersion": 1,
         "plugins": {"dao-memory": {"topK": 0, "coldRecallTrigger": "bad", "unknown": 1}}
     }));
-    assert!(error.issues.len() >= 3, "expected aggregated issues, got {error}");
+    assert!(
+        error.issues.len() >= 3,
+        "expected aggregated issues, got {error}"
+    );
     assert!(error.paths().contains(&"plugins.dao-memory.topK"));
-    assert!(error.paths().contains(&"plugins.dao-memory.coldRecallTrigger"));
+    assert!(
+        error
+            .paths()
+            .contains(&"plugins.dao-memory.coldRecallTrigger")
+    );
     assert!(error.paths().contains(&"plugins.dao-memory.unknown"));
 }
 
@@ -381,7 +414,10 @@ fn optional_model_route_fields_and_embedding_field_names() {
     assert_eq!(memory.get_str("modelModel"), Some("m-base"));
     assert_eq!(memory.get_str("extractionProvider"), Some("p-extract"));
     assert_eq!(memory.get_str("extractionModel"), Some("m-extract"));
-    assert_eq!(memory.get_str("consolidationProvider"), Some("p-consolidate"));
+    assert_eq!(
+        memory.get_str("consolidationProvider"),
+        Some("p-consolidate")
+    );
     assert_eq!(memory.get_str("consolidationModel"), Some("m-consolidate"));
 
     let mut names: Vec<&str> = EMBEDDING_FIELDS.iter().map(|field| field.name).collect();
@@ -425,8 +461,16 @@ fn fixture_v1_loads_with_alias_and_values() {
     );
 
     let memory = loaded.plugin("dao-memory").unwrap();
-    assert_eq!(memory.get_i64("topK"), Some(9), "explicit field wins over preset");
-    assert_eq!(memory.get_i64("hotLimit"), Some(256), "performance preset applied");
+    assert_eq!(
+        memory.get_i64("topK"),
+        Some(9),
+        "explicit field wins over preset"
+    );
+    assert_eq!(
+        memory.get_i64("hotLimit"),
+        Some(256),
+        "performance preset applied"
+    );
     assert_eq!(memory.get_bool("toolsEnabled"), Some(true));
     assert_eq!(
         memory.scope(),

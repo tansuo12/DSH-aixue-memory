@@ -179,7 +179,7 @@ fn dao_mcp_binary_runs_real_config_ledger_cold_chain_and_stdio_contract() {
 
     send(&mut stdin, json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}));
     let list = receive(&mut reader);
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 6);
+    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
 
     send(&mut stdin, json!({
         "jsonrpc": "2.0",

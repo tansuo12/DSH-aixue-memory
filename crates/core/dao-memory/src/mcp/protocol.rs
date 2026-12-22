@@ -3,9 +3,11 @@
 
 //! MCP JSON-RPC protocol projection over the shared T-I24 tool specs.
 //!
-//! 本模块不另立工具事实：`tools/list` 直接使用 `MemoryToolRegistry` 中的共享
-//! `ToolSpec::to_json()`；参数校验与 `callsOf` 投影差异对照
-//! `dao-memory-mcp/src/server.ts` 与 `contract-baseline.md` §3.2/§10.1。
+//! 本模块支持 MCP 现代协议 `2026-07-28`（逐请求 `_meta` 信封、`server/discover`、
+//! `resultType`、缓存字段）与 legacy `initialize` 握手；工具定义不另立事实：
+//! `tools/list` 直接使用 `MemoryToolRegistry` 暴露的共享 `ToolSpec::to_json()`，
+//! 参数校验与 `callsOf` 投影差异对照 `dao-memory-mcp/src/server.ts` 与
+//! `contract-baseline.md` §3.2/§10.1。
 
 use serde_json::{Map, Value, json};
 
@@ -25,24 +27,51 @@ pub const JSONRPC_INVALID_PARAMS: i64 = -32602;
 pub const JSONRPC_INTERNAL_ERROR: i64 = -32603;
 /// Implementation-defined JSON-RPC error for requests before `initialize`.
 pub const JSONRPC_SERVER_NOT_INITIALIZED: i64 = -32002;
+/// MCP error code for an unsupported claimed protocol version.
+pub const JSONRPC_UNSUPPORTED_PROTOCOL_VERSION: i64 = -32022;
 
-/// Protocol versions this server accepts, newest first.
-pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 3] =
-    ["2025-06-18", "2025-03-26", "2024-11-05"];
-/// Version returned when the client proposes an unknown version.
+/// Modern MCP protocol revision served in addition to legacy handshake versions.
+pub const MODERN_PROTOCOL_VERSION: &str = "2026-07-28";
+/// Modern protocol versions this server accepts, newest first.
+pub const MODERN_PROTOCOL_VERSIONS: [&str; 1] = [MODERN_PROTOCOL_VERSION];
+
+/// Legacy protocol versions negotiated through `initialize`, newest first.
+pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
+/// Version returned when the client proposes an unknown legacy version.
 pub const LATEST_PROTOCOL_VERSION: &str = SUPPORTED_PROTOCOL_VERSIONS[0];
 
-/// MCP tool surface: the six shared core tools (no trace, no P2).
-pub const MCP_TOOL_NAMES: [&str; 6] = [
+/// Reserved `_meta` envelope keys for modern protocol `2026-07-28`.
+pub const PROTOCOL_VERSION_META_KEY: &str = "io.modelcontextprotocol/protocolVersion";
+/// Client implementation info `_meta` key.
+pub const CLIENT_INFO_META_KEY: &str = "io.modelcontextprotocol/clientInfo";
+/// Client capabilities `_meta` key (required on every modern request).
+pub const CLIENT_CAPABILITIES_META_KEY: &str = "io.modelcontextprotocol/clientCapabilities";
+/// Server implementation info `_meta` key stamped on every modern result.
+pub const SERVER_INFO_META_KEY: &str = "io.modelcontextprotocol/serverInfo";
+/// Optional log-level opt-in `_meta` key.
+pub const LOG_LEVEL_META_KEY: &str = "io.modelcontextprotocol/logLevel";
+
+/// MCP tool surface: the complete shared 12-tool registry (core + trace + P2 expansions).
+///
+/// Exposure still follows the shared registry gates (`toolsEnabled`, scope and P2
+/// switches); `tools/list` lists only exposed specs while `tools/call` resolves any
+/// registered tool and reports the shared gate error for known-but-disabled tools.
+pub const MCP_TOOL_NAMES: [&str; 12] = [
     "dao_memory_search",
     "dao_memory_get",
     "dao_memory_object",
     "dao_memory_facets",
     "dao_memory_remember",
     "dao_memory_forget",
+    "dao_memory_trace",
+    "expand_summary",
+    "expand_evidence",
+    "expand_evidence_segment",
+    "expand_trajectory",
+    "expand_related",
 ];
 
-/// Whether a name belongs to the MCP six-tool projection.
+/// Whether a name belongs to the full shared MCP tool registry.
 pub fn is_mcp_tool(name: &str) -> bool {
     MCP_TOOL_NAMES.contains(&name)
 }
@@ -84,6 +113,251 @@ pub fn jsonrpc_error(id: Value, code: i64, message: impl Into<String>) -> Value 
     })
 }
 
+/// Build a JSON-RPC error envelope carrying structured `error.data`.
+pub fn jsonrpc_error_with_data(
+    id: Value,
+    code: i64,
+    message: impl Into<String>,
+    data: Value,
+) -> Value {
+    json!({
+        "jsonrpc": JSONRPC_VERSION,
+        "id": id,
+        "error": {
+            "code": code,
+            "message": message.into(),
+            "data": data,
+        },
+    })
+}
+
+/// One modern envelope validation issue (`key` is the offending key or path).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnvelopeIssue {
+    pub key: String,
+    pub problem: String,
+}
+
+/// How an inbound request's params classify under the modern `_meta` envelope.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EnvelopeClassification {
+    /// No `io.modelcontextprotocol/protocolVersion` claim: legacy handshake path.
+    LegacyNoClaim,
+    /// A valid modern envelope claiming a supported modern revision.
+    Modern,
+}
+
+/// Why a claimed modern envelope was rejected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EnvelopeClassificationError {
+    Invalid(EnvelopeIssue),
+    UnsupportedVersion { requested: String },
+}
+
+/// Validate `_meta` like the SDK `validateEnvelopeMeta`: missing required keys
+/// first, then schema/type issues.
+pub fn validate_envelope_meta(meta: &Map<String, Value>) -> Option<EnvelopeIssue> {
+    for key in [PROTOCOL_VERSION_META_KEY, CLIENT_CAPABILITIES_META_KEY] {
+        if !meta.contains_key(key) {
+            return Some(EnvelopeIssue {
+                key: key.to_owned(),
+                problem: "missing".to_owned(),
+            });
+        }
+    }
+    if !meta
+        .get(PROTOCOL_VERSION_META_KEY)
+        .is_some_and(Value::is_string)
+    {
+        return Some(EnvelopeIssue {
+            key: PROTOCOL_VERSION_META_KEY.to_owned(),
+            problem: "expected string".to_owned(),
+        });
+    }
+    if !meta
+        .get(CLIENT_CAPABILITIES_META_KEY)
+        .is_some_and(Value::is_object)
+    {
+        return Some(EnvelopeIssue {
+            key: CLIENT_CAPABILITIES_META_KEY.to_owned(),
+            problem: "expected object".to_owned(),
+        });
+    }
+    if let Some(token) = meta.get("progressToken")
+        && !(token.is_string() || token.is_number())
+    {
+        return Some(EnvelopeIssue {
+            key: "progressToken".to_owned(),
+            problem: "expected string or number".to_owned(),
+        });
+    }
+    if let Some(client_info) = meta.get(CLIENT_INFO_META_KEY) {
+        let Some(info) = client_info.as_object() else {
+            return Some(EnvelopeIssue {
+                key: "clientInfo".to_owned(),
+                problem: "expected object".to_owned(),
+            });
+        };
+        for field in ["name", "version"] {
+            match info.get(field) {
+                None => {
+                    return Some(EnvelopeIssue {
+                        key: format!("clientInfo.{field}"),
+                        problem: "missing".to_owned(),
+                    });
+                }
+                Some(value) if !value.is_string() => {
+                    return Some(EnvelopeIssue {
+                        key: format!("clientInfo.{field}"),
+                        problem: "expected string".to_owned(),
+                    });
+                }
+                Some(_) => {}
+            }
+        }
+    }
+    if let Some(level) = meta.get(LOG_LEVEL_META_KEY)
+        && !level.is_string()
+    {
+        return Some(EnvelopeIssue {
+            key: "logLevel".to_owned(),
+            problem: "expected string".to_owned(),
+        });
+    }
+    None
+}
+
+/// Classify inbound params by presence and validity of the modern envelope claim.
+///
+/// Malformed claims are errors and never classify as modern; params without a
+/// `io.modelcontextprotocol/protocolVersion` key are legacy no-claim requests.
+pub fn classify_modern_envelope(
+    params: Option<&Value>,
+) -> Result<EnvelopeClassification, EnvelopeClassificationError> {
+    let Some(meta) = params
+        .and_then(Value::as_object)
+        .and_then(|params| params.get("_meta"))
+        .and_then(Value::as_object)
+    else {
+        return Ok(EnvelopeClassification::LegacyNoClaim);
+    };
+    if !meta.contains_key(PROTOCOL_VERSION_META_KEY) {
+        return Ok(EnvelopeClassification::LegacyNoClaim);
+    }
+    if let Some(issue) = validate_envelope_meta(meta) {
+        return Err(EnvelopeClassificationError::Invalid(issue));
+    }
+    let requested = meta
+        .get(PROTOCOL_VERSION_META_KEY)
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if !MODERN_PROTOCOL_VERSIONS.contains(&requested) {
+        return Err(EnvelopeClassificationError::UnsupportedVersion {
+            requested: requested.to_owned(),
+        });
+    }
+    Ok(EnvelopeClassification::Modern)
+}
+
+/// Error for a claimed modern envelope with missing/invalid fields.
+pub fn invalid_envelope_error(id: Value, issue: &EnvelopeIssue) -> Value {
+    jsonrpc_error_with_data(
+        id,
+        JSONRPC_INVALID_PARAMS,
+        format!(
+            "Invalid _meta envelope for protocol revision {MODERN_PROTOCOL_VERSION}: {}: {}",
+            issue.key, issue.problem
+        ),
+        json!({
+            "envelope": {
+                "key": issue.key,
+                "problem": issue.problem,
+            }
+        }),
+    )
+}
+
+/// Error for an unsupported claimed protocol version. `None` means the request
+/// did not name a version (modern-only handshake without envelope).
+pub fn unsupported_protocol_version_error(id: Value, requested: Option<&str>) -> Value {
+    match requested {
+        Some(requested) => jsonrpc_error_with_data(
+            id,
+            JSONRPC_UNSUPPORTED_PROTOCOL_VERSION,
+            format!("Unsupported protocol version: {requested}"),
+            json!({
+                "supported": MODERN_PROTOCOL_VERSIONS,
+                "requested": requested,
+            }),
+        ),
+        None => jsonrpc_error_with_data(
+            id,
+            JSONRPC_UNSUPPORTED_PROTOCOL_VERSION,
+            "Unsupported protocol version: the request did not name a protocol version",
+            json!({ "supported": MODERN_PROTOCOL_VERSIONS }),
+        ),
+    }
+}
+
+/// Error for a modern-pinned request that is missing the required `_meta` envelope.
+pub fn missing_modern_envelope_error(id: Value) -> Value {
+    jsonrpc_error(
+        id,
+        JSONRPC_INVALID_PARAMS,
+        format!(
+            "Request is missing the required _meta envelope for protocol revision {MODERN_PROTOCOL_VERSION} ({PROTOCOL_VERSION_META_KEY}, {CLIENT_CAPABILITIES_META_KEY})"
+        ),
+    )
+}
+
+/// Error for a modern-pinned request whose `_meta` envelope fails schema validation.
+pub fn invalid_modern_envelope_schema_error(id: Value, issue: &EnvelopeIssue) -> Value {
+    jsonrpc_error(
+        id,
+        JSONRPC_INVALID_PARAMS,
+        format!(
+            "Invalid _meta envelope for protocol revision {MODERN_PROTOCOL_VERSION}: {}: {}",
+            issue.key, issue.problem
+        ),
+    )
+}
+
+/// Stamp a modern result with `resultType` and `_meta["io.modelcontextprotocol/serverInfo"]`.
+pub fn modern_result(mut result: Value, server_name: &str, server_version: &str) -> Value {
+    if let Some(object) = result.as_object_mut() {
+        object.insert("resultType".to_owned(), json!("complete"));
+        match object.get_mut("_meta") {
+            Some(Value::Object(meta)) => {
+                meta.insert(
+                    SERVER_INFO_META_KEY.to_owned(),
+                    json!({ "name": server_name, "version": server_version }),
+                );
+            }
+            _ => {
+                object.insert(
+                    "_meta".to_owned(),
+                    json!({
+                        SERVER_INFO_META_KEY: {
+                            "name": server_name,
+                            "version": server_version,
+                        }
+                    }),
+                );
+            }
+        }
+    }
+    result
+}
+
+/// Add required modern cacheability fields to discover / list results.
+pub fn with_modern_cache_fields(mut result: Value) -> Value {
+    if let Some(object) = result.as_object_mut() {
+        object.insert("ttlMs".to_owned(), json!(0));
+        object.insert("cacheScope".to_owned(), json!("private"));
+    }
+    result
+}
+
 /// One MCP text result.
 pub fn text_result(text: impl Into<String>) -> Value {
     json!({
@@ -111,7 +385,10 @@ pub fn json_quoted(text: &str) -> String {
 }
 
 fn is_json_integer(value: &Value) -> bool {
-    value.as_i64().is_some() || value.as_u64().is_some_and(|number| i64::try_from(number).is_ok())
+    value.as_i64().is_some()
+        || value
+            .as_u64()
+            .is_some_and(|number| i64::try_from(number).is_ok())
 }
 
 /// Validate tool arguments exactly like the MCP reference `invalidArguments`:

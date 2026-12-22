@@ -111,7 +111,12 @@ pub const DAO_MEMORY_FIELDS: &[FieldSpec] = &[
     enum_field("writeConfirmation", WRITE_CONFIRMATIONS, Some("auto")),
     bool_field("wakeSemantic", Some(false)),
     number_field("wakeSemanticGateRank", Some(0.25), Some(0.0), Some(1.0)),
-    number_field("wakeSemanticMinSimilarity", Some(0.3), Some(-1.0), Some(1.0)),
+    number_field(
+        "wakeSemanticMinSimilarity",
+        Some(0.3),
+        Some(-1.0),
+        Some(1.0),
+    ),
     number_field(
         "wakeSemanticCrossScriptMinSimilarity",
         Some(0.6),
@@ -200,12 +205,7 @@ pub const DAO_MEMORY_FIELDS: &[FieldSpec] = &[
         COLD_CONSOLIDATION_POLICIES,
         Some("candidate"),
     ),
-    number_field(
-        "coldConsolidationMinScore",
-        Some(0.6),
-        Some(0.0),
-        Some(1.0),
-    ),
+    number_field("coldConsolidationMinScore", Some(0.6), Some(0.0), Some(1.0)),
     int_field("coldConsolidationMaxCandidates", Some(3), Some(1.0), None),
     enum_field(
         "coldConsolidationDedupe",
@@ -239,12 +239,17 @@ pub const DAO_MEMORY_FIELDS: &[FieldSpec] = &[
 
 pub const DAO_MEMORY_NESTED: &[NestedSpec] = &[DAO_MEMORY_SCOPE_NESTED, EMBEDDING_NESTED];
 
-/// `dao-memory-mcp` 顶层字段（6 个；scope 必填、embedding 可选）。
+/// `dao-memory-mcp` 顶层字段（6 个标量；scope 必填、embedding 可选）。
+///
+/// `p2Enabled`/`p2ExpansionTools` 默认开启，使 MCP 暴露共享注册表完整的
+/// 12 个工具；显式设 `p2Enabled: false` 可退回 7 个核心+轨迹工具。
 pub const DAO_MEMORY_MCP_FIELDS: &[FieldSpec] = &[
     int_field("hotLimit", Some(128), Some(1.0), None),
     int_field("maxExpandedBytes", Some(8192), Some(1.0), None),
     string_field("vectorIndexPath", Some("")),
     string_field("queryInstruction", Some("")),
+    bool_field("p2Enabled", Some(true)),
+    bool_field("p2ExpansionTools", Some(true)),
 ];
 
 pub const DAO_MEMORY_MCP_NESTED: &[NestedSpec] = &[REQUIRED_SCOPE_NESTED, EMBEDDING_NESTED];

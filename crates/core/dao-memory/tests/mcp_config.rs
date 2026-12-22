@@ -3,7 +3,6 @@
 
 mod mcp_support;
 
-use std::path::Path;
 use dao_config::load_config_value;
 use dao_memory::mcp::{
     DEFAULT_MCP_HOT_LIMIT, DEFAULT_MCP_MAX_EXPANDED_BYTES, MCP_BUNDLE_COLD_OPEN_AT,
@@ -12,6 +11,7 @@ use dao_memory::mcp::{
 };
 use dao_memory::{MemoryErrorCode, ToolDependencies};
 use serde_json::json;
+use std::path::Path;
 
 use mcp_support::*;
 
@@ -82,11 +82,19 @@ fn scope_defaults_and_env_overrides_match_the_bundle() {
     let paths = McpBundlePaths::from_dsh_home("/home/me/.dsh");
     assert_eq!(
         paths.cold_index_path,
-        Path::new("/home/me/.dsh").join("storages").join("dao-memory-cold.sqlite").to_string_lossy().into_owned()
+        Path::new("/home/me/.dsh")
+            .join("storages")
+            .join("dao-memory-cold.sqlite")
+            .to_string_lossy()
+            .into_owned()
     );
     assert_eq!(
         paths.vector_index_path,
-        Path::new("/home/me/.dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
+        Path::new("/home/me/.dsh")
+            .join("storages")
+            .join("dao-memory-vectors.json")
+            .to_string_lossy()
+            .into_owned()
     );
 }
 
@@ -101,9 +109,15 @@ fn config_from_env_uses_bundle_defaults_and_paths() {
     assert_eq!(config.max_expanded_bytes, DEFAULT_MCP_MAX_EXPANDED_BYTES);
     assert_eq!(
         config.vector_index_path,
-        Path::new("/home/me/.dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
+        Path::new("/home/me/.dsh")
+            .join("storages")
+            .join("dao-memory-vectors.json")
+            .to_string_lossy()
+            .into_owned()
     );
     assert_eq!(config.query_instruction, "");
+    assert!(config.p2_enabled);
+    assert!(config.p2_expansion_tools);
 
     let home_only = McpConfig::from_env_with(|key| match key {
         "HOME" => Some("/home/me".to_owned()),
@@ -111,7 +125,12 @@ fn config_from_env_uses_bundle_defaults_and_paths() {
     });
     assert_eq!(
         home_only.vector_index_path,
-        Path::new("/home/me").join(".dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
+        Path::new("/home/me")
+            .join(".dsh")
+            .join("storages")
+            .join("dao-memory-vectors.json")
+            .to_string_lossy()
+            .into_owned()
     );
 }
 
@@ -146,6 +165,8 @@ fn config_from_resolved_document_uses_schema_defaults_and_explicit_values() {
             max_expanded_bytes: 8192,
             vector_index_path: "/home/me/.dsh/storages/dao-memory-vectors.json".to_owned(),
             query_instruction: String::new(),
+            p2_enabled: true,
+            p2_expansion_tools: true,
         }
     );
 
@@ -161,7 +182,9 @@ fn config_from_resolved_document_uses_schema_defaults_and_explicit_values() {
                 "hotLimit": 7,
                 "maxExpandedBytes": 123,
                 "vectorIndexPath": "/tmp/vectors.json",
-                "queryInstruction": "prefix"
+                "queryInstruction": "prefix",
+                "p2Enabled": false,
+                "p2ExpansionTools": false
             }
         }
     }))
@@ -172,9 +195,11 @@ fn config_from_resolved_document_uses_schema_defaults_and_explicit_values() {
     assert_eq!(config.vector_index_path, "/tmp/vectors.json");
     assert_eq!(config.query_instruction, "prefix");
     assert_eq!(config.scope.tenant_id, "t");
+    assert!(!config.p2_enabled);
+    assert!(!config.p2_expansion_tools);
 
-    let empty = load_config_value(json!({"configVersion": 1, "plugins": {}}))
-        .expect("load empty config");
+    let empty =
+        load_config_value(json!({"configVersion": 1, "plugins": {}})).expect("load empty config");
     let error = McpConfig::from_document(&empty.document).expect_err("missing plugin block");
     assert!(error.contains("dao-memory-mcp"));
 }
@@ -191,6 +216,8 @@ fn config_maps_onto_shared_registry_bounds_and_scope() {
         max_expanded_bytes: 123,
         vector_index_path: String::new(),
         query_instruction: "query prefix".to_owned(),
+        p2_enabled: true,
+        p2_expansion_tools: true,
     };
     let (store, state) = TestStore::new();
     let registry = config

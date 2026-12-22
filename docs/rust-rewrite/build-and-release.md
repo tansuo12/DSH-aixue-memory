@@ -34,8 +34,28 @@ cargo check --workspace --all-targets --all-features --locked
 cargo test  --workspace --all-features --locked
 ```
 
-预期（2026-12-21 基线）：默认 `86 suites / 574 passed / 0 failed / 1 ignored`；
-`--all-features` `583 passed / 0 failed / 1 ignored`；`cargo check` 0 warning。
+预期：默认 `86 suites / 578 passed / 0 failed / 1 ignored`；
+`--all-features` `587 passed / 0 failed / 1 ignored`；`cargo check` 0 warning。
+
+### 2.1 独立 MCP 可执行体（可选）
+
+MCP stdio 服务有两条等价入口：`dao-mcp` 独立二进制，或 `dao-standalone mcp`
+（内部同样使用 `AssemblyProfile::Mcp`）。DSH 主路径是 N-API 插件，以下仅用于独立/兼容形态。
+
+```bash
+cargo build -p dao-memory --bin dao-mcp --locked
+# 或
+cargo build -p dao-standalone --locked
+
+# 配置为严格 JSON（含 plugins.dao-memory-mcp），账本/冷库路径可用参数或环境变量覆盖
+target/debug/dao-mcp.exe --config /path/to/config.json \
+  --ledger /path/to/ledger.sqlite --cold /path/to/cold.sqlite \
+  --vector-index /path/to/vectors.json --alias-vector-index /path/to/alias-vectors.json
+```
+
+MCP 定向测试与真实 SDK（`@modelcontextprotocol/client@2.2.0`）冒烟步骤见
+`docs/rust-rewrite/mcp-tools.md` §7；默认暴露 12 工具，支持现代 `2026-07-28`
+（`server/discover` + `_meta` 信封）与 legacy `2025-06-18` 协商。
 
 ## 3. N-API 原生插件
 
@@ -220,9 +240,10 @@ CI 不包含：需要 DSH 源码/官方实验包的集成测试、Playwright E2E
   设计取舍，DSH 主路径的常规小数据操作已在 E2E 中验证，但不适合超大库或高并发场景。
 - **单写者**：同一 `ledger.sqlite` 目录同时只允许一个进程打开；不要与旧 MCP 插件
   （`storages/dao-rust/`）或独立 `dao-standalone` 共享同一数据库文件。
-- **旧 MCP legacy 边界**：`dao-standalone mcp`/sidecar/旧 `dsh-dao-memory-rust` 仍为 6 工具、
-  固定单 scope、协议最高 `2025-06-18`；2026-07-28 现代协议未实现。DSH 主路径已改为 N-API，
-  旧 MCP 仅作独立形态保留。
+- **MCP 形态边界**：`dao-mcp`/`dao-standalone mcp` 为固定单 scope 的独立/兼容形态，默认投影
+  共享注册表 12 工具（`p2Enabled=false` 或 `p2ExpansionTools=false` 时为 7 工具），同时支持
+  现代 `2026-07-28`（`server/discover`、请求 `_meta` 信封、`resultType`）与 legacy
+  `2025-06-18`/`2025-03-26`/`2024-11-05` 协商。DSH 主路径仍是 N-API 原生插件。
 - **安全边界**：本地明文落盘、无静态加密、无多租户物理隔离；插件仅新增匿名只读健康路由。
 - **产物策略**：`dist/`、`js/dsh-dao-memory-napi/native/`、`node_modules/`、`target/`、
   本地工具与日志均不提交；预编译 `.node` 与 tarball 按平台/发布流程构建。

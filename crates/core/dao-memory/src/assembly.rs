@@ -519,6 +519,8 @@ pub fn build_memory_config(
             config.scope = Some(mcp.scope.to_ledger_scope());
             config.top_k = mcp.hot_limit as i64;
             config.max_expanded_bytes = mcp.max_expanded_bytes;
+                        config.p2_enabled = mcp.p2_enabled;
+                        config.p2_expansion_tools = mcp.p2_expansion_tools;
             config.max_evidence_hits = 0;
             config.query_instruction = mcp.query_instruction.clone();
         }

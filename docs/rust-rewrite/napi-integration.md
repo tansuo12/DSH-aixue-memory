@@ -30,7 +30,8 @@ DSH 的插件是 Node/Cordis 包；Rust 无法被 Cordis 直接 `import`。2026-
 设计取舍（`engine.test.mjs` 因此使用子进程承载本地 HTTP embedding 服务端）。
 
 与旧 MCP 路线的关系：MCP 继续保留为独立形态/外部进程接口，但不再是 DSH 内主路径。
-旧薄插件 `dsh-dao-memory-rust`（6 工具、remember 只入队）由新 N-API 插件取代。
+旧薄插件 `dsh-dao-memory-rust`（6 工具、remember 只入队）由新 N-API 插件取代；Rust MCP
+独立形态已支持现代 `2026-07-28` + legacy 协商并默认投影共享注册表 12 工具（见 `mcp-tools.md`）。
 
 ## 2. N-API 接口面
 
@@ -116,22 +117,24 @@ DSH 的插件是 Node/Cordis 包；Rust 无法被 Cordis 直接 `import`。2026-
 - `NativeMemoryStore` 对 outbox 状态迁移比 Node 原 store 更严格（如 `extract` 仅允许
   `leased`/`extracted`）；官方 worker 路径不会触发差异。
 - `NativeMemoryEngine` 是额外 Rust 原生 facade，不参与 DSH 主插件的编排。
-- 旧 MCP stdio 路径仍保持 6 工具/单 scope 的既有边界；不再作为 DSH 主集成方式。
-  已修复其参数投影丢参（校验通过后原样转发所有声明参数，见 `mcp-tools.md` §5），并用
-  DSH `@modelcontextprotocol/client 2.2.0`（`versionNegotiation:auto`）验证：客户端提出
-  `2026-07-28` 时自动回退到 legacy `2025-06-18`，initialize/tools/list/tools/call 正常；
-  2026-07-28 现代协议（`server/discover`、信封、`resultType`）未实现。
+- MCP stdio 仍为固定单 scope 的独立/兼容形态；已升级为共享注册表 12 工具
+  （`p2Enabled=false` 或 `p2ExpansionTools=false` 时为 7 工具），支持现代 `2026-07-28`
+  （`server/discover`、请求 `_meta` 信封、`resultType`、缓存字段）与 legacy
+  `2025-06-18`/`2025-03-26`/`2024-11-05` 协商。已用真实
+  `@modelcontextprotocol/client 2.2.0`（`versionNegotiation:auto`）验证：现代连接协商到
+  `2026-07-28` 并列出/调用 12 工具；默认 legacy 连接协商到 `2025-06-18` 并同样列出 12 工具。
+  参数投影丢参已修复（校验通过后原样转发所有声明参数，见 `mcp-tools.md` §5）。
 - 数据目录使用 `$DSH_HOME/storages/dao-napi/`，与旧 MCP 插件的 `storages/dao-rust/` 隔离，
   避免升级期间旧进程持锁冲突。
 
-## 5. 验证记录（2026-12-21，Windows x64；交叉构建 Linux/macOS）
+## 5. 验证记录（2026-12-22，Windows x64；交叉构建 Linux/macOS）
 
 ### 5.1 Rust 与发布门禁
 
 - `cargo check --workspace --all-targets --locked`：exit 0，0 warning。
-- `cargo test --workspace --locked`：86 suites / **574 passed** / 0 failed / 1 ignored。
+- `cargo test --workspace --locked`：86 suites / **578 passed** / 0 failed / 1 ignored。
 - `cargo check/test --workspace --all-targets --all-features --locked`：exit 0，0 warning；
-  tests **583 passed** / 0 failed / 1 ignored。
+  tests **587 passed** / 0 failed / 1 ignored。
 - 跨平台检查（zig cc/ar 交叉 C 编译，Rust std 1.100.1）：
   - `cargo check --workspace --all-targets --target x86_64-unknown-linux-gnu --locked`：exit 0；
   - `... --all-features --target x86_64-unknown-linux-gnu`：exit 0；
@@ -211,7 +214,8 @@ test/migration.test.mjs test/scripts.test.mjs`，即 `npm test`）：**15/15 通
 - 公网真实 LLM/embedding Provider（需用户 API Key/网络）未做外部联调；本地 OpenAI-compatible
   端点已覆盖协议/认证/向量链路。
 - macOS dylib 实际链接与实机运行需 macOS/Xcode；Linux `.so` 仅交叉构建，未在 Linux 实机启动。
-- 旧 MCP 路径的 2026-07-28 现代协议未实现；旧薄插件与旧 MCP 入口仍作为独立形态存在。
+- 旧薄插件已由 N-API 插件取代；MCP 入口作为独立/兼容形态保留，现代 `2026-07-28` 协议已实现
+  并经真实 SDK 黑盒验证（`mcp-tools.md` §7）。
 - 许可证白名单/拒绝族仍需用户最终确认（`pending_user_confirmation=true`）；本文与门禁结果
   不构成法律批准。
 

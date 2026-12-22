@@ -2,7 +2,9 @@
 
 > **边界更新（2026-12-21）**：本文 T-I17 交付时点的“未引入 N-API/不引入 N-API”约束仅描述当时范围；
 > 2026-12-21 新增独立 N-API 适配层 `crates/adapters/dao-napi` 作为 DSH 主路径，sidecar/独立形态保留。
-> 见 `napi-integration.md` 与 `build-and-release.md`。
+> 同日后继 T-I25 扩展使 MCP 支持现代 `2026-07-28` + legacy 协商并默认投影 12 工具（P2 可关闭为
+> 7 工具）；本文中“MCP 6 工具/T-I25 未改”仅描述 T-I17 交付时点。
+> 见 `napi-integration.md`、`mcp-tools.md` 与 `build-and-release.md`。
 
 | 项 | 值 |
 |---|---|
@@ -193,11 +195,11 @@
 ### 4.8 日志与输出规则
 
 - sidecar 二进制 stdout 始终为空；诊断只写 stderr，内容限事件类别/错误种类（如 `sidecar: malformed JSON frame`），**不记录参数、正文、凭据、令牌、绝对私有路径**；协议错误响应只含稳定码/字段名，不回显 detail。
-- MCP 仍为 T-I25 的 `dao-mcp`（stdio stdout 仅协议帧）；本卡未改 MCP 行为。
+- MCP 仍走 T-I25 的 `dao-mcp`/`dao-standalone mcp`（stdio stdout 仅协议帧）；本卡未改 MCP 行为，当前现代协议与 12 工具投影见 `mcp-tools.md`。
 
 ### 4.9 与 T-I25 / T-I20 / T-I18 边界
 
-- 不替代 T-I25：MCP 6 工具与 `dao-mcp` 未改；sidecar `tools/*` 只是共享 T-I24 注册表的 RPC 投影。
+- 不替代 T-I25：交付时 MCP 6 工具与 `dao-mcp` 未改；后续已升级为现代协议 + 共享注册表 12 工具投影；sidecar `tools/*` 仍是共享 T-I24 注册表的 RPC 投影。
 - T-I20：使用本协议版本字段/信封；UI 30 方法签名与 `{ok,value}`/`{ok:false,code}` 信封由 T-I20 适配层保持；不承诺字节级相等。
 - T-I18：可复用 `SidecarConfig`/`SidecarService`/`SidecarClient` 与相同 `PROTOCOL_VERSION`；本卡不改 `dao-standalone`（仍为 T-I10 骨架）。
 

@@ -22,7 +22,7 @@
 ### 1.1 本卡实现
 
 1. **配置是一等公民**：格式、加载、校验、默认值、版本标识、迁移与兼容路径集中在 `dao-config` 一个 crate；
-2. **历史非官方 TS 包快照配置契约**：`dao-memory`（101 标量/枚举/数组字段 + `scope` + `embedding` = 103 顶层字段；`embedding` 17 子字段）、`dao-memory-store`（9）、`dao-memory-cold`（6）、`dao-substrate`（7）、`client-ui-dao-memory`（4）、`dao-memory-mcp`（6）、`dao-tier-b-preview`（0）；bundle 两种形态与策略预设以严格 JSON 模板产出；
+2. **历史非官方 TS 包快照配置契约**：`dao-memory`（101 标量/枚举/数组字段 + `scope` + `embedding` = 103 顶层字段；`embedding` 17 子字段）、`dao-memory-store`（9）、`dao-memory-cold`（6）、`dao-substrate`（7）、`client-ui-dao-memory`（4）、`dao-memory-mcp`（8：6 标量 + `scope` + `embedding`；较 T-C01 基线新增 `p2Enabled`/`p2ExpansionTools`）、`dao-tier-b-preview`（0）；bundle 两种形态与策略预设以严格 JSON 模板产出；
 3. **版本与迁移**：统一 `configVersion = 1`；v0 旧扁平 `dao-memory` 配置与无版本号包装结构均可确定性迁移到 v1；未来版本显式拒绝；迁移幂等；
 4. **策略预设**：37 个字段 × 3 个预设（`performance` / `balanced` / `conservative`），显式配置字段优先，`custom` 不套预设；
 5. **Embedding**：显式配置 > 环境变量 > provider 默认；Qwen3 离散维度、Azure 必填项、`truncate` 口径、凭据引用（`env:` / `credential:` / `apiKeyEnv`）与脱敏；
@@ -65,7 +65,9 @@
     "dao-substrate": { "mode": "host" },
     "client-ui-dao-memory": {},
     "dao-memory-mcp": {
-      "scope": { "tenantId": "local", "workspaceId": "workspace", "ownerId": "host" }
+      "scope": { "tenantId": "local", "workspaceId": "workspace", "ownerId": "host" },
+      "p2Enabled": true,
+      "p2ExpansionTools": true
     },
     "dao-tier-b-preview": {}
   },
@@ -121,7 +123,7 @@
 | `dao-memory-cold` | 6 | `path` 必填 |
 | `dao-substrate` | 7 | `mode: host|agent` |
 | `client-ui-dao-memory` | 4 | 正整数边界在加载时校验 |
-| `dao-memory-mcp` | 6（4 标量 + `scope` 必填 + `embedding` 可选） | 固定 scope |
+| `dao-memory-mcp` | 8（6 标量 + `scope` 必填 + `embedding` 可选） | 固定 scope；`p2Enabled`/`p2ExpansionTools` 默认 `true`，默认暴露 12 工具，关闭后 7 工具 |
 | `dao-tier-b-preview` | 0 | 任意键拒绝 |
 
 边界语义与 Schemastery 对齐：`number.step(1).min(n)` → 整数且 `>= n`；`number.min(a).max(b)` → 有限数且闭区间；`z.union` → 字符串枚举；无默认字段保持 absent。
@@ -135,7 +137,7 @@
 - §5.3 `dao-memory-cold`（6，`path` 必填）→ `DAO_MEMORY_COLD_FIELDS`；
 - §5.4 `dao-substrate`（7）→ `DAO_SUBSTRATE_FIELDS`；
 - §5.5 `client-ui-dao-memory`（4 键，默认值唯一权威为 §5.5，本实现与之逐项一致）→ `CLIENT_UI_DAO_MEMORY_FIELDS`；挂载别名 `dao-memory-ui` 归一为规范名；
-- §5.6 `dao-memory-mcp`（6 顶层，`scope` 必填、`embedding` 可选）→ `DAO_MEMORY_MCP_FIELDS` / `DAO_MEMORY_MCP_NESTED`；
+- §5.6 `dao-memory-mcp`（8 顶层 = 6 标量 + `scope` 必填 + `embedding` 可选；其中 `p2Enabled`/`p2ExpansionTools` 为本卡后续扩展）→ `DAO_MEMORY_MCP_FIELDS` / `DAO_MEMORY_MCP_NESTED`；
 - §5.9 `dao-tier-b-preview`（0 字段）→ `DAO_TIER_B_PREVIEW_FIELDS`；
 - §5.10 `strategy` 37 字段 × 3 预设 → `strategy` 模块；§5.7/§5.8 两 bundle 配置 → `bundles` 模块严格 JSON 模板；
 - §5.11 子格式版本（domain v12、向量 v2 等）保持原样，不被统一 `configVersion` 改写。
@@ -152,7 +154,7 @@ T-C01 §5 未定义、由本卡新增/统一的配置面（不改变历史非官
 | `dao-memory-mcp.embedding.timeoutMs` | — | 整数 `>= 1` | 与解析器 `positiveInt` 统一（§3.3） |
 | `plugins` 键 | `dao-memory-ui` | 挂载别名 | 归一为 `client-ui-dao-memory`；与规范名并存时拒绝 |
 
-未新增或改动 T-C01 §5 中任何既有字段的名称、默认值或边界。
+T-C01 §5 中任何既有字段的名称、默认值或边界均未改动；`dao-memory-mcp` 的 `p2Enabled`/`p2ExpansionTools`（默认 `true`，布尔）为 T-I25 后续扩展字段，用于共享 P2 运行时与 `expand_*` 工具投影。
 
 未知字段策略：顶层只允许 `configVersion`/`plugins`/`persona`/`skills`/`extensions`；插件、嵌套对象（`scope`/`embedding`）、persona/skill/extension 声明均严格拒绝未知键（`CONFIG_FIELD_UNKNOWN`，路径精确到字段/数组下标）；`metadata`/`config` 及工具 `config` 为有意保留的自由 JSON 块（做固化不变量检查与导出脱敏），由对应扩展处理器定义语义。
 

@@ -16,9 +16,9 @@ use dao_core::ledger::Scope;
 
 use crate::config::MemoryCoreConfig;
 use crate::error::{MemoryError, MemoryResult};
+use crate::mcp::cold::MemoryOnlyColdIndex;
 use crate::tool_handlers::ToolStore;
 use crate::tool_registry::{MemoryToolRegistry, ToolDependencies};
-use crate::mcp::cold::MemoryOnlyColdIndex;
 
 /// MCP server name reported in `initialize` (`serverInfo.name`).
 pub const MCP_SERVER_NAME: &str = "dsh_dao_memory";
@@ -43,10 +43,7 @@ pub const MCP_BUNDLE_ROWS: [(&str, &str); 6] = [
     ("storage", "@deepseek-ai/dsh-storage"),
     ("storage-json", "@deepseek-ai/dsh-storage-json"),
     ("storage-domain", "@deepseek-ai/dsh-storage-domain"),
-    (
-        "dao-memory-store",
-        "@deepseek-ai/dsh-dao-memory-store",
-    ),
+    ("dao-memory-store", "@deepseek-ai/dsh-dao-memory-store"),
     ("dao-memory-cold", "@deepseek-ai/dsh-dao-memory-cold"),
     ("dao-memory-mcp", "@deepseek-ai/dsh-dao-memory-mcp"),
 ];
@@ -85,8 +82,7 @@ impl McpScope {
                 .unwrap_or_else(|| DEFAULT_MCP_TENANT_ID.to_owned()),
             workspace_id: lookup("DSH_MEMORY_WORKSPACE")
                 .unwrap_or_else(|| DEFAULT_MCP_WORKSPACE_ID.to_owned()),
-            owner_id: lookup("DSH_MEMORY_OWNER")
-                .unwrap_or_else(|| DEFAULT_MCP_OWNER_ID.to_owned()),
+            owner_id: lookup("DSH_MEMORY_OWNER").unwrap_or_else(|| DEFAULT_MCP_OWNER_ID.to_owned()),
         }
     }
 
@@ -171,6 +167,10 @@ pub struct McpConfig {
     pub max_expanded_bytes: usize,
     pub vector_index_path: String,
     pub query_instruction: String,
+    /// Expose the shared P2 tools (default true on MCP so all 12 tools work).
+    pub p2_enabled: bool,
+    /// Include P2 expansion tools when P2 is enabled (default true).
+    pub p2_expansion_tools: bool,
 }
 
 impl Default for McpConfig {
@@ -181,6 +181,8 @@ impl Default for McpConfig {
             max_expanded_bytes: DEFAULT_MCP_MAX_EXPANDED_BYTES,
             vector_index_path: String::new(),
             query_instruction: String::new(),
+            p2_enabled: true,
+            p2_expansion_tools: true,
         }
     }
 }
@@ -232,8 +234,7 @@ impl McpConfig {
             }
         };
         let hot_limit = read_positive("hotLimit", DEFAULT_MCP_HOT_LIMIT)?;
-        let max_expanded_bytes =
-            read_positive("maxExpandedBytes", DEFAULT_MCP_MAX_EXPANDED_BYTES)?;
+        let max_expanded_bytes = read_positive("maxExpandedBytes", DEFAULT_MCP_MAX_EXPANDED_BYTES)?;
         let read_string = |key: &str| -> Result<String, String> {
             match plugin.get(key) {
                 None => Ok(String::new()),
@@ -243,12 +244,22 @@ impl McpConfig {
                     .ok_or_else(|| format!("dao-memory-mcp field {key} must be a string")),
             }
         };
+        let read_bool = |key: &str, default: bool| -> Result<bool, String> {
+            match plugin.get(key) {
+                None => Ok(default),
+                Some(value) => value
+                    .as_bool()
+                    .ok_or_else(|| format!("dao-memory-mcp field {key} must be a boolean")),
+            }
+        };
         let config = Self {
             scope,
             hot_limit,
             max_expanded_bytes,
             vector_index_path: read_string("vectorIndexPath")?,
             query_instruction: read_string("queryInstruction")?,
+            p2_enabled: read_bool("p2Enabled", true)?,
+            p2_expansion_tools: read_bool("p2ExpansionTools", true)?,
         };
         config.validate()?;
         Ok(config)
@@ -256,9 +267,9 @@ impl McpConfig {
 
     /// Read the `dao-memory-mcp` plugin block from a resolved config document.
     pub fn from_document(document: &ResolvedConfigDocument) -> Result<Self, String> {
-        let plugin = document
-            .plugin("dao-memory-mcp")
-            .ok_or_else(|| "configuration document has no dao-memory-mcp plugin block".to_owned())?;
+        let plugin = document.plugin("dao-memory-mcp").ok_or_else(|| {
+            "configuration document has no dao-memory-mcp plugin block".to_owned()
+        })?;
         Self::from_plugin_config(plugin)
     }
 
@@ -283,8 +294,8 @@ impl McpConfig {
         config.max_expanded_bytes = self.max_expanded_bytes;
         config.max_evidence_hits = 0;
         config.query_instruction = self.query_instruction.clone();
-        config.p2_enabled = false;
-        config.p2_expansion_tools = false;
+        config.p2_enabled = self.p2_enabled;
+        config.p2_expansion_tools = self.p2_expansion_tools;
         config.capability_mode_enforced = false;
         config
     }

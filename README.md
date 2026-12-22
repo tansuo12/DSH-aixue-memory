@@ -62,7 +62,7 @@
 │       ├── substrate-p2-forgetting.md # T-I15 基底/闭合/遗忘与 P2 默认关闭
 │       ├── vectors-embedding.md       # T-I23 向量/别名向量与 embedding
 │       ├── tools-registry.md          # T-I24 12 个模型工具注册与处理器
-│       ├── mcp-tools.md               # T-I25 MCP 六工具服务
+│       ├── mcp-tools.md               # T-I25 MCP 服务（现代 2026-07-28 + legacy，12 工具）
 │       ├── sidecar-ipc.md             # T-I17 sidecar 运行时与 IPC 协议
 │       ├── standalone.md              # T-I18 独立形态装配
 │       ├── migration.md               # T-I13 一次性迁移工具与回滚/反向导出
@@ -80,7 +80,7 @@
 |---|---|---|---|
 | 核心 | `crates/core/dao-core` | 同步核心基础库（无宿主依赖、无异步运行时）：T-I11 SQLite 账本、T-I12 冷检索/BM25、T-I22 outbox/erasure/单写者锁、T-I13 迁移引擎 | 后续任务见任务图 |
 | 核心 | `crates/core/dao-substrate` | T-I15 基底：纯 Frame/四维深度/动作提议/写门/闭合/遗忘规划、AgentState open loops 持久化与 agent 模式驱动 | T-I19 DSH 适配层接入与生命周期 |
-| 核心 | `crates/core/dao-memory` | T-I14 记忆核心（唤醒/召回、别名去重、工作记忆与摘要）+ T-I15 P2 终端/运行时/门控、2C 对象向量与遗忘提议 + T-I23 向量/别名向量/embedding + T-I24 12 工具注册与处理器 + T-I25 MCP 六工具 | T-I19/T-I20 宿主与 UI 接线 |
+| 核心 | `crates/core/dao-memory` | T-I14 记忆核心（唤醒/召回、别名去重、工作记忆与摘要）+ T-I15 P2 终端/运行时/门控、2C 对象向量与遗忘提议 + T-I23 向量/别名向量/embedding + T-I24 12 工具注册与处理器 + T-I25 MCP（现代 2026-07-28 + legacy，共享 12 工具投影） | T-I19/T-I20 宿主与 UI 接线 |
 | 核心 | `crates/core/dao-config` | 两形态共用配置模型：严格 JSON、schema/默认值/校验、`configVersion` 迁移、strategy/embedding、persona/skill、13 个扩展点契约与注册表 | T-I17/T-I18/T-I19/T-I20 配置消费；T-V16 独立验证 |
 | 适配 | `crates/adapters/dao-ipc-protocol` | T-I17 版本化 JSON-RPC 协议、有界帧编解码、能力 token 与系统随机源 | T-I18 本地 RPC / MCP 复用；T-I20 UI 版本化 RPC 契约 |
 | 适配 | `crates/adapters/dao-plugin-sidecar` | T-I17 DSH 插件形态 sidecar 适配可执行体与 IPC 服务（UDS 主用、回环 TCP 回退） | T-I19 插件形态接入与生命周期/让出/降级 |

@@ -14,10 +14,11 @@ use std::rc::Rc;
 use dao_core::cold::{
     ColdDocType, ColdEvidence, ColdHit, ColdRootStatus, ColdSearchRequest, ColdSearchResult,
 };
-use dao_memory::mcp::{MCP_TOOL_NAMES, McpConfig, McpScope, McpServerOptions, MemoryMcpServer};
-use dao_memory::{
-    ColdIndexSearch, ToolDependencies, ToolSession,
+use dao_memory::mcp::{
+    CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, MCP_TOOL_NAMES, MODERN_PROTOCOL_VERSION,
+    McpConfig, McpScope, McpServerOptions, MemoryMcpServer, PROTOCOL_VERSION_META_KEY,
 };
+use dao_memory::{ColdIndexSearch, ToolDependencies, ToolSession};
 use serde_json::{Value, json};
 
 pub const TEST_VERSION: &str = "0.3.0-rc.2";
@@ -33,6 +34,8 @@ pub fn mcp_config() -> McpConfig {
         max_expanded_bytes: 8192,
         vector_index_path: String::new(),
         query_instruction: String::new(),
+        p2_enabled: true,
+        p2_expansion_tools: true,
     }
 }
 
@@ -77,6 +80,34 @@ pub fn rpc_request(id: Value, method: &str, params: Value) -> Value {
         "method": method,
         "params": params,
     })
+}
+
+pub fn modern_meta() -> Value {
+    json!({
+        PROTOCOL_VERSION_META_KEY: MODERN_PROTOCOL_VERSION,
+        CLIENT_CAPABILITIES_META_KEY: {},
+        CLIENT_INFO_META_KEY: { "name": "dao-memory-mcp-test", "version": "1" },
+    })
+}
+
+pub fn modern_request(id: i64, method: &str, mut params: Value) -> Value {
+    let object = params
+        .as_object_mut()
+        .expect("modern params must be an object");
+    object.insert("_meta".to_owned(), modern_meta());
+    rpc_request(Value::from(id), method, params)
+}
+
+pub fn modern_discover_request(id: i64) -> Value {
+    modern_request(id, "server/discover", json!({}))
+}
+
+pub fn modern_call_tool_request(id: i64, name: &str, arguments: Value) -> Value {
+    modern_request(
+        id,
+        "tools/call",
+        json!({ "name": name, "arguments": arguments }),
+    )
 }
 
 pub fn initialize(server: &mut MemoryMcpServer) -> Value {

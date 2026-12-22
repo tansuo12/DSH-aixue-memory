@@ -452,7 +452,7 @@ fn mcp_subcommand_real_chain_and_stdio_contract() {
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}),
     );
     let list = receive(&mut reader);
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 6);
+    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
     send(
         &mut stdin,
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{

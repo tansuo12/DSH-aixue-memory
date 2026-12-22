@@ -5,7 +5,7 @@ mod mcp_support;
 
 use dao_core::cold::{ColdDocType, ColdRootStatus};
 use dao_core::ledger::Scope;
-use dao_memory::mcp::{MemoryMcpServer, MCP_TOOL_NAMES, McpServerOptions};
+use dao_memory::mcp::{MCP_TOOL_NAMES, McpServerOptions, MemoryMcpServer};
 use dao_memory::{
     CapabilityAction, MemoryCoreConfig, MemoryErrorCode, MemoryToolRegistry, StoreRefusal,
     ToolDependencies, ToolSession,
@@ -21,23 +21,21 @@ fn configured_server(server: &mut MemoryMcpServer) -> Value {
 }
 
 #[test]
-fn tools_list_serves_the_same_six_specs_as_the_shared_registry() {
+fn tools_list_serves_the_full_shared_registry() {
     let (store, _state) = TestStore::new();
     let mut server = mcp_server(store, &mcp_config(), ToolDependencies::default());
     configured_server(&mut server);
     let response = server
         .handle_message(&rpc_request(Value::from(2), "tools/list", json!({})))
         .expect("tools/list response");
-    let tools = response["result"]["tools"]
-        .as_array()
-        .expect("tools array");
+    let tools = response["result"]["tools"].as_array().expect("tools array");
     let names: Vec<&str> = tools
         .iter()
         .map(|tool| tool["name"].as_str().expect("tool name"))
         .collect();
     assert_eq!(names, MCP_TOOL_NAMES.to_vec());
     assert_eq!(server.registry().registered_tool_count(), 12);
-    assert_eq!(server.registry().exposed_tool_count(), 7);
+    assert_eq!(server.registry().exposed_tool_count(), 12);
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
         let expected = server
@@ -45,7 +43,10 @@ fn tools_list_serves_the_same_six_specs_as_the_shared_registry() {
             .tool_spec(name)
             .expect("shared spec")
             .to_json();
-        assert_eq!(tool, &expected, "MCP tool {name} must reuse shared T-I24 spec");
+        assert_eq!(
+            tool, &expected,
+            "MCP tool {name} must reuse shared T-I24 spec"
+        );
     }
     let search = tools
         .iter()
@@ -64,8 +65,8 @@ fn tools_list_serves_the_same_six_specs_as_the_shared_registry() {
             .unwrap()
             .contains("untrusted background data")
     );
-    assert!(!names.contains(&"dao_memory_trace"));
-    assert!(!names.contains(&"expand_summary"));
+    assert!(names.contains(&"dao_memory_trace"));
+    assert!(names.contains(&"expand_summary"));
 }
 
 #[test]
@@ -98,7 +99,10 @@ fn search_uses_bound_scope_and_rejects_scope_override_before_handler() {
         "dao_memory_search",
         &json!({"query": "desk", "subjectId": "desk", "limit": 3}),
     );
-    assert_eq!(result_text(&second), "hot mem-1.color=black [authoritative]");
+    assert_eq!(
+        result_text(&second),
+        "hot mem-1.color=black [authoritative]"
+    );
     {
         let state = state.borrow();
         let (_, subject, limit, _) = &state.query_hot_calls[1];
@@ -209,10 +213,7 @@ fn get_object_facets_remember_and_forget_match_shared_handlers() {
         "dao_memory_object",
         &json!({"subjectId": "desk", "asOf": 5}),
     );
-    assert_eq!(
-        result_text(&object_at),
-        "no active memory for this object"
-    );
+    assert_eq!(result_text(&object_at), "no active memory for this object");
     {
         let state = state.borrow();
         assert_eq!(state.read_object_calls.len(), 2);
@@ -251,18 +252,12 @@ fn get_object_facets_remember_and_forget_match_shared_handlers() {
         assert_eq!(candidate.body, "the desk is black");
     }
 
-    let forgotten = server.call_tool(
-        "dao_memory_forget",
-        &json!({"operationId": "op-1"}),
-    );
+    let forgotten = server.call_tool("dao_memory_forget", &json!({"operationId": "op-1"}));
     assert_eq!(
         result_text(&forgotten),
         "candidate withdrawn: op-1 (no active memory was deleted)"
     );
-    let unknown_candidate = server.call_tool(
-        "dao_memory_forget",
-        &json!({"operationId": "op-2"}),
-    );
+    let unknown_candidate = server.call_tool("dao_memory_forget", &json!({"operationId": "op-2"}));
     assert_eq!(
         result_text(&unknown_candidate),
         "MEMORY_NOT_FOUND: no unconfirmed candidate with that id in this session"
@@ -348,7 +343,7 @@ fn unknown_tools_return_is_error_text() {
     let mut server = mcp_server(store, &mcp_config(), ToolDependencies::default());
     initialized(&mut server);
 
-    for name in ["nope", "dao_memory_trace", "expand_summary"] {
+    for name in ["nope", "dao_memory_nope", "expand_nope"] {
         let result = server.call_tool(name, &json!({}));
         assert_eq!(result["isError"], true);
         assert_eq!(result_text(&result), format!("unknown tool \"{name}\""));
@@ -362,11 +357,7 @@ fn cold_index_is_memory_only_and_never_projects_session_evidence() {
     let (cold, requests) = RecordingCold::ok(vec![memory_hit(), session_hit()]);
     let (store, state) = TestStore::new();
     state.borrow_mut().query_hot = Ok(vec![tool_memory("mem-1", sample_revision())]);
-    let mut server = mcp_server(
-        store,
-        &mcp_config(),
-        cold_dependencies(cold),
-    );
+    let mut server = mcp_server(store, &mcp_config(), cold_dependencies(cold));
 
     let result = call_tool(&mut server, "dao_memory_search", json!({"query": "desk"}));
     assert!(result.get("isError").is_none());
@@ -454,9 +445,11 @@ fn cold_limit_clamps_to_hot_limit() {
 }
 
 #[test]
-fn p2_disabled_registry_returns_memory_disabled_and_mcp_never_lists_p2() {
+fn p2_disabled_registry_returns_memory_disabled_and_mcp_lists_core_tools() {
     let (store, _state) = TestStore::new();
-    let mut registry = mcp_config()
+    let mut config = mcp_config();
+    config.p2_enabled = false;
+    let mut registry = config
         .build_registry(Box::new(store), ToolDependencies::default())
         .expect("registry");
     assert_eq!(registry.exposed_tool_count(), 7);
@@ -487,7 +480,13 @@ fn p2_disabled_registry_returns_memory_disabled_and_mcp_never_lists_p2() {
         .iter()
         .map(|tool| tool["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, MCP_TOOL_NAMES.to_vec());
+    assert_eq!(names.len(), 7);
+    assert!(names.contains(&"dao_memory_trace"));
+    assert!(!names.contains(&"expand_summary"));
+
+    let disabled = server.call_tool("expand_summary", &json!({"nodeId": "node-1"}));
+    assert_eq!(disabled["isError"], true);
+    assert!(result_text(&disabled).starts_with("MEMORY_DISABLED:"));
 }
 
 #[test]
@@ -496,12 +495,10 @@ fn tools_disabled_registry_rejects_calls_with_memory_disabled() {
     config.tools_enabled = false;
     config.scope = Some(mcp_config().scope.to_ledger_scope());
     let (store, _state) = TestStore::new();
-    let registry = MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
-        .expect("registry");
-    let mut server = MemoryMcpServer::with_options(
-        registry,
-        McpServerOptions::default(),
-    );
+    let registry =
+        MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
+            .expect("registry");
+    let mut server = MemoryMcpServer::with_options(registry, McpServerOptions::default());
     initialized(&mut server);
     let result = server.call_tool("dao_memory_search", &json!({"query": "desk"}));
     assert_eq!(result["isError"], true);
@@ -517,8 +514,9 @@ fn capability_enforced_guard_still_applies_to_sessions_but_mcp_has_none() {
     config.capability_default_actions = Vec::new();
 
     let (store, _state) = TestStore::new();
-    let mut registry = MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
-        .expect("registry");
+    let mut registry =
+        MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
+            .expect("registry");
     let denied = registry
         .invoke(
             "dao_memory_search",
@@ -530,8 +528,9 @@ fn capability_enforced_guard_still_applies_to_sessions_but_mcp_has_none() {
     assert_eq!(denied.code_str(), "MEMORY_CAPABILITY_DENIED");
 
     let (store, _state) = TestStore::new();
-    let registry = MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
-        .expect("registry");
+    let registry =
+        MemoryToolRegistry::from_config(&config, Box::new(store), ToolDependencies::default())
+            .expect("registry");
     let mut server = MemoryMcpServer::with_options(registry, McpServerOptions::default());
     let result = call_tool(&mut server, "dao_memory_search", json!({"query": "desk"}));
     assert!(result.get("isError").is_none());
@@ -543,8 +542,12 @@ fn capability_enforced_guard_still_applies_to_sessions_but_mcp_has_none() {
     grant_config.capability_mode_enforced = true;
     grant_config.capability_default_actions = vec![CapabilityAction::Read];
     let (store, _state) = TestStore::new();
-    let mut registry = MemoryToolRegistry::from_config(&grant_config, Box::new(store), ToolDependencies::default())
-        .expect("registry");
+    let mut registry = MemoryToolRegistry::from_config(
+        &grant_config,
+        Box::new(store),
+        ToolDependencies::default(),
+    )
+    .expect("registry");
     let allowed = registry.invoke(
         "dao_memory_search",
         &json!({"query": "desk"}),
