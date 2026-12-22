@@ -29,7 +29,7 @@ fn fill_from_os(buffer: &mut [u8]) -> io::Result<()> {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let mut offset = 0usize;
     while offset < buffer.len() {
-        let mut state = RandomState::new();
+        let state = RandomState::new();
         let mut hasher = state.build_hasher();
         let counter = COUNTER.fetch_add(1, Ordering::Relaxed);
         hasher.write_u64(counter);

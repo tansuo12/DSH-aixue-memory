@@ -652,6 +652,7 @@ fn check_parent_dir_writable(
                     return Err(AssemblyError::new(code, "path_invalid", invalid_message));
                 }
                 let permissions = metadata.permissions();
+                #[allow(unused_mut)]
                 let mut writable = !permissions.readonly();
                 #[cfg(unix)]
                 {

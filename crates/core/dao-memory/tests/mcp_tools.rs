@@ -270,7 +270,7 @@ fn get_object_facets_remember_and_forget_match_shared_handlers() {
 }
 
 #[test]
-fn projection_keeps_the_documented_calls_of_difference() {
+fn projection_forwards_all_declared_parameters_to_shared_handlers() {
     let (store, state) = TestStore::new();
     let mut server = mcp_server(store, &mcp_config(), ToolDependencies::default());
 
@@ -278,20 +278,25 @@ fn projection_keeps_the_documented_calls_of_difference() {
         "dao_memory_search",
         &json!({
             "query": "desk",
+            "subjectId": "desk",
             "facetPrefix": "color",
             "observedAfter": 1,
             "observedBefore": 2,
-            "space": "room"
+            "space": "room",
+            "limit": 3
         }),
     );
     assert_eq!(result_text(&search), "no matching memory");
     {
         let state = state.borrow();
-        let (_, _, _, filter) = &state.query_hot_calls[0];
-        assert_eq!(
-            filter, &None,
-            "declared search filters are accepted but not forwarded (baseline §10.1)"
-        );
+        let (_, subject, limit, filter) = &state.query_hot_calls[0];
+        assert_eq!(subject.as_deref(), Some("desk"));
+        assert_eq!(*limit, 3);
+        let filter = filter.as_ref().expect("declared search filters forwarded");
+        assert_eq!(filter.facet_prefix.as_deref(), Some("color"));
+        assert_eq!(filter.observed_after, Some(1));
+        assert_eq!(filter.observed_before, Some(2));
+        assert_eq!(filter.space.as_deref(), Some("room"));
     }
 
     let object = server.call_tool(
@@ -329,11 +334,11 @@ fn projection_keeps_the_documented_calls_of_difference() {
             .candidate
             .as_ref()
             .expect("candidate");
-        assert_eq!(candidate.object_type, None);
-        assert_eq!(candidate.space, None);
-        assert_eq!(candidate.lang, None);
-        assert_eq!(candidate.subject_label, None);
-        assert_eq!(candidate.facet_label, None);
+        assert_eq!(candidate.object_type.as_deref(), Some("furniture"));
+        assert_eq!(candidate.space.as_deref(), Some("room"));
+        assert_eq!(candidate.lang.as_deref(), Some("en-US"));
+        assert_eq!(candidate.subject_label.as_deref(), Some("Desk"));
+        assert_eq!(candidate.facet_label.as_deref(), Some("Colour"));
     }
 }
 

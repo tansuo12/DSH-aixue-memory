@@ -3,6 +3,7 @@
 
 mod mcp_support;
 
+use std::path::Path;
 use dao_config::load_config_value;
 use dao_memory::mcp::{
     DEFAULT_MCP_HOT_LIMIT, DEFAULT_MCP_MAX_EXPANDED_BYTES, MCP_BUNDLE_COLD_OPEN_AT,
@@ -81,11 +82,11 @@ fn scope_defaults_and_env_overrides_match_the_bundle() {
     let paths = McpBundlePaths::from_dsh_home("/home/me/.dsh");
     assert_eq!(
         paths.cold_index_path,
-        "/home/me/.dsh/storages/dao-memory-cold.sqlite"
+        Path::new("/home/me/.dsh").join("storages").join("dao-memory-cold.sqlite").to_string_lossy().into_owned()
     );
     assert_eq!(
         paths.vector_index_path,
-        "/home/me/.dsh/storages/dao-memory-vectors.json"
+        Path::new("/home/me/.dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
     );
 }
 
@@ -100,7 +101,7 @@ fn config_from_env_uses_bundle_defaults_and_paths() {
     assert_eq!(config.max_expanded_bytes, DEFAULT_MCP_MAX_EXPANDED_BYTES);
     assert_eq!(
         config.vector_index_path,
-        "/home/me/.dsh/storages/dao-memory-vectors.json"
+        Path::new("/home/me/.dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
     );
     assert_eq!(config.query_instruction, "");
 
@@ -110,7 +111,7 @@ fn config_from_env_uses_bundle_defaults_and_paths() {
     });
     assert_eq!(
         home_only.vector_index_path,
-        "/home/me/.dsh/storages/dao-memory-vectors.json"
+        Path::new("/home/me").join(".dsh").join("storages").join("dao-memory-vectors.json").to_string_lossy().into_owned()
     );
 }
 

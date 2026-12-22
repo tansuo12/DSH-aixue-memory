@@ -154,13 +154,22 @@ fn run() -> Result<(), SidecarError> {
 
     let (listener, auth) = match config.transport {
         TransportKind::Unix => {
-            let socket = config
-                .socket_path
-                .clone()
-                .ok_or_else(|| SidecarError::Config("unix socket path missing".to_owned()))?;
-            let listener = BoundListener::bind_unix(&socket)?;
-            runtime_files.set_socket(socket);
-            (listener, None)
+            #[cfg(unix)]
+            {
+                let socket = config
+                    .socket_path
+                    .clone()
+                    .ok_or_else(|| SidecarError::Config("unix socket path missing".to_owned()))?;
+                let listener = BoundListener::bind_unix(&socket)?;
+                runtime_files.set_socket(socket);
+                (listener, None)
+            }
+            #[cfg(not(unix))]
+            {
+                return Err(SidecarError::Config(
+                    "unix socket transport is unavailable on this platform".to_owned(),
+                ));
+            }
         }
         TransportKind::Tcp => {
             let token_path = config

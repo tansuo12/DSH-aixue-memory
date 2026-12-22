@@ -151,37 +151,17 @@ pub fn validate_tool_arguments(spec: &ToolSpec, args: &Map<String, Value>) -> Op
     None
 }
 
-fn pick(args: &Map<String, Value>, keys: &[&str]) -> Value {
-    let mut projected = Map::new();
-    for key in keys {
-        if let Some(value) = args.get(*key) {
-            projected.insert((*key).to_owned(), value.clone());
-        }
-    }
-    Value::Object(projected)
-}
-
-/// Project validated client arguments onto the parameters the baseline
-/// `callsOf` forwards to each shared handler (contract-baseline §3.2/§10.1).
+/// Project validated client arguments onto the parameters forwarded to each
+/// shared handler.
 ///
-/// Declared-but-unforwarded parameters stay accepted by schema validation and
-/// are intentionally dropped here; fixing that projection is a separate
-/// interface task, not part of this transport.
-pub fn project_tool_arguments(name: &str, args: &Map<String, Value>) -> Value {
-    let keys: &[&str] = match name {
-        "dao_memory_search" => &["query", "subjectId", "limit"],
-        "dao_memory_get" => &["memoryId", "includeHistory"],
-        "dao_memory_object" => &["subjectId", "asOf"],
-        "dao_memory_facets" => &["objectType"],
-        "dao_memory_remember" => &[
-            "body",
-            "subjectId",
-            "facetId",
-            "sourceRef",
-            "changeReason",
-        ],
-        "dao_memory_forget" => &["operationId"],
-        _ => &[],
-    };
-    pick(args, keys)
+/// Validation has already rejected undeclared keys (including `scope`) and
+/// checked every declared type, so every declared parameter is forwarded as-is.
+/// Earlier revisions mirrored the legacy Node MCP `callsOf` table, which
+/// silently dropped declared filters and labels (`facetPrefix`, `space`,
+/// `lang`, labels, `objectType`); that made the schema promise more than the
+/// handler received. The shared handlers already accept these arguments, and
+/// the Node native tools forward them, so the MCP transport now forwards them
+/// too instead of discarding user input.
+pub fn project_tool_arguments(_name: &str, args: &Map<String, Value>) -> Value {
+    Value::Object(args.clone())
 }

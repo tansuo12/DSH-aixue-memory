@@ -4,14 +4,19 @@
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
+#[cfg(unix)]
+use std::process::Child;
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(unix)]
 use std::thread;
+#[cfg(unix)]
 use std::time::Duration;
 
 use dao_core::ledger::{
     FacetSchemaRecord, Ledger, LedgerBatch, RevisionRecord, RootRecord,
 };
+#[cfg(unix)]
 use dao_plugin_sidecar::SidecarClient;
 use serde_json::{Value, json};
 
@@ -966,6 +971,7 @@ fn migration_commands_delegate_to_t_i13_real_surface() {
     let _ = fs::remove_dir_all(root);
 }
 
+#[cfg(unix)]
 fn wait_for_file(path: &Path) {
     for _ in 0..500 {
         if path.exists() {
@@ -976,6 +982,7 @@ fn wait_for_file(path: &Path) {
     panic!("timed out waiting for {}", path.display());
 }
 
+#[cfg(unix)]
 fn spawn_serve(
     config: &Path,
     root: &Path,
@@ -1009,6 +1016,7 @@ fn spawn_serve(
         .expect("spawn serve")
 }
 
+#[cfg(unix)]
 #[test]
 fn local_rpc_serve_protocol_lock_and_restart() {
     let root = temp_dir("serve");

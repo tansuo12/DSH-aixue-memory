@@ -14,6 +14,10 @@ publish = false
 name = "dao-plugin-sidecar"
 path = "src/main.rs"
 
+[features]
+# Optional HTTP/TLS transport for embedding providers (propagates dao-memory/embedding).
+embedding = ["dao-memory/embedding"]
+
 [dependencies]
 dao-config = { path = "../../core/dao-config", version = "0.1.0" }
 dao-core = { workspace = true }

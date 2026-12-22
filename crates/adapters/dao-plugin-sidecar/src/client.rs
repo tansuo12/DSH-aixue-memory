@@ -150,6 +150,7 @@ impl SidecarClient {
         Self::connect_tcp(&token_file.address, &token_file.token).map_err(SidecarError::Io)
     }
 
+    #[cfg(unix)]
     fn from_stream(stream: ClientStream, writer: ClientStream) -> Self {
         Self {
             reader: BufReader::new(stream),

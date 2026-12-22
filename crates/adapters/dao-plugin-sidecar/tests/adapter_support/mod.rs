@@ -9,6 +9,7 @@ use dao_plugin_sidecar::adapter::{AdapterOptions, AdapterTick, PluginAdapter, Su
 use dao_plugin_sidecar::config::{SidecarConfig, TransportKind};
 use serde_json::{Value, json};
 
+#[allow(dead_code)]
 pub fn temp_dir(label: &str) -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let sequence = NEXT.fetch_add(1, Ordering::Relaxed);

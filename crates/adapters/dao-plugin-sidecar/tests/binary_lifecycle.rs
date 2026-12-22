@@ -3,7 +3,9 @@
 
 mod support;
 
-use std::io::{BufReader, Read, Write};
+use std::io::{BufReader, Read};
+#[cfg(unix)]
+use std::io::Write;
 use std::net::TcpStream;
 #[cfg(unix)]
 use std::os::unix::net::UnixStream;
@@ -132,6 +134,7 @@ fn tcp_raw_handshake(address: &str, frame: &Value) -> Value {
     }
 }
 
+#[allow(dead_code)]
 fn error_code(response: &Value) -> Option<&str> {
     response["error"]["data"]["code"].as_str()
 }
@@ -464,7 +467,19 @@ fn tcp_binary_token_file_auth_and_replay() {
     );
     assert_eq!(wrong["ok"], false);
 
-    let mut client = SidecarClient::connect_tcp_with_token_file(&token_file).unwrap();
+    // Windows loopback can transiently reset a freshly accepted socket while
+    // the previous rejected handshake worker is still closing; retry briefly.
+    let mut client = None;
+    for _ in 0..100 {
+        match SidecarClient::connect_tcp_with_token_file(&token_file) {
+            Ok(connected) => {
+                client = Some(connected);
+                break;
+            }
+            Err(_) => thread::sleep(Duration::from_millis(20)),
+        }
+    }
+    let mut client = client.expect("connect tcp after rejected handshake");
     assert_eq!(client.initialize().unwrap()["result"]["protocolVersion"], "1.0");
     let ping = client.request("ping", Some(json!({}))).unwrap();
     assert_eq!(ping["result"]["pong"], true);

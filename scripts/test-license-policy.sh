@@ -10,16 +10,30 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export NO_COLOR=1
 export CARGO_TERM_COLOR=never
 
-for tool in cargo python3; do
+for tool in cargo; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "FAIL: required tool not found: $tool" >&2
     exit 1
   fi
 done
 
+PYTHON="${PYTHON:-}"
+if [ -z "$PYTHON" ]; then
+  if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then
+    PYTHON=python3
+  elif command -v python >/dev/null 2>&1 && python -c 'import sys' >/dev/null 2>&1; then
+    PYTHON=python
+  else
+    echo "FAIL: required tool not found: python3/python" >&2
+    exit 1
+  fi
+fi
+
 TMP="$(mktemp -d)"
 cleanup() {
-  rm -rf -- "$TMP"
+  # Some Windows sandbox shims reject recursive deletes of system temp paths;
+  # cleanup failure must not mask an otherwise passing policy test.
+  rm -rf -- "$TMP" 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -91,7 +105,7 @@ if ! printf '%s\n' "$positive_output" | grep -q "licenses ok"; then
   exit 1
 fi
 set +e
-python3 scripts/check-license-policy.py --check-expression "MIT"
+"$PYTHON" scripts/check-license-policy.py --check-expression "MIT"
 mit_expression_exit=$?
 set -e
 echo "check_license_policy_positive_exit=$mit_expression_exit"
@@ -160,7 +174,7 @@ for license in GPL-3.0-only LGPL-3.0-only AGPL-3.0-only SSPL-1.0 EUPL-1.2 MPL-2.
   fi
 
   set +e
-  script_output="$(python3 scripts/check-license-policy.py --check-expression "$license" 2>&1)"
+  script_output="$("$PYTHON" scripts/check-license-policy.py --check-expression "$license" 2>&1)"
   script_exit=$?
   set -e
   printf '%s\n' "$script_output"
@@ -177,14 +191,14 @@ done
 
 echo "== whitelist positive expressions =="
 for license in MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Zlib Unicode-3.0; do
-  python3 scripts/check-license-policy.py --check-expression "$license" >/dev/null
+  "$PYTHON" scripts/check-license-policy.py --check-expression "$license" >/dev/null
 done
 echo "whitelist_expressions=OK (7/7)"
 
 echo "== SPDX OR/AND expression rules =="
-python3 scripts/check-license-policy.py --check-expression "Unlicense OR MIT"
+"$PYTHON" scripts/check-license-policy.py --check-expression "Unlicense OR MIT"
 set +e
-python3 scripts/check-license-policy.py --check-expression "Unlicense" >/dev/null 2>&1
+"$PYTHON" scripts/check-license-policy.py --check-expression "Unlicense" >/dev/null 2>&1
 unlicense_exit=$?
 set -e
 echo "unlicense_alone_exit=$unlicense_exit"
@@ -192,9 +206,9 @@ if [ "$unlicense_exit" -eq 0 ]; then
   echo "FAIL: Unlicense alone must not be accepted" >&2
   exit 1
 fi
-python3 scripts/check-license-policy.py --check-expression "(MIT OR Apache-2.0) AND Unicode-3.0"
+"$PYTHON" scripts/check-license-policy.py --check-expression "(MIT OR Apache-2.0) AND Unicode-3.0"
 set +e
-python3 scripts/check-license-policy.py --check-expression "MIT AND GPL-3.0-only" >/dev/null 2>&1
+"$PYTHON" scripts/check-license-policy.py --check-expression "MIT AND GPL-3.0-only" >/dev/null 2>&1
 and_gpl_exit=$?
 set -e
 echo "mit_and_gpl_exit=$and_gpl_exit"
@@ -203,5 +217,5 @@ if [ "$and_gpl_exit" -eq 0 ]; then
   exit 1
 fi
 
-echo "pending_user_confirmation=true (许可证清单与拒绝族待用户最终确认)"
+echo "pending_user_confirmation=true (license list and denied families await final user confirmation)"
 echo "RESULT=PASS"

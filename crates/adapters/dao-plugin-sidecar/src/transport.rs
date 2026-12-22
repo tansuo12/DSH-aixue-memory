@@ -6,6 +6,7 @@
 
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
+#[cfg(unix)]
 use std::path::Path;
 use std::time::Duration;
 
@@ -13,6 +14,7 @@ use std::time::Duration;
 use std::os::unix::net::{UnixListener, UnixStream};
 
 use crate::error::SidecarError;
+#[cfg(unix)]
 use crate::runtime::{ensure_runtime_dir, remove_if_exists};
 
 /// 已绑定的监听器。

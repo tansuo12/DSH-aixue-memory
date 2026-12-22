@@ -10,6 +10,10 @@ license = "MIT"
 description = "DSH-DAO 独立形态可执行体：CLI/严格配置/MCP stdio/本地 RPC（T-I18）"
 publish = false
 
+[features]
+# Optional HTTP/TLS transport for embedding providers (propagates dao-memory/embedding).
+embedding = ["dao-memory/embedding"]
+
 [dependencies]
 dao-core = { workspace = true }
 dao-ipc-protocol = { workspace = true }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DSH-DAO
 
+#![cfg(unix)]
+
 mod adapter_support;
 
 use dao_plugin_sidecar::adapter::{PluginAdapter, RemoteBridge, SidecarSupervisor, SupervisorPolicy};

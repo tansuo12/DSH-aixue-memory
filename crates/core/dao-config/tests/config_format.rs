@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DSH-DAO
 
+use std::path::Path;
 use dao_config::{
     BundleInputs, BundleKind, ConfigErrorCode, Platform, load_config_file, load_config_str,
     load_config_value, migrate_document, parse_strict_json, resolve_bundle,
@@ -172,6 +173,15 @@ fn plugin_alias_conflict_and_unknown_top_level_key_rejected() {
     assert!(top_unknown.has_issue_at(ConfigErrorCode::ConfigFieldUnknown, "extra"));
 }
 
+
+fn storage_path(leaf: &str) -> String {
+    Path::new("/opt/dsh")
+        .join("storages")
+        .join(leaf)
+        .to_string_lossy()
+        .into_owned()
+}
+
 #[test]
 fn memory_bundle_profile_matches_contract_defaults() {
     let inputs = BundleInputs::new("/opt/dsh", "/work/project");
@@ -186,15 +196,15 @@ fn memory_bundle_profile_matches_contract_defaults() {
     assert_eq!(memory.get_f64("candidateDedupeSimilarity"), Some(0.9));
     assert_eq!(
         memory.get_str("workingMemoryPath"),
-        Some("/opt/dsh/storages/dao-working-memory")
+        Some(storage_path("dao-working-memory").as_str())
     );
     assert_eq!(
         memory.get_str("vectorIndexPath"),
-        Some("/opt/dsh/storages/dao-memory-vectors.json")
+        Some(storage_path("dao-memory-vectors.json").as_str())
     );
     assert_eq!(
         memory.get_str("p2StatePath"),
-        Some("/opt/dsh/storages/dao-memory-p2.json")
+        Some(storage_path("dao-memory-p2.json").as_str())
     );
     assert!(memory.get_bool("forgettingEnabled").is_none() || memory.get_bool("forgettingEnabled") == Some(false));
     assert_eq!(
@@ -209,7 +219,7 @@ fn memory_bundle_profile_matches_contract_defaults() {
     let cold = loaded.plugin("dao-memory-cold").unwrap();
     assert_eq!(
         cold.get_str("path"),
-        Some("/opt/dsh/storages/dao-memory-cold.sqlite")
+        Some(storage_path("dao-memory-cold.sqlite").as_str())
     );
     let substrate = loaded.plugin("dao-substrate").unwrap();
     assert_eq!(substrate.get_str("mode"), Some("host"));
@@ -228,7 +238,7 @@ fn agent_bundle_profile_and_persona_templates_match_contract() {
         assert_eq!(memory.get_str("capabilityMode"), Some("enforced"));
         assert_eq!(
             memory.get_str("forgettingProposalPath"),
-            Some("/opt/dsh/storages/dao-forgetting-proposals.json")
+            Some(storage_path("dao-forgetting-proposals.json").as_str())
         );
 
         let persona = loaded.document.persona.as_ref().expect("agent bundle persona");
@@ -265,7 +275,7 @@ fn agent_bundle_profile_and_persona_templates_match_contract() {
                 .as_ref()
                 .and_then(|value| value.get("statePath"))
                 .and_then(Value::as_str),
-            Some("/opt/dsh/storages/dao-agent-state.json")
+            Some(storage_path("dao-agent-state.json").as_str())
         );
     }
 
