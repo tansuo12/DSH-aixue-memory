@@ -14,11 +14,13 @@ Tiers (T-G11-08):
    `cargo tree --workspace --locked --edges normal --target TARGET`.
    Must match tier 1; compared to <= 60.
 
-Rules (user-locked hard constraints):
+Rules (user-locked hard constraints; N-API exception 2026-12-21):
 - default runtime direct dependencies <= 10
 - direct dependencies with embedding/TLS features enabled <= 14
-- unique external runtime dependencies for TARGET <= 60
-- no tokio / sqlx / N-API
+- unique external runtime dependencies for TARGET <= 80 (raised from 60 by
+  the 2026-12-21 user directive requiring N-API for DSH Node.js compatibility;
+  the extra 20 covers napi-rs + build/proc-macro crates)
+- no tokio / sqlx; N-API is REQUIRED for the dao-napi adapter crate
 - every dependency must support rust-version <= 1.100.1
 """
 
@@ -36,7 +38,7 @@ from pathlib import Path
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 PINNED_RUST_VERSION = "1.100.1"
 DEFAULT_TARGET = "x86_64-unknown-linux-gnu"
-FORBIDDEN_CRATES = {"tokio", "sqlx", "napi", "napi-derive"}
+FORBIDDEN_CRATES = {"tokio", "sqlx"}
 OPTIONAL_FEATURES = {"embedding", "tls"}
 
 
@@ -130,7 +132,7 @@ def main() -> None:
         help="enable all features (uses the embedding/TLS direct dependency limit)",
     )
     parser.add_argument("--max-direct", type=int, default=None)
-    parser.add_argument("--max-transitive", type=int, default=60)
+    parser.add_argument("--max-transitive", type=int, default=80)
     args = parser.parse_args()
 
     features = [item.strip() for item in args.features.split(",") if item.strip()]
@@ -204,7 +206,7 @@ def main() -> None:
     print()
     print("[tier1:hard_budget]")
     print(f"tier1_scope=normal runtime edges (dep_kinds.kind==null), target-filtered to {target}, unique external crates")
-    print("tier1_purpose=DECISION BASIS for direct<=10/14 and transitive<=60")
+    print("tier1_purpose=DECISION BASIS for direct<=10/14 and transitive<=80 (N-API exception)")
     print(f"tier1_direct_runtime_dependencies={tier1_direct} (limit={max_direct}) {verdict(tier1_direct_ok)}")
     for pid in sorted_ids(direct_ids):
         print(f"  tier1-direct: {describe_id(pid)}")
@@ -303,7 +305,7 @@ def main() -> None:
     print()
     print(
         "forbidden_dependencies="
-        + ("none (tokio/sqlx/napi/napi-derive)" if forbidden_ok else f"FOUND {forbidden_found}")
+        + ("none (tokio/sqlx)" if forbidden_ok else f"FOUND {forbidden_found}")
         + f" {verdict(forbidden_ok)}"
     )
     limit = parse_version(PINNED_RUST_VERSION)

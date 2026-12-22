@@ -1848,6 +1848,27 @@ impl Ledger {
         Ok(out)
     }
 
+    /// List every registered facet schema version of one object type in
+    /// insertion order (Node `DaoMemoryStore.listFacetSchemas(objectType)`).
+    pub fn list_facet_schemas_for_object(
+        &self,
+        object_type: &str,
+    ) -> LedgerResult<Vec<FacetSchemaRecord>> {
+        let sql = format!(
+            "SELECT {FACET_COLUMNS} FROM facet_schemas WHERE objectType = ?1 ORDER BY rowid"
+        );
+        let mut stmt = self.conn.prepare(&sql).map_err(map_read_error)?;
+        let rows = stmt
+            .query_map(params![object_type], Self::facet_row_value)
+            .map_err(map_read_error)?;
+        let mut out = Vec::new();
+        for row in rows {
+            let value = row.map_err(map_read_error)?;
+            out.push(corrupt("facet_schemas", FacetSchemaRecord::from_json(&value))?);
+        }
+        Ok(out)
+    }
+
     /// Write a batch of validated records in one `BEGIN IMMEDIATE` transaction.
     pub fn write_batch(&mut self, batch: &LedgerBatch) -> LedgerResult<()> {
         for root in &batch.roots {

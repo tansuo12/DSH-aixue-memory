@@ -1,0 +1,54 @@
+{
+  "name": "dsh-dao-memory-napi",
+  "version": "0.1.0",
+  "description": "DSH plugin bundle: Rust DAO memory engine via N-API as the ctx.daoMemoryStore provider, with the official DAO memory Cordis packages running on top of it.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./cordis.agent.patch.yml": "./cordis.agent.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "cordis.patch.yml",
+    "cordis.agent.patch.yml",
+    "native",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "listedByDefault": false
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0",
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-dao-memory": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-dao-memory-cold": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-dao-memory-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-dao-substrate": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-dao-memory": "0.3.0-rc.2"
+  },
+  "bundledDependencies": [
+    "@deepseek-ai/dsh-client-ui-dao-memory",
+    "@deepseek-ai/dsh-dao-memory",
+    "@deepseek-ai/dsh-dao-memory-cold",
+    "@deepseek-ai/dsh-dao-memory-store",
+    "@deepseek-ai/dsh-dao-substrate"
+  ],
+  "scripts": {
+    "build:native": "node scripts/build-native.mjs",
+    "link:node": "node scripts/link-node-packages.mjs",
+    "test": "node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs",
+    "test:integration": "node --test test/integration-node-packages.test.mjs",
+    "test:e2e": "node test/e2e-ui.mjs",
+    "pack": "node scripts/pack-bundle.mjs",
+    "migrate": "node scripts/migrate-node-store.mjs"
+  },
+  "license": "MIT"
+}

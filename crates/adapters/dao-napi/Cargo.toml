@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DSH-DAO
+
+[package]
+name = "dao-napi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "DSH-DAO N-API native binding for the Rust memory engine (Node.js / DSH integration)"
+publish = false
+
+[features]
+embedding = ["dao-memory/embedding"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dao-config = { path = "../../core/dao-config", version = "0.1.0" }
+dao-core = { workspace = true }
+dao-memory = { path = "../../core/dao-memory", version = "0.1.0" }
+dao-substrate = { path = "../../core/dao-substrate", version = "0.1.0" }
+napi = { version = "=2.16.17", default-features = false, features = ["napi8", "compat-mode", "serde-json"] }
+napi-derive = { version = "=2.16.13" }
+serde_json = "1.0.157"
+
+[build-dependencies]
+napi-build = "=2.2.1"

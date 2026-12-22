@@ -1,0 +1,55 @@
+# DSH-DAO Rust memory bundle (memory plugin form, parity with @deepseek-ai/dsh-dao-bundle):
+# 1. dao-memory-store-rust (this package) provides ctx.daoMemoryStore backed by the
+#    Rust SQLite ledger through the N-API addon.
+# 2. The official DAO packages load unchanged on top of that provider: cold index,
+#    substrate, memory assembly (wake/recall injection, tools, worker, admin) and UI.
+
+- id: session-query-sqlite
+  config:
+    path: ':memory:'
+    openAt: first-search
+
+- insert:
+    - id: dao-memory-store-rust
+      name: dsh-dao-memory-napi
+      config:
+        ledgerPath: !!js dshHomePath('storages/dao-napi/ledger.sqlite')
+        maxRoots: 10000
+        maxRevisions: 50000
+        maxIngest: 10000
+        maxErasureRules: 10000
+        maxFacetSchemas: 1000
+        maxAliases: 50000
+        maxAliasesPerFacet: 16
+        maxAttempts: 3
+        baseBackoffMs: 1000
+    - id: dao-memory-cold
+      name: '@deepseek-ai/dsh-dao-memory-cold'
+      config:
+        path: !!js dshHomePath('storages/dao-napi/dao-memory-cold.sqlite')
+        openAt: first-search
+        relationExpansion: off
+    - id: dao-substrate
+      name: '@deepseek-ai/dsh-dao-substrate'
+    - id: dao-memory
+      name: '@deepseek-ai/dsh-dao-memory'
+      config:
+        topK: 5
+        halfLifeMs: 2592000000
+        pointerEnabled: true
+        metabolismIntervalMs: 0
+        toolsEnabled: true
+        workingMemoryPath: !!js dshHomePath('storages/dao-napi/dao-working-memory')
+        vectorIndexPath: !!js dshHomePath('storages/dao-napi/dao-memory-vectors.json')
+        p2StatePath: !!js dshHomePath('storages/dao-napi/dao-memory-p2.json')
+        coldEnabled: true
+        coldRecallEnabled: true
+        candidateDedupeSimilarity: 0.9
+        coldSessionScope: workspace
+        coldSessionLimit: 8
+        scope:
+          tenantId: local
+          workspaceId: !!js "process.cwd()"
+          ownerId: host
+    - id: dao-memory-ui
+      name: '@deepseek-ai/dsh-client-ui-dao-memory'

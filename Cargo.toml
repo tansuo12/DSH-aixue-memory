@@ -11,6 +11,7 @@ members = [
     "crates/adapters/dao-ipc-protocol",
     "crates/adapters/dao-plugin-sidecar",
     "crates/adapters/dao-ui-host",
+    "crates/adapters/dao-napi",
     "crates/bins/dao-standalone",
     "crates/bins/dao-migrate",
 ]

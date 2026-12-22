@@ -15,3 +15,6 @@ evidence/
 *.rlib
 *.rmeta
 .DS_Store
+.workbuddy/
+dist/
+js/dsh-dao-memory-napi/native/

@@ -56,8 +56,6 @@ allow-workspace = true
 deny = [
     { crate = "tokio", reason = "用户锁定：同步核心，不引入 tokio" },
     { crate = "sqlx", reason = "用户锁定：使用 rusqlite，不引入 sqlx/ORM" },
-    { crate = "napi", reason = "已选方案 A：不使用 N-API" },
-    { crate = "napi-derive", reason = "已选方案 A：不使用 N-API" },
 ]
 
 [sources]
