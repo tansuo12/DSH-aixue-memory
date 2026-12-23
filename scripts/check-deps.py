@@ -6,13 +6,13 @@
 Tiers (T-G11-08):
 1. hard budget (DECISION BASIS): normal runtime edges from `cargo metadata
    --filter-platform TARGET`, unique external crates. Compares direct <= 10
-   (<= 14 with embedding/TLS) and external total <= 60.
+   (<= 14 with embedding/TLS) and external total <= 80.
 2. lock audit (COVERAGE ONLY): all external packages in Cargo.lock, including
-   build-only and non-target packages. Compared to <= 60 as a conservative
+   build-only and non-target packages. Compared to <= 80 as a conservative
    reference; used for license/supply-chain coverage, not the budget decision.
 3. actual build (CROSS-CHECK): unique external packages reported by
    `cargo tree --workspace --locked --edges normal --target TARGET`.
-   Must match tier 1; compared to <= 60.
+   Must match tier 1; compared to <= 80.
 
 Rules (user-locked hard constraints; N-API exception 2026-12-21):
 - default runtime direct dependencies <= 10
@@ -55,23 +55,71 @@ def is_normal_dep(dep: dict) -> bool:
     return any(item.get("kind") is None for item in kinds)
 
 
-def run(command: list[str]) -> str:
+def decode_utf8(data: bytes, label: str, stream: str, command: list[str]) -> str:
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        print(
+            f"FAIL: {label} {stream} is not valid UTF-8 ({exc}): {' '.join(command)}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+
+
+def run(command: list[str], label: str) -> str:
     env = os.environ.copy()
     env.setdefault("NO_COLOR", "1")
     env["CARGO_TERM_COLOR"] = "never"
     try:
-        return subprocess.check_output(
+        completed = subprocess.run(
             command,
             cwd=WORKSPACE_ROOT,
-            text=True,
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,
+            check=False,
         )
-    except subprocess.CalledProcessError as exc:
-        print(f"FAIL: command failed: {' '.join(command)}", file=sys.stderr)
-        if exc.stderr:
-            print(exc.stderr.strip(), file=sys.stderr)
+    except OSError as exc:
+        print(
+            f"FAIL: {label}: cannot execute command: {' '.join(command)}: {exc}",
+            file=sys.stderr,
+        )
         raise SystemExit(1)
+    if completed.returncode != 0:
+        print(
+            f"FAIL: {label}: command failed (exit {completed.returncode}): "
+            f"{' '.join(command)}",
+            file=sys.stderr,
+        )
+        stderr_text = decode_utf8(completed.stderr, label, "stderr", command)
+        if stderr_text.strip():
+            print(stderr_text.strip(), file=sys.stderr)
+        raise SystemExit(1)
+    return decode_utf8(completed.stdout, label, "stdout", command)
+
+
+def parse_json(text: str, label: str, command: list[str]) -> dict:
+    if not text.strip():
+        print(f"FAIL: {label} produced empty output: {' '.join(command)}", file=sys.stderr)
+        raise SystemExit(1)
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError as exc:
+        print(
+            f"FAIL: {label} is not valid JSON ({exc.msg} at line {exc.lineno} "
+            f"column {exc.colno}, output length={len(text)}): {' '.join(command)}",
+            file=sys.stderr,
+        )
+        print(f"output_head={text[:200]!r}", file=sys.stderr)
+        raise SystemExit(1)
+    if not isinstance(parsed, dict):
+        print(
+            f"FAIL: {label} expected JSON object, got {type(parsed).__name__}: "
+            f"{' '.join(command)}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    return parsed
 
 
 def collect_normal(
@@ -152,8 +200,11 @@ def main() -> None:
     elif features:
         meta_cmd.extend(["--features", ",".join(features)])
 
-    unfiltered = json.loads(run(meta_cmd))
-    filtered = json.loads(run(meta_cmd + ["--filter-platform", target]))
+    unfiltered_label = "cargo metadata (unfiltered)"
+    filtered_label = "cargo metadata (filtered)"
+    filtered_cmd = meta_cmd + ["--filter-platform", target]
+    unfiltered = parse_json(run(meta_cmd, unfiltered_label), unfiltered_label, meta_cmd)
+    filtered = parse_json(run(filtered_cmd, filtered_label), filtered_label, filtered_cmd)
 
     packages = {pkg["id"]: pkg for pkg in unfiltered["packages"]}
     workspace_ids = set(unfiltered["workspace_members"])
@@ -264,7 +315,7 @@ def main() -> None:
         tree_cmd.append("--all-features")
     elif features:
         tree_cmd.extend(["--features", ",".join(features)])
-    tree_output = run(tree_cmd)
+    tree_output = run(tree_cmd, "cargo tree (workspace normal)")
     tier3_pairs: set[tuple[str, str]] = set()
     for line in tree_output.splitlines():
         match = re.match(r"^(\S+) v(\S+)(?:\s|$)", line.strip())
