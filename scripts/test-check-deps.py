@@ -22,6 +22,7 @@ import sys
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT_PATH = Path(__file__).resolve().with_name("check-deps.py")
 UTF8_PAYLOAD = '{"crate":"č","note":"UTF-8 byte 0x8d"}'
@@ -102,10 +103,42 @@ class CheckDepsDecodingTest(unittest.TestCase):
         with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
             self.module.run(command, "bad payload")
         self.assertEqual(ctx.exception.code, 1)
-        message = stderr.getvalue()
-        self.assertIn("FAIL: bad payload stdout is not valid UTF-8", message)
-        self.assertIn("can't decode byte 0xff", message)
-        self.assertIn(" ".join(command), message)
+        self.assertEqual(
+            stderr.getvalue(),
+            "FAIL: bad payload stdout is not valid UTF-8 "
+            "('utf-8' codec can't decode byte 0xff in position 0: invalid start byte): "
+            f"{' '.join(command)}\n",
+        )
+
+    def test_run_reports_oserror(self) -> None:
+        command = ["cargo", "metadata"]
+        stderr = io.StringIO()
+        with mock.patch.object(
+            self.module.subprocess, "run", side_effect=OSError("boom")
+        ):
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+                self.module.run(command, "mock command")
+        self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(
+            stderr.getvalue(),
+            "FAIL: mock command: cannot execute command: cargo metadata: boom\n",
+        )
+
+    def test_run_reports_nonzero_exit(self) -> None:
+        command = [
+            sys.executable,
+            "-c",
+            "import sys; sys.stderr.write('boom\\n'); sys.exit(3)",
+        ]
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+            self.module.run(command, "failing command")
+        self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(
+            stderr.getvalue(),
+            f"FAIL: failing command: command failed (exit 3): {' '.join(command)}\n"
+            "boom\n",
+        )
 
     def test_parse_json_rejects_non_object_with_diagnostic(self) -> None:
         cases = (("[]", "list"), ("null", "NoneType"), ("1", "int"))
@@ -119,10 +152,47 @@ class CheckDepsDecodingTest(unittest.TestCase):
                         ["cargo", "metadata"],
                     )
                 self.assertEqual(ctx.exception.code, 1)
-                message = stderr.getvalue()
-                self.assertIn("FAIL: cargo metadata (unfiltered) expected JSON object", message)
-                self.assertIn(f"got {expected_type}", message)
-                self.assertIn("cargo metadata", message)
+                self.assertEqual(
+                    stderr.getvalue(),
+                    "FAIL: cargo metadata (unfiltered) expected JSON object, "
+                    f"got {expected_type}: cargo metadata\n",
+                )
+
+    def test_parse_json_reports_empty_output(self) -> None:
+        command = ["cargo", "metadata"]
+        for payload in ("", " \n\t"):
+            with self.subTest(payload=payload):
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+                    self.module.parse_json(
+                        payload,
+                        "cargo metadata (unfiltered)",
+                        command,
+                    )
+                self.assertEqual(ctx.exception.code, 1)
+                self.assertEqual(
+                    stderr.getvalue(),
+                    "FAIL: cargo metadata (unfiltered) produced empty output: "
+                    "cargo metadata\n",
+                )
+
+    def test_parse_json_reports_json_decode_error(self) -> None:
+        command = ["cargo", "metadata"]
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+            self.module.parse_json(
+                "{",
+                "cargo metadata (unfiltered)",
+                command,
+            )
+        self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(
+            stderr.getvalue(),
+            "FAIL: cargo metadata (unfiltered) is not valid JSON "
+            "(Expecting property name enclosed in double quotes at line 1 column 2, "
+            "output length=1): cargo metadata\n"
+            "output_head='{'\n",
+        )
 
     def test_parse_json_accepts_object(self) -> None:
         parsed = self.module.parse_json(
