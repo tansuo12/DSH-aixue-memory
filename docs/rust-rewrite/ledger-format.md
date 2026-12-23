@@ -1,12 +1,15 @@
 # T-I11 — SQLite 新格式账本（formatVersion = 1）规范与实现说明
 
+> **状态标注：历史快照 / 已被取代（GOV-04/GOV-05 治理标注，2026-12-23）**
+> 本文是 2026-12-20 T-I11 阶段冻结快照，文中 8 成员 / 68 包（60 外部）/ 依赖上限 60 / “无 `napi`”约束 / Windows 未实测等均为当时口径，已被 2026-12-21 N-API 集成与后续提交取代；历史结论原文保留不改写。当前权威来源：`docs/rust-rewrite/workspace-skeleton.md`（10 成员 / 87 包 = 10 工作区 + 77 外部 / 外部上限 80 / `deny.toml` 仅禁 `tokio`、`sqlx` / CI `linux-x64`+`windows-x64`）、`SECURITY.md`、`.github/workflows/ci.yml`、`docs/rust-rewrite/napi-integration.md`（2026-12-22 Windows x64 验证记录）与最新 CI run 原始输出。**当前测试数以 CI run 原始输出为唯一事实源**；本文内测试数（T-I11 基线 23 用例 / 22 passed / 0 failed / 1 ignored 等）为 2026-12-20 T-I11 阶段历史值，无对应 CI run 原始输出，属未锚定历史值。
+
 | 项 | 值 |
 |---|---|
 | 任务卡 | T-I11 — SQLite 新格式账本（责任角色：后端） |
 | 执行日期 | 2026-12-20（Asia/Shanghai） |
 | 前置输入 | T-I10 工作区骨架（`docs/deliveries/T-I10/`）、T-C01 契约基线（`docs/deliveries/T-C01/contract-baseline.md`）、历史非官方 TS 包快照 `dao-memory-store/src/{contracts,domain,governance,alias,memory-store}.ts` 与 `dao-memory-cold/src/sqlite-store.ts`、T-B02 合成夹具（`deliveries/T-B02/rust-rewrite-synthetic/`）、T-B01 环境基线 【外部历史】 |
 | 唯一主交付物 | 可干净应用补丁 `T-I11-sqlite-ledger.patch`（基于 T-I10 骨架增量）+ 本文件 `docs/rust-rewrite/ledger-format.md` |
-| 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用。**G18-02 同步**：§1.1/§6.3/§7/§8.2 的依赖与许可证计数已按当前 8 成员基线（根提交 `6be44566bb9477b7ea39241e0722de756df6cfe6`）重新核对；易变计数以 CI 输出为准；§7 已补全为 60 个外部包明细快照（机器权威为 `Cargo.lock` + CI 输出） |
+| 结论 | Q3=B：**定义新格式、不做旧格式原地读取**。`dao-core::ledger` 以 SQLite 单库六表（+ `ledger_meta`）实现 `dao_memory_store` v12 语义；显式格式版本校验、单连接串行 `BEGIN IMMEDIATE` 事务、WAL/busy_timeout/synchronous 对齐冷库 `sqlite-store.ts`；测试：T-I11 基线层 **23 用例（22 passed / 0 failed / 1 ignored；2026-12-20 T-I11 阶段历史值，未锚定历史值）**；本文档为 T-I11 阶段冻结快照，后续状态见 `ledger-lifecycle.md`；补丁可在 T-I10 骨架之上干净应用。**G18-02 同步**：§1.1/§6.3/§7/§8.2 的依赖与许可证计数已按当前 8 成员基线（根提交 `6be44566bb9477b7ea39241e0722de756df6cfe6`）重新核对；易变计数以 CI 输出为准；§7 已补全为 60 个外部包明细快照（机器权威为 `Cargo.lock` + CI 输出） |
 
 ---
 
@@ -20,7 +23,7 @@
 4. 事务与并发：单连接串行化写操作（写 API 需 `&mut self`）；`BEGIN IMMEDIATE`；文件型 `journal_mode=WAL`、`synchronous=NORMAL`、`busy_timeout=5000`、`foreign_keys=ON`；`SQLITE_BUSY` 重试；`commit_revision` 的 revision 插入与 root head 更新同事务原子提交。
 5. 手写稳定错误码枚举（`LedgerErrorCode`）与治理拒绝码枚举（`ViolationCode`）；只实现本卡可达项，其余逐条列为未实现（后续任务）。
 6. 测试：T-B02 v9–v12 natural/boundary 八个账本夹具数据驱动回环；损坏样例多断言具体错误码；长度上限（aliases 64 合法、65 拒绝）；重复键；外键/引用完整性；并发写重试；崩溃中断恢复（临时文件 + 子进程未提交事务）。
-7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）。**硬约束固定**：默认运行时直接依赖 ≤10、启用 embedding/TLS 时直接依赖 ≤14、传递依赖 ≤60。**当前 8 成员基线实测（根提交 `6be4456`；易变计数以 CI 输出为准）**：`Cargo.lock` 68 包 = 8 工作区 + 60 外部；第三方直接依赖 3（`--all-features` 为 5，≤14）；tier1 硬预算（判定用）direct=3、external=16 ≤60；tier2 全量审计 lock 外部=60 ≤60；tier3 实际编译复核=16（与 tier1 MATCH）；`--all-features` tier1 external=29、tier3=29 MATCH；未过滤默认特性 metadata normal=26 仅解释差额不作判定；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2 与本文件 §7（60 包全量明细快照）。
+7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）。**当时硬约束**：默认运行时直接依赖 ≤10、启用 embedding/TLS 时直接依赖 ≤14、传递依赖 ≤60（已被外部 ≤80 取代，见 §7 当前口径说明）。**历史 8 成员基线实测（根提交 `6be4456`；已被当前 10 成员 / 87 包取代；易变计数以 CI 输出为准）**：`Cargo.lock` 68 包 = 8 工作区 + 60 外部；第三方直接依赖 3（`--all-features` 为 5，≤14）；tier1 硬预算（判定用）direct=3、external=16 ≤60；tier2 全量审计 lock 外部=60 ≤60；tier3 实际编译复核=16（与 tier1 MATCH）；`--all-features` tier1 external=29、tier3=29 MATCH；未过滤默认特性 metadata normal=26 仅解释差额不作判定；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2 与本文件 §7（60 包全量明细快照）。
 
 ### 1.2 明确不做（后续任务）
 
@@ -282,7 +285,7 @@ DDL 位于 `crates/core/dao-core/src/ledger/schema.rs`（`SCHEMA_SQL`）。物�
 | 其余三个骨架 crate | 3 | 保留 T-I10 自检 |
 | **T-I11 基线合计** | **23 个用例（22 passed / 0 failed / 1 ignored）** | 全部通过，0 失败 |
 
-**阶段快照与计数口径**：本文档为 T-I11 阶段冻结快照，测试计数仅覆盖 T-I11 基线层（23 用例：22 passed / 0 failed / 1 ignored）；后续测试用例计数与错误码实现状态以 `ledger-lifecycle.md` 为准。
+**阶段快照与计数口径**：本文档为 T-I11 阶段冻结快照，测试计数仅覆盖 T-I11 基线层（23 用例：22 passed / 0 failed / 1 ignored；未锚定历史值）；后续测试用例计数与错误码实现状态以 `ledger-lifecycle.md` 为准；**当前测试数以 CI run 原始输出为唯一事实源**。
 
 损坏样例具体错误码断言（≥8 项，实际列表）：
 
@@ -358,7 +361,7 @@ test result: ok. 13 passed; 0 failed; 0 ignored
 exit=0
 ```
 
-`python3 scripts/check-deps.py`（当前 8 成员基线根提交 `6be4456` 复跑 exit=0，T-G11-08 三档口径；易变计数以 CI 输出为准；T-I11 历史输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）： 【外部历史】
+`python3 scripts/check-deps.py`（历史 8 成员基线根提交 `6be4456` 复跑 exit=0，T-G11-08 三档口径；已被当前 10 成员 / 87 包取代；易变计数以 CI 输出为准；T-I11 历史输出见 `deliveries/T-I11/evidence/deps.log`，口径说明与汇总见 `workspace-skeleton.md` §5.3）： 【外部历史】
 
 ```text
 TARGET=x86_64-unknown-linux-gnu
@@ -395,17 +398,17 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
 
 ---
 
-## 7. 依赖登记（与 `workspace-skeleton.md` §5 同步；按当前 8 成员基线核对）
+## 7. 依赖登记（与 `workspace-skeleton.md` §5 同步；T-I11 历史 8 成员基线快照，已被当前 10 成员 / 87 包取代）
 
-- **依赖预算硬约束（用户已确认，固定不变；实测值与上限分开表述）**：默认运行时直接依赖 **≤10**；启用 embedding/TLS 时直接依赖 **≤14**；传递依赖（目标过滤 normal 外部总数）**≤60**；禁止 `tokio` / `sqlx` / `napi` / `napi-derive`；UI 新增运行时 npm 依赖 **0**。
+- **依赖预算硬约束（T-I11 历史口径；当前上限已改为外部 ≤80，且 `deny.toml` 仅禁 `tokio`/`sqlx`，见 `workspace-skeleton.md`）**：默认运行时直接依赖 **≤10**；启用 embedding/TLS 时直接依赖 **≤14**；传递依赖（目标过滤 normal 外部总数）**≤60**；禁止 `tokio` / `sqlx` / `napi` / `napi-derive`；UI 新增运行时 npm 依赖 **0**。
 - **依赖计数口径（T-G11-08 三档统一，2026-12-20；`check-deps.py` 首行输出 `TARGET=x86_64-unknown-linux-gnu`，可用 `--target` 覆盖；以下为根提交 `6be4456` 基线实测，易变计数以 CI 输出为准）**：
   - **硬预算口径（判定用，tier1）**：`cargo metadata --locked --filter-platform TARGET` 正常运行时边 `dep_kinds.kind == null`，排除 dev/build 与工作区成员，目标过滤后外部去重。**基线实测**：默认 Linux x64 目标外部 **16 个**（直接 3 + 纯传递 13；直接 ≤10、外部 ≤60，**判定以本档为准**）；`--target x86_64-pc-windows-msvc` 同为 direct=3 / external=16；`--features embedding,tls` 或 `--all-features`（Linux x64）时 direct=5（≤14）/ external=29（≤60）。
   - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：`Cargo.lock` 全部外部包 **60 个** = 55 个 normal（all-features 全目标：默认 Linux x64 目标 16 + 可选 embedding/TLS Linux x64 目标 13 + Windows x64 目标可选 1（`schannel`）+ 非目标条件边 25（macOS/wasm/WASI/`cfg(any())`/Windows aarch64））+ **5 个 build-only**（`cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`）；`Cargo.lock` 共 68 包 = 8 工作区 + 60 外部。按 ≤60 做保守上限比对并输出 PASS/FAIL；许可证覆盖以本档 60 为准。
   - **实际编译口径（独立复核用，tier3）**：`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析的唯一外部包。**基线实测**：默认 Linux x64 为 **16 个**（`--target x86_64-pc-windows-msvc` 同为 16；`--all-features` Linux x64 为 29）；必须与 tier1 MATCH（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），按 ≤60 比对并输出 PASS/FAIL。
   - 未按 target 过滤的默认特性 metadata normal 计数为 26（16 目标 + 10 非目标），仅用于解释默认子集差额，**不得作为判定口径**；三档均 ≤60，不改变预算结论；`workspace-skeleton.md` §5.2/§5.3/§6 已同步同一口径与汇总数字。
-- **逐包明细入口（基线快照 + CI 交叉引用）**：下表为根提交 `6be4456` 基线的 **60 包全量明细快照**（包名/版本/用途类别/许可证）；机器可读权威为仓库 `Cargo.lock`，逐包判定与计数以 CI 的 `python3 scripts/check-license-policy.py`（`packages_checked=68 (workspace=8 external=60)`）与 `python3 scripts/check-deps.py` 输出为准。`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不复制逐包表。原“31 包唯一权威明细”已按 G18-02 补全为 60 包并降级为基线快照，不再声称唯一权威。
+- **逐包明细入口（历史基线快照 + CI 交叉引用）**：下表为根提交 `6be4456` 基线的 **60 包全量明细快照**（包名/版本/用途类别/许可证；历史值，已被当前 77 个外部包取代）；当前机器可读权威为仓库 `Cargo.lock`，逐包判定与计数以 CI 的 `python3 scripts/check-license-policy.py`（当前实测 `packages_checked=87 (workspace=10 external=77)`）与 `python3 scripts/check-deps.py` 输出为准。`workspace-skeleton.md` §5.2/§5.3 仅保留口径说明与汇总数字，不复制逐包表。原“31 包唯一权威明细”已按 G18-02 补全为 60 包并降级为基线快照，不再声称唯一权威。
 
-#### 60 包全量明细表（tier2 lockfile 外部包，基线快照；机器权威为 `Cargo.lock` + CI 输出）
+#### 60 包全量明细表（tier2 lockfile 外部包，T-I11 历史基线快照；已被当前 77 个外部包取代；机器权威为 `Cargo.lock` + CI 输出）
 
 > 下表共 60 行 = tier2 全量审计口径（根提交 `6be4456`）。用途类别：`normal（直接）` 3 行；`normal（Linux x64 目标编译传递，默认特性）` 13 行（与直接 3 行合计 16 行即 tier1/tier3 默认目标集合）；`normal（Linux x64 目标可选 embedding/TLS 特性）` 13 行；`normal（Windows x64 目标可选特性）` 1 行；`normal（非目标条件边：macOS/wasm/WASI/cfg(any())/Windows aarch64）` 25 行；`build-only` 5 行。许可证以 `cargo metadata --locked --all-features` 为准。
 
@@ -472,7 +475,7 @@ Windows 目标复核：`python3 scripts/check-deps.py --target x86_64-pc-windows
 | `shlex` | 2.0.1 | build-only | MIT OR Apache-2.0 |
 | `vcpkg` | 0.2.15 | build-only | MIT/Apache-2.0 |
 - `deny.toml` 变更：T-I11 阶段快照（T-G11-09）为 `[licenses] allow = ["MIT", "Zlib"]`；`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]`，覆盖冻结平台矩阵（Linux x64 CI + Windows x64 必含平台）。**T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 将白名单精确为 7 项（`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`）并显式拒绝 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` 等 copyleft**（`cargo-deny 0.22.3` 已移除 `[licenses] deny`，由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证）；当前配置、逐包判定与输出以 `workspace-skeleton.md` §6、`deny.toml` 与 CI 输出为准（历史证据见 `deliveries/T-L03/evidence/`），**许可证清单与拒绝族待用户最终确认**。`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 基线实测 tier1/3=16、tier2=60 MATCH。**仍未覆盖部分**：`wasm32-*` 目标（wasm-only 可选链与 25 个非目标条件边中的 `unicode-ident` `(MIT OR Apache-2.0) AND Unicode-3.0` 等）不在 deny 目标图中，未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 按 `Cargo.lock` 全量扫描（68 包）含这些包的漏洞公告。 【外部历史】
-- 无 `tokio` / `sqlx` / `napi` / `napi-derive`；无 UI/npm 新增依赖；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
+- 无 `tokio` / `sqlx` / `napi` / `napi-derive`（T-I11 历史口径；2026-12-21 起 `dao-napi` 引入 `napi`/`napi-derive`，`deny.toml` 仅禁 `tokio`/`sqlx`，见 `workspace-skeleton.md`）；无 UI/npm 新增依赖；核心 crate 保持 `#![forbid(unsafe_code)]`，全仓 `unsafe` token 0。
 
 ---
 
@@ -501,7 +504,7 @@ rustc --version && cargo --version && cargo deny --version && cargo audit --vers
 
 ### 8.2 应用补丁与验证
 
-前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；当前 8 成员基线为根提交 `6be4456`（树 `a8b4965…`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。 【外部历史】
+前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；T-I11 历史 8 成员基线为根提交 `6be4456`（树 `a8b4965…`；当前基线为 `main` `81f3033` 10 成员 / 87 包，见 `workspace-skeleton.md`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。 【外部历史】
 
 ```bash
 DELIVERY=<历史工作区>/rust-rewrite/deliveries
@@ -527,7 +530,7 @@ cargo deny --all-features --log-level info check advisories bans licenses source
 cargo audit
 ```
 
-期望（当前 8 成员基线根提交 `6be4456` 实测；易变计数以 CI 输出为准）：check/test 退出 0（测试用例计数以 CI 输出为准；T-I11 阶段基线快照为 22 passed / 0 failed / 1 ignored，共 23 个用例）；deps tier1 `direct=3 / external=16`、tier2 `lock=60`、tier3 `actual=16` 且 `MATCH`、`RESULT=PASS`；unsafe `RESULT=PASS`（8/8）；license policy `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`、`RESULT=PASS`；deny 四类 ok（Linux+Windows 目标图）；audit 0 漏洞（68 包）。
+期望（T-I11 历史 8 成员基线根提交 `6be4456` 实测；易变计数以 CI 输出为准；当前 10 成员 / 87 包事实见 `workspace-skeleton.md`）：check/test 退出 0（测试用例计数以 CI 输出为准；T-I11 阶段基线快照为 22 passed / 0 failed / 1 ignored，共 23 个用例，属未锚定历史值）；deps tier1 `direct=3 / external=16`、tier2 `lock=60`、tier3 `actual=16` 且 `MATCH`、`RESULT=PASS`；unsafe `RESULT=PASS`（8/8）；license policy `packages_checked=68 (workspace=8 external=60)`、`gathered_crates=43`、`RESULT=PASS`；deny 四类 ok（Linux+Windows 目标图）；audit 0 漏洞（68 包）。
 
 ### 8.3 回滚
 

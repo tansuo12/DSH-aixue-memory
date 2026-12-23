@@ -1,5 +1,8 @@
 # T-I23 — 向量与别名向量 + embedding 抽象与语义唤醒
 
+> **状态标注：历史快照 / 已被取代（GOV-04/GOV-05 治理标注，2026-12-23）**
+> 本文是 2026-12-20 T-I23 阶段冻结快照；文中 8 成员 / 68 包（60 外部）/ 依赖上限 60 / “不引入 N-API” / Windows 未实测 / 默认 362 passed、all-features 370 passed 等均为当时口径，已被 2026-12-21 N-API 集成与后续提交取代；历史结论原文保留不改写。当前权威来源：`docs/rust-rewrite/workspace-skeleton.md`（10 成员 / 87 包 = 10 工作区 + 77 外部 / 外部上限 80 / `deny.toml` 仅禁 `tokio`、`sqlx` / CI `linux-x64`+`windows-x64`）、`SECURITY.md`、`.github/workflows/ci.yml`、`docs/rust-rewrite/napi-integration.md`（2026-12-22 Windows x64 验证记录）与最新 CI run 原始输出。**当前测试数以 CI run 原始输出为唯一事实源**；本文内测试数（362/370、169/177 等）为 2026-12-20 T-I23 阶段历史值，无对应 CI run 原始输出，属未锚定历史值。
+
 > **边界更新（2026-12-21）**：本文 T-I23 交付时点的“不引入 N-API”约束仅描述当时范围；
 > 2026-12-21 新增独立 N-API 适配层 `crates/adapters/dao-napi`，并在 `build-native.mjs` 默认启用
 > `embedding` feature 供 N-API/standalone/sidecar 使用本地 OpenAI-compatible HTTP 端点。
@@ -14,7 +17,7 @@
 | 唯一主交付物 | 可干净应用补丁 `T-I23-vectors-embedding.patch`（交付副本 `deliveries/T-I23/T-I23-vectors-embedding.patch`）；本文件为七项工件、行为/差异/验证说明与手工步骤 【外部历史】 |
 | 依赖 | T-I10、T-I14、T-I16、T-I15（顺序 T-I15 → T-I23；以基线链当前件为准） |
 | 允许操作 | 仅后端实现/测试/补丁；新增/修改 `dao-memory` 向量、别名向量、embedding、语义唤醒模块与测试；HTTP/TLS 作为可选 feature；不改主仓库根、不合并、不修改他人交付物 |
-| 结论 | 向量索引 v2、别名向量 v1（默认容量 20000）、4 Provider embedding 客户端（默认关闭、无网络 I/O，HTTP/TLS 受 `embedding` feature 门控）、语义唤醒通道与多语向量行为全部落地并通过测试；T-V23 FAIL 项 F-01/F-02/F-03/F-05/F-07/F-08/F-04 已修复，并 rebase 到 T-I15（`aa9692e6…`）；新增稳定错误码 0；`unsafe` 0；未新增任何外部 crate（含 optional）；新增 93 个测试（默认构建 85 + `embedding` feature 8），在 T-I15 基线（277）之上全工作区默认 `362 passed / 0 failed / 1 ignored`、`--all-features` `370 passed / 0 failed / 1 ignored`；依赖/unsafe/deny/audit/SPDX/license-policy 门禁通过；Windows、真实外部端点/HTTPS 未实测（详见 §8） |
+| 结论 | 向量索引 v2、别名向量 v1（默认容量 20000）、4 Provider embedding 客户端（默认关闭、无网络 I/O，HTTP/TLS 受 `embedding` feature 门控）、语义唤醒通道与多语向量行为全部落地并通过测试；T-V23 FAIL 项 F-01/F-02/F-03/F-05/F-07/F-08/F-04 已修复，并 rebase 到 T-I15（`aa9692e6…`）；新增稳定错误码 0；`unsafe` 0；未新增任何外部 crate（含 optional）；新增 93 个测试（默认构建 85 + `embedding` feature 8），在 T-I15 基线（277）之上全工作区默认 `362 passed / 0 failed / 1 ignored`、`--all-features` `370 passed / 0 failed / 1 ignored`（2026-12-20 T-I23 阶段历史值，未锚定历史值）；依赖/unsafe/deny/audit/SPDX/license-policy 门禁通过；Windows、真实外部端点/HTTPS 未实测（详见 §8） |
 
 ---
 
@@ -122,7 +125,7 @@
 ## 5. 依赖、许可与安全
 
 - **默认构建**：`dao-memory` 运行时外部直接依赖仍为 1（`serde_json`）；全工作区 tier1 direct=3、external=16；不编译网络栈。本次 T-V23 修复与 T-I15 rebase **未新增任何外部 crate（含 optional）**；`Cargo.lock` 工作区成员 6 → 7（新增 T-I15 `dao-substrate` 内部成员），外部包保持 60。
-- **启用 `embedding` feature**：`dao-memory` 直接依赖 +2（`rustls =0.23.49`、`rustls-native-certs =0.8.4`）；全工作区 tier1 direct=5（≤14）、external=29（≤60）；`Cargo.lock` 外部包 60（≤60，触顶）；`tokio/sqlx/napi` 0 命中；全部依赖 `rust-version ≤ 1.100.1`。
+- **启用 `embedding` feature**：`dao-memory` 直接依赖 +2（`rustls =0.23.49`、`rustls-native-certs =0.8.4`）；全工作区 tier1 direct=5（≤14）、external=29（≤60）；`Cargo.lock` 外部包 60（≤60，触顶；以上为 T-I23 历史值，当前外部 77 / 上限 80，见 `workspace-skeleton.md`）；`tokio/sqlx/napi` 0 命中（历史口径；2026-12-21 起 `dao-napi` 引入 `napi`/`napi-derive`，`deny.toml` 仅禁 `tokio`/`sqlx`）；全部依赖 `rust-version ≤ 1.100.1`。
 - **新增依赖清单（全部仅在 `embedding` feature 下进入构建，许可证均在 T-L03 的 7 项宽松白名单内，最终清单仍待用户确认）**：
 
 | 包 | 版本 | 用途 | 许可证 |
@@ -168,7 +171,7 @@ $ cargo test -p dao-memory --locked                         # 169 passed（T-I15
 $ cargo test -p dao-memory --all-features --locked          # 177 passed（169 + embedding_http 8）
 ```
 
-分组：`dao-config` 60、`dao-core` 104 passed + 1 ignored（T-I11 既有子进程辅助）、`dao-memory` 169（`--all-features` 177）、`dao-substrate` 26、`dao-ipc-protocol` 1、`dao-plugin-sidecar` 1、`dao-standalone` 1；默认合计 362，`--all-features` 370（默认构建下 `embedding_http` 0 个用例，feature 下 8 个）。
+分组：`dao-config` 60、`dao-core` 104 passed + 1 ignored（T-I11 既有子进程辅助）、`dao-memory` 169（`--all-features` 177）、`dao-substrate` 26、`dao-ipc-protocol` 1、`dao-plugin-sidecar` 1、`dao-standalone` 1；默认合计 362，`--all-features` 370（默认构建下 `embedding_http` 0 个用例，feature 下 8 个）。（以上均为 2026-12-20 T-I23 阶段历史值，未锚定历史值；**当前测试数以 CI run 原始输出为唯一事实源**。）
 
 门禁（证据见 `evidence/`）： 【外部历史】
 
@@ -257,7 +260,7 @@ cargo deny check
 cargo audit
 ```
 
-期望：check/test 退出 0（新链默认 362 passed / 0 failed / 1 ignored，`--all-features` 370 passed / 0 failed / 1 ignored；`dao-memory` 169/177 passed）；deps 默认 `direct=3/tier1=16/tier2=60/tier3=16`，全 feature `direct=5/tier1=29/tier3=29`，均 `RESULT=PASS`；unsafe `7/7`、token 0；`check-spdx-headers.py` 与 `check-license-policy.py` 均 `RESULT=PASS`；deny 四类 ok；audit exit 0。
+期望（2026-12-20 T-I23 阶段历史值，未锚定历史值；当前测试数以 CI run 原始输出为唯一事实源）：check/test 退出 0（新链默认 362 passed / 0 failed / 1 ignored，`--all-features` 370 passed / 0 failed / 1 ignored；`dao-memory` 169/177 passed）；deps 默认 `direct=3/tier1=16/tier2=60/tier3=16`，全 feature `direct=5/tier1=29/tier3=29`，均 `RESULT=PASS`；unsafe `7/7`、token 0；`check-spdx-headers.py` 与 `check-license-policy.py` 均 `RESULT=PASS`；deny 四类 ok；audit exit 0。
 
 ### 7.3 回滚
 
@@ -271,11 +274,11 @@ git apply -R "$DELIVERY/T-I23/T-I23-vectors-embedding.patch"
 
 ## 8. 风险与未决
 
-1. **Windows 未实测**：路径/文件写入、TLS 平台相关依赖（`windows-sys` 等）仅锁定与编译目标过滤验证，未在 Windows x64 实测（归 T-V30 条件执行）。
+1. **Windows 未实测（历史快照）**：路径/文件写入、TLS 平台相关依赖（`windows-sys` 等）仅锁定与编译目标过滤验证，未在 Windows x64 实测（归 T-V30 条件执行）。当前 Windows x64 已由 CI run `51211404603`（2026-12-23 main `81f3033`，两 runner 与 Dependency budget 均 success）与 `napi-integration.md` §5（2026-12-22）记录覆盖（未独立安全审计），见 `workspace-skeleton.md` §7。
 2. **真实外部端点/HTTPS 未实测**：测试全部离线；`embedding` feature 的 HTTP 路径仅用本地回环服务器验证；TLS 配置构造/编译通过，独立验证以 `SSL_CERT_FILE` 自建 CA 本地 HTTPS 实测 200，但未对真实外部 HTTPS Provider 发起请求；真实 Provider 模型名/响应边界、代理/重定向未覆盖。
 3. **多语夹具为静态录制**：`wake-semantic-multilingual.json` 来自历史非官方 TS 包快照录制结果；未在真实 Qwen3-Embedding-4B 端点复跑，也未测模型漂移。
 4. **配置解析复用 T-I16**：配置阶段错误码与内联密钥策略见 §3（与 TS 存在已列差异）；若后续 T-I16 配置契约变更，本卡客户端需随之回归。
-5. **许可证白名单待确认**：本卡不修改 `deny.toml`；新增 TLS 依赖许可证全部落在 T-L03 的 7 项宽松白名单内（MIT/Apache-2.0/BSD-2-Clause/BSD-3-Clause/ISC/Zlib/Unicode-3.0），但该白名单与 `Cargo.lock` 外部包上限（当前恰好 60/60）仍需用户最终确认；本次修复未新增任何外部 crate，后续任务若再引入依赖需先腾出预算。T-V23 F-06 指出的 `check-license-policy.py` 默认图覆盖范围（37 包）属 T-L03 脚本范围，本卡未改动该脚本；独立清单核对全部 60 个外部包许可证均合规。
+5. **许可证白名单待确认**：本卡不修改 `deny.toml`；新增 TLS 依赖许可证全部落在 T-L03 的 7 项宽松白名单内（MIT/Apache-2.0/BSD-2-Clause/BSD-3-Clause/ISC/Zlib/Unicode-3.0），但该白名单与 `Cargo.lock` 外部包上限（历史值 60/60；当前外部 77 / 上限 80，见 `workspace-skeleton.md`）仍需用户最终确认；本次修复未新增任何外部 crate，后续任务若再引入依赖需先腾出预算。T-V23 F-06 指出的 `check-license-policy.py` 默认图覆盖范围（37 包）属 T-L03 脚本范围，本卡未改动该脚本；独立清单核对当时 60 个外部包许可证均合规（历史值；当前 77 个外部包以 `Cargo.lock` 与 CI 输出为准）。
 6. **T-I15 rebase 与 T-I14 修订**：本卡补丁仅在新链 `T-I10→T-I11→T-I22→T-I12→T-I16→T-L03 v4(8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562)→T-I14 修订件(650d533f)→T-I15(aa9692e6)→T-I23` 上验证与复现（v3 已作废）；旧链 `T-I14 85833e…` 已不存在，旧链验证声明已删除。本卡不修改 `wake_event.rs` / T-I14 关键词通道，`wake_semantic.rs` 直接调用 `dao_core::cold::is_han`。
 7. **同步实现边界**：取消/超时后后台工作线程按内部超时自然退出；不会阻塞调用方，但极端缓慢的 DNS/连接会占用一个线程直到超时。无 tokio、无并发池。
 8. **未做数值性能门槛**：按卡片要求不做吞吐/延迟基准；仅保留有界断言（条目/别名/缓存/批次/重试/超时/字节上限）。

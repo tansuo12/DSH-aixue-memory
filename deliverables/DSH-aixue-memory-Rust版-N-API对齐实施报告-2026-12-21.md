@@ -9,13 +9,15 @@
 | 验证环境 | Windows x64 MSVC，Rust 1.100.1，Node 24.22.3，DSH 源码 `D:/deepseek`；zig cc 0.14 交叉工具链（Linux x64 / macOS arm64 编译检查） |
 | 总体状态 | 对照差距清单中 **代码/接口/主路径差距均已补齐**；剩余项为外部环境验证与需用户确认的运维/法务边界（见 §4） |
 
+> **测试数口径（GOV-05，2026-12-23 治理标注）**：本文内 `86 suites / 574 passed`、`--all-features 583 passed` 为 2026-12-21 本机 Windows x64 实测历史值（基线 `main` @ `0c98132` + 工作树，无对应 CI run 原始输出），属**未锚定历史值**；JS 核心 15/15 与 CI run `51197689580`（head `7326544`，2026-12-22，PR #5 分支，非 main 基线验证）的 `Core JS tests` 步骤一致，官方包集成 5/5 为本机验证（CI 排除需私有 DSH 官方包的集成测试，属未锚定历史值）。**当前测试数以 CI run 原始输出为唯一事实源**（如 2026-12-22 run `51197689580`、head `7326544`（PR #5 分支，非 main 基线验证）：`linux-x64` 默认 86 suites / 612 passed、all-features 621 passed；`windows-x64` 默认 578 passed、all-features 587 passed）。历史数字保留不撤。
+
 ---
 
 ## 0. 结论摘要
 
 1. **N-API 已落地并成为 DSH 主接入方式。** 新增 `crates/adapters/dao-napi`（cdylib）与 `js/dsh-dao-memory-napi` DSH 插件包：`NativeMemoryStore` 完整实现官方 `DaoMemoryStore` 接口；`NativeMemoryEngine` 直接暴露 Rust `dao-memory` 运行时；官方 `@deepseek-ai/dsh-dao-*` 与 UI 包**零改动**运行在 Rust SQLite 账本之上。
 2. **功能行为与 Node 版一致（DSH 主路径）。** 自动召回、工作记忆、12 工具（默认暴露 7 核心，P2 开启后 12）、outbox worker、显式“记住”直写、候选确认、冷索引、擦除、embedding 客户端与全形态 agent preset 全部由官方 Node 包编排，Rust 负责持久化/事务/治理/outbox/擦除/别名/扫描；已补浏览器点击级 E2E（候选 → 确认 → 活跃记忆可检索）。
-3. **Windows 构建、全量测试与发布门禁全部转绿。** `cargo check --all-targets` 0 warning；默认 **86 suites / 574 passed / 0 failed / 1 ignored**；`--all-features` **583 passed / 0 failed / 1 ignored**；deps/unsafe/SPDX/license policy/test-license/cargo-deny（licenses+bans+sources）/cargo-audit 全部 PASS；advisories/audit 使用本机 gitcode 镜像的 RustSec advisory-db（非官方在线库，见 §3.1 说明）；许可证白名单仍待用户最终确认。
+3. **Windows 构建、全量测试与发布门禁全部转绿。** `cargo check --all-targets` 0 warning；默认 **86 suites / 574 passed / 0 failed / 1 ignored**；`--all-features` **583 passed / 0 failed / 1 ignored**（以上为 2026-12-21 本机 Windows 实测历史值，未锚定历史值；当前测试数以 CI run 原始输出为唯一事实源）；deps/unsafe/SPDX/license policy/test-license/cargo-deny（licenses+bans+sources）/cargo-audit 全部 PASS；advisories/audit 使用本机 gitcode 镜像的 RustSec advisory-db（非官方在线库，见 §3.1 说明）；许可证白名单仍待用户最终确认。
 4. **跨平台构建能力补齐。** `scripts/build-native.mjs` 支持宿主构建与 `--target` 交叉构建（6 个 Rust triple；未知/缺失 triple 退出 2）；曾用 zig cc 交叉构建验证 Linux x64 ELF `.node`（本机生成、未提交，`native/` 已 gitignore）；Linux x64 default/all-features `cargo check`、macOS arm64 default/all-features `cargo check` 均通过；loader 按 `platform-arch` 选择二进制。macOS dylib 实际链接需 macOS/Xcode SDK（本机仅完成编译检查）。
 5. **真实数据迁移与真实 profile 切换已落地。** 真实 Node 数据已迁入 `~/.dsh/storages/dao-napi/ledger.sqlite`（253 roots：176 active / 62 candidate / 15 deleted tombstone；178 ingest；132 aliases；辅助文件与冷索引已复制）；真实 `web` profile 已在磁盘上移除旧 `dsh-dao-memory-rust` 并安装 `dsh-dao-memory-napi`（备份留在 `~/.dsh/profiles/web.backup-2026-12-21/`）。正在运行的 DSH 进程需重启后加载新 profile。
 6. **E2E 发现并修复了一个关键契约缺陷**：JS facade 曾把 `listReview`/`listCandidates` 错误实现为 async，官方 admin 同步读取 `.ok` 导致 UI 管理面报 `MEMORY_PANEL_UNAVAILABLE`；已改为同步并加回归测试。
@@ -46,7 +48,7 @@
 | 编号 | 原报告差距项 | 处理结果 | 状态 | 证据 / 边界 |
 |---|---|---|---|---|
 | P0-1 | 写入闭环断开：`remember` 只入队 pending ingest，无 worker 提升/确认 | 官方 `dao-memory` worker 运行在 Rust store 上：`remember → lease/extract/stage/complete → candidate → confirm → active → search`；旧 MCP 插件由新插件取代 | **已完成** | `test/integration-node-packages.test.mjs` 写入闭环测试；浏览器 E2E 点击确认成功 |
-| P0-2 | Windows 完整构建/测试失败 | Unix 专属分支/测试/导入加 `cfg` 门控；路径断言宿主无关；Windows TCP 测试去瞬态；清理全部警告 | **已完成** | Windows check 0 warning；默认 574 passed；all-features 583 passed |
+| P0-2 | Windows 完整构建/测试失败 | Unix 专属分支/测试/导入加 `cfg` 门控；路径断言宿主无关；Windows TCP 测试去瞬态；清理全部警告 | **已完成** | Windows check 0 warning；默认 574 passed；all-features 583 passed（2026-12-21 本机历史值，未锚定历史值） |
 | P0-3 | DSH 内无主动召回 / 无 TS Cordis 壳 | N-API store Provider + 官方 `dsh-dao-memory` 包实现等价适配层（官方包零改动）；`agent/pre-step` 自动召回、工作记忆、worker、工具、admin 全运行 | **已完成** | 集成测试断言注入 `mem-1@rev-1`；真实 DSH 健康路由 7 个 `dao_memory_*` 工具；agent 变体启动通过 |
 | P1-1 | UI/管理面无传输层 | 官方 `client-ui-dao-memory`（Remote 30 方法/React 五标签/设置页/locale）直接挂载；store 端齐全方法 | **已完成（含点击级 E2E）** | Playwright Chromium：管理弹窗候选 Tab → 点击确认 → “已保存”、候选 1→0 → 记忆 Tab 搜索命中；证据 `deliverables/evidence-2026-12-21/` |
 | P1-2 | 单写者锁与多进程管理冲突 | 主路径改单 DSH 进程内：store/worker/admin/UI 共享同一 Rust 账本句柄；数据目录改为 `storages/dao-napi/` 与旧 MCP `dao-rust/` 隔离 | **已完成** | 健康路由 `ledgerOpen:true`；旧 MCP/独立 sidecar 互斥边界保留在文档 |
@@ -80,12 +82,12 @@
 
 ```text
 cargo check --workspace --all-targets --locked                 exit=0, 0 warning
-cargo test  --workspace --locked                               exit=0, 86 suites / 574 passed / 0 failed / 1 ignored
+cargo test  --workspace --locked                               exit=0, 86 suites / 574 passed / 0 failed / 1 ignored  # 2026-12-21 本机历史值，未锚定历史值
 cargo check --workspace --all-targets --all-features --locked  exit=0, 0 warning
-cargo test  --workspace --all-features --locked                exit=0, 86 suites / 583 passed / 0 failed / 1 ignored
+cargo test  --workspace --all-features --locked                exit=0, 86 suites / 583 passed / 0 failed / 1 ignored  # 2026-12-21 本机历史值，未锚定历史值
 python scripts/check-deps.py                                   RESULT=PASS（10 成员；direct 5/10；tier1/3 35/80；tier2 77/80；禁 tokio/sqlx）
 bash scripts/check-unsafe.sh                                   RESULT=PASS（10/10 forbid(unsafe_code)，0 token）
-python scripts/check-spdx-headers.py                           RESULT=PASS（217/217）
+python scripts/check-spdx-headers.py                           RESULT=PASS（218/218；当前 main 实测）
 python scripts/check-license-policy.py                         RESULT=PASS（87 包全部允许；gathered_crates=66；Linux/Windows target graph OK）
 bash scripts/test-license-policy.sh                            exit=0（MIT 正对照通过；GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL 负样例全部拒绝）
 cargo deny --all-features --log-level info check licenses bans sources   exit=0，0 errors/0 warnings
@@ -111,13 +113,13 @@ release/git 直连受限；`deny.toml` 仍保持官方默认来源。
 ### 3.2 JS / Node 24.22.3
 
 核心测试（`cd js/dsh-dao-memory-napi && node --test test/store.test.mjs test/engine.test.mjs
-test/migration.test.mjs test/scripts.test.mjs`，`npm test`）：**15/15 通过**——存储契约（含
+test/migration.test.mjs test/scripts.test.mjs`，`npm test`）：**15/15 通过**（2026-12-21 本机；与 CI run `51197689580`（head `7326544`，2026-12-22，PR #5 分支，非 main 基线验证）的 `Core JS tests` 步骤一致）——存储契约（含
 `listReview/listCandidates` 同步返回、FacetValue 键序、幂等 `close()`）、`NativeMemoryEngine`
 （含本地 HTTP embedding）、Node→Rust 迁移（正常/非空目标拒绝/畸形 per-record 跳过/不支持
 single-file 版本拒绝）、脚本参数与环境校验。
 
 官方包集成测试（先设 `DSH_DAO_NODE_PACKAGES` 或 `DSH_REPO` 并 `link-node-packages.mjs`；
-`node --test test/integration-node-packages.test.mjs` / `npm run test:integration`）：**5/5 通过**
+`node --test test/integration-node-packages.test.mjs` / `npm run test:integration`）：**5/5 通过**（2026-12-21 本机；CI 排除需私有 DSH 官方包的集成测试，无对应 CI run，属未锚定历史值）
 ——官方 `dao-memory` 挂载/召回注入、`remember → worker → candidate → confirm → active → search`
 闭环、显式记住直写+冷索引、`admin.erase`、本地 HTTP embedding。旧文档中的
 `node --test test/*.test.mjs` 会把需要私有 DSH 官方包的集成测试一并匹配，已废弃。
@@ -200,10 +202,10 @@ cargo deny --all-features --log-level info check licenses bans sources
 # JS / N-API（Node 24.22.3+；核心测试不需要 DSH 源码）
 cd js/dsh-dao-memory-napi
 node scripts/build-native.mjs            # 默认含 embedding；--no-embedding 关闭；支持 --target
-node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs  # 15/15
+node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs  # 15/15（CI run 51197689580，head 7326544，2026-12-22，PR #5 分支，非 main 基线验证，同步骤覆盖）
 # 可选：官方包集成测试（需设 DSH_DAO_NODE_PACKAGES 或 DSH_REPO）
 # node scripts/link-node-packages.mjs
-# node --test test/integration-node-packages.test.mjs   # 5/5
+# node --test test/integration-node-packages.test.mjs   # 5/5（本机历史值，无对应 CI run，未锚定历史值）
 # 可选：打包（需设 DSH_DAO_NODE_PACKAGES 或 DSH_REPO；默认 <repo>/dist）
 # node scripts/pack-bundle.mjs
 

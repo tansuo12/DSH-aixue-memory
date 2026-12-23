@@ -2,6 +2,8 @@
 
 > **历史口径说明（2026-12-20 官方基线修正）**：本报告为 T-L05 历史治理报告，原文保留。文中旧术语与旧规则（含 9 个 TS 包整体/单包/压缩包的旧称及“参照本体/参照包/9 个 TS 参照包（参照本体）”等写法）均为**历史口径，已被 2026-12-20 官方基线修正取代**。9 个 TS 包现定性为**历史非官方 TS 包快照**（来源不可核验、非官方公开仓库），不得再称旧称或视为官方参照；官方 DSH 实际对照面、现行术语与排期边界见 `docs/rust-rewrite/dsh-official-baseline.md`。以下旧术语仅作历史记录，不再作为现行规范或后续排期依据。
 
+> **测试数口径（GOV-05，2026-12-23 治理标注）**：本报告内测试/计数（如 T-I16 `cargo-test.log` 112 passed / 0 failed / 1 ignored、SPDX 69/69 等）均为 2026-12-20 历史值，无对应 CI run 原始输出，属**未锚定历史值**；**当前测试数以 CI run 原始输出为唯一事实源**（当前成员/包/CI 事实见 `docs/rust-rewrite/workspace-skeleton.md`、`SECURITY.md`、`.github/workflows/ci.yml` 与 `docs/rust-rewrite/napi-integration.md`）。历史数字保留不撤。
+
 | 项 | 值 |
 |---|---|
 | 任务 | T-L05 命名统一与历史 Rust 路线隔离（治理视角，只发现与提出改动清单，不改实现/不改他人交付物） |
@@ -311,7 +313,7 @@ for d in T-I10 T-I11 T-I16 T-I22; do (cd deliveries/$d && sha256sum -c SHA256SUM
 | `docs/deliveries/T-C01/contract-baseline.md` | **138778B**；sha256 `a95e17e25c82693b6c0f4b5e8171b2072a4c9d5ecd0000c69f2cf92614e66bf3`；`docs/deliveries/T-C01/contract-baseline.md` 同哈希；补丁内嵌文档同哈希 | 一致：§6.6 拆为 §6.6.1（5 个 `LEDGER_*`）/§6.6.2（23 个 T-I16 新码）；§9 `config_ext=23` |
 | `docs/deliveries/T-I16/config-extensions.md` | **46861B**；sha256 `a43248c916c283629004934c4727b582b462ad58fbe8d501a2976c840d881d3f` | 一致：§4 为 24 码完整表，§4.1 为 23 行待登记清单 |
 | `deliveries/T-I16/T-I16-config-extensions.patch` | 345425B；sha256 `e03ba31fa7f30b8a9811140d7f6fefeb9327f0875b68c524ae152e04a58dc5b6`；`git apply --numstat` 汇总 **35 文件 / +8451 −6** | 一致 【外部历史】 |
-| `deliveries/T-I16/evidence/cargo-test.log` | 各 `test result` 合计 **112 passed / 0 failed / 1 ignored**（`dao-config` 60 passed） | 一致 【外部历史】 |
+| `deliveries/T-I16/evidence/cargo-test.log` | 各 `test result` 合计 **112 passed / 0 failed / 1 ignored**（`dao-config` 60 passed；2026-12-20 历史值，未锚定历史值） | 一致 【外部历史】 |
 | `deliveries/T-I16/evidence/error-code-consistency.log` | `error_rs_as_str_codes=24`、`doc_main_table_codes=24`、`doc_pending_new_codes=23 (rows=23)`、`test_expected_codes=24`、`three_way_consistency=PASS` | 一致 【外部历史】 |
 | `deliveries/T-I16/evidence/license-headers.log` | `license_headers_ok files=23`、`cargo_toml_headers_ok=true` | 一致（但 `scripts/check-license-registry.py` 因 T-L01 未入链不存在，见 R2.3） 【外部历史】 |
 | `docs/deliveries/T-L03/` | 存在：`report.md`、`workspace-skeleton.md`（43432B）、`T-L03-ci-gate.patch`（80485B，sha256 `35104ba8715dae6c008b5150cfcbc69f8270ba0daa9a7322819ed82637dfcc54`）、`evidence/`、`FILES.tsv`、`SHA256SUMS.txt`（`sha256sum -c` 全 OK） | 材料到位；但补丁与新版 T-I16 冲突（见 R2.4/R2-02） 【外部历史】 |
@@ -726,7 +728,7 @@ python3 scripts/check-license-policy.py      # 预期 RESULT=PASS（7 白名单/
 
 # T-L05-R4 仓库名更正与按新名全量重扫（2026-12-20，收尾补充）
 
-> 事实基线：主仓库现为 **`tansuo12/DSH-aixue-memory`**（GitHub，当前为私有仓库；公开时点待定（留白））；原 `AIxue/DSH-DAO` + `-memory` 旧标识作废，属错误标识而非历史状态。`AIxue/AIDao` 是另一个独立全 Rust 仓库，**不得替换**。本轮只改本报告自身与自有补丁，未改任何他人交付物；**2026-12-20 T-G18R 补注**：当前私有、本轮不判定发布、不要求签字。
+> 事实基线：主仓库现为 **`tansuo12/DSH-aixue-memory`**（GitHub；历史时点为私有仓库，仓库已于 2026-12-21 起公开，D-2026-12-21-01）；原 `AIxue/DSH-DAO` + `-memory` 旧标识作废，属错误标识而非历史状态。`AIxue/AIDao` 是另一个独立全 Rust 仓库，**不得替换**。本轮只改本报告自身与自有补丁，未改任何他人交付物；**2026-12-20 T-G18R 补注**：当时私有；仓库已于 2026-12-21 起公开（D-2026-12-21-01），以公开口径为准；本轮不判定发布、不要求签字。
 
 ## R4.1 本卡自身清理（历史快照；T-G18R 校正）
 
