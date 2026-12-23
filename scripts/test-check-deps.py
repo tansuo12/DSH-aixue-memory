@@ -19,6 +19,7 @@ import io
 import json
 import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -51,14 +52,36 @@ class CheckDepsDecodingTest(unittest.TestCase):
 
         command = self._utf8_command()
         # Simulate the old Windows default decode path (text=True without
-        # encoding resolves to cp1252 there).
-        with self.assertRaises(UnicodeDecodeError):
-            subprocess.check_output(
+        # encoding resolves to cp1252 there). POSIX raises UnicodeDecodeError
+        # directly; Windows raises it in the reader thread and check_output
+        # returns None, which made the old json.loads(None) path raise
+        # TypeError.
+        thread_errors: list[BaseException] = []
+        original_excepthook = threading.excepthook
+        threading.excepthook = lambda args: thread_errors.append(args.exc_value)
+        old_output = None
+        old_decode_error = None
+        try:
+            old_output = subprocess.check_output(
                 command,
                 text=True,
                 encoding="cp1252",
                 stderr=subprocess.PIPE,
             )
+        except UnicodeDecodeError as exc:
+            old_decode_error = exc
+        finally:
+            threading.excepthook = original_excepthook
+
+        if old_decode_error is None:
+            self.assertIsNone(old_output)
+            self.assertTrue(
+                any(isinstance(err, UnicodeDecodeError) for err in thread_errors)
+            )
+            with self.assertRaises(TypeError):
+                json.loads(old_output)
+        else:
+            self.assertIsInstance(old_decode_error, UnicodeDecodeError)
 
         output = self.module.run(command, "utf8 payload")
         self.assertEqual(output, UTF8_PAYLOAD)
