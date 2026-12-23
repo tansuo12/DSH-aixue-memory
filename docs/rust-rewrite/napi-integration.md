@@ -146,7 +146,7 @@ DSH 的插件是 Node/Cordis 包；Rust 无法被 Cordis 直接 `import`。2026-
   - macOS dylib 链接失败于需 Xcode SDK/`-exported_symbols_list`（zig 不支持），仅完成编译检查。
 - `python scripts/check-deps.py`：PASS（10 成员、direct 5/10、tier1/3 35/80、tier2 77/80、禁止 tokio/sqlx）。
 - `bash scripts/check-unsafe.sh`：PASS（10/10 `forbid(unsafe_code)`、0 unsafe token）。
-- `python scripts/check-spdx-headers.py`：PASS（217/217）。
+- `python scripts/check-spdx-headers.py`：PASS（218/218；当前 main 实测）。
 - `python scripts/check-license-policy.py`：**PASS**（`all_package_licenses_allowed=OK (87 packages)`，
   `gathered_crates=66`，target graph Linux/Windows 均 OK）。
 - `bash scripts/test-license-policy.sh`：**PASS**（MIT 正对照/白名单表达式通过，GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL 负样例均被拒绝）。

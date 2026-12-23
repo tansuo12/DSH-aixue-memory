@@ -7,7 +7,7 @@
 | 同步日期 | 2026-12-20（Asia/Shanghai）；GOV-02 当前事实同步 2026-12-23 |
 | 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 【外部历史】 |
 | 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deliveries/T-L03/T-L03-ci-gate.patch`（SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）、T-I11 账本补丁 `T-I11-sqlite-ledger.patch`、T-I10 骨架补丁 【外部历史】 |
-| 结论 | 当前基线（`main` `195197f`）workspace 含 **10 个成员 crate**（含 `crates/adapters/dao-napi`；`6be4456` 历史快照为 8 成员）；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤80**（2026-12-21 N-API 引入后由 60 调整为 80）、UI 新增运行时 npm 依赖 **0**；`deny.toml` 仅禁止 `tokio`/`sqlx`。基线实测（2026-12-23 于 `main` `195197f` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）：第三方直接依赖 **5**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**35**（直接 5 + 纯传递 30）、tier2 全量审计（许可证覆盖，lockfile 外部）**77**、tier3 实际编译复核 **35**（与 tier1 MATCH）；三档均 ≤80；`Cargo.lock` 共 **87 包 = 10 工作区 + 77 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；当前 `check-license-policy.py` 实测 `packages_checked=87 (workspace=10 external=77)`（完整 `gathered_crates` 以 CI 输出为准；`6be4456` 历史快照为 68 包 / gathered 43）；10 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0（`crates_checked=10`）；SPDX 头门禁当前 `217/217`（`6be4456` 历史快照为 `187/187`）；CI 同时包含 `linux-x64` 与 `windows-x64` 两个 job（2026-12-22 run `51197689580` 两 runner 均 success）；**许可证清单与拒绝族待用户最终确认** |
+| 结论 | 当前基线（`main` `195197f`）workspace 含 **10 个成员 crate**（含 `crates/adapters/dao-napi`；`6be4456` 历史快照为 8 成员）；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤80**（2026-12-21 N-API 引入后由 60 调整为 80）、UI 新增运行时 npm 依赖 **0**；`deny.toml` 仅禁止 `tokio`/`sqlx`。基线实测（2026-12-23 于 `main` `195197f` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）：第三方直接依赖 **5**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**35**（直接 5 + 纯传递 30）、tier2 全量审计（许可证覆盖，lockfile 外部）**77**、tier3 实际编译复核 **35**（与 tier1 MATCH）；三档均 ≤80；`Cargo.lock` 共 **87 包 = 10 工作区 + 77 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；当前 `check-license-policy.py` 实测 `packages_checked=87 (workspace=10 external=77)`（完整 `gathered_crates` 以 CI 输出为准；`6be4456` 历史快照为 68 包 / gathered 43）；10 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0（`crates_checked=10`）；SPDX 头门禁当前 `218/218`（`6be4456` 历史快照为 `187/187`）；CI 同时包含 `linux-x64` 与 `windows-x64` 两个 job（2026-12-22 run `51197689580` 两 runner 均 success）；**许可证清单与拒绝族待用户最终确认** |
 
 ---
 
@@ -401,7 +401,7 @@ RESULT=PASS  exit=0
 
 - 目的：切断「每来一个新任务就要补固定文件清单的许可头」循环；独立于 `check-license-policy.py`（未改其包许可证逻辑）。
 - `scripts/check-spdx-headers.py` 动态扫描 `crates/**/*.rs`、`scripts/**/*.py`、`scripts/**/*.sh`，排除 `tests/fixtures/` 下数据文件与 `target/`；要求每个文件首 5 行同时含 `SPDX-License-Identifier:` 与 `Copyright (c) 2026 DSH-DAO`；缺失则列出文件并 exit 非零。
-- 正向（当前 `main` `195197f` 实测 2026-12-23）：`scanned_files=217`、`spdx_header_files=OK (217/217)`、`RESULT=PASS`、exit 0；历史基线根提交 `6be4456` 为 `scanned_files=187`、`OK (187/187)`；易变计数以 CI 输出为准。
+- 正向（当前 `main` 实测 2026-12-23）：`scanned_files=218`、`spdx_header_files=OK (218/218)`、`RESULT=PASS`、exit 0；历史基线根提交 `6be4456` 为 `scanned_files=187`、`OK (187/187)`；易变计数以 CI 输出为准。
 - 负向（T-L03 v4 历史证据，临时副本删除任一文件两行头）：`spdx_header_files=FAIL`、列出命中文件、exit 1；恢复后 `OK`、exit 0。原始输出见 `deliveries/T-L03/evidence/spdx-headers-positive.log`、`spdx-headers-negative.log`、`spdx-headers-restored.log`（历史 68 文件链快照；当前基线复验以 CI 输出为准）。 【外部历史】
 
 ### 6.5 可选 feature 覆盖（F-06 修复，T-L03 v4）
@@ -419,7 +419,7 @@ RESULT=PASS  exit=0
 
 - 两个 job：`linux-x64`（第 11 行起，`runs-on: ubuntu-latest`）与 `windows-x64`（第 85 行起，`runs-on: windows-latest`）；`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu` 并在输出首行打印 `TARGET=`，Windows 侧由独立 runner 执行同一检查；
 - 触发：`push` / `pull_request`；权限 `contents: read`；
-- 两个 job 均执行：安装 `1.100.1` minimal 工具链 → `cargo check --workspace --all-targets --locked` → `cargo test --workspace --locked` → `cargo check --workspace --all-targets --all-features --locked` → `cargo test --workspace --all-features --locked` → `python3 scripts/check-deps.py`（三档口径；当前实测 direct=5 / tier1=35 / tier2=77 / tier3=35 MATCH，以 CI 输出为准）→ `bash scripts/check-unsafe.sh`（当前 10/10、token 0）→ `python3 scripts/check-spdx-headers.py`（SPDX 头存在性动态门禁，当前 217/217）→ 构建 N-API addon（debug，embedding on）→ 核心 JS 测试（显式 4 个核心文件，15 tests）；
+- 两个 job 均执行：安装 `1.100.1` minimal 工具链 → `cargo check --workspace --all-targets --locked` → `cargo test --workspace --locked` → `cargo check --workspace --all-targets --all-features --locked` → `cargo test --workspace --all-features --locked` → `python3 scripts/check-deps.py`（三档口径；当前实测 direct=5 / tier1=35 / tier2=77 / tier3=35 MATCH，以 CI 输出为准）→ `bash scripts/check-unsafe.sh`（当前 10/10、token 0）→ `python3 scripts/check-spdx-headers.py`（SPDX 头存在性动态门禁，当前 218/218）→ 构建 N-API addon（debug，embedding on）→ 核心 JS 测试（显式 4 个核心文件，15 tests）；
 - `linux-x64` 额外执行：安装固定版本 `cargo-deny@0.22.3` / `cargo-audit@0.23.0` → `python3 scripts/check-license-policy.py`（`--all-features` 全特性白名单/拒绝族配置校验，输出 `packages_checked`/`gathered_crates`；当前 `packages_checked=87 (workspace=10 external=77)`，`gathered_crates` 以 CI 输出为准）→ `bash scripts/test-license-policy.sh`（copyleft + optional-feature 负向证明 + MIT 正对照）→ `cargo deny --all-features --log-level info check advisories bans licenses sources`（`deny.toml` `[graph] all-features = true`、`targets=["x86_64-unknown-linux-gnu","x86_64-pc-windows-msvc"]`）→ `cargo audit`；
 - **Windows x64 已纳入 CI**：2026-12-22 run `51197689580` 的 `linux-x64` 与 `windows-x64` 两个 job 均 success；另有 `docs/rust-rewrite/napi-integration.md` §5（2026-12-22）本机 Windows x64 验证记录。Windows 构建/运行结论以 CI 原始输出与该记录为准，不等于独立安全审计。
 
@@ -486,7 +486,7 @@ cargo check --workspace --all-targets --locked        # exit 0（需 C 编译链
 cargo test --workspace --locked                       # exit 0（测试用例计数以 CI 输出为准）
 python3 scripts/check-deps.py                         # 当前 direct=5/tier1=35/tier2=77/tier3=35 MATCH, RESULT=PASS（以 CI 输出为准）
 bash scripts/check-unsafe.sh                          # 当前 crates_checked=10, unsafe token 0, RESULT=PASS
-python3 scripts/check-spdx-headers.py                 # 动态扫描 crates/**/*.rs + scripts/**/*.{py,sh}, 当前 217/217, RESULT=PASS
+python3 scripts/check-spdx-headers.py                 # 动态扫描 crates/**/*.rs + scripts/**/*.{py,sh}, 当前 218/218, RESULT=PASS
 python3 scripts/check-license-policy.py               # all-features 87 包判定 + packages_checked=87 (workspace=10 external=77), 结果以 CI 输出为准
 cargo deny --all-features --log-level info check advisories bans licenses sources  # 四类 ok, exit 0（以 CI 输出为准）
 cargo audit                                           # 87 lockfile packages, 0 vulnerabilities, exit 0（以 CI 输出为准）
@@ -535,7 +535,7 @@ $ python3 scripts/check-deps.py
 $ bash scripts/check-unsafe.sh
   crates_checked=10; forbid_unsafe_code=OK (10/10 crate roots); unsafe_token_occurrences=0; RESULT=PASS  exit=0
 $ python3 scripts/check-spdx-headers.py
-  scanned_files=217; spdx_header_files=OK (217/217); RESULT=PASS  exit=0
+  scanned_files=218; spdx_header_files=OK (218/218); RESULT=PASS  exit=0
 $ python3 scripts/check-license-policy.py
   workspace_packages=10 license_check=OK; packages_checked=87 (workspace=10 external=77); external_packages=77
   all_package_licenses_allowed=OK (87 packages); 完整 RESULT/gathered_crates 以 CI 输出为准

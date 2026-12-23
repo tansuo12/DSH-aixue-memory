@@ -87,7 +87,7 @@ cargo check --workspace --all-targets --all-features --locked  exit=0, 0 warning
 cargo test  --workspace --all-features --locked                exit=0, 86 suites / 583 passed / 0 failed / 1 ignored  # 2026-12-21 本机历史值，未锚定历史值
 python scripts/check-deps.py                                   RESULT=PASS（10 成员；direct 5/10；tier1/3 35/80；tier2 77/80；禁 tokio/sqlx）
 bash scripts/check-unsafe.sh                                   RESULT=PASS（10/10 forbid(unsafe_code)，0 token）
-python scripts/check-spdx-headers.py                           RESULT=PASS（217/217）
+python scripts/check-spdx-headers.py                           RESULT=PASS（218/218；当前 main 实测）
 python scripts/check-license-policy.py                         RESULT=PASS（87 包全部允许；gathered_crates=66；Linux/Windows target graph OK）
 bash scripts/test-license-policy.sh                            exit=0（MIT 正对照通过；GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL 负样例全部拒绝）
 cargo deny --all-features --log-level info check licenses bans sources   exit=0，0 errors/0 warnings

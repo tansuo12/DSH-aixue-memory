@@ -12,7 +12,7 @@ CI 门禁与合规边界。历史任务卡的验证记录见 `docs/deliveries/`�
 | Rust | `1.100.1` | 由 `rust-toolchain.toml` 固定；`cargo check/test` 使用 `--locked` |
 | Node.js | `24.22.3+`（`^24.22.3 \|\| >=26.13.1`） | `js/dsh-dao-memory-napi/package.json` `engines.node` |
 | C 编译器 | Windows: MSVC Build Tools；Linux: gcc/clang | 构建 `ring`/N-API 原生代码需要 |
-| Python | 3.11+ | 运行 `scripts/check-deps.py`、`check-spdx-headers.py`、`check-license-policy.py` |
+| Python | 3.11+ | 运行 `scripts/check-deps.py`、`test-check-deps.py`、`check-spdx-headers.py`、`check-license-policy.py` |
 | bash | Git Bash（Windows）或系统 bash | 运行 `scripts/check-unsafe.sh`、`test-license-policy.sh`、`verify.sh` |
 | cargo-deny / cargo-audit | `0.22.3` / `0.23.0` | 仅发布门禁/`scripts/verify.sh` 需要 |
 | DSH 源码（可选） | 含 5 个官方 DAO 包 `@0.3.0-rc.2` | 仅本地集成测试/打包需要：`<DSH_REPO>/packages/experimental`，或直接设 `DSH_DAO_NODE_PACKAGES` |
@@ -183,6 +183,7 @@ DSH web；截图与 `e2e-report.json` 写入 `DSH_DAO_E2E_OUT`（默认 `./targe
 
 ```bash
 python scripts/check-deps.py
+python scripts/test-check-deps.py
 bash scripts/check-unsafe.sh
 python scripts/check-spdx-headers.py
 python scripts/check-license-policy.py
@@ -190,6 +191,8 @@ bash scripts/test-license-policy.sh
 cargo deny --all-features --log-level info check advisories bans licenses sources
 cargo audit
 ```
+
+- `scripts/test-check-deps.py`：`check-deps.py` 的 UTF-8 解码与 JSON 解析回归测试（unittest，8 条），`verify.sh` 已调用。
 
 - 许可证白名单仍为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、
   `Unicode-3.0`；拒绝 copyleft；`pending_user_confirmation=true` 保持不变，**不构成法律批准**，
