@@ -129,12 +129,14 @@ DSH 的插件是 Node/Cordis 包；Rust 无法被 Cordis 直接 `import`。2026-
 
 ## 5. 验证记录（2026-12-22，Windows x64；交叉构建 Linux/macOS）
 
+> **测试数口径（GOV-05）**：本节 Rust 测试数 86 suites / 578 passed（默认）/ 587 passed（all-features）为 2026-12-22 Windows x64 验证值，与 CI run `51197689580`（head `7326544`）`windows-x64` job 原始输出一致；同一 run 的 `linux-x64` 原始输出为默认 86 suites / 612 passed、all-features 621 passed。JS 核心 15/15 与 run `51197689580` 的 `Core JS tests` 步骤一致；官方包集成 5/5 为本机验证，CI 明确排除需私有 DSH 官方包的集成测试，属**未锚定历史值**（无对应 CI run）。**当前测试数以 CI run 原始输出为唯一事实源**；本地/阶段数字仅作历史记录。
+
 ### 5.1 Rust 与发布门禁
 
 - `cargo check --workspace --all-targets --locked`：exit 0，0 warning。
-- `cargo test --workspace --locked`：86 suites / **578 passed** / 0 failed / 1 ignored。
+- `cargo test --workspace --locked`：86 suites / **578 passed** / 0 failed / 1 ignored（2026-12-22 Windows x64；与 run `51197689580` `windows-x64` 一致）。
 - `cargo check/test --workspace --all-targets --all-features --locked`：exit 0，0 warning；
-  tests **587 passed** / 0 failed / 1 ignored。
+  tests **587 passed** / 0 failed / 1 ignored（2026-12-22 Windows x64；与 run `51197689580` `windows-x64` 一致）。
 - 跨平台检查（zig cc/ar 交叉 C 编译，Rust std 1.100.1）：
   - `cargo check --workspace --all-targets --target x86_64-unknown-linux-gnu --locked`：exit 0；
   - `... --all-features --target x86_64-unknown-linux-gnu`：exit 0；
@@ -158,7 +160,7 @@ DSH 的插件是 Node/Cordis 包；Rust 无法被 Cordis 直接 `import`。2026-
 ### 5.2 JS / Node 24.22.3
 
 核心测试（`cd js/dsh-dao-memory-napi && node --test test/store.test.mjs test/engine.test.mjs
-test/migration.test.mjs test/scripts.test.mjs`，即 `npm test`）：**15/15 通过**：
+test/migration.test.mjs test/scripts.test.mjs`，即 `npm test`）：**15/15 通过**（2026-12-22；与 CI run `51197689580` 的 `Core JS tests` 步骤一致）：
 
 - 存储契约：commit/read/history/active/object/queryHot/scan、outbox、erasure purge、
   facet schema/alias retire/promote、`listReview/listCandidates` 同步返回；含 `FacetValue`
@@ -171,7 +173,7 @@ test/migration.test.mjs test/scripts.test.mjs`，即 `npm test`）：**15/15 通
   `build-native.mjs --target` 缺取值退出 2。
 
 官方包集成测试（`node --test test/integration-node-packages.test.mjs`，需先
-`link-node-packages.mjs`）：**5/5 通过**：
+`link-node-packages.mjs`）：**5/5 通过**（2026-12-22 本机验证；CI 排除需私有 DSH 官方包的集成测试，无对应 CI run，属未锚定历史值）：
 
 - 官方 `dao-memory` 挂载：注册 7 工具、search 命中 Rust 数据、`agent/pre-step` 注入 `mem-1@rev-1`；
   embedding 客户端 probe/embed 打本地端点、`admin.readRuntime()` 显示 embedding enabled/model。
