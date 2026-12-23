@@ -23,7 +23,7 @@
 4. 事务与并发：单连接串行化写操作（写 API 需 `&mut self`）；`BEGIN IMMEDIATE`；文件型 `journal_mode=WAL`、`synchronous=NORMAL`、`busy_timeout=5000`、`foreign_keys=ON`；`SQLITE_BUSY` 重试；`commit_revision` 的 revision 插入与 root head 更新同事务原子提交。
 5. 手写稳定错误码枚举（`LedgerErrorCode`）与治理拒绝码枚举（`ViolationCode`）；只实现本卡可达项，其余逐条列为未实现（后续任务）。
 6. 测试：T-B02 v9–v12 natural/boundary 八个账本夹具数据驱动回环；损坏样例多断言具体错误码；长度上限（aliases 64 合法、65 拒绝）；重复键；外键/引用完整性；并发写重试；崩溃中断恢复（临时文件 + 子进程未提交事务）。
-7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）。**硬约束固定**：默认运行时直接依赖 ≤10、启用 embedding/TLS 时直接依赖 ≤14、传递依赖 ≤60。**历史 8 成员基线实测（根提交 `6be4456`；已被当前 10 成员 / 87 包取代；易变计数以 CI 输出为准）**：`Cargo.lock` 68 包 = 8 工作区 + 60 外部；第三方直接依赖 3（`--all-features` 为 5，≤14）；tier1 硬预算（判定用）direct=3、external=16 ≤60；tier2 全量审计 lock 外部=60 ≤60；tier3 实际编译复核=16（与 tier1 MATCH）；`--all-features` tier1 external=29、tier3=29 MATCH；未过滤默认特性 metadata normal=26 仅解释差额不作判定；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2 与本文件 §7（60 包全量明细快照）。
+7. `cargo deny` / `cargo audit` 0 错误；无 `unsafe`；无 `tokio`/`sqlx`/`napi`；依赖预算按 T-G11-08 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）。**当时硬约束**：默认运行时直接依赖 ≤10、启用 embedding/TLS 时直接依赖 ≤14、传递依赖 ≤60（已被外部 ≤80 取代，见 §7 当前口径说明）。**历史 8 成员基线实测（根提交 `6be4456`；已被当前 10 成员 / 87 包取代；易变计数以 CI 输出为准）**：`Cargo.lock` 68 包 = 8 工作区 + 60 外部；第三方直接依赖 3（`--all-features` 为 5，≤14）；tier1 硬预算（判定用）direct=3、external=16 ≤60；tier2 全量审计 lock 外部=60 ≤60；tier3 实际编译复核=16（与 tier1 MATCH）；`--all-features` tier1 external=29、tier3=29 MATCH；未过滤默认特性 metadata normal=26 仅解释差额不作判定；新增依赖登记于 `docs/rust-rewrite/workspace-skeleton.md` §5.2 与本文件 §7（60 包全量明细快照）。
 
 ### 1.2 明确不做（后续任务）
 
