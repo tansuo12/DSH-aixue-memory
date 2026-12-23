@@ -504,7 +504,7 @@ rustc --version && cargo --version && cargo deny --version && cargo audit --vers
 
 ### 8.2 应用补丁与验证
 
-前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；T-I11 历史 8 成员基线为根提交 `6be4456`（树 `a8b4965…`；当前基线为 `main` `195197f` 10 成员 / 87 包，见 `workspace-skeleton.md`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。 【外部历史】
+前置：空仓库或功能分支；先应用 T-I10 骨架补丁，再应用本卡增量补丁（不修改主仓库根）。以下 T-I10→T-I11 补丁步骤为 T-I11 阶段历史应用记录；T-I11 历史 8 成员基线为根提交 `6be4456`（树 `a8b4965…`；当前基线为 `main` `81f3033` 10 成员 / 87 包，见 `workspace-skeleton.md`），文档同步补丁为 `deliveries/T-I11/T-G18-doc-sync.patch`。 【外部历史】
 
 ```bash
 DELIVERY=<历史工作区>/rust-rewrite/deliveries

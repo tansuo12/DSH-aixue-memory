@@ -7,7 +7,7 @@
 | 同步日期 | 2026-12-20（Asia/Shanghai）；GOV-02 当前事实同步 2026-12-23 |
 | 权威副本 | 仓库内 `docs/rust-rewrite/workspace-skeleton.md`；T-I10/T-I11/T-I16 历史快照保留在各自 `deliveries/` 供追溯 【外部历史】 |
 | 唯一主交付物 | 当前基线文档同步补丁 `deliveries/T-I11/T-G18-doc-sync.patch`（与 `deliveries/T-L03/T-G18-doc-sync.patch` 同内容）；历史：T-L03 v4 `deliveries/T-L03/T-L03-ci-gate.patch`（SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）、T-I11 账本补丁 `T-I11-sqlite-ledger.patch`、T-I10 骨架补丁 【外部历史】 |
-| 结论 | 当前基线（`main` `195197f`）workspace 含 **10 个成员 crate**（含 `crates/adapters/dao-napi`；`6be4456` 历史快照为 8 成员）；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤80**（2026-12-21 N-API 引入后由 60 调整为 80）、UI 新增运行时 npm 依赖 **0**；`deny.toml` 仅禁止 `tokio`/`sqlx`。基线实测（2026-12-23 于 `main` `195197f` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）：第三方直接依赖 **5**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**35**（直接 5 + 纯传递 30）、tier2 全量审计（许可证覆盖，lockfile 外部）**77**、tier3 实际编译复核 **35**（与 tier1 MATCH）；三档均 ≤80；`Cargo.lock` 共 **87 包 = 10 工作区 + 77 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；当前 `check-license-policy.py` 实测 `packages_checked=87 (workspace=10 external=77)`（完整 `gathered_crates` 以 CI 输出为准；`6be4456` 历史快照为 68 包 / gathered 43）；10 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0（`crates_checked=10`）；SPDX 头门禁当前 `218/218`（`6be4456` 历史快照为 `187/187`）；CI 同时包含 `linux-x64` 与 `windows-x64` 两个 job（2026-12-22 run `51197689580` 两 runner 均 success）；**许可证清单与拒绝族待用户最终确认** |
+| 结论 | 当前基线（`main` `81f3033`）workspace 含 **10 个成员 crate**（含 `crates/adapters/dao-napi`；`6be4456` 历史快照为 8 成员）；工具链固定 1.100.1 / edition 2024。依赖预算硬约束不变：默认运行时直接依赖 **≤10**、启用 embedding/TLS 时直接依赖 **≤14**、传递依赖 **≤80**（2026-12-21 N-API 引入后由 60 调整为 80）、UI 新增运行时 npm 依赖 **0**；`deny.toml` 仅禁止 `tokio`/`sqlx`。基线实测（2026-12-23 于 `main` `81f3033` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）：第三方直接依赖 **5**；`check-deps.py` 三档口径（默认 `TARGET=x86_64-unknown-linux-gnu`）tier1 硬预算（判定用）**35**（直接 5 + 纯传递 30）、tier2 全量审计（许可证覆盖，lockfile 外部）**77**、tier3 实际编译复核 **35**（与 tier1 MATCH）；三档均 ≤80；`Cargo.lock` 共 **87 包 = 10 工作区 + 77 外部**。T-L03 v4（补丁 SHA-256 `8ea044d5a0111952c35ef2f98ba5d1cd58fe0335c429137c794bc1df90edd562`；v3 `019cea4b…` 已作废）沿用 T-B04 的 7 项 SPDX 白名单并接入 CI 门禁，拒绝族为 `GPL-*`/`LGPL-*`/`AGPL-*`/`SSPL-*`/`EUPL-*`/`MPL-*`/`EPL-*` copyleft，负向样例与 MIT 正对照实测通过；`cargo deny`（覆盖 Linux x64 + Windows x64 MSVC 目标）与 `cargo audit` 均 0 错误；当前 `check-license-policy.py` 实测 `packages_checked=87 (workspace=10 external=77)`（完整 `gathered_crates` 以 CI 输出为准；`6be4456` 历史快照为 68 包 / gathered 43）；10 个 crate `#![forbid(unsafe_code)]`，`unsafe` token 0（`crates_checked=10`）；SPDX 头门禁当前 `218/218`（`6be4456` 历史快照为 `187/187`）；CI 同时包含 `linux-x64` 与 `windows-x64` 两个 job（2026-12-23 main run `51211404603` 两 runner 与 Dependency budget 均 success）；**许可证清单与拒绝族待用户最终确认** |
 
 ---
 
@@ -15,11 +15,11 @@
 
 1. **工作区可编译可测试**：workspace 含 10 个成员 crate（`dao-core`、`dao-config`、`dao-substrate`、`dao-memory`、`dao-ipc-protocol`、`dao-plugin-sidecar`、`dao-ui-host`、`dao-napi`、`dao-standalone`、`dao-migrate`）；`cargo check --workspace --all-targets --locked` 与 `cargo test --workspace --locked` 在固定工具链 `1.100.1` 下由 CI 的 `linux-x64` 与 `windows-x64` 两个 job 执行，退出码、构建输出与测试用例计数**以 CI 输出为准**（见 §4、§7）。
 2. **工具链与语言版本钉死**：`rust-toolchain.toml` 固定 `channel = "1.100.1"`；根与每个成员 `Cargo.toml` 均声明 `edition = "2024"`、`rust-version = "1.100.1"`。
-3. **依赖预算可测量（T-G11-08 三档口径）**：`scripts/check-deps.py` 首行输出 `TARGET=x86_64-unknown-linux-gnu`（可用 `--target` 覆盖），并输出三档与 PASS/FAIL。**硬约束（用户已确认，固定不变）**：默认运行时直接依赖 ≤10；启用 embedding/TLS 时直接依赖 ≤14；传递依赖（目标过滤 normal 外部总数）≤80（2026-12-21 N-API 引入后由 60 调整为 80）；`deny.toml` 仅禁止 `tokio` / `sqlx`（`napi` / `napi-derive` 已作为 `dao-napi` 直接依赖引入）；UI 侧新增运行时 npm 依赖 0。**基线实测（2026-12-23 于 `main` `195197f` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）**：第三方直接依赖 **5**（上限 10；`--all-features` 时直接依赖 7，上限 14）；tier1 硬预算（判定用）目标过滤 normal 外部 **35**（直接 5 + 纯传递 30）；tier2 全量审计（许可证/供应链覆盖用，tier2，非判定）`Cargo.lock` 全部外部包 **77**；tier3 实际编译（独立复核）目标过滤 `cargo tree` 外部 **35**（与 tier1 `MATCH PASS`）；三档均满足上限 ≤80；`--all-features` 时 tier1 外部 46、tier3 外部 46（与 tier1 MATCH）；`--target x86_64-pc-windows-msvc` 时 tier1 外部 37、tier3 外部 37（MATCH）、tier2=77。
+3. **依赖预算可测量（T-G11-08 三档口径）**：`scripts/check-deps.py` 首行输出 `TARGET=x86_64-unknown-linux-gnu`（可用 `--target` 覆盖），并输出三档与 PASS/FAIL。**硬约束（用户已确认，固定不变）**：默认运行时直接依赖 ≤10；启用 embedding/TLS 时直接依赖 ≤14；传递依赖（目标过滤 normal 外部总数）≤80（2026-12-21 N-API 引入后由 60 调整为 80）；`deny.toml` 仅禁止 `tokio` / `sqlx`（`napi` / `napi-derive` 已作为 `dao-napi` 直接依赖引入）；UI 侧新增运行时 npm 依赖 0。**基线实测（2026-12-23 于 `main` `81f3033` 运行 `python3 scripts/check-deps.py`；易变计数以 CI 输出为准）**：第三方直接依赖 **5**（上限 10；`--all-features` 时直接依赖 7，上限 14）；tier1 硬预算（判定用）目标过滤 normal 外部 **35**（直接 5 + 纯传递 30）；tier2 全量审计（许可证/供应链覆盖用，tier2，非判定）`Cargo.lock` 全部外部包 **77**；tier3 实际编译（独立复核）目标过滤 `cargo tree` 外部 **35**（与 tier1 `MATCH PASS`）；三档均满足上限 ≤80；`--all-features` 时 tier1 外部 46、tier3 外部 46（与 tier1 MATCH）；`--target x86_64-pc-windows-msvc` 时 tier1 外部 37、tier3 外部 37（MATCH）、tier2=77。
 4. **许可证与审计跑通（T-L03 v4 沿用 T-B04 策略，全特性覆盖 F-06）**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 及任何未列入白名单的许可证；`cargo-deny 0.22.3` 已移除 `[licenses] deny`，拒绝由白名单默认拒绝 + 拒绝族清单 + 负向样例验证保证。**许可证门禁统一 `--all-features`**：`deny.toml` `[graph] all-features = true`；`scripts/check-license-policy.py` 读取 `cargo metadata --locked --all-features` 并输出 `packages_checked` 与 `gathered_crates`（当前 10 成员基线：87 包 = 10 工作区 + 77 外部；`gathered_crates` 以 CI 输出为准；`6be4456` 8 成员快照为 68 包 / gathered 43 为历史口径）；`scripts/test-license-policy.sh` 实测 GPL/LGPL/AGPL/SSPL/EUPL/MPL/EPL、optional-feature GPL（exit 4）与 MIT 正对照（exit 0）。`[graph] targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]` 覆盖冻结平台矩阵；`cargo deny --all-features check advisories bans licenses sources` 与 `cargo-audit 0.23.0`（扫描 `Cargo.lock` 87 包）以 CI 输出为准。**许可证清单与拒绝族待用户最终确认**（非目标条件边不在 `cargo deny` 目标图，其许可证登记以 `Cargo.lock` + `ledger-format.md` §7 历史快照为参考）。
 5. **CI 同时覆盖 Linux x64 与 Windows x64**：`.github/workflows/ci.yml` 含 `linux-x64`（第 11 行起）与 `windows-x64`（第 85 行起）两个 job；2026-12-22 run `51197689580` 两 runner 均 success；Windows x64 另有 `docs/rust-rewrite/napi-integration.md` §5（2026-12-22）本机验证记录。`deny.toml` 目标图同时覆盖 Linux x64 + Windows x64 MSVC。
 6. **`unsafe` 为零**：10 个 crate 根部全部 `#![forbid(unsafe_code)]`，`scripts/check-unsafe.sh` 通过（当前 `crates_checked=10`、`forbid_unsafe_code=OK (10/10)`、`unsafe` token 0；以 CI 输出为准）；平台适配例外申请路径见 §8。
-7. **基线可重复**：当前基线为 `main` `195197f`（2026-12-22）；历史根提交 `6be4456`（275 文件 / 5,426,469 字节）为 T-I11 交付时点快照；文档更新补丁可干净应用且仅改文档行。历史链 T-I10→…→T-L03 v4 的干净目录验证见 `deliveries/T-L03/evidence/` 历史快照。 【外部历史】
+7. **基线可重复**：当前基线为 `main` `81f3033`（2026-12-23）；历史根提交 `6be4456`（275 文件 / 5,426,469 字节）为 T-I11 交付时点快照；文档更新补丁可干净应用且仅改文档行。历史链 T-I10→…→T-L03 v4 的干净目录验证见 `deliveries/T-L03/evidence/` 历史快照。 【外部历史】
 8. **范围边界**：T-I10 交付骨架；T-I11 在 `dao-core` 增加新格式 SQLite 账本（Q3=B：定义新格式，不做旧格式原地读取）；T-I12 冷检索/BM25；T-I13 迁移工具；T-I14 记忆核心；T-I15 基底/闭合/遗忘/P2；T-I16 配置体系；T-I17 sidecar 与 IPC 协议；T-I18 独立形态；T-I22 账本生命周期；T-I23 向量/embedding；T-I24 工具注册；T-I25 MCP 工具；T-L03 只落地 CI 门禁与许可证策略验证，不改业务代码、不新增依赖。本文件不代表完整记忆系统已可用。
 
 ### 验收条件对照（T-I10 原始条件 + 后续同步状态）
@@ -163,7 +163,7 @@ channel = "1.100.1"
 profile = "minimal"
 ```
 
-根 `Cargo.toml` 与 10 个成员 `Cargo.toml` 均显式包含 `edition = "2024"`、`rust-version = "1.100.1"`、`license = "MIT"`、`publish = false`。`cargo metadata --locked` 当前实测摘要（2026-12-23 于 `main` `195197f`；以 CI 输出为准）：
+根 `Cargo.toml` 与 10 个成员 `Cargo.toml` 均显式包含 `edition = "2024"`、`rust-version = "1.100.1"`、`license = "MIT"`、`publish = false`。`cargo metadata --locked` 当前实测摘要（2026-12-23 于 `main` `81f3033`；以 CI 输出为准）：
 
 ```text
 workspace_members=10
@@ -227,7 +227,7 @@ external_packages=77   # check-deps tier2 lock audit=77; tier1 target normal=35;
 
 **依赖计数口径（T-G11-08 三档统一；2026-12-23 按当前基线复核；脚本首行输出 `TARGET=x86_64-unknown-linux-gnu`，可用 `--target` 覆盖）**：
 
-- **硬预算口径（判定用，tier1）**：`scripts/check-deps.py` 的 tier1；`cargo metadata --locked --filter-platform TARGET` 的 normal 运行时边（`dep_kinds.kind == null`），排除 dev/build 与工作区成员，按目标平台过滤后去重。**上限固定**：直接 ≤10（启用 embedding/TLS 时 ≤14）、外部总数 ≤80（N-API 引入后由 60 调整为 80）。**当前实测（2026-12-23 于 `main` `195197f`；以 CI 输出为准）**：默认 Linux x64 目标外部 **35 = 直接 5 + 纯传递 30**；`--target x86_64-pc-windows-msvc` 为 direct=5 / external=37；`--all-features`（Linux x64）direct=7（≤14）/ external=46（≤80）。判定以本档为准。
+- **硬预算口径（判定用，tier1）**：`scripts/check-deps.py` 的 tier1；`cargo metadata --locked --filter-platform TARGET` 的 normal 运行时边（`dep_kinds.kind == null`），排除 dev/build 与工作区成员，按目标平台过滤后去重。**上限固定**：直接 ≤10（启用 embedding/TLS 时 ≤14）、外部总数 ≤80（N-API 引入后由 60 调整为 80）。**当前实测（2026-12-23 于 `main` `81f3033`；以 CI 输出为准）**：默认 Linux x64 目标外部 **35 = 直接 5 + 纯传递 30**；`--target x86_64-pc-windows-msvc` 为 direct=5 / external=37；`--all-features`（Linux x64）direct=7（≤14）/ external=46（≤80）。判定以本档为准。
 - **全量审计口径（许可证/供应链覆盖用，tier2，非判定用）**：脚本的 tier2；`Cargo.lock` 全部外部包去重，当前共 **77**。本档存在的原因是许可证/安全审计必须覆盖 lockfile 全量而非只覆盖当前 Linux 编译子集；脚本按 ≤80 做保守上限比对并输出 PASS/FAIL，但**不作为预算判定档**。
 - **实际编译口径（独立复核用，tier3）**：脚本的 tier3；`cargo tree --workspace --locked --edges normal --target TARGET` 实际解析到的唯一外部包，当前默认 Linux x64 为 **35**（Windows 目标实测为 37；`--all-features` Linux x64 为 46）。本档用于独立复核 tier1 的目标过滤结果（脚本输出 `tier3_crosscheck_vs_tier1=MATCH PASS`），防止 metadata 过滤口径与真实构建数分叉；同样按 ≤80 比对并输出 PASS/FAIL。
 - **未过滤的 metadata normal 计数仅解释差额，不得作为判定口径**：判定看 tier1 的 35（直接 5），许可证覆盖看 tier2 的 77，实际编译复核看 tier3 的 35；三档均 ≤80。
@@ -254,7 +254,7 @@ python3 scripts/check-deps.py --all-features                    # 可选：启�
 - **tier2 全量审计口径（许可证/供应链覆盖用，非判定用）**：`Cargo.lock` 全部外部包（含 build-only 与非目标包）；按 ≤80 做保守上限比对。
 - **tier3 实际编译口径（独立复核用）**：`cargo tree --workspace --locked --edges normal --target TARGET` 的唯一外部包；必须与 tier1 匹配（`MATCH/MISMATCH`）。
 
-当前基线真实输出摘要（2026-12-23 于 `main` `195197f`，exit=0；易变计数以 CI 输出为准）：
+当前基线真实输出摘要（2026-12-23 于 `main` `81f3033`，exit=0；易变计数以 CI 输出为准）：
 
 ```text
 $ python3 scripts/check-deps.py
@@ -297,7 +297,7 @@ exit=0
 
 ## 6. 许可证与审计（T-L03 v4 沿用 T-B04 策略；cargo-deny / cargo-audit）
 
-**许可证清单与拒绝族待用户最终确认**（尚未获最终批准；本节与 `deny.toml` 仅落地策略与可复现证据，不构成法律批准）。按 T-G11-08 三档口径，许可证/供应链审计登记覆盖 `Cargo.lock` 全量 **87** 个包 = **10 个工作区成员 + 77 个外部包**，**预算判定以 tier1 硬预算（目标过滤 normal 外部 35、直接 5）为准**。以下计数为当前 `main` `195197f` 基线实测（2026-12-23），**后续以 CI 输出为准**。
+**许可证清单与拒绝族待用户最终确认**（尚未获最终批准；本节与 `deny.toml` 仅落地策略与可复现证据，不构成法律批准）。按 T-G11-08 三档口径，许可证/供应链审计登记覆盖 `Cargo.lock` 全量 **87** 个包 = **10 个工作区成员 + 77 个外部包**，**预算判定以 tier1 硬预算（目标过滤 normal 外部 35、直接 5）为准**。以下计数为当前 `main` `81f3033` 基线实测（2026-12-23），**后续以 CI 输出为准**。
 
 `deny.toml` 策略要点（T-L03 v4 沿用 T-B04 并接入 CI 门禁）：
 
@@ -408,7 +408,7 @@ RESULT=PASS  exit=0
 
 - 问题：默认图看不到 optional feature 依赖，藏在 optional feature 中的 GPL 依赖可绕过门禁。
 - 修复：`deny.toml` `[graph] all-features = true`；`verify.sh`/CI 的 `cargo deny` 显式加 `--all-features --log-level info`；`check-license-policy.py` 使用 `cargo metadata --locked --all-features` 并输出 `packages_checked` 与 `gathered_crates`；`test-license-policy.sh` 增加 optional-feature GPL 负向样例与 optional MIT 正对照。
-- 当前 10 成员基线（`main` `195197f`）实测（2026-12-23）：`packages_checked=87 (workspace=10 external=77)`、`external_packages=77`、`all_package_licenses_allowed=OK (87 packages)`（`gathered_crates` 以 CI 输出为准；`6be4456` 8 成员历史快照为 68 包 / gathered 43）；77 个外部包全部通过 7 项白名单。旧 T-I23 6 成员链的 `66 包 / gathered 41` 为历史口径，已被取代。
+- 当前 10 成员基线（`main` `81f3033`）实测（2026-12-23）：`packages_checked=87 (workspace=10 external=77)`、`external_packages=77`、`all_package_licenses_allowed=OK (87 packages)`（`gathered_crates` 以 CI 输出为准；`6be4456` 8 成员历史快照为 68 包 / gathered 43）；77 个外部包全部通过 7 项白名单。旧 T-I23 6 成员链的 `66 包 / gathered 41` 为历史口径，已被取代。
 - optional 负向：根 crate `MIT` + optional dependency `GPL-3.0-only`，`cargo deny --all-features --color never check licenses` exit **4**，输出 `rejected: license is not explicitly allowed` 并指出 `optional-dep`；optional MIT 正对照 exit **0**。原始输出见 `deliveries/T-L03/evidence/t-i23-license-policy.log`、`t-i23-cargo-deny-info.log`、`license-samples.log`（历史证据；当前基线以 CI 输出为准）。 【外部历史】
 
 ---
@@ -466,7 +466,7 @@ rustc --version && cargo --version && gcc --version | head -1 && make --version 
 
 ### 9.2 在当前基线上应用文档更新补丁
 
-前置：当前基线为 `main` `195197f`（10 成员树；`6be4456` 为 8 成员历史快照，树 `a8b4965…`）；主仓库只读，不直接修改、提交或推送。
+前置：当前基线为 `main` `81f3033`（10 成员树；`6be4456` 为 8 成员历史快照，树 `a8b4965…`）；主仓库只读，不直接修改、提交或推送。
 
 ```bash
 DELIVERY=<历史工作区>/rust-rewrite/deliveries
@@ -517,9 +517,9 @@ git apply -R "$DELIVERY/T-I11/T-G18-doc-sync.patch"
 
 ---
 
-## 10. 当前 10 成员基线核验（`main` `195197f`；`6be4456` 8 成员为历史快照）
+## 10. 当前 10 成员基线核验（`main` `81f3033`；`6be4456` 8 成员为历史快照）
 
-在 `main` `195197f` 工作树（2026-12-23）复跑（易变计数以 CI 输出为准；`cargo check`/`cargo test` 以 CI 输出为准）：
+在 `main` `81f3033` 工作树（2026-12-23）复跑（易变计数以 CI 输出为准；`cargo check`/`cargo test` 以 CI 输出为准）：
 
 ```text
 $ python3 scripts/check-deps.py
@@ -554,7 +554,7 @@ T-I10/T-I11/T-I16 与 T-L03 v4 历史原始日志保留在各自 `deliveries/`�
 1. **许可证清单与拒绝族待用户最终确认**：`deny.toml` 白名单精确为 `MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`Zlib`、`Unicode-3.0`，拒绝族为 `GPL-*`、`LGPL-*`、`AGPL-*`、`SSPL-*`、`EUPL-*`、`MPL-*`、`EPL-*` 等 copyleft（T-L03 v4 沿用 T-B04 策略，尚未获最终批准）；后续新增依赖须登记并取得用户最终确认。
 2. **跨平台审计边界**：`deny.toml` 目标图为 Linux x64 + Windows x64 MSVC；`check-deps.py` 默认 `TARGET=x86_64-unknown-linux-gnu`，`--target x86_64-pc-windows-msvc` 当前实测 tier1/3=37、tier2=77；wasm-only / macOS / WASI / `cfg(any())` / Windows aarch64 等非目标条件边（数量以 `check-deps.py` 输出为准，含 `unicode-ident` 的 `Unicode-3.0`）不在 deny 目标图中、未接受 deny 四类检查，但已登记许可证清单；`cargo audit` 扫描全量 87 个 lockfile 包。Windows x64 已纳入 CI `windows-x64` job（2026-12-22 run `51197689580` success）并有 `docs/rust-rewrite/napi-integration.md` §5 本机验证记录。
 3. **本卡范围边界**：T-I11 只实现新格式账本格式与读写语义；旧格式原地读取与迁移工具属 T-I13；outbox 状态机、erasure purge、alias purge、单写者拒绝、Windows 说明属 T-I22；业务工具/Remote/UI/回忆/冷库等属后续任务。
-4. **T-I10 历史交付**：`docs/deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与当前基线（`main` `195197f`）为准。
+4. **T-I10 历史交付**：`docs/deliveries/T-I10/` 已标 SUPERSEDED，历史日志仅作追溯；当前事实以本文件与当前基线（`main` `81f3033`）为准。
 5. **系统级安装不跨沙箱保留**：新沙箱需按 §9.1 重新安装工具链；不影响源码与补丁可重复应用。
 6. **文档易变计数**：成员/包/测试/SPDX 等计数会随代码增长；本文件已改为「基线实测 + 以 CI 输出为准」双写，后续不再把旧快照数字当当前事实。
 
