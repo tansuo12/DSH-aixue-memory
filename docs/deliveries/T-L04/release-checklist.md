@@ -32,7 +32,7 @@
 
 - **基线**：`main` 提交 `6be4456`；8 成员 / 68 包（8 工作区 + 60 外部）。
 - **取证 CI**：GitHub Actions run `50618365638`，托管 CI **success**（运行日志与导出日志外置归档，不写入仓库）。
-- **测试事实（GOV-05 历史值）**：默认特性 `cargo test` **suites=74 / passed=519 / failed=0 / ignored=1**（对应 run `50618365638`，`main` `6be4456`）；all-features 静态推导 **528 passed / 0 failed / 1 ignored（74 suites）**（run `50618365638` 仅默认特性验证 519；528 由 `docs/rust-rewrite/standalone.md` 与静态计数推得，未由该 run 单独实测，属**未锚定历史值**）。当前测试数以 CI run 原始输出为唯一事实源（如 2026-12-22 run `51197689580`、head `7326544`：`linux-x64` 默认 86 suites / 612 passed / all-features 621 passed；`windows-x64` 默认 578 passed / all-features 587 passed）。
+- **测试事实（GOV-05 历史值）**：默认特性 `cargo test` **suites=74 / passed=519 / failed=0 / ignored=1**（对应 run `50618365638`，`main` `6be4456`）；all-features 静态推导 **528 passed / 0 failed / 1 ignored（74 suites）**（run `50618365638` 仅默认特性验证 519；528 由 `docs/rust-rewrite/standalone.md` 与静态计数推得，未由该 run 单独实测，属**未锚定历史值**）。当前测试数以 CI run 原始输出为唯一事实源（如 2026-12-22 run `51197689580`、head `7326544`（PR #5 分支，非 main 基线验证）：`linux-x64` 默认 86 suites / 612 passed / all-features 621 passed；`windows-x64` 默认 578 passed / all-features 587 passed）。
 - **仓库可见性（历史口径）**：成文时为私有仓库；仓库已于 2026-12-21 起公开（D-2026-12-21-01）。
 - **本轮结论**：**本轮不判定发布**（不做发布判定、不要求签字）。
 
@@ -463,7 +463,7 @@ risk_disclosure	approved	YYYY-MM-DD	<user>	已阅读 L2-受限/未实测/残余�
 | 历史签字项 | 许可证清单、Windows 实测、可见性/公开时点、风险披露（S5-01～S5-04） | **本轮不要求签字（历史 PENDING；外置留档）** |
 | 链序 | 全特性链 T-L03 v4 → T-I14 → T-I15 → T-I23 → T-I24 → T-I25 → T-I17 → T-I13 → T-I18 → T-L02 → T-L01 主/manifest 全部 apply=0（8 成员 / 519 passed / 1 ignored）；T-I23 不含 T-I15 失败；T-I14 放 T-I16 前失败 | `evidence/clean-apply.log`、`evidence/verify.log`、`evidence/chain-order-probes.log` 【外部历史】 |
 | 链序 | T-B04 与 T-I16 双向 README 冲突；不进入当前发布链 | `evidence/chain-order-probes.log` 【外部历史】 |
-| 平台/覆盖 | **历史快照**：当时 CI 仅 Linux x64；当前 CI 已含 `linux-x64` 与 `windows-x64`（run `51197689580` 两 runner success，见 `workspace-skeleton.md` §7 与 `napi-integration.md` §5）；wasm32 不在 deny 目标图 | T-L03/报告已披露；历史结论保留，当前事实见 `workspace-skeleton.md` |
+| 平台/覆盖 | **历史快照**：当时 CI 仅 Linux x64；当前 CI 已含 `linux-x64` 与 `windows-x64`（2026-12-23 main run `51211404603` 两 runner 与 Dependency budget 均 success，见 `workspace-skeleton.md` §7 与 `napi-integration.md` §5）；wasm32 不在 deny 目标图 | T-L03/报告已披露；历史结论保留，当前事实见 `workspace-skeleton.md` |
 | 上游边界 | 历史非官方 TS 包快照源提交 `f0218723…` 公开仓库不可达；历史非官方 TS 包快照无 lockfile/传递依赖未逐项核验；TS 源码无逐文件版权头 | T-L01 台账 §5；仅登记历史非官方 TS 包快照自述与已扫描事实 |
 | 测试缺口 | 负向样例未单列“无 license 表达式”临时 crate（代码路径存在） | T-L05 R2 低优先缺口；不声称已实测 |
 | 文档时效 | 已按当前 8 成员刷新（RES-01 关闭）：当前 `SECURITY.md` 为 `da518a65…` / 53618B，覆盖 8 个成员 crate 根（含 `dao-migrate`）；校验 `sha256sum SECURITY.md`、`wc -c SECURITY.md`；引用行号以当前 `SECURITY.md` 为准（历史 T-L02 v5：`0d22f0b1…` / 48851B / 7 个 crate 根 / 159 处引用，仅历史时点记录） | 已关闭；后续改动复用引用校验 |

@@ -274,7 +274,7 @@ git apply -R "$DELIVERY/T-I23/T-I23-vectors-embedding.patch"
 
 ## 8. 风险与未决
 
-1. **Windows 未实测（历史快照）**：路径/文件写入、TLS 平台相关依赖（`windows-sys` 等）仅锁定与编译目标过滤验证，未在 Windows x64 实测（归 T-V30 条件执行）。当前 Windows x64 已由 CI run `51197689580` 与 `napi-integration.md` §5（2026-12-22）记录覆盖（未独立安全审计），见 `workspace-skeleton.md` §7。
+1. **Windows 未实测（历史快照）**：路径/文件写入、TLS 平台相关依赖（`windows-sys` 等）仅锁定与编译目标过滤验证，未在 Windows x64 实测（归 T-V30 条件执行）。当前 Windows x64 已由 CI run `51211404603`（2026-12-23 main `81f3033`，两 runner 与 Dependency budget 均 success）与 `napi-integration.md` §5（2026-12-22）记录覆盖（未独立安全审计），见 `workspace-skeleton.md` §7。
 2. **真实外部端点/HTTPS 未实测**：测试全部离线；`embedding` feature 的 HTTP 路径仅用本地回环服务器验证；TLS 配置构造/编译通过，独立验证以 `SSL_CERT_FILE` 自建 CA 本地 HTTPS 实测 200，但未对真实外部 HTTPS Provider 发起请求；真实 Provider 模型名/响应边界、代理/重定向未覆盖。
 3. **多语夹具为静态录制**：`wake-semantic-multilingual.json` 来自历史非官方 TS 包快照录制结果；未在真实 Qwen3-Embedding-4B 端点复跑，也未测模型漂移。
 4. **配置解析复用 T-I16**：配置阶段错误码与内联密钥策略见 §3（与 TS 存在已列差异）；若后续 T-I16 配置契约变更，本卡客户端需随之回归。

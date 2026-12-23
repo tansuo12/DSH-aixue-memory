@@ -9,7 +9,7 @@
 | 验证环境 | Windows x64 MSVC，Rust 1.100.1，Node 24.22.3，DSH 源码 `D:/deepseek`；zig cc 0.14 交叉工具链（Linux x64 / macOS arm64 编译检查） |
 | 总体状态 | 对照差距清单中 **代码/接口/主路径差距均已补齐**；剩余项为外部环境验证与需用户确认的运维/法务边界（见 §4） |
 
-> **测试数口径（GOV-05，2026-12-23 治理标注）**：本文内 `86 suites / 574 passed`、`--all-features 583 passed` 为 2026-12-21 本机 Windows x64 实测历史值（基线 `main` @ `0c98132` + 工作树，无对应 CI run 原始输出），属**未锚定历史值**；JS 核心 15/15 与 CI run `51197689580` 的 `Core JS tests` 步骤一致，官方包集成 5/5 为本机验证（CI 排除需私有 DSH 官方包的集成测试，属未锚定历史值）。**当前测试数以 CI run 原始输出为唯一事实源**（如 2026-12-22 run `51197689580`：`linux-x64` 默认 86 suites / 612 passed、all-features 621 passed；`windows-x64` 默认 578 passed、all-features 587 passed）。历史数字保留不撤。
+> **测试数口径（GOV-05，2026-12-23 治理标注）**：本文内 `86 suites / 574 passed`、`--all-features 583 passed` 为 2026-12-21 本机 Windows x64 实测历史值（基线 `main` @ `0c98132` + 工作树，无对应 CI run 原始输出），属**未锚定历史值**；JS 核心 15/15 与 CI run `51197689580`（head `7326544`，2026-12-22，PR #5 分支）的 `Core JS tests` 步骤一致，官方包集成 5/5 为本机验证（CI 排除需私有 DSH 官方包的集成测试，属未锚定历史值）。**当前测试数以 CI run 原始输出为唯一事实源**（如 2026-12-22 run `51197689580`、head `7326544`（PR #5 分支，非 main 基线验证）：`linux-x64` 默认 86 suites / 612 passed、all-features 621 passed；`windows-x64` 默认 578 passed、all-features 587 passed）。历史数字保留不撤。
 
 ---
 
@@ -113,7 +113,7 @@ release/git 直连受限；`deny.toml` 仍保持官方默认来源。
 ### 3.2 JS / Node 24.22.3
 
 核心测试（`cd js/dsh-dao-memory-napi && node --test test/store.test.mjs test/engine.test.mjs
-test/migration.test.mjs test/scripts.test.mjs`，`npm test`）：**15/15 通过**（2026-12-21 本机；与 CI run `51197689580` 的 `Core JS tests` 步骤一致）——存储契约（含
+test/migration.test.mjs test/scripts.test.mjs`，`npm test`）：**15/15 通过**（2026-12-21 本机；与 CI run `51197689580`（head `7326544`，2026-12-22，PR #5 分支）的 `Core JS tests` 步骤一致）——存储契约（含
 `listReview/listCandidates` 同步返回、FacetValue 键序、幂等 `close()`）、`NativeMemoryEngine`
 （含本地 HTTP embedding）、Node→Rust 迁移（正常/非空目标拒绝/畸形 per-record 跳过/不支持
 single-file 版本拒绝）、脚本参数与环境校验。
@@ -202,7 +202,7 @@ cargo deny --all-features --log-level info check licenses bans sources
 # JS / N-API（Node 24.22.3+；核心测试不需要 DSH 源码）
 cd js/dsh-dao-memory-napi
 node scripts/build-native.mjs            # 默认含 embedding；--no-embedding 关闭；支持 --target
-node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs  # 15/15（CI run 51197689580 同步骤覆盖）
+node --test test/store.test.mjs test/engine.test.mjs test/migration.test.mjs test/scripts.test.mjs  # 15/15（CI run 51197689580，head 7326544，2026-12-22，PR #5 分支，同步骤覆盖）
 # 可选：官方包集成测试（需设 DSH_DAO_NODE_PACKAGES 或 DSH_REPO）
 # node scripts/link-node-packages.mjs
 # node --test test/integration-node-packages.test.mjs   # 5/5（本机历史值，无对应 CI run，未锚定历史值）
